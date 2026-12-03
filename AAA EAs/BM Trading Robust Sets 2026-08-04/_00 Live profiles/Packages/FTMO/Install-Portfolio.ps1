@@ -3,7 +3,7 @@ param(
     [string]$TargetTerminal,
     [ValidateSet('FTMO17','PROP_READY9')][string]$PortfolioVariant='FTMO17',
     [ValidateSet('PERCENT','FIXED_USD')][string]$RiskMode='FIXED_USD',
-    [double]$RiskValue=50,
+    [double]$RiskValue=75,   # 2026-11-25 owner: 0.75% of $10k
     [ValidateSet('ON','OFF')][string]$UsdJpyDIFilter='ON',
     [ValidateSet('Challenge','Verification','Funded')][string]$Phase='Challenge',
     [ValidateSet('ON','OFF')][string]$NasdaqDIFilter='ON',
@@ -69,7 +69,7 @@ function Assert-Package {
     if((Get-CalyxFileHash (Join-Path $StudyRoot 'CalyxFTMOGuard.mqh')) -ine $manifest.guard_sha){
         throw 'Risk guard changed since compilation. Rebuild and verify the package first.'
     }
-    if($manifest.news_enabled -or $manifest.risk_usd -ne 50 -or $manifest.entries.Count -ne 17){
+    if($manifest.news_enabled -or $manifest.risk_usd -ne 75 -or $manifest.entries.Count -ne 17){
         throw 'Unexpected portfolio policy'
     }
     if(@($manifest.entries | Where-Object slug -match 'news').Count){throw 'News must stay OFF'}
@@ -87,7 +87,7 @@ function Assert-Package {
     }
 }
 if([double]::IsNaN($RiskValue) -or [double]::IsInfinity($RiskValue) -or $RiskValue -le 0 -or ($RiskMode -eq 'PERCENT' -and $RiskValue -gt 10)){throw 'Invalid risk selection'}
-Write-Host "Requested risk: $RiskValue $RiskMode. FTMO hard maximum stays USD50 per trade; aggregate/daily guards remain." -ForegroundColor Yellow
+Write-Host "Requested risk: $RiskValue $RiskMode. FTMO hard maximum stays USD75 per trade (0.75% of 10k); the broker minimum lot is used when it risks <= USD150; aggregate/daily guards remain." -ForegroundColor Yellow
 Assert-Package
 $selectedEntries=@(Get-FTMOProfileEntries $manifest $PortfolioVariant)
 $isPropReady=$PortfolioVariant -eq 'PROP_READY9'
@@ -113,7 +113,7 @@ if($NasdaqDIFilter -eq 'OFF'){Write-Host 'DI OFF is a custom selection; publishe
 if($UsdJpyDIFilter -eq 'OFF'){Write-Host 'USDJPY DI OFF is a custom selection; published DI-ON results do not describe it.' -ForegroundColor Yellow}
 if($ValidateOnly){
     foreach($entry in $selectedEntries){$null=Get-FTMOPresetInputs $entry $NasdaqDIFilter}
-    Write-Host ('PASS: {0} integrity-checked guarded EAs; all five ORBs at 0.5R; selected risk with fixed $50 maximum stop risk, no news. No account accessed.' -f $selectedEntries.Count);exit 0
+    Write-Host ('PASS: {0} integrity-checked guarded EAs; all five ORBs at 0.5R; selected risk with fixed $75 maximum stop risk (minimum lot up to $150), no news. No account accessed.' -f $selectedEntries.Count);exit 0
 }
 
 $candidates=@(Get-Mt5Candidates | Where-Object {
@@ -178,8 +178,8 @@ foreach($entry in $selectedEntries){
     }
 }
 Write-Host "FTMO $Phase / login $login / $server / $($probe.account.balance) USD"
-Write-Host ('{0} EAs; ALL five ORBs at 0.5R; News Pulse and Gold News V9 OFF. $50 maximum stop risk per trade, rounded DOWN.' -f $portfolio.Count)
-Write-Host 'Limits: $225 open risk; $150 per symbol; $300 daily reserved loss; $9,200 equity buffer.'
+Write-Host ('{0} EAs; ALL five ORBs at 0.5R; News Pulse and Gold News V9 OFF. $75 maximum stop risk per trade, rounded DOWN; minimum lot used when it risks <= $150.' -f $portfolio.Count)
+Write-Host 'Limits: $337.50 open risk; $225 per symbol; $300 daily reserved loss; $9,200 equity buffer.'
 Write-Host 'Seven entries/day maximum; no new entries after three net losing positions; 80% margin cap.'
 Write-Host 'These are entry guards, not guaranteed protection from gaps, outages or FTMO rule breaches.'
 Write-Host ("Nasdaq: DI14 {0} + ATR14 x6 initial stop + ATR6 trail from +1R, no TP; overnight/weekend holding." -f $NasdaqDIFilter)

@@ -34,7 +34,7 @@ if ($ValidateOnly) {
         $RiskMode=switch ($choice) { '' {'PERCENT'} '1' {'PERCENT'} '2' {'FIXED_USD'} default { throw 'Choose 1 or 2.' } }
     }
     if ($RiskValue -eq 0) {
-        $RiskValue=if ($RiskMode -eq 'PERCENT') { Read-PositiveNumber 'Normal risk per trade in percent [1]' '1' } else { Read-PositiveNumber 'Normal USD risk target per trade (example 50)' }
+        $RiskValue=if ($RiskMode -eq 'PERCENT') { Read-PositiveNumber 'Normal risk per trade in percent [0.75]' '0.75' } else { Read-PositiveNumber 'Normal USD risk target per trade (example 50)' }
     }
     if (-not $PSBoundParameters.ContainsKey('NewsRiskPercent')) { $NewsRiskPercent=Read-PositiveNumber 'SEPARATE news risk per ORDER in percent [0.75]' '0.75' }
     $NasdaqStopVersion=Read-CalyxNasdaqVersion $NasdaqStopVersion $false

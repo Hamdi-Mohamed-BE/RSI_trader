@@ -95,3 +95,19 @@ Challenge / Funded / -FundedRisk 0.6; risk question tested (Enter, 0.75, 0.3, re
 
 ## 2026-11-25 Fix Python for MT5.bat
 If an installer stops at "Account preflight failed" with "Failed to import encodings module": run `Fix Python for MT5.bat` (Fix-PythonForMT5.ps1). It removes a stale PYTHONHOME / PYTHONPATH, finds or installs Python 3.12 (winget, else the signed python.org installer), installs the MetaTrader5 package and checks `import encodings, MetaTrader5`. Asks before each change; `-CheckOnly` reports only. The guarded installer also skips broken Pythons by itself (Find-CalyxPython).
+
+## 2026-12-03 Gold Breakout QL (version A) added (owner: "add A to the best 1-step profile then") - BEST1STEP-20261203, 11 EAs
+- EA: `../../Gold Breakout QL Optimization 2026-12-03/EA/Gold Breakout QL v120.mq5`, XAUUSD M30, magic 26120301, long only, frozen pick A: stop order at the
+  300-bar high, direction filter 288 bars, D1 SMA20 trend, stop 5 ATR, 2.5 ATR trail from entry, target 12.5 ATR (2.5R), new orders 01-20 UTC, flat 20:45 UTC, max 3 a day.
+- v1.20 = tested v1.10 + live fixes: hours / flat / day count in UTC on any broker clock (FTMO UTC+2/+3); D1 trend built from UTC days of chart bars on a non-UTC
+  broker; `InpVirtualStop` (guarded build = true: the level is held in the EA and the entry is a market order, because the guard refuses pending orders).
+- Native Model 4 parity, 3y 2023-11-28 -> 2026-11-28, $100k 1% (`Gold Breakout QL Optimization 2026-12-03/V120_PARITY.json`): v1.20 defaults = v1.10 290/290 identical;
+  D1-from-bars identical; virtual stop 292 trades, 100% same hour + side, +27.6% vs +29.4%. No-guard wrapper (RiskSupport + CNO) = v1.20 290/290 identical, news switch
+  ON without the helper identical (`parity/PARITY_GBQL.json`). The guarded wrapper has no native run (the guard refuses the tester).
+- Builder backup build.before-eleven.py; Ready-For-FTMO / Setup backups *.before-eleven.ps1 (text "10 EAs" -> "11 EAs" only).
+- Checks: 22 wrappers 0 errors / 0 warnings; weekend-flat helper re-added (no guard); -ValidateOnly PASS for both BATs, Ready for FTMO (Challenge / Funded) and setup types 1-6.
+- Evidence (`../../Best 1-Step Add Gold Breakout 2026-12-03/RESULTS.json`, no guard, multi-firm engine, in-sample, A selected on 2019-2024): FTMO 1-Step 0.75% first try
+  93.1% -> 91.4%, median 59 -> 54 d, $4,090 -> $4,427 / month; +0.05R cost 66.0 -> 61.6%. FTMO 2-Step 0.75% 95.4 -> 96.7%; FundingPips Standard 96.2 -> 97.3%.
+- Limitation: the no-guard build keeps the real buy stop; when the market is closed (holiday early closes) the EA retries the cancel each tick until it reopens
+  (tester journal: 17k failed cancels in 3 y, same in the tested EA; no trade effect). D1 trend on a non-UTC broker uses UTC days rebuilt from M30 bars (tester-identical on UTC).
+- Not installed on any terminal; not pushed.

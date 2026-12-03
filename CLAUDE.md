@@ -1158,6 +1158,124 @@ of what is currently attached to a live terminal.
   Not installed, not pushed; other guarded profiles (Core 9, P4, ftmo 1_step, Prop Ready family) still skip. Reinstall needs a flat account and re-bases the guard to today's balance.
   Owner then chose 3x: installer Enter = 3, Ready for FTMO -MinLot 3, challenge 0.75%. Sim $10k 1-Step 0.75% (minlot.py): skip 93.2% / 2x 93.5% / 3x 93.4% first try,
   1% for every trade 54.9%. Pushed on owner request (2026-11-25).
+- 2026-11-26: `BM Range Breakout Gold Replication 2026-11-26/` (BM Trading video, their free `Range Breakout EA.ex5` b426c3dfc158, XAUUSD M5 range 03:05-06:05 EET, 1% stop, no TP).
+  - Setup: Model 1, $500 / trade on $50k. Exness 2019 -> and FTMO XAUUSD.ftmo 2021-07 ->, times shifted -2 / -3 h; EET stitched by US DST (Addendum 3, XAUEET.ftmo tickvalue 0).
+  - Base A (close 18:55, no trail) REPRODUCED: FTMO +93R PF 1.18, MT5 DD 6.2-8.4%, Sharpe 1.97-2.12; Exness +113R PF 1.15. 32 trades / month.
+  - His Pass 36 (no close, 0.5 / 0.5 / 0.5) NOT reproduced: FTMO +88R, DD 26-32%, Sharpe 0.6-0.9, clumped; Pass 38 / Pass 2 similar. Randomize MC fails (thin edge).
+  - A at 1% of balance: FTMO +133-139% (CAGR 17%, DD 8.5-12.6%, Sharpe 2.0-2.2); Exness +171-174% (13.5%, DD 9-14%). Nothing installed.
+  - Addendum 5: first breakout only (F, MaxTrades 1) on FTMO gold +101.5R PF 1.29, 21.3 trades/month, MC randomize 0% red (A 83%); owner keeps F. In-sample pick.
+  - Addendum 6, F on FTMO prices 2021-07 -> (BTCUSD.ftmo = new read-only bar export, ImportFTMO + BTCUSD):
+    - USDJPY +32.7R PF 1.16, DD 18R, last 12 m +1.6R, MC randomize 100% red: weak.
+    - BTCUSD -19.8R PF 0.98, DD 69R: FAIL. US100 -16.8R PF 0.97: FAIL.
+    - Only gold works with the 03:05-06:05 EET range.
+  - Addendum 7: clean-room rebuild `EA/Calyx Range Breakout.mq5` (EX5 825d92dd17e4).
+    - Parity vs the original F: 99.6 / 99.1% same day, side and volume; R +1.5% / -5.1%, so the declared 2% threshold FAILS on -3 h.
+      About 10 days differ: the original used a smaller range there (cause unknown).
+    - Rebuild stitched: +102.6R PF 1.29, 21.3 trades/month.
+    - ADX variants (declared): none beats the rebuild on R/DD in both dev and val with >= 10 trades/month.
+      - M15 ADX>=25: +72.6R PF 1.33 DD 9.2R, 13.4/month; val ret/DD 3.77 vs 5.19.
+      - H1 ADX>=25: +54R. DI: +64R.
+      - Low ADX (<25, diagnostic): PF 1.38 but 7.8/month.
+    - Keep no filter. Nothing installed.
+  - Addendum 8 (rest of the gates, CRB = rebuild with no filter):
+    - Exness 2019 -> rebuild +101% / +97% (-2 / -3 h), PF 1.19.
+    - Random-entry control PASS: FTMO p 0.035, Exness p 0.040.
+    - Walk-forward over the ADX family FAIL (p 0.43).
+    - Prop: Best 1-Step N75 vs N75 + CRB (prop.py, INPUTS_N75_CRB.json, Multi Firm engine, no guard). CRB 1,259 trades, +65.8R, daily corr 0.11.
+      - Profile all R 408 -> 474, but closed DD 15.8 -> 23.8R, worst day -3.9 -> -4.9R, dev 81.9 -> 72.0R.
+      - FTMO 1-Step 0.75%: first try 93.1 -> 78.0% (history 88.7 -> 43.4%), median 59 -> 51 d, income $4,090 -> $3,653/month.
+      - At 0.5%: 98.3 -> 97.3%, 86 -> 72 d, $2,712 -> $3,183/month.
+      - FTMO 2-Step 0.75%: 95.4 -> 93.1%, 89 -> 79 d, $3,597 -> $4,162.
+    - Not added to any BAT.
+  - Addendum 9 (owner: "run ftmo simulation by itself alone as EA"): CRB alone (INPUTS_CRB.json; sim_crb.py = sim.py copy guarded for never-funded cases).
+    - Stream: 1,259 trades, +65.8R over 5 years, worst day -1.4R.
+    - FTMO 1-Step 1%: funded <= 60 / 180 d 8 / 49%, median 184 d, $790/month (history first try 19%).
+    - FTMO 1-Step 0.75%: 2 / 30%, median 274 d, $526/month. FTMO 2-Step 1%: median 324 d.
+    - +0.05R cost: income ~ $0-120/month. Too slow alone. PROP_ALONE.json.
+  - Addendum 10 (owner: 0.5 / 0.75 / 1R targets). TargetCalcMode FACTOR = x range height (runs moved to native-INVALID-factor/); re-run with PERCENT 0.5 / 0.75 / 1%.
+    - FTMO gold 2021-07 ->: no target win 52.0% PF 1.29 +101.5R; 1R 53.4% PF 1.23 +78.6R; 0.75R 55.1% PF 1.20 +68.2R; 0.5R 60.1% PF 1.19 +57.2R.
+    - Keep no target. RESULTS_TP.json.
+- 2026-11-30: `Nasdaq DI ON Profile 2026-11-30/` (owner: effect of Nasdaq 5M DI ON on the current Best 1-Step profile; no new backtests).
+  - Method: Nasdaq lane of INPUTS_N75 replaced by Carry Fix REPLACE (DI OFF) / REPLACE_DION native ledgers, x0.75, weekend flat; multi-firm engine (sim_crb.py).
+  - Control: DI OFF 410.4R vs N75 408.2R; pass rates within 0.5 points.
+  - DI ON profile: 3,188 trades (53/month) vs 3,499 (58), +418R PF 1.37 vs +410R PF 1.33, dev 94.0 vs 82.7R, DD 15.2 vs 15.8R.
+  - FTMO 1-Step 0.75%: first try 96.2 vs 93.3% (history 98.1 vs 88.7%), median 60 vs 59 d, $4,216 vs $4,079/month, +0.05R cost 72 vs 66%.
+  - FTMO 1-Step 1%: 66 vs 55%, median 47 vs 52 d. FTMO 2-Step 0.75%: 97.7 vs 95.4%, median 92 vs 89 d. Funded breaches lower.
+  - In-sample. Not changed in any BAT (the DI question already exists).
+- 2026-12-01: `Protocol ORB Raw 2026-12-01/` (pasted "The Protocol" post: overnight 50% bias, first 15-min ORB, ADX>25 first break only, ATR stop, 1.5R).
+  - Setup: same family as ONB; EA = ONB research EA v1.10 + strategy 6. USTEC native Model 4, 2019-07-16 -> 2026-11-28, 1%.
+  - Parity vs the 11-09 ONB run: 767/782 same path (strict FAIL; tester swap / holiday-close drift, net +$6).
+  - PROTOCOL REJECTED: +12.0R PF 1.04, 8.3 trades / month, in-sample -13.8R, OOS +25.8R, MC resample 35.8%. Beats the controls (no-bias -11.1R, random -4.7R).
+  - One-change diagnostics: 3R target +42.8R PF 1.12, ADX 20 +38.2R, any break +38.3R.
+  - ONB (thirds, ADX 20, 3R) +117.5R PF 1.35 on the same dates remains far better. Nothing installed.
+- 2026-12-01: `BM Trading Free EAs 2026-12-01/` (owner: download all bmtrading.de free EAs, test on gold / BTC / US30 / USTEC / DE40, find the best profile).
+  - Setup: 5 EX5 downloaded (owner approved; hashes in RULES.md) + Range Breakout v F. Defaults except risk ~$100 / $10k. Exness Model 1, 2019 -> 2026-11-28, 30 runs, raw screen.
+  - Passing: Turnaround Tuesday on US30 / USTEC / DE30 (PF 1.74 / 1.84 / 2.38, 1.6 trades/month each) and Range Breakout XAUUSD (PF 1.19).
+  - All others fail; Ninja / ATR Candle / Fisherman BTC wipe out.
+  - Profile of the 4: +147.5R PF 1.27 DD 15.9R, 26.3 trades/month; dev +62.5 / val +25.9 / OOS +59.1R; MC resample 0%, randomize 2.3%. TT US30-USTEC daily corr 0.73.
+  - In-sample selection. Live use needs BM's licence. Nothing installed.
+- 2026-12-01: `Best 1-Step Add NB TT 2026-12-01/` (owner: add Noise Band US100 and Turnaround Tuesday to Best 1-Step; no new backtests). build.py, RESULTS.json.
+  - Range Breakout gold at a reduced factor failed the declared rule: FTMO 1-Step 0.75% first try 93.1% -> 89.7% (x0.25) / 84.0% (x0.5). Not added.
+  - Method: INPUTS_N75 + lanes (Noise Band raw WIDE USTEC; TT US30 / USTEC / DE30 BM defaults); US30 / DE30 M1 bars exported read-only from the isolated tester. Multi-firm engine.
+  - Noise Band: +84.9R, 13.5 trades / month, daily corr 0.44 with the profile's USTEC EAs.
+    - Profile +493R, but DD 15.8 -> 22.7R and worst day -3.9 -> -4.8R.
+    - FTMO 1-Step 0.75%: 93.1 -> 64.8%. FAILS the rule.
+    - At 1-Step 0.5%: 98.3 -> 95.4%, $2,712 -> $3,274 / month.
+  - TT (3 indices): +19R, 5.5 / month, corr 0.04. 1-Step 0.75% 93.1 -> 91.1% (history 88.7 -> 79.2%), $4,090 -> $4,111.
+    - 2-Step 95.4 -> 96.1%; FP 96.2 -> 97.2%.
+    - Borderline pass of the rule (-2.0 points). Needs a clean-room TT EA before any BAT (BM licence).
+  - Both: 1-Step 0.75% 67.9%. Nothing built or installed.
+- 2026-12-02: `Fabio NY ORB Raw 2026-12-02/` (pasted post: 09:30-10:00 NY range, first M5 close beyond, stop at the opposite edge, 1R, fixed $ risk, no delta).
+  - USTEC native Model 4, 2019-07-16 -> 2026-11-28, $100 / trade.
+  - MAIN (both sides): 1,847 trades (21 / month), +0.1R, PF 1.00, win 51.5%, DD 49R; 2019-21 -36R, 2022-26 +40R. Longs +22.6R, shorts -22.6R.
+  - Other runs got truncated ticks (native-INVALID-ticks/); the re-run was STOPPED by the owner ("trash").
+  - REJECTED. Nothing installed.
+- 2026-12-02: `High Frequency Six 2026-12-02/` (owner: FTMO sim of the 6 EAs with >= 3 trades/week + which to add to Best 1-Step). build.py, RESULTS.json.
+  - HF6 alone (Nasdaq 5M x0.75, Range Breakout gold, Noise Band USTEC, LTA VP, XAU Slow Trend, Gold Overnight VA):
+    - 109 trades / month, +281.5R, PF 1.11, DD 85R, worst day -5.8R; dev -6.3R.
+    - FTMO 1-Step 0.75% first try 33%, 2-Step 54%: poor.
+  - Add-one to N75, FTMO 1-Step 0.75% first try (N75 93.1%):
+    - + Gold Overnight 85.6% (history 54.7%), + Slow Trend 67.8%, + LTA 42.3%.
+    - (Range Breakout 78.0%, Noise Band 64.8% from earlier.)
+  - None passes the rule (within 2 points). Keep the profile unchanged. Nothing built.
+- 2026-12-02: `BTC EMA 20-50 Cross Raw 2026-12-02/` (pasted Pine: EMA 20/50 cross, reverse, 1.5 x ATR(14 RMA) stop, 2R, 1 BTC fixed, $1M). BTCUSD H4, Model 1, 2019 -> 2026-11-28.
+  - RAW native: 322 trades (3.4 / month), +$46.1k (+4.6% of $1M), PF 1.22, win 36%, +21.8R (+0.068R / trade).
+    - With TradingView's 0.05% / side commission: +$31.1k, PF 1.14, +6.8R.
+  - dev 2019-23 +0.4R (TV -8R), val +2.9R, OOS +18.6R, last 12 m -3.0R. MC resample 17.9% (fail).
+  - Random-direction control -68R (beaten).
+  - REJECTED at the raw gate. The buy & hold benchmark run failed: small position, swap -$16k, closed 2020-03.
+  - Addendum 1 H1 / D1 (with TV commission):
+    - H1: 1,278 trades (13.5 / month), -$121k, PF 0.76, -270R. Worse than its random control (-259R). REJECTED.
+    - D1: 44 trades (0.5 / month), +$15.8k, PF 1.21, +4.8R; 2021 +$20.9k, then 2022-25 all negative, MC resample 30%. REJECTED (too few trades).
+- 2026-12-03: `Gold Breakout QuantLaunch Raw 2026-12-03/` (pasted quant_launch reel: XAUUSD M30, close vs 72 bars ago = side, stop order at the 210-bar high / low,
+  SL 3.9 ATR / TP 4.2 ATR / trail 2.5 ATR, flat before day end, 1%). Assumptions frozen in RULES.md: iATR14 M30, trail immediate (fits the claimed 1.5 win/loss), orders 01-20 UTC,
+  flat 20:45 UTC, re-price every bar. Model 4 failed (C: 2.8 GB free, "no disk space in ticks generating function"; native-INVALID-diskspace/) -> native MODEL 1, $100k,
+  owner's standard windows ending 2026-11-28 (RESULTS_STD.json). MAIN 5y +101.5% PF 1.35 n1070 (17.8/month) win 43.6% win/loss 1.74 eqDD 13.4%; 3y +74.6% PF 1.49;
+  1y +15.4% PF 1.42; 6m +7.3%. Years (R) 2022 +9.6, 2023 +8.0, 2024 +14.8, 2025 +26.8. MC 0 / 0.2% red; 2x commission+swap still +67.7R (spread not stressed).
+  Buy & hold 5y +49% DD 51%. Formal raw gate PASS, BUT the random-direction controls (side random at each filter flip) are just as good per trade: 5y +73.8% / +49.8%,
+  PF 1.49 / 1.40, mean R 0.090 / 0.078 vs MAIN 0.067 -> the 72-bar filter adds trades, not edge; the profit comes from 4-day-extreme breakouts + the tight trail in
+  the 2024-26 gold regime. NOTRAIL 5y +81.9% DD 25%; NOFLAT +113.8%.
+  Model 4 confirmation (owner cleared the isolated Tester/cache, 6,385 .tst, 5.1 GB; native-m4/, RESULTS_STD_M4.json; generated ticks before 2026-01): MAIN 5y +98.8% PF 1.34
+  n1067 eqDD 13.8%, 3y +71.4% PF 1.46, 1y +14.0%, 6m +6.7%; RAND1 / RAND2 5y +74.0% / +47.1% (mean R 0.090 / 0.074 vs MAIN 0.066) - same conclusion. Nothing installed or pushed.
+- 2026-12-03: `Gold Breakout QL Optimization 2026-12-03/` (owner: best in-sample version -> OOS -> MC -> prop sims 0.5-2%). PLAN.md frozen (Addenda 1-2).
+  - Numba M1 engine (bars/XAUUSD_m1.npy, read-only export); parity PASS after Addendum 1 (fill bar follows the MT5 OHLC path). 236 configs, dev 2019-01 -> 2023-11-28.
+  - Pick A: M30 stop order, channel 150 h, direction 144 h, stop 5 ATR, trail 2.5 ATR immediate, target 2.5R, 01-20 UTC, flat 20:45, LONG ONLY, D1 SMA20 trend, max 3/day.
+    Dev PF 1.88, val PF 1.58 +9.2R, plateau 100%; walk-forward FAIL (p 0.45); OOS (viewed) engine +15.9R PF 1.62.
+  - EA v1.10 (InpSide / InpD1Trend / InpMaxPerDay; defaults = v1.00, 630/630 identical). Native Model 4 A 2019-01 -> 2026-11-28: +94.1% PF 1.74 n637 (6.7/month)
+    eqDD 3.7%, every year positive; dev / val / OOS +41.1 / +9.6 / +16.7R. Stage 6: MC full 0 / 0% red, 1y randomize 20.4%; random-entry p 0.005 / 0.065 / 0.045; DSR 99.9%.
+  - Prop (`prop.py`, `Multi Firm Funded 2026-11-17/sim_gb.py` = sim_crb.py with risks 0.5-2%; PROP_RESULTS_A/C.json; C = raw reel version, native 2019 -> +210.8% PF 1.35 DD 13.8%).
+    A (7.1 trades/month) almost never breaches but is very slow: FTMO 1-Step 2% first try 99.8%, median 222 d, funded <=180 d 37.6%, $873/month median.
+    C (17.6/month) faster but breaches at high risk: FTMO 1-Step 1% 96.2% / 241 d; 2% 63.8%, 110 d, <=180 d 77%, 1.49 attempts, $1,354/month.
+    +0.05R cost hurts A most (avg loss 0.27R). Both far slower than Best 1-Step. In-sample. Nothing installed or pushed.
+- 2026-12-03: `Best 1-Step Add Gold Breakout 2026-12-03/` (owner: add A and C to the profile, full profile sim; build.py, STREAMS.json, RESULTS.json; sim_crb.py engine, no guard).
+  Daily corr with profile A 0.18 / C 0.20 (0.32 / 0.29 vs its gold EAs). FTMO 1-Step 0.75% first try / median d / $ per month: N75 93.1% / 59 / $4,090;
+  +A 91.4% / 54 / $4,427 (borderline PASS of the 2-point rule; +0.05R cost 61.6 vs 66.0%); +C 83.7% / 53 / $4,193 FAIL (worst day -4.9R); +A+C 79.6% / 52 / $4,298 FAIL.
+  At 0.5% and on 2-step / FP_STD all three raise pass rate and income (e.g. FTMO 1-Step 0.5% $2,712 -> $3,006 / $3,202 / $3,480).
+- 2026-12-03 BUILT Best 1-Step BEST1STEP-20261203 = 11 EAs (owner: "add A to the best 1-step profile then"): + Gold Breakout QL A (XAUUSD M30, magic 26120301).
+  Source `Gold Breakout QL Optimization 2026-12-03/EA/Gold Breakout QL v120.mq5`: UTC hours on any broker clock, D1 trend from UTC-day bars on non-UTC brokers, InpVirtualStop
+  (guarded = market entry at the held level). Native parity 3y: defaults / D1-from-bars = v1.10 290/290; virtual stop 292 trades same hour+side, +27.6% vs +29.4%;
+  no-guard wrapper = v1.20 290/290, news ON identical (`Best 1-Step/parity/PARITY_GBQL.json`). 22 wrappers 0/0, all Best 1-Step BATs -ValidateOnly PASS. Backups *.before-eleven.*.
+  No-guard keeps a real buy stop (retries cancels while the market is closed). Guarded wrapper not natively testable. Not installed; not pushed.
 - 2026-11-10 IN PROGRESS: `Portfolio P7 2026-11-10/` (Vault Break, Overnight Bias ORB, Nasdaq 5M REPLACE DI OFF, EMA3, ORB VP, RSI VWAP, Gold Band Wave). Native all years +390.7R PF 1.16
   63.8 trades/month, worst day -7.1R, MC 0/0.3 but clumped 95.7%. FTMO 2-step / 1-Step guard + no guard 0.5/0.75/1% and each EA alone: p7.py runall (48 jobs). USDJPY search resumed after it.
 - 2026-11-05 IN PROGRESS: tester queue `tester_queue_20261105.sh`: `Nasdaq 5M Candle Rule 2026-11-05/` (13 versions, PLAN.md frozen) and `USDJPY London Optimization 2026-11-05/` (PLAN.md frozen, stage 5 + 6, owner approved). Not finished.

@@ -2,7 +2,7 @@
 param(
     [string]$TargetTerminal,
     [ValidateSet('PERCENT','FIXED_USD')][string]$RiskMode='PERCENT',
-    [double]$RiskValue=1.0,
+    [double]$RiskValue=0.75,   # 2026-11-25 owner: default 0.75%
     [ValidateSet('ON','OFF')][string]$UsdJpyDIFilter='ON',
     [ValidateSet('ON','OFF')][string]$NasdaqDIFilter='OFF',
     [ValidateSet('','ON','OFF')][string]$WeekendFlat='',
@@ -74,7 +74,7 @@ if($Interactive -and -not $ValidateOnly){
         if(-not $Phase){throw 'Phase must be 1, 2 or 3.'}
     }
     if(-not $PSBoundParameters.ContainsKey('RiskValue')){
-        $answer=(Read-Host 'Risk per trade, % of current equity, e.g. 0.5 / 1.0 / 2.0 (max 2) [1.0]').Trim()
+        $answer=(Read-Host 'Risk per trade, % of current equity, e.g. 0.5 / 0.75 / 1.0 / 2.0 (max 2) [0.75]').Trim()
         if($answer){$RiskValue=[double]::Parse($answer,[Globalization.CultureInfo]::InvariantCulture)}
     }
     $NasdaqStopVersion=Read-CalyxNasdaqVersion $NasdaqStopVersion $false

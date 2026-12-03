@@ -1,7 +1,7 @@
 # READY FOR FTMO (owner 2026-11-20: "this bat will auto apply 0.75% risk for EAs, use DI off by default, add all rules we need all together in one place,
 # so we just run it on the account and that's all").
 # Fixed answers (FTMO 1-Step, the tested Best 1-Step setup):
-#   * FTMO 1-Step guard (3% daily, 10% trailing max loss, +10% target with best day <= 50%), all 10 EAs, risk 0.75% per trade, Nasdaq 5M x0.75
+#   * FTMO 1-Step guard (3% daily, 10% trailing max loss, +10% target with best day <= 50%), all 11 EAs, risk 0.75% per trade, Nasdaq 5M x0.75
 #   * Nasdaq 5M DI OFF (tested default); USDJPY London DI stays ON (its tested setting); Nasdaq 5M stop = ATR x6 (current)
 #   * open-risk caps 4.5x total / 3x per symbol (defaults)
 #   * Weekend / holiday flat ON (FTMO funded: no weekend holds or breaks > 2 h)
@@ -20,7 +20,7 @@ $guarded = Join-Path $here '1-Step\Install-Best1Step-1Step.ps1'
 foreach ($p in @($updaterBat, (Join-Path $news 'Update-NewsCalendar.ps1'), $guarded)) { if (-not (Test-Path -LiteralPath $p)) { throw "Missing file: $p" } }
 
 Write-Host ''
-Write-Host 'READY FOR FTMO - Best 1-Step, 10 EAs, FTMO 1-Step guard, 0.75% risk, all FTMO rules ON' -ForegroundColor Green
+Write-Host 'READY FOR FTMO - Best 1-Step, 11 EAs, FTMO 1-Step guard, 0.75% risk, all FTMO rules ON' -ForegroundColor Green
 Write-Host 'Before you start: MT5 open and logged in on the FTMO account, NO open positions / orders, Algo Trading OFF.' -ForegroundColor Yellow
 Write-Host 'After every FTMO reward you get a NEW account (new login): run this file again on the new account.' -ForegroundColor Yellow
 Write-Host ''
@@ -64,7 +64,7 @@ if (-not $ValidateOnly) {
     $null = & (Join-Path $news 'Register-NewsCalendarTask.ps1')   # 2026-11-20: schtasks.exe broke on the space in the path
 }
 
-# 2. installer with every answer filled in (non-interactive: all 10 EAs, no per-EA questions)
+# 2. installer with every answer filled in (non-interactive: all 11 EAs, no per-EA questions)
 Write-Host ''; Write-Host 'STEP 3/3 - install' -ForegroundColor Cyan
 $args2 = @('-Phase', $Phase, '-RiskMode', 'PERCENT', '-RiskValue', $riskText, '-NasdaqDIFilter', 'OFF', '-UsdJpyDIFilter', 'ON', '-NasdaqStopVersion', 'NEW',
            '-TotalRiskCap', '4.5', '-SymbolRiskCap', '3', '-WeekendFlat', 'ON', '-NoOpposite', 'OFF', '-NewsGuard', $newsMode, '-NasdaqRiskFactor', '0.75', '-MinLot', '2')   # 2026-11-25 owner: broker minimum lot when it risks <= 2x the budget (all BATs)
@@ -73,7 +73,7 @@ if ($ValidateOnly) { $args2 += '-ValidateOnly' }
 $code = $LASTEXITCODE
 Write-Host ''
 if ($code -eq 0 -and -not $ValidateOnly) {
-    Write-Host 'DONE. In MT5 check: 10 EA charts + Calyx Weekend Flat' $(if ($newsMode -ne 'OFF') { '+ Calyx News Guard' }) '- then turn Algo Trading ON yourself.' -ForegroundColor Green
+    Write-Host 'DONE. In MT5 check: 11 EA charts + Calyx Weekend Flat' $(if ($newsMode -ne 'OFF') { '+ Calyx News Guard' }) '- then turn Algo Trading ON yourself.' -ForegroundColor Green
     Write-Host 'Keep the total size of all FTMO accounts running these EAs at or below $400,000 (FTMO limit per client and per strategy).' -ForegroundColor Yellow
     if ($Phase -eq 'Challenge') { Write-Host 'When the challenge is passed, run this file again on the new FTMO Account and choose 2 = Funded.' -ForegroundColor Yellow }
 } elseif ($code -ne 0) { Write-Host ("Installer stopped (exit {0}). Read the message above before running it again." -f $code) -ForegroundColor Red }

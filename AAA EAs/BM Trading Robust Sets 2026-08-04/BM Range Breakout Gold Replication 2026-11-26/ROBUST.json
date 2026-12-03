@@ -1,0 +1,66 @@
+{
+ "random_entry_FT": {
+  "rule": "Each copy keeps every real trade's direction, clock time of day, stop distance, target distance and holding time, but enters on a random trading day of the same price history (bars, entry at the bar open). Stop is assumed first when stop and target fall in the same bar. p = (copies with mean R >= real mean R + 1) / (copies + 1). Raw-gate screen: p <= 0.10 (lenient on purpose: it removes market drift, it does not prove an edge).",
+  "trades": 1379,
+  "copies": 200,
+  "seed": 20261111,
+  "real_mean_r": 0.0744,
+  "random_mean_r": {
+   "p05": -0.01552,
+   "p50": 0.0195,
+   "p95": 0.06236
+  },
+  "p_value": 0.0348,
+  "verdict": "PASS"
+ },
+ "random_entry_EX": {
+  "rule": "Each copy keeps every real trade's direction, clock time of day, stop distance, target distance and holding time, but enters on a random trading day of the same price history (bars, entry at the bar open). Stop is assumed first when stop and target fall in the same bar. p = (copies with mean R >= real mean R + 1) / (copies + 1). Raw-gate screen: p <= 0.10 (lenient on purpose: it removes market drift, it does not prove an edge).",
+  "trades": 1370,
+  "copies": 200,
+  "seed": 20261111,
+  "real_mean_r": 0.05904,
+  "random_mean_r": {
+   "p05": -0.02611,
+   "p50": 0.01307,
+   "p95": 0.05228
+  },
+  "p_value": 0.0398,
+  "verdict": "PASS"
+ },
+ "walk_forward": {
+  "rule": "Rolling walk-forward inside the pre-OOS history (development + validation): train on each fold's training window, pick the setting with the best PLATEAU score (mean t-value of the setting and its one-step neighbours, minimum trades), trade it on the following test window, step forward, and chain only the test windows. Blind runs repeat the same selection on scrambled training scores. Gate: chained test total > 0 and the real chained t-value beats the blind runs with p <= 0.10. The fixed last-two-year OOS is still evaluated once afterwards.",
+  "folds": [
+   {
+    "choice": "LOWADX_H1_25",
+    "test_trades": 90,
+    "test_total": 4.3813
+   },
+   {
+    "choice": "LOWADX_H1_25",
+    "test_trades": 95,
+    "test_total": -4.8228
+   },
+   {
+    "choice": "ADX_M15_25",
+    "test_trades": 143,
+    "test_total": 8.5489
+   }
+  ],
+  "chained": {
+   "trades": 328,
+   "total": 8.1074,
+   "mean": 0.02472,
+   "t": 0.676,
+   "positive_folds": 2,
+   "folds": 3
+  },
+  "blind": {
+   "runs": 2000,
+   "real_t_beats_pct": 57.15,
+   "real_total_beats_pct": 52.9,
+   "p_value": 0.4288
+  },
+  "verdict": "FAIL",
+  "oos_start": "2024-11-27"
+ }
+}

@@ -5,7 +5,7 @@ Run: Full EA portfolio - Recommended Adaptive.bat
 
 Check files offline (no MT5): append -ValidateOnly to the BAT.
 
-Full EA portfolio - Recommended Adaptive - 37 EAs - installs from _Auto Deploy/Install-BMTradingPortfolio.ps1 (37 research folders) (NORMAL-37-LIVE-PROMPTS-20261008)
+Full EA portfolio - Recommended Adaptive - 36 EAs - installs from _Auto Deploy/Install-BMTradingPortfolio.ps1 (37 research folders) (NORMAL-37-LIVE-PROMPTS-20261008)
   EAs\ and Sets\ are exact copies of what is installed (hashes in PORTFOLIO.json).
   The installer applies your risk/DI choices and the account binding; the copies are the base presets.
    1. Gold Overnight Value Area              XAUUSD  M5   Gold Overnight Value Area EA.ex5  |  24 Gold Overnight Value Area - RAW - 1PCT.set
@@ -28,20 +28,19 @@ Full EA portfolio - Recommended Adaptive - 37 EAs - installs from _Auto Deploy/I
   18. AAA Final XAU Weakness                 XAUUSD  M30  AAA Final XAU Weakness EA.ex5  |  09 XAU Weakness - M30 STRUCTURE 4R - DYNAMIC 50-20.set
   19. Nasdaq Overnight                       USTEC   M1   Nasdaq Overnight Negative Day EA.ex5  |  10 Nasdaq Overnight - CURRENT - ALL DAY.set
   20. Nasdaq 5M Candle Momentum              USTEC   M5   Nasdaq 5M DI Wide ATR EA.ex5  |  11 Nasdaq 5M - DI ATR6 STOP ATR6 TRAIL NO TP - 1PCT.set
-  21. (removed 2026-11-11: Sell Nasdaq 15min, owner - low win rate; the installer filters it out)
-  22. USDJPY London Open Momentum            USDJPY  M15  Calyx London Open FX Momentum Pipeline EA.ex5  |  usdjpy-london-open-momentum.set
-  23. XAU Squeeze Momentum Standard          XAUUSD  H1   Calyx XAU Squeeze Momentum Research EA.ex5  |  23S XAU Squeeze Momentum Safe - ATR3P5 1P5R - 1PCT.set
-  24. News Pulse XAU                         XAUUSD  M1   AAA Final News Pulse XAU Event Specific EA.ex5  |  12A News Pulse XAU Two Sided - HARD 1.5 TOTAL.set
-  25. Gold News V9 Direction                 XAUUSD  M1   GoldNewsV9EA.ex5  |  GoldNewsV9EA-Auto.set
-  26. News Pulse XAG                         XAGUSD  M1   AAA Final News Pulse Multi Asset Event EA.ex5  |  12B News Pulse XAG Two Sided - HARD 1.5 TOTAL.set
-  27. News Pulse BTC                         BTCUSD  M1   AAA Final News Pulse Multi Asset Event EA.ex5  |  12C News Pulse BTC Two Sided - HARD 1.5 TOTAL.set
-  28. News Pulse EURUSD                      EURUSD  M1   AAA Final News Pulse Multi Asset Event EA.ex5  |  12D News Pulse EURUSD Event Specific - HARD 1.5 TOTAL.set
-  29. XAU RSI VWAP                           XAUUSD  H1   RSI VWAP Managed EA.ex5  |  13 XAU RSI VWAP - CURRENT - ALL DAY.set
-  30. XAU Trend Progression                  XAUUSD  H4   Trend Progression EA.ex5  |  xau-trend-progression.set
-  31. XAU Elliott Wave 1-2-3                 XAUUSD  H4   Elliott Wave 123 EA.ex5  |  ElliottWave-xauusd--h4--optimized--locked.set
-  32. XAU Slow Trend                         XAUUSD  H4   Calyx Slow Trend EA.ex5  |  xau-slow-trend-normal.set
-  33. XAU Regime Switch                      XAUUSD  M5   Calyx XAU Regime Switch EA.ex5  |  20 XAU Regime Switch - DEMO - HARD 1PCT.set
-  34. US100 Month End Flow                   USTEC   M30  Calyx Month End Flow EA.ex5  |  19 US100 Month End Flow M30 - FIRST3 NY - LOCKED 2P5R - HARD 1PCT.set
-  35. 3 Way Gold                             XAUUSD  M15  3 Way Gold EA.ex5  |  25 3 Way Gold - BEST OPTIMISED - 1PCT PER MODULE.set
-  36. US30 Hourly Profiles                   US30    M1   CalyxHourlyProfiles History Sized.ex5  |  US30.set
-  37. US100 Hourly Profiles                  USTEC   M1   CalyxHourlyProfiles History Sized.ex5  |  US100.set
+  21. USDJPY London Open Momentum            USDJPY  M15  Calyx London Open FX Momentum Pipeline EA.ex5  |  usdjpy-london-open-momentum.set
+  22. XAU Squeeze Momentum Standard          XAUUSD  H1   Calyx XAU Squeeze Momentum Research EA.ex5  |  23S XAU Squeeze Momentum Safe - ATR3P5 1P5R - 1PCT.set
+  23. News Pulse XAU                         XAUUSD  M1   AAA Final News Pulse XAU Event Specific EA.ex5  |  12A News Pulse XAU Two Sided - HARD 1.5 TOTAL.set
+  24. Gold News V9 Direction                 XAUUSD  M1   GoldNewsV9EA.ex5  |  GoldNewsV9EA-Auto.set
+  25. News Pulse XAG                         XAGUSD  M1   AAA Final News Pulse Multi Asset Event EA.ex5  |  12B News Pulse XAG Two Sided - HARD 1.5 TOTAL.set
+  26. News Pulse BTC                         BTCUSD  M1   AAA Final News Pulse Multi Asset Event EA.ex5  |  12C News Pulse BTC Two Sided - HARD 1.5 TOTAL.set
+  27. News Pulse EURUSD                      EURUSD  M1   AAA Final News Pulse Multi Asset Event EA.ex5  |  12D News Pulse EURUSD Event Specific - HARD 1.5 TOTAL.set
+  28. XAU RSI VWAP                           XAUUSD  H1   RSI VWAP Managed EA.ex5  |  13 XAU RSI VWAP - CURRENT - ALL DAY.set
+  29. XAU Trend Progression                  XAUUSD  H4   Trend Progression EA.ex5  |  xau-trend-progression.set
+  30. XAU Elliott Wave 1-2-3                 XAUUSD  H4   Elliott Wave 123 EA.ex5  |  ElliottWave-xauusd--h4--optimized--locked.set
+  31. XAU Slow Trend                         XAUUSD  H4   Calyx Slow Trend EA.ex5  |  xau-slow-trend-normal.set
+  32. XAU Regime Switch                      XAUUSD  M5   Calyx XAU Regime Switch EA.ex5  |  20 XAU Regime Switch - DEMO - HARD 1PCT.set
+  33. US100 Month End Flow                   USTEC   M30  Calyx Month End Flow EA.ex5  |  19 US100 Month End Flow M30 - FIRST3 NY - LOCKED 2P5R - HARD 1PCT.set
+  34. 3 Way Gold                             XAUUSD  M15  3 Way Gold EA.ex5  |  25 3 Way Gold - BEST OPTIMISED - 1PCT PER MODULE.set
+  35. US30 Hourly Profiles                   US30    M1   CalyxHourlyProfiles History Sized.ex5  |  US30.set
+  36. US100 Hourly Profiles                  USTEC   M1   CalyxHourlyProfiles History Sized.ex5  |  US100.set

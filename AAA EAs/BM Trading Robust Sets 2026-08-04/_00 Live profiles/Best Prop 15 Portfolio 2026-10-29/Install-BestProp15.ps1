@@ -2,7 +2,7 @@
 param(
     [string]$TargetTerminal,
     [ValidateSet('PERCENT','FIXED_USD')][string]$RiskMode='PERCENT',
-    [double]$RiskValue=1.0,
+    [double]$RiskValue=0.75,   # 2026-11-25 owner: default 0.75%
     [ValidateSet('ON','OFF')][string]$UsdJpyDIFilter='ON',
     [ValidateSet('ON','OFF')][string]$NasdaqDIFilter='OFF',
     [ValidateSet('','ON','OFF')][string]$WeekendFlat='',
@@ -82,9 +82,9 @@ if($Interactive -and -not $ValidateOnly){
         if(-not $RiskMode){throw 'Risk type must be 1 or 2.'}
     }
     if(-not $PSBoundParameters.ContainsKey('RiskValue')){
-        $prompt=if($RiskMode -eq 'PERCENT'){'Risk per trade, % of current equity, e.g. 0.25 / 0.5 / 1.0 / 2.0 (max 2) [1.0]'}else{'Risk per trade, fixed amount in the account currency, e.g. 500 (max 2% of the starting balance) [100]'}
+        $prompt=if($RiskMode -eq 'PERCENT'){'Risk per trade, % of current equity, e.g. 0.25 / 0.5 / 0.75 / 1.0 / 2.0 (max 2) [0.75]'}else{'Risk per trade, fixed amount in the account currency, e.g. 500 (max 2% of the starting balance) [100]'}
         $answer=(Read-Host $prompt).Trim()
-        $RiskValue=if($answer){[double]::Parse($answer.Replace(',','.'),[Globalization.CultureInfo]::InvariantCulture)}elseif($RiskMode -eq 'PERCENT'){1.0}else{100.0}
+        $RiskValue=if($answer){[double]::Parse($answer.Replace(',','.'),[Globalization.CultureInfo]::InvariantCulture)}elseif($RiskMode -eq 'PERCENT'){0.75}else{100.0}
     }
     $NasdaqStopVersion=Read-CalyxNasdaqVersion $NasdaqStopVersion $false
     if(-not $PSBoundParameters.ContainsKey('NasdaqDIFilter')){

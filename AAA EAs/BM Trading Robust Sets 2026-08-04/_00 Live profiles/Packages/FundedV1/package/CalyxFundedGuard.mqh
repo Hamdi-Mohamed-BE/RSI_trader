@@ -29,6 +29,7 @@ input int    FundedDailyBasis=1;              // 0 = balance at reset; 1 = highe
 input int    FundedNewsBlackoutMinutes=5;     // live only (MT5 calendar, high-impact USD): no new entries +- minutes; 0 = off
 input bool   FundedNewsCancelPending=false;   // live only: delete pending orders entering a news window (strategies may not re-place them)
 input double FundedMinRiskPercent=0.05;
+input double FundedMinLotMaxMultiple=0.0;   // 2026-11-25: trade the broker minimum lot when the budget rounds to 0 lots and the minimum lot risks <= this x the budget AND fits the open / symbol / daily / buffer room; 0 = skip (old). Package SETs set 2.0
 input long   FundedExpectedLogin=0;
 input string FundedExpectedServer="";
 input string FundedExpectedSymbol="";
@@ -293,7 +294,12 @@ bool FundedAdmit(MqlTradeRequest &r,MqlTradeResult &result,double &admitted) {
    if(risk<FundedPct(FundedMinRiskPercent)){FundedReject(result,"below minimum risk ("+why+")");FundedRejectLog("min_"+why,"budget="+DoubleToString(risk,2)+" "+state);return false;}
    double step=SymbolInfoDouble(r.symbol,SYMBOL_VOLUME_STEP);
    double volume=FundedLotsDown(MathMin(r.volume,MathMin(risk/unit,SymbolInfoDouble(r.symbol,SYMBOL_VOLUME_MAX))),step);
-   if(volume<SymbolInfoDouble(r.symbol,SYMBOL_VOLUME_MIN)-1e-9){FundedReject(result,"minimum lot exceeds budget");FundedRejectLog("minlot","budget="+DoubleToString(risk,2)+" unit="+DoubleToString(unit,4)+" "+state);return false;}
+   double vmin=SymbolInfoDouble(r.symbol,SYMBOL_VOLUME_MIN);
+   if(volume<vmin-1e-9) {   // 2026-11-25: broker minimum lot fallback
+      if(FundedMinLotMaxMultiple>0 && vmin>0 && r.volume>=vmin-1e-9 && unit*vmin<=FundedMinLotMaxMultiple*risk+1e-7 && unit*vmin<=fit+1e-7) {
+         volume=vmin;Print("Calyx guard: minimum lot ",DoubleToString(vmin,2)," used, risk ",DoubleToString(unit*vmin,2)," vs budget ",DoubleToString(risk,2));
+      } else {FundedReject(result,"minimum lot exceeds budget");FundedRejectLog("minlot","budget="+DoubleToString(risk,2)+" unit="+DoubleToString(unit,4)+" "+state);return false;}
+   }
    double margin=0;
    if(!OrderCalcMargin(buy?ORDER_TYPE_BUY:ORDER_TYPE_SELL,r.symbol,volume,price,margin) || !MathIsValidNumber(margin) || margin<0 ||
       margin>AccountInfoDouble(ACCOUNT_MARGIN_FREE)*0.9){FundedReject(result,"margin");FundedRejectLog("margin",state);return false;}

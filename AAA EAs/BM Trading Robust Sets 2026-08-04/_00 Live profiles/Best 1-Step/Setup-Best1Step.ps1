@@ -26,7 +26,7 @@ $types = [ordered]@{
     '6' = @{ Name = 'FundingPips';              Guard = $false; Phase = '';          Risk = 0.75; Weekend = 'ON'; NoOpp = 'ON';  News = '5';   Why = 'news +-5 min = profit removed; no hedging' }
 }
 Write-Host ''
-Write-Host 'BEST 1-STEP - ALL-IN-ONE SETUP (10 EAs, Nasdaq 5M at 0.75x risk)' -ForegroundColor Green
+Write-Host 'BEST 1-STEP - ALL-IN-ONE SETUP (11 EAs, Nasdaq 5M at 0.75x risk)' -ForegroundColor Green
 Write-Host 'Before you start: MT5 open and logged in on the prop account, NO open positions / orders, Algo Trading OFF, hedging account.' -ForegroundColor Yellow
 Write-Host ''
 foreach ($k in $types.Keys) { $t = $types[$k]; Write-Host ('  {0} = {1,-26} risk {2}%  weekend flat {3}  no-opposite {4}  news guard {5}' -f $k, $t.Name, $t.Risk, $t.Weekend, $t.NoOpp, $t.News) }
@@ -91,6 +91,6 @@ Write-Host ('Running: {0} {1}' -f (Split-Path -Leaf $script), ($args2 -join ' ')
 $code = $LASTEXITCODE
 Write-Host ''
 if ($code -eq 0 -and -not $ValidateOnly) {
-    Write-Host 'DONE. Now in MT5: check the new profile (10 EA charts + Calyx Weekend Flat + Calyx News Guard if ON), then turn Algo Trading ON yourself.' -ForegroundColor Green
+    Write-Host 'DONE. Now in MT5: check the new profile (11 EA charts + Calyx Weekend Flat + Calyx News Guard if ON), then turn Algo Trading ON yourself.' -ForegroundColor Green
 } elseif ($code -ne 0) { Write-Host ("Installer stopped (exit {0}). Read the message above before running it again." -f $code) -ForegroundColor Red }
 exit $code

@@ -113,7 +113,7 @@ def installer_text():
         ('Review all nine charts and inputs', 'Review all fifteen charts and inputs'),
         # owner 2026-10-29: custom risk (type + value) and a DI choice for every EA that has one (Nasdaq 5M, USDJPY)
         ("""    if(-not $PSBoundParameters.ContainsKey('RiskValue')){
-        $answer=(Read-Host 'Risk per trade, % of current equity, e.g. 0.5 / 1.0 / 2.0 (max 2) [1.0]').Trim()
+        $answer=(Read-Host 'Risk per trade, % of current equity, e.g. 0.5 / 0.75 / 1.0 / 2.0 (max 2) [0.75]').Trim()
         if($answer){$RiskValue=[double]::Parse($answer,[Globalization.CultureInfo]::InvariantCulture)}
     }""",
          """    if(-not $PSBoundParameters.ContainsKey('RiskMode')){
@@ -123,9 +123,9 @@ def installer_text():
         if(-not $RiskMode){throw 'Risk type must be 1 or 2.'}
     }
     if(-not $PSBoundParameters.ContainsKey('RiskValue')){
-        $prompt=if($RiskMode -eq 'PERCENT'){'Risk per trade, % of current equity, e.g. 0.25 / 0.5 / 1.0 / 2.0 (max 2) [1.0]'}else{'Risk per trade, fixed amount in the account currency, e.g. 500 (max 2% of the starting balance) [100]'}
+        $prompt=if($RiskMode -eq 'PERCENT'){'Risk per trade, % of current equity, e.g. 0.25 / 0.5 / 0.75 / 1.0 / 2.0 (max 2) [0.75]'}else{'Risk per trade, fixed amount in the account currency, e.g. 500 (max 2% of the starting balance) [100]'}
         $answer=(Read-Host $prompt).Trim()
-        $RiskValue=if($answer){[double]::Parse($answer.Replace(',','.'),[Globalization.CultureInfo]::InvariantCulture)}elseif($RiskMode -eq 'PERCENT'){1.0}else{100.0}
+        $RiskValue=if($answer){[double]::Parse($answer.Replace(',','.'),[Globalization.CultureInfo]::InvariantCulture)}elseif($RiskMode -eq 'PERCENT'){0.75}else{100.0}
     }"""),
         ("""        $NasdaqDIFilter=$answer
     }

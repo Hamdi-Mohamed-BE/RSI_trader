@@ -17,7 +17,8 @@ input long   FTMOExpectedLogin=0;
 input string FTMOExpectedServer="";
 input string FTMOExpectedSymbol="";
 input int    FTMOPhase=1; // 1 Challenge, 2 Verification, 3 Funded
-const double FTMO_RISK=50.0, FTMO_TOTAL_RISK=225.0, FTMO_SYMBOL_RISK=150.0;
+const double FTMO_RISK=75.0, FTMO_TOTAL_RISK=337.5, FTMO_SYMBOL_RISK=225.0;   // 2026-11-25 owner: 0.75% of the $10k FTMO account (was $50 / 225 / 150); 4.5x / 3x kept
+input double FTMOMinLotMaxMultiple=0.0; // 2026-11-25: if even the broker minimum lot risks more than the budget, trade the minimum lot when it risks at most this x the per-entry cap; 0 = skip (old rule). Every package SET sets 2.0 (owner: "minimum lot up to 2x for all bats")
 const double FTMO_DAILY_RESERVE=300.0, FTMO_EQUITY_BUFFER=9200.0;
 datetime ftmo_last_log=0;
 string FTMOKey(const string suffix) {
@@ -181,10 +182,15 @@ bool FTMOAdmit(MqlTradeRequest &r,MqlTradeResult &result) {
    double step=SymbolInfoDouble(r.symbol,SYMBOL_VOLUME_STEP);
    double volume=FTMOLotsDown(MathMin(r.volume,MathMin(FTMOAllocationBudget()/unit,
                   SymbolInfoDouble(r.symbol,SYMBOL_VOLUME_MAX))),step);
-   if(volume<SymbolInfoDouble(r.symbol,SYMBOL_VOLUME_MIN)-1e-9)
-      return FTMOReject(result,"minimum lot exceeds budget");
+   double vmin=SymbolInfoDouble(r.symbol,SYMBOL_VOLUME_MIN),cap_used=FTMO_RISK;
+   if(volume<vmin-1e-9) {   // 2026-11-25: broker minimum lot fallback; every other guard limit below still applies
+      if(FTMOMinLotMaxMultiple<=0 || vmin<=0 || r.volume<vmin-1e-9 || unit*vmin>FTMOMinLotMaxMultiple*FTMO_RISK+1e-7)
+         return FTMOReject(result,"minimum lot exceeds budget");
+      volume=vmin;cap_used=FTMOMinLotMaxMultiple*FTMO_RISK;
+      Print("Calyx guard: minimum lot ",DoubleToString(vmin,2)," used, risk ",DoubleToString(unit*vmin,2)," vs budget ",DoubleToString(FTMO_RISK,2));
+   }
    double risk=unit*volume;
-   if(risk>FTMO_RISK+1e-7)return FTMOReject(result,"risk rounding");
+   if(risk>cap_used+1e-7)return FTMOReject(result,"risk rounding");
    int offset=0,ftmo_entries=0,losses=0,ftmo_days=0;datetime utc=0;double anchor=0;
    if(!FTMOClock(offset,utc) || !FTMOLedger(anchor,ftmo_entries,losses,ftmo_days,offset,utc))
       return FTMOReject(result,"clock/history unavailable");

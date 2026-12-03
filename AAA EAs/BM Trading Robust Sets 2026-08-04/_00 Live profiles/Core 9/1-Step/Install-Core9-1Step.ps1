@@ -83,9 +83,9 @@ if($Interactive -and -not $ValidateOnly){
         if(-not $RiskMode){throw 'Risk type must be 1 or 2.'}
     }
     if(-not $PSBoundParameters.ContainsKey('RiskValue')){
-        $prompt=if($RiskMode -eq 'PERCENT'){'Risk per trade, % of current equity: 0.5 (tested best) / 0.75 / 1.0 (max 2) [0.5]'}else{'Risk per trade, fixed amount in the account currency, e.g. 500 (max 2% of the starting balance) [500]'}
+        $prompt=if($RiskMode -eq 'PERCENT'){'Risk per trade, % of current equity: 0.5 / 0.75 (default) / 1.0 (max 2) [0.75]'}else{'Risk per trade, fixed amount in the account currency, e.g. 500 (max 2% of the starting balance) [500]'}
         $answer=(Read-Host $prompt).Trim()
-        $RiskValue=if($answer){[double]::Parse($answer.Replace(',','.'),[Globalization.CultureInfo]::InvariantCulture)}elseif($RiskMode -eq 'PERCENT'){0.5}else{500.0}
+        $RiskValue=if($answer){[double]::Parse($answer.Replace(',','.'),[Globalization.CultureInfo]::InvariantCulture)}elseif($RiskMode -eq 'PERCENT'){0.75}else{500.0}
     }
     $NasdaqStopVersion=Read-CalyxNasdaqVersion $NasdaqStopVersion $false
     if(-not $PSBoundParameters.ContainsKey('NasdaqDIFilter')){

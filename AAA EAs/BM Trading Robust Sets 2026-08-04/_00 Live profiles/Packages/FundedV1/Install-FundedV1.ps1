@@ -132,7 +132,7 @@ $knownFloor=if($UseDefaults){0}else{$raw=(Read-Host 'Max-loss level [computed]')
 if($knownFloor -ne 0 -and $knownFloor -ge $balance){throw 'Max-loss level must be below the balance.'}
 Write-Host ''
 Write-Host 'Guard limits (your own risk management; Enter keeps the default):' -ForegroundColor Cyan
-$risk=Read-Number 'Risk per trade % of account size' 0.5 0.01 5
+$risk=Read-Number 'Risk per trade % of account size' 0.75 0.01 5
 $taper=Read-Number 'Also cap each trade at % of the room above the floor (0 = off)' 5 0 100
 $maxOpen=Read-Number 'Max open risk % (all stops + pending orders)' 2 0.05 20
 $maxSym=Read-Number 'Max open risk per symbol %' 1.5 0.05 20

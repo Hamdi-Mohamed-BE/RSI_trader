@@ -42,7 +42,7 @@ $riskWasSelected = $PSBoundParameters.ContainsKey('RiskValue') -and $RiskValue -
 
 if (-not $RiskMode) {
     Write-Host "`nChoose risk sizing for every non-News EA trade:" -ForegroundColor Cyan
-    Write-Host '  [1] Percentage of current equity (default: 1%)'
+    Write-Host '  [1] Percentage of current equity (default: 0.75%)'
     Write-Host '  [2] Fixed USD target (exact where supported; converted for percentage-only EAs)'
     Write-Host '  Broker-valid lots are rounded UP. If the target is below minimum lot, minimum lot is used; the trade is not skipped.' -ForegroundColor Yellow
     Write-Host '  This means actual stop risk can exceed the selected value on coarse/minimum-lot contracts.' -ForegroundColor Yellow
@@ -53,10 +53,10 @@ if (-not $RiskMode) {
 }
 
 if ($RiskValue -le 0.0) {
-    $label = if ($RiskMode -eq 'PERCENT') { 'Risk per trade in percent [1]' } else { 'Risk per trade in USD (example: 50)' }
+    $label = if ($RiskMode -eq 'PERCENT') { 'Risk per trade in percent [0.75]' } else { 'Risk per trade in USD (example: 50)' }
     $raw = (Read-Host $label).Trim()
     if ($raw) { $riskWasSelected = $true }
-    if (-not $raw -and $RiskMode -eq 'PERCENT') { $raw = '1' }
+    if (-not $raw -and $RiskMode -eq 'PERCENT') { $raw = '0.75' }
     $parsed = 0.0
     if (-not [double]::TryParse($raw, [Globalization.NumberStyles]::Float, [Globalization.CultureInfo]::InvariantCulture, [ref]$parsed)) {
         Stop-Dynamic 'Risk value must be a number. Use a dot for decimals.'

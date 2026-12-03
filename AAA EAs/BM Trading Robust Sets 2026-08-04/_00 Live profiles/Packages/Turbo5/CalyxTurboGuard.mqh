@@ -24,6 +24,7 @@ input double TurboKnownFloor=0.0;         // firm dashboard floor at install (0 
 input bool   TurboRebaseOnWithdrawal=true;// floor re-bases to (balance after a withdrawal) - 6%
 input bool   TurboTrailEquity=false;      // stricter: the floor also trails the equity high-water mark
 input bool   TurboTesterRewards=false;    // tester only: withdraw eligible profit every 14 days (sim.py rule)
+input double TurboMinLotMaxMultiple=0.0;   // 2026-11-25: trade the broker minimum lot when the budget rounds to 0 lots and the minimum lot risks <= this x the budget AND fits the open / symbol / daily / buffer room; 0 = skip (old). Package SETs set 2.0
 
 #define TURBO_TRADE   0.0075
 #define TURBO_TAPER   0.05
@@ -288,7 +289,12 @@ bool TurboAdmit(MqlTradeRequest &r,MqlTradeResult &result,double &admitted) {
    if(risk<TURBO_MINRISK*size){TurboReject(result,"below minimum risk ("+why+")");TurboRejectLog("min_"+why,"budget="+DoubleToString(risk,2)+" "+state);return false;}
    double step=SymbolInfoDouble(r.symbol,SYMBOL_VOLUME_STEP);
    double volume=TurboLotsDown(MathMin(r.volume,MathMin(risk/unit,SymbolInfoDouble(r.symbol,SYMBOL_VOLUME_MAX))),step);
-   if(volume<SymbolInfoDouble(r.symbol,SYMBOL_VOLUME_MIN)-1e-9){TurboReject(result,"minimum lot exceeds budget");TurboRejectLog("minlot","budget="+DoubleToString(risk,2)+" unit="+DoubleToString(unit,4)+" "+state);return false;}
+   double vmin=SymbolInfoDouble(r.symbol,SYMBOL_VOLUME_MIN);
+   if(volume<vmin-1e-9) {   // 2026-11-25: broker minimum lot fallback
+      if(TurboMinLotMaxMultiple>0 && vmin>0 && r.volume>=vmin-1e-9 && unit*vmin<=TurboMinLotMaxMultiple*risk+1e-7 && unit*vmin<=fit+1e-7) {
+         volume=vmin;Print("Calyx guard: minimum lot ",DoubleToString(vmin,2)," used, risk ",DoubleToString(unit*vmin,2)," vs budget ",DoubleToString(risk,2));
+      } else {TurboReject(result,"minimum lot exceeds budget");TurboRejectLog("minlot","budget="+DoubleToString(risk,2)+" unit="+DoubleToString(unit,4)+" "+state);return false;}
+   }
    double margin=0;
    if(!OrderCalcMargin(buy?ORDER_TYPE_BUY:ORDER_TYPE_SELL,r.symbol,volume,price,margin) || !MathIsValidNumber(margin) || margin<0 ||
       margin>AccountInfoDouble(ACCOUNT_MARGIN_FREE)*0.9){TurboReject(result,"margin");TurboRejectLog("margin",state);return false;}

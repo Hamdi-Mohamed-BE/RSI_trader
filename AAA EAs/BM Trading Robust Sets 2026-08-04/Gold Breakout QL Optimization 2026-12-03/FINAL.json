@@ -1,0 +1,1292 @@
+{
+ "split": {
+  "dev": [
+   "2019-01-01",
+   "2023-11-28"
+  ],
+  "val": [
+   "2023-11-28",
+   "2024-11-28"
+  ],
+  "oos": [
+   "2024-11-28",
+   "2026-11-28"
+  ]
+ },
+ "configurations_tested": 236,
+ "stages": [
+  {
+   "stage": "tf",
+   "evaluated": 4,
+   "top3": [
+    {
+     "cfg": {
+      "tf": "M30",
+      "entry": "stop",
+      "chan_h": 105,
+      "dir_h": 36,
+      "stop": 3.9,
+      "mgmt": "tr2.5",
+      "target": 1.076923076923077,
+      "sess": "01-20",
+      "flat": true,
+      "side": "both",
+      "filt": "none",
+      "maxday": 0
+     },
+     "dev": {
+      "trades": 1028,
+      "per_month": 17.46,
+      "per_day": 0.803,
+      "total_r": 62.22,
+      "mean_r": 0.0605,
+      "pf": 1.297,
+      "win": 43.6,
+      "closed_dd_r": 14.05,
+      "ret_dd": 4.43
+     }
+    },
+    {
+     "cfg": {
+      "tf": "H1",
+      "entry": "stop",
+      "chan_h": 105,
+      "dir_h": 36,
+      "stop": 3.9,
+      "mgmt": "tr2.5",
+      "target": 1.076923076923077,
+      "sess": "01-20",
+      "flat": true,
+      "side": "both",
+      "filt": "none",
+      "maxday": 0
+     },
+     "dev": {
+      "trades": 816,
+      "per_month": 13.86,
+      "per_day": 0.638,
+      "total_r": 40.13,
+      "mean_r": 0.0492,
+      "pf": 1.27,
+      "win": 44.9,
+      "closed_dd_r": 11.46,
+      "ret_dd": 3.5
+     }
+    },
+    {
+     "cfg": {
+      "tf": "M15",
+      "entry": "stop",
+      "chan_h": 105,
+      "dir_h": 36,
+      "stop": 3.9,
+      "mgmt": "tr2.5",
+      "target": 1.076923076923077,
+      "sess": "01-20",
+      "flat": true,
+      "side": "both",
+      "filt": "none",
+      "maxday": 0
+     },
+     "dev": {
+      "trades": 1275,
+      "per_month": 21.66,
+      "per_day": 0.996,
+      "total_r": 40.55,
+      "mean_r": 0.0318,
+      "pf": 1.144,
+      "win": 40.5,
+      "closed_dd_r": 16.34,
+      "ret_dd": 2.48
+     }
+    }
+   ]
+  },
+  {
+   "stage": "entry",
+   "evaluated": 6,
+   "top3": [
+    {
+     "cfg": {
+      "tf": "M30",
+      "entry": "stop",
+      "chan_h": 105,
+      "dir_h": 36,
+      "stop": 3.9,
+      "mgmt": "tr2.5",
+      "target": 1.076923076923077,
+      "sess": "01-20",
+      "flat": true,
+      "side": "both",
+      "filt": "none",
+      "maxday": 0
+     },
+     "dev": {
+      "trades": 1028,
+      "per_month": 17.46,
+      "per_day": 0.803,
+      "total_r": 62.22,
+      "mean_r": 0.0605,
+      "pf": 1.297,
+      "win": 43.6,
+      "closed_dd_r": 14.05,
+      "ret_dd": 4.43
+     }
+    },
+    {
+     "cfg": {
+      "tf": "H1",
+      "entry": "stop",
+      "chan_h": 105,
+      "dir_h": 36,
+      "stop": 3.9,
+      "mgmt": "tr2.5",
+      "target": 1.076923076923077,
+      "sess": "01-20",
+      "flat": true,
+      "side": "both",
+      "filt": "none",
+      "maxday": 0
+     },
+     "dev": {
+      "trades": 816,
+      "per_month": 13.86,
+      "per_day": 0.638,
+      "total_r": 40.13,
+      "mean_r": 0.0492,
+      "pf": 1.27,
+      "win": 44.9,
+      "closed_dd_r": 11.46,
+      "ret_dd": 3.5
+     }
+    },
+    {
+     "cfg": {
+      "tf": "M15",
+      "entry": "stop",
+      "chan_h": 105,
+      "dir_h": 36,
+      "stop": 3.9,
+      "mgmt": "tr2.5",
+      "target": 1.076923076923077,
+      "sess": "01-20",
+      "flat": true,
+      "side": "both",
+      "filt": "none",
+      "maxday": 0
+     },
+     "dev": {
+      "trades": 1275,
+      "per_month": 21.66,
+      "per_day": 0.996,
+      "total_r": 40.55,
+      "mean_r": 0.0318,
+      "pf": 1.144,
+      "win": 40.5,
+      "closed_dd_r": 16.34,
+      "ret_dd": 2.48
+     }
+    }
+   ]
+  },
+  {
+   "stage": "chan_h",
+   "evaluated": 21,
+   "top3": [
+    {
+     "cfg": {
+      "tf": "M30",
+      "entry": "stop",
+      "chan_h": 210,
+      "dir_h": 36,
+      "stop": 3.9,
+      "mgmt": "tr2.5",
+      "target": 1.076923076923077,
+      "sess": "01-20",
+      "flat": true,
+      "side": "both",
+      "filt": "none",
+      "maxday": 0
+     },
+     "dev": {
+      "trades": 687,
+      "per_month": 11.67,
+      "per_day": 0.537,
+      "total_r": 57.14,
+      "mean_r": 0.0832,
+      "pf": 1.434,
+      "win": 45.3,
+      "closed_dd_r": 7.47,
+      "ret_dd": 7.65
+     }
+    },
+    {
+     "cfg": {
+      "tf": "M30",
+      "entry": "stop",
+      "chan_h": 150,
+      "dir_h": 36,
+      "stop": 3.9,
+      "mgmt": "tr2.5",
+      "target": 1.076923076923077,
+      "sess": "01-20",
+      "flat": true,
+      "side": "both",
+      "filt": "none",
+      "maxday": 0
+     },
+     "dev": {
+      "trades": 830,
+      "per_month": 14.1,
+      "per_day": 0.648,
+      "total_r": 68.67,
+      "mean_r": 0.0827,
+      "pf": 1.424,
+      "win": 45.9,
+      "closed_dd_r": 7.4,
+      "ret_dd": 9.28
+     }
+    },
+    {
+     "cfg": {
+      "tf": "H1",
+      "entry": "stop",
+      "chan_h": 150,
+      "dir_h": 36,
+      "stop": 3.9,
+      "mgmt": "tr2.5",
+      "target": 1.076923076923077,
+      "sess": "01-20",
+      "flat": true,
+      "side": "both",
+      "filt": "none",
+      "maxday": 0
+     },
+     "dev": {
+      "trades": 662,
+      "per_month": 11.24,
+      "per_day": 0.517,
+      "total_r": 42.11,
+      "mean_r": 0.0636,
+      "pf": 1.362,
+      "win": 46.1,
+      "closed_dd_r": 6.19,
+      "ret_dd": 6.8
+     }
+    }
+   ]
+  },
+  {
+   "stage": "dir_h",
+   "evaluated": 18,
+   "top3": [
+    {
+     "cfg": {
+      "tf": "M30",
+      "entry": "stop",
+      "chan_h": 150,
+      "dir_h": 144,
+      "stop": 3.9,
+      "mgmt": "tr2.5",
+      "target": 1.076923076923077,
+      "sess": "01-20",
+      "flat": true,
+      "side": "both",
+      "filt": "none",
+      "maxday": 0
+     },
+     "dev": {
+      "trades": 835,
+      "per_month": 14.18,
+      "per_day": 0.652,
+      "total_r": 71.63,
+      "mean_r": 0.0858,
+      "pf": 1.445,
+      "win": 46.1,
+      "closed_dd_r": 6.98,
+      "ret_dd": 10.27
+     }
+    },
+    {
+     "cfg": {
+      "tf": "M30",
+      "entry": "stop",
+      "chan_h": 210,
+      "dir_h": 144,
+      "stop": 3.9,
+      "mgmt": "tr2.5",
+      "target": 1.076923076923077,
+      "sess": "01-20",
+      "flat": true,
+      "side": "both",
+      "filt": "none",
+      "maxday": 0
+     },
+     "dev": {
+      "trades": 696,
+      "per_month": 11.82,
+      "per_day": 0.544,
+      "total_r": 58.17,
+      "mean_r": 0.0836,
+      "pf": 1.439,
+      "win": 45.3,
+      "closed_dd_r": 7.56,
+      "ret_dd": 7.7
+     }
+    },
+    {
+     "cfg": {
+      "tf": "M30",
+      "entry": "stop",
+      "chan_h": 210,
+      "dir_h": 36,
+      "stop": 3.9,
+      "mgmt": "tr2.5",
+      "target": 1.076923076923077,
+      "sess": "01-20",
+      "flat": true,
+      "side": "both",
+      "filt": "none",
+      "maxday": 0
+     },
+     "dev": {
+      "trades": 687,
+      "per_month": 11.67,
+      "per_day": 0.537,
+      "total_r": 57.14,
+      "mean_r": 0.0832,
+      "pf": 1.434,
+      "win": 45.3,
+      "closed_dd_r": 7.47,
+      "ret_dd": 7.65
+     }
+    }
+   ]
+  },
+  {
+   "stage": "stop",
+   "evaluated": 21,
+   "top3": [
+    {
+     "cfg": {
+      "tf": "M30",
+      "entry": "stop",
+      "chan_h": 150,
+      "dir_h": 144,
+      "stop": 5.0,
+      "mgmt": "tr2.5",
+      "target": 1.076923076923077,
+      "sess": "01-20",
+      "flat": true,
+      "side": "both",
+      "filt": "none",
+      "maxday": 0
+     },
+     "dev": {
+      "trades": 785,
+      "per_month": 13.33,
+      "per_day": 0.613,
+      "total_r": 56.6,
+      "mean_r": 0.0721,
+      "pf": 1.487,
+      "win": 46.8,
+      "closed_dd_r": 5.84,
+      "ret_dd": 9.68
+     }
+    },
+    {
+     "cfg": {
+      "tf": "M30",
+      "entry": "stop",
+      "chan_h": 150,
+      "dir_h": 144,
+      "stop": 3.9,
+      "mgmt": "tr2.5",
+      "target": 1.076923076923077,
+      "sess": "01-20",
+      "flat": true,
+      "side": "both",
+      "filt": "none",
+      "maxday": 0
+     },
+     "dev": {
+      "trades": 835,
+      "per_month": 14.18,
+      "per_day": 0.652,
+      "total_r": 71.63,
+      "mean_r": 0.0858,
+      "pf": 1.445,
+      "win": 46.1,
+      "closed_dd_r": 6.98,
+      "ret_dd": 10.27
+     }
+    },
+    {
+     "cfg": {
+      "tf": "M30",
+      "entry": "stop",
+      "chan_h": 210,
+      "dir_h": 144,
+      "stop": 5.0,
+      "mgmt": "tr2.5",
+      "target": 1.076923076923077,
+      "sess": "01-20",
+      "flat": true,
+      "side": "both",
+      "filt": "none",
+      "maxday": 0
+     },
+     "dev": {
+      "trades": 656,
+      "per_month": 11.14,
+      "per_day": 0.513,
+      "total_r": 48.72,
+      "mean_r": 0.0743,
+      "pf": 1.508,
+      "win": 46.0,
+      "closed_dd_r": 6.3,
+      "ret_dd": 7.74
+     }
+    }
+   ]
+  },
+  {
+   "stage": "mgmt",
+   "evaluated": 30,
+   "top3": [
+    {
+     "cfg": {
+      "tf": "M30",
+      "entry": "stop",
+      "chan_h": 150,
+      "dir_h": 144,
+      "stop": 5.0,
+      "mgmt": "tr2.5",
+      "target": 1.076923076923077,
+      "sess": "01-20",
+      "flat": true,
+      "side": "both",
+      "filt": "none",
+      "maxday": 0
+     },
+     "dev": {
+      "trades": 785,
+      "per_month": 13.33,
+      "per_day": 0.613,
+      "total_r": 56.6,
+      "mean_r": 0.0721,
+      "pf": 1.487,
+      "win": 46.8,
+      "closed_dd_r": 5.84,
+      "ret_dd": 9.68
+     }
+    },
+    {
+     "cfg": {
+      "tf": "M30",
+      "entry": "stop",
+      "chan_h": 150,
+      "dir_h": 144,
+      "stop": 3.9,
+      "mgmt": "tr2.5",
+      "target": 1.076923076923077,
+      "sess": "01-20",
+      "flat": true,
+      "side": "both",
+      "filt": "none",
+      "maxday": 0
+     },
+     "dev": {
+      "trades": 835,
+      "per_month": 14.18,
+      "per_day": 0.652,
+      "total_r": 71.63,
+      "mean_r": 0.0858,
+      "pf": 1.445,
+      "win": 46.1,
+      "closed_dd_r": 6.98,
+      "ret_dd": 10.27
+     }
+    },
+    {
+     "cfg": {
+      "tf": "M30",
+      "entry": "stop",
+      "chan_h": 210,
+      "dir_h": 144,
+      "stop": 5.0,
+      "mgmt": "tr2.5",
+      "target": 1.076923076923077,
+      "sess": "01-20",
+      "flat": true,
+      "side": "both",
+      "filt": "none",
+      "maxday": 0
+     },
+     "dev": {
+      "trades": 656,
+      "per_month": 11.14,
+      "per_day": 0.513,
+      "total_r": 48.72,
+      "mean_r": 0.0743,
+      "pf": 1.508,
+      "win": 46.0,
+      "closed_dd_r": 6.3,
+      "ret_dd": 7.74
+     }
+    }
+   ]
+  },
+  {
+   "stage": "target",
+   "evaluated": 39,
+   "top3": [
+    {
+     "cfg": {
+      "tf": "M30",
+      "entry": "stop",
+      "chan_h": 150,
+      "dir_h": 144,
+      "stop": 5.0,
+      "mgmt": "tr2.5",
+      "target": 2.5,
+      "sess": "01-20",
+      "flat": true,
+      "side": "both",
+      "filt": "none",
+      "maxday": 0
+     },
+     "dev": {
+      "trades": 730,
+      "per_month": 12.4,
+      "per_day": 0.57,
+      "total_r": 61.1,
+      "mean_r": 0.0837,
+      "pf": 1.565,
+      "win": 47.3,
+      "closed_dd_r": 5.84,
+      "ret_dd": 10.45
+     }
+    },
+    {
+     "cfg": {
+      "tf": "M30",
+      "entry": "stop",
+      "chan_h": 150,
+      "dir_h": 144,
+      "stop": 5.0,
+      "mgmt": "tr2.5",
+      "target": 3.0,
+      "sess": "01-20",
+      "flat": true,
+      "side": "both",
+      "filt": "none",
+      "maxday": 0
+     },
+     "dev": {
+      "trades": 727,
+      "per_month": 12.35,
+      "per_day": 0.568,
+      "total_r": 59.41,
+      "mean_r": 0.0817,
+      "pf": 1.553,
+      "win": 47.3,
+      "closed_dd_r": 5.84,
+      "ret_dd": 10.17
+     }
+    },
+    {
+     "cfg": {
+      "tf": "M30",
+      "entry": "stop",
+      "chan_h": 150,
+      "dir_h": 144,
+      "stop": 3.9,
+      "mgmt": "tr2.5",
+      "target": 3.0,
+      "sess": "01-20",
+      "flat": true,
+      "side": "both",
+      "filt": "none",
+      "maxday": 0
+     },
+     "dev": {
+      "trades": 735,
+      "per_month": 12.48,
+      "per_day": 0.574,
+      "total_r": 76.01,
+      "mean_r": 0.1034,
+      "pf": 1.547,
+      "win": 47.2,
+      "closed_dd_r": 7.49,
+      "ret_dd": 10.14
+     }
+    }
+   ]
+  },
+  {
+   "stage": "sess+flat",
+   "evaluated": 36,
+   "top3": [
+    {
+     "cfg": {
+      "tf": "M30",
+      "entry": "stop",
+      "chan_h": 150,
+      "dir_h": 144,
+      "stop": 5.0,
+      "mgmt": "tr2.5",
+      "target": 2.5,
+      "sess": "01-20",
+      "flat": true,
+      "side": "both",
+      "filt": "none",
+      "maxday": 0
+     },
+     "dev": {
+      "trades": 730,
+      "per_month": 12.4,
+      "per_day": 0.57,
+      "total_r": 61.1,
+      "mean_r": 0.0837,
+      "pf": 1.565,
+      "win": 47.3,
+      "closed_dd_r": 5.84,
+      "ret_dd": 10.45
+     }
+    },
+    {
+     "cfg": {
+      "tf": "M30",
+      "entry": "stop",
+      "chan_h": 150,
+      "dir_h": 144,
+      "stop": 5.0,
+      "mgmt": "tr2.5",
+      "target": 3.0,
+      "sess": "01-20",
+      "flat": true,
+      "side": "both",
+      "filt": "none",
+      "maxday": 0
+     },
+     "dev": {
+      "trades": 727,
+      "per_month": 12.35,
+      "per_day": 0.568,
+      "total_r": 59.41,
+      "mean_r": 0.0817,
+      "pf": 1.553,
+      "win": 47.3,
+      "closed_dd_r": 5.84,
+      "ret_dd": 10.17
+     }
+    },
+    {
+     "cfg": {
+      "tf": "M30",
+      "entry": "stop",
+      "chan_h": 150,
+      "dir_h": 144,
+      "stop": 3.9,
+      "mgmt": "tr2.5",
+      "target": 3.0,
+      "sess": "01-20",
+      "flat": true,
+      "side": "both",
+      "filt": "none",
+      "maxday": 0
+     },
+     "dev": {
+      "trades": 735,
+      "per_month": 12.48,
+      "per_day": 0.574,
+      "total_r": 76.01,
+      "mean_r": 0.1034,
+      "pf": 1.547,
+      "win": 47.2,
+      "closed_dd_r": 7.49,
+      "ret_dd": 10.14
+     }
+    }
+   ]
+  },
+  {
+   "stage": "side",
+   "evaluated": 9,
+   "top3": [
+    {
+     "cfg": {
+      "tf": "M30",
+      "entry": "stop",
+      "chan_h": 150,
+      "dir_h": 144,
+      "stop": 5.0,
+      "mgmt": "tr2.5",
+      "target": 2.5,
+      "sess": "01-20",
+      "flat": true,
+      "side": "long",
+      "filt": "none",
+      "maxday": 0
+     },
+     "dev": {
+      "trades": 418,
+      "per_month": 7.1,
+      "per_day": 0.327,
+      "total_r": 44.08,
+      "mean_r": 0.1054,
+      "pf": 1.736,
+      "win": 48.6,
+      "closed_dd_r": 3.64,
+      "ret_dd": 12.1
+     }
+    },
+    {
+     "cfg": {
+      "tf": "M30",
+      "entry": "stop",
+      "chan_h": 150,
+      "dir_h": 144,
+      "stop": 5.0,
+      "mgmt": "tr2.5",
+      "target": 3.0,
+      "sess": "01-20",
+      "flat": true,
+      "side": "long",
+      "filt": "none",
+      "maxday": 0
+     },
+     "dev": {
+      "trades": 416,
+      "per_month": 7.07,
+      "per_day": 0.325,
+      "total_r": 42.93,
+      "mean_r": 0.1032,
+      "pf": 1.724,
+      "win": 48.6,
+      "closed_dd_r": 3.64,
+      "ret_dd": 11.78
+     }
+    },
+    {
+     "cfg": {
+      "tf": "M30",
+      "entry": "stop",
+      "chan_h": 150,
+      "dir_h": 144,
+      "stop": 3.9,
+      "mgmt": "tr2.5",
+      "target": 3.0,
+      "sess": "01-20",
+      "flat": true,
+      "side": "long",
+      "filt": "none",
+      "maxday": 0
+     },
+     "dev": {
+      "trades": 420,
+      "per_month": 7.13,
+      "per_day": 0.328,
+      "total_r": 55.22,
+      "mean_r": 0.1315,
+      "pf": 1.721,
+      "win": 48.6,
+      "closed_dd_r": 4.67,
+      "ret_dd": 11.82
+     }
+    }
+   ]
+  },
+  {
+   "stage": "filt",
+   "evaluated": 24,
+   "top3": [
+    {
+     "cfg": {
+      "tf": "M30",
+      "entry": "stop",
+      "chan_h": 150,
+      "dir_h": 144,
+      "stop": 5.0,
+      "mgmt": "tr2.5",
+      "target": 2.5,
+      "sess": "01-20",
+      "flat": true,
+      "side": "long",
+      "filt": "d1trend",
+      "maxday": 0
+     },
+     "dev": {
+      "trades": 349,
+      "per_month": 5.93,
+      "per_day": 0.273,
+      "total_r": 42.83,
+      "mean_r": 0.1227,
+      "pf": 1.872,
+      "win": 49.3,
+      "closed_dd_r": 2.86,
+      "ret_dd": 14.99
+     }
+    },
+    {
+     "cfg": {
+      "tf": "M30",
+      "entry": "stop",
+      "chan_h": 150,
+      "dir_h": 144,
+      "stop": 5.0,
+      "mgmt": "tr2.5",
+      "target": 3.0,
+      "sess": "01-20",
+      "flat": true,
+      "side": "long",
+      "filt": "d1trend",
+      "maxday": 0
+     },
+     "dev": {
+      "trades": 347,
+      "per_month": 5.89,
+      "per_day": 0.271,
+      "total_r": 41.68,
+      "mean_r": 0.1201,
+      "pf": 1.857,
+      "win": 49.3,
+      "closed_dd_r": 2.86,
+      "ret_dd": 14.59
+     }
+    },
+    {
+     "cfg": {
+      "tf": "M30",
+      "entry": "stop",
+      "chan_h": 150,
+      "dir_h": 144,
+      "stop": 3.9,
+      "mgmt": "tr2.5",
+      "target": 3.0,
+      "sess": "01-20",
+      "flat": true,
+      "side": "long",
+      "filt": "d1trend",
+      "maxday": 0
+     },
+     "dev": {
+      "trades": 351,
+      "per_month": 5.96,
+      "per_day": 0.274,
+      "total_r": 53.62,
+      "mean_r": 0.1528,
+      "pf": 1.853,
+      "win": 49.3,
+      "closed_dd_r": 3.66,
+      "ret_dd": 14.64
+     }
+    }
+   ]
+  },
+  {
+   "stage": "maxday",
+   "evaluated": 12,
+   "top3": [
+    {
+     "cfg": {
+      "tf": "M30",
+      "entry": "stop",
+      "chan_h": 150,
+      "dir_h": 144,
+      "stop": 5.0,
+      "mgmt": "tr2.5",
+      "target": 2.5,
+      "sess": "01-20",
+      "flat": true,
+      "side": "long",
+      "filt": "d1trend",
+      "maxday": 3
+     },
+     "dev": {
+      "trades": 347,
+      "per_month": 5.89,
+      "per_day": 0.271,
+      "total_r": 42.95,
+      "mean_r": 0.1238,
+      "pf": 1.877,
+      "win": 49.3,
+      "closed_dd_r": 2.86,
+      "ret_dd": 15.03
+     }
+    },
+    {
+     "cfg": {
+      "tf": "M30",
+      "entry": "stop",
+      "chan_h": 150,
+      "dir_h": 144,
+      "stop": 5.0,
+      "mgmt": "tr2.5",
+      "target": 2.5,
+      "sess": "01-20",
+      "flat": true,
+      "side": "long",
+      "filt": "d1trend",
+      "maxday": 0
+     },
+     "dev": {
+      "trades": 349,
+      "per_month": 5.93,
+      "per_day": 0.273,
+      "total_r": 42.83,
+      "mean_r": 0.1227,
+      "pf": 1.872,
+      "win": 49.3,
+      "closed_dd_r": 2.86,
+      "ret_dd": 14.99
+     }
+    },
+    {
+     "cfg": {
+      "tf": "M30",
+      "entry": "stop",
+      "chan_h": 150,
+      "dir_h": 144,
+      "stop": 5.0,
+      "mgmt": "tr2.5",
+      "target": 2.5,
+      "sess": "01-20",
+      "flat": true,
+      "side": "long",
+      "filt": "d1trend",
+      "maxday": 2
+     },
+     "dev": {
+      "trades": 329,
+      "per_month": 5.59,
+      "per_day": 0.257,
+      "total_r": 42.51,
+      "mean_r": 0.1292,
+      "pf": 1.909,
+      "win": 48.9,
+      "closed_dd_r": 3.24,
+      "ret_dd": 13.14
+     }
+    }
+   ]
+  }
+ ],
+ "finalists": [
+  {
+   "cfg": {
+    "tf": "M30",
+    "entry": "stop",
+    "chan_h": 150,
+    "dir_h": 144,
+    "stop": 5.0,
+    "mgmt": "tr2.5",
+    "target": 2.5,
+    "sess": "01-20",
+    "flat": true,
+    "side": "long",
+    "filt": "d1trend",
+    "maxday": 3
+   },
+   "dev": {
+    "trades": 347,
+    "per_month": 5.89,
+    "per_day": 0.271,
+    "total_r": 42.95,
+    "mean_r": 0.1238,
+    "pf": 1.877,
+    "win": 49.3,
+    "closed_dd_r": 2.86,
+    "ret_dd": 15.03
+   },
+   "neighbours": 19,
+   "profitable_pct": 100.0,
+   "median_pf": 1.81,
+   "passes": true
+  },
+  {
+   "cfg": {
+    "tf": "M30",
+    "entry": "stop",
+    "chan_h": 150,
+    "dir_h": 144,
+    "stop": 5.0,
+    "mgmt": "tr2.5",
+    "target": 2.5,
+    "sess": "01-20",
+    "flat": true,
+    "side": "long",
+    "filt": "d1trend",
+    "maxday": 0
+   },
+   "dev": {
+    "trades": 349,
+    "per_month": 5.93,
+    "per_day": 0.273,
+    "total_r": 42.83,
+    "mean_r": 0.1227,
+    "pf": 1.872,
+    "win": 49.3,
+    "closed_dd_r": 2.86,
+    "ret_dd": 14.99
+   },
+   "neighbours": 18,
+   "profitable_pct": 100.0,
+   "median_pf": 1.802,
+   "passes": true
+  },
+  {
+   "cfg": {
+    "tf": "M30",
+    "entry": "stop",
+    "chan_h": 150,
+    "dir_h": 144,
+    "stop": 5.0,
+    "mgmt": "tr2.5",
+    "target": 2.5,
+    "sess": "01-20",
+    "flat": true,
+    "side": "long",
+    "filt": "d1trend",
+    "maxday": 2
+   },
+   "dev": {
+    "trades": 329,
+    "per_month": 5.59,
+    "per_day": 0.257,
+    "total_r": 42.51,
+    "mean_r": 0.1292,
+    "pf": 1.909,
+    "win": 48.9,
+    "closed_dd_r": 3.24,
+    "ret_dd": 13.14
+   },
+   "neighbours": 19,
+   "profitable_pct": 100.0,
+   "median_pf": 1.827,
+   "passes": true
+  }
+ ],
+ "validation": [
+  {
+   "cfg": {
+    "tf": "M30",
+    "entry": "stop",
+    "chan_h": 150,
+    "dir_h": 144,
+    "stop": 5.0,
+    "mgmt": "tr2.5",
+    "target": 2.5,
+    "sess": "01-20",
+    "flat": true,
+    "side": "long",
+    "filt": "d1trend",
+    "maxday": 3
+   },
+   "val": {
+    "trades": 115,
+    "per_month": 9.56,
+    "per_day": 0.44,
+    "total_r": 9.16,
+    "mean_r": 0.0796,
+    "pf": 1.582,
+    "win": 45.2,
+    "closed_dd_r": 2.21,
+    "ret_dd": 4.15
+   }
+  },
+  {
+   "cfg": {
+    "tf": "M30",
+    "entry": "stop",
+    "chan_h": 150,
+    "dir_h": 144,
+    "stop": 5.0,
+    "mgmt": "tr2.5",
+    "target": 2.5,
+    "sess": "01-20",
+    "flat": true,
+    "side": "long",
+    "filt": "d1trend",
+    "maxday": 0
+   },
+   "val": {
+    "trades": 116,
+    "per_month": 9.65,
+    "per_day": 0.444,
+    "total_r": 9.07,
+    "mean_r": 0.0782,
+    "pf": 1.573,
+    "win": 44.8,
+    "closed_dd_r": 2.21,
+    "ret_dd": 4.11
+   }
+  },
+  {
+   "cfg": {
+    "tf": "M30",
+    "entry": "stop",
+    "chan_h": 150,
+    "dir_h": 144,
+    "stop": 5.0,
+    "mgmt": "tr2.5",
+    "target": 2.5,
+    "sess": "01-20",
+    "flat": true,
+    "side": "long",
+    "filt": "d1trend",
+    "maxday": 2
+   },
+   "val": {
+    "trades": 107,
+    "per_month": 8.9,
+    "per_day": 0.409,
+    "total_r": 8.92,
+    "mean_r": 0.0833,
+    "pf": 1.579,
+    "win": 43.9,
+    "closed_dd_r": 2.16,
+    "ret_dd": 4.12
+   }
+  }
+ ],
+ "raw_reference": {
+  "dev": {
+   "trades": 1028,
+   "per_month": 17.46,
+   "per_day": 0.803,
+   "total_r": 62.22,
+   "mean_r": 0.0605,
+   "pf": 1.297,
+   "win": 43.6,
+   "closed_dd_r": 14.05,
+   "ret_dd": 4.43
+  },
+  "val": {
+   "trades": 227,
+   "per_month": 18.88,
+   "per_day": 0.868,
+   "total_r": 15.59,
+   "mean_r": 0.0687,
+   "pf": 1.355,
+   "win": 40.1,
+   "closed_dd_r": 3.69,
+   "ret_dd": 4.22
+  }
+ },
+ "pick": {
+  "cfg": {
+   "tf": "M30",
+   "entry": "stop",
+   "chan_h": 150,
+   "dir_h": 144,
+   "stop": 5.0,
+   "mgmt": "tr2.5",
+   "target": 2.5,
+   "sess": "01-20",
+   "flat": true,
+   "side": "long",
+   "filt": "d1trend",
+   "maxday": 3
+  },
+  "dev": {
+   "trades": 347,
+   "per_month": 5.89,
+   "per_day": 0.271,
+   "total_r": 42.95,
+   "mean_r": 0.1238,
+   "pf": 1.877,
+   "win": 49.3,
+   "closed_dd_r": 2.86,
+   "ret_dd": 15.03
+  },
+  "val": {
+   "trades": 115,
+   "per_month": 9.56,
+   "per_day": 0.44,
+   "total_r": 9.16,
+   "mean_r": 0.0796,
+   "pf": 1.582,
+   "win": 45.2,
+   "closed_dd_r": 2.21,
+   "ret_dd": 4.15
+  }
+ },
+ "verdict": "PICKED",
+ "walk_forward": {
+  "rule": "Rolling walk-forward inside the pre-OOS history (development + validation): train on each fold's training window, pick the setting with the best PLATEAU score (mean t-value of the setting and its one-step neighbours, minimum trades), trade it on the following test window, step forward, and chain only the test windows. Blind runs repeat the same selection on scrambled training scores. Gate: chained test total > 0 and the real chained t-value beats the blind runs with p <= 0.10. The fixed last-two-year OOS is still evaluated once afterwards.",
+  "folds": [
+   {
+    "choice": {
+     "chan_h": 210,
+     "dir_h": 144,
+     "entry": "stop",
+     "filt": "none",
+     "flat": true,
+     "maxday": 0,
+     "mgmt": "tr2.5",
+     "sess": "01-20",
+     "side": "both",
+     "stop": 5.0,
+     "target": 1.25,
+     "tf": "M30"
+    },
+    "test_trades": 144,
+    "test_total": 7.8635
+   },
+   {
+    "choice": {
+     "chan_h": 210,
+     "dir_h": 144,
+     "entry": "stop",
+     "filt": "none",
+     "flat": true,
+     "maxday": 0,
+     "mgmt": "tr2.5",
+     "sess": "01-20",
+     "side": "both",
+     "stop": 5.0,
+     "target": 2.5,
+     "tf": "M30"
+    },
+    "test_trades": 153,
+    "test_total": 10.2595
+   },
+   {
+    "choice": {
+     "chan_h": 150,
+     "dir_h": 144,
+     "entry": "stop",
+     "filt": "none",
+     "flat": true,
+     "maxday": 0,
+     "mgmt": "tr2.5",
+     "sess": "01-20",
+     "side": "both",
+     "stop": 3.9,
+     "target": 1.25,
+     "tf": "M30"
+    },
+    "test_trades": 168,
+    "test_total": 6.4594
+   }
+  ],
+  "chained": {
+   "trades": 465,
+   "total": 24.5823,
+   "mean": 0.05287,
+   "t": 2.173,
+   "positive_folds": 3,
+   "folds": 3
+  },
+  "blind": {
+   "runs": 2000,
+   "real_t_beats_pct": 54.6,
+   "real_total_beats_pct": 58.1,
+   "p_value": 0.4543
+  },
+  "verdict": "FAIL"
+ },
+ "seconds": 6
+}

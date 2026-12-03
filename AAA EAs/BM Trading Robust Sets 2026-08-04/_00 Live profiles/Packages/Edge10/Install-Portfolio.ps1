@@ -482,9 +482,9 @@ function Main {
         $script:RiskMode=if ($choice -eq '1') { 'FIXED_USD' } else { 'PERCENT' }
     }
     if ($RiskValue -eq 0) {
-        $question=if ($RiskMode -eq 'FIXED_USD') { 'USD per trade (for example 50)' } else { 'Percentage per trade [0.5]' }
+        $question=if ($RiskMode -eq 'FIXED_USD') { 'USD per trade (for example 50)' } else { 'Percentage per trade [0.75]' }
         $answer=Read-Host $question
-        if (-not $answer -and $RiskMode -eq 'PERCENT') { $answer='0.5' }
+        if (-not $answer -and $RiskMode -eq 'PERCENT') { $answer='0.75' }
         $parsed=0.0
         if (-not [double]::TryParse($answer, [Globalization.NumberStyles]::Float, [Globalization.CultureInfo]::InvariantCulture, [ref]$parsed)) { throw 'Enter a number using a decimal point.' }
         $script:RiskValue=$parsed
