@@ -1,5 +1,5 @@
 {
-  "version": "BEST1STEP-20261203-NOGUARD",
+  "version": "BEST1STEP-20261204B-NOGUARD",
   "profile": "Calyx BEST1STEP NOGUARD",
   "entries": [
     {
@@ -648,6 +648,7 @@
         "InpVirtualStop": "false",
         "InpD1FromBars": "false",
         "InpServerUtcOffsetHours": "0",
+        "InpSameLevel": "2",
         "InpAdaptivePortfolioControls": "false",
         "InpPortfolioRiskMode": "0",
         "InpPortfolioPercent": "0.5",
@@ -660,8 +661,47 @@
         "InpCalyxNewsBlock": "false"
       },
       "di_input": null,
-      "research_source": "C:\\Users\\hama101\\Desktop\\geek\\ai trader\\AAA EAs\\BM Trading Robust Sets 2026-08-04\\Gold Breakout QL Optimization 2026-12-03\\EA\\Gold Breakout QL v120.mq5",
-      "research_sha256": "cf020b764144f0380aedb3b248be0f0d4c42ad26f1308b0c7cb3b89e6abdb696"
+      "research_source": "C:\\Users\\hama101\\Desktop\\geek\\ai trader\\AAA EAs\\BM Trading Robust Sets 2026-08-04\\Gold Breakout QL Optimization 2026-12-03\\EA\\Gold Breakout QL v121.mq5",
+      "research_sha256": "41169c153ab3f5b3ee398463c3ee54560815b030522389f58a574e06a06ee755"
+    },
+    {
+      "key": "morning-momentum",
+      "label": "Morning Momentum",
+      "canonical": "USTEC",
+      "period": 10,
+      "magic": 26120401,
+      "hourly": false,
+      "expert": "Experts/Calyx Best1Step - morning-momentum.ex5",
+      "settings": "Sets/morning-momentum.set",
+      "inputs": {
+        "InpSwing": "false",
+        "InpMomentum": "true",
+        "InpSizeMode": "1",
+        "InpLots": "1.0",
+        "InpRiskPercent": "0.5",
+        "InpRandomDirection": "false",
+        "InpSeed": "1",
+        "InpMomStopPts": "75.0",
+        "InpTargetATR": "2.0",
+        "InpRangeMult": "2.0",
+        "InpRangeSessions": "50",
+        "InpServerUtcOffsetHours": "0",
+        "InpAdaptivePortfolioControls": "false",
+        "InpDeviationPoints": "100",
+        "InpMagic": "26120401",
+        "InpPortfolioRiskMode": "0",
+        "InpPortfolioPercent": "0.5",
+        "InpPortfolioFixedUSD": "50.0",
+        "InpPortfolioExpectedLogin": "0",
+        "InpPortfolioExpectedServer": "",
+        "InpPortfolioExpectedSymbol": "",
+        "InpPortfolioInstallNonce": "",
+        "InpCalyxNoOpposite": "false",
+        "InpCalyxNewsBlock": "false"
+      },
+      "di_input": null,
+      "research_source": "C:\\Users\\hama101\\Desktop\\geek\\ai trader\\AAA EAs\\BM Trading Robust Sets 2026-08-04\\Twin Continuation Raw 2026-12-04\\EA\\Twin Continuation Research EA.mq5",
+      "research_sha256": "d7e0258efa08b5e4edc8f7b2d113c014ea0570f2a044f731d57a8a997f20d521"
     }
   ],
   "orb_keys": [
@@ -673,7 +713,7 @@
   "ftmo_guard": false,
   "shared_daily_stop": false,
   "adaptive_governor": false,
-  "selection": "Owner 2026-11-11: Core 9 + P4 (Best 1-Step Search 2026-11-11, in-sample, selection-biased); Sell Nasdaq removed; UK100 Monday dip added (Best 1-Step UK100 Monday 2026-11-11). Owner 2026-11-17: Gold Band Wave and XAU Squeeze removed (last-year review, Multi Firm Funded 2026-11-17). Owner 2026-11-18: Asia Breakout added, Nasdaq 5M 0.75x risk, news guard (Best 1-Step Add Gold 2026-11-18). Owner 2026-12-03: Gold Breakout QL (version A) added (Best 1-Step Add Gold Breakout 2026-12-03).",
+  "selection": "Owner 2026-11-11: Core 9 + P4 (Best 1-Step Search 2026-11-11, in-sample, selection-biased); Sell Nasdaq removed; UK100 Monday dip added (Best 1-Step UK100 Monday 2026-11-11). Owner 2026-11-17: Gold Band Wave and XAU Squeeze removed (last-year review, Multi Firm Funded 2026-11-17). Owner 2026-11-18: Asia Breakout added, Nasdaq 5M 0.75x risk, news guard (Best 1-Step Add Gold 2026-11-18). Owner 2026-12-03: Gold Breakout QL (version A) added (Best 1-Step Add Gold Breakout 2026-12-03). Owner 2026-12-04: Morning Momentum added (Best 1-Step Add Morning Momentum 2026-12-04).",
   "compatibility": "MT5 demo/live hedging accounts; percentage in account currency, fixed USD with fresh direct currency conversion. Netting and MT4 not supported.",
   "no_live_installation": true,
   "sources": {

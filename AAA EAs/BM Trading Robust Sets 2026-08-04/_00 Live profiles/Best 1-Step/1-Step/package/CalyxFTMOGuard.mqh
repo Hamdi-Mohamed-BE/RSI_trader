@@ -27,6 +27,8 @@ input double FTMO1DailyLossPercent=3.0;    // firm max daily loss, % of the init
 input double FTMO1FloorBufferPercent=2.0;  // guard: new entries need projected equity >= trailing floor + this
 input double FTMO1DailyReservePercent=2.5; // guard: projected daily loss <= this; the day latches here
 input double FTMO1BestDayCapPercent=4.5;   // guard: no new entries today once today P&L >= this (0 = off)
+input bool   FTMO1FloorStop=true;        // 2026-12-04: false = no floor-buffer entry stop (equity may fall to the firm floor; the account can be lost). Installer: -FloorStop
+input bool   FTMOAcceptWithdrawals=true;  // 2026-12-04: a balance WITHDRAWAL after deployment (FTMO reward) re-bases the trailing high-water mark instead of failing closed; deposits still fail closed
 
 double FTMORiskCap(){return FTMOReferenceBalance*FTMORiskCapPercent/100.0*MathMax(0.05,MathMin(1.0,FTMOEntryRiskFactor));}
 double FTMOTotalRiskCap(){return FTMOTotalRiskMultiple<=0?DBL_MAX:FTMOReferenceBalance*FTMORiskCapPercent*(FTMOTotalRiskMultiple/100.0);}
@@ -138,7 +140,12 @@ bool FTMOLedger(double &anchor,int &ftmo_entries,int &losses,int &ftmo_days,cons
       if(type!=DEAL_TYPE_BUY && type!=DEAL_TYPE_SELL) {
          // Any funding/withdrawal/adjustment after deployment invalidates the
          // frozen capital baseline. Fail closed across ALL dates, not just today.
-         if(deployed && MathAbs(net)>0.001)return false;
+         if(deployed && MathAbs(net)>0.001) {
+            if(!(FTMOAcceptWithdrawals && type==DEAL_TYPE_BALANCE && net<0))return false;
+            if(cur>=0 && FTMODay(when)!=cur){hwm=MathMax(hwm,FTMOReferenceBalance+cum);best=MathMax(best,day_net);cur=FTMODay(when);day_net=0;}
+            cum+=net;hwm=FTMOReferenceBalance+cum;   // reward paid out: FTMO resets the trailing max loss to the balance after the payout (not part of the daily P&L)
+            continue;
+         }
          if(!install_day && is_today)delta+=net;
          continue;
       }
@@ -277,7 +284,7 @@ bool FTMOAdmit(MqlTradeRequest &r,MqlTradeResult &result) {
    if(!FTMOExposure(r.symbol,total,same,reserve))return FTMOReject(result,"unprotected/unknown exposure or pending order");
    if(total+risk>FTMOTotalRiskCap()+1e-7 || same+risk>FTMOSymbolRiskCap()+1e-7)return FTMOReject(result,"aggregate/symbol risk cap");
    double projected=MathMin(equity,balance-reserve)-risk*1.25-FTMOReferenceBalance*0.0005;
-   if(projected<FTMOEquityBuffer() || anchor-projected>FTMODailyReserve())return FTMOReject(result,"floating/reserved loss budget");
+   if((FTMO1FloorStop && projected<FTMOEquityBuffer()) || anchor-projected>FTMODailyReserve())return FTMOReject(result,"floating/reserved loss budget");
    double margin=0;
    if(!OrderCalcMargin(r.type,r.symbol,volume,price,margin) || !MathIsValidNumber(margin) || margin<0 ||
       AccountInfoDouble(ACCOUNT_MARGIN)+margin>projected*.8 || margin>AccountInfoDouble(ACCOUNT_MARGIN_FREE))return FTMOReject(result,"shared margin cap");

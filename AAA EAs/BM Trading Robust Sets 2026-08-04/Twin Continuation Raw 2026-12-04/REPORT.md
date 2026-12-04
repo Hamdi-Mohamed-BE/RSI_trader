@@ -1,0 +1,98 @@
+# Twin Continuation - raw test (2026-12-04)
+
+Source: Matteo Conti video (prop-desk interview) + the strategy sheet shown in it at ~18:40. Rules in [RULES.md](RULES.md), confirmed by the owner
+before any run. Addendum 1 (owner, before results): 1% risk per idea for every version, no fixed 1-lot version.
+
+**Asset / timeframe:** USTEC (Exness CFD), native MT5 Model 4, 150 ms, $10k, 1% of balance to the stop (lots rounded UP), one position at a time.
+Swing Breakout = 6 h swing levels, re-armed on M15; Morning Momentum = M10 oscillator. 2019-07-16 -> 2026-11-28 (end exclusive).
+Ticks before 2026-01-01 are generated (real ticks from 2026). R = net / 1% of the balance before the trade.
+
+## Verdict
+
+| Version | Raw gate | Why |
+|---|---|---|
+| BOTH (the full system) | **FAIL** | validation year 2023-11 -> 2024-11 is -0.2R (PF 0.99); every other check passes |
+| SWING only | FAIL | PF 1.14, validation -1.4R, randomize MC 100% red, thin edge (+0.014R / trade) |
+| **MOM only (Morning Momentum)** | **PASS** | every check passes (table below) |
+
+The edge is the **Morning Momentum** setup. The swing breakout adds trades, not edge, and it blocks 45 momentum trades (232 in BOTH vs 277 alone)
+because only one position is allowed. Survivor for stage 5: **MOM only** (owner decision).
+
+## All years (2019-07-16 -> 2026-11-28)
+
+| Version | Trades | /month | /day | Total R | PF | Win % | Return | Equity DD (rel.) | Closed DD R |
+|---|---|---|---|---|---|---|---|---|---|
+| BOTH | 1,034 | 11.7 | 0.54 | +102.8 | 1.55 | 72.1 | +168.2% | 9.5% | 8.7 |
+| SWING | 861 | 9.7 | 0.45 | +12.2 | 1.14 | 78.9 | +12.5% | 9.0% | 9.1 |
+| MOM | 277 | 3.1 | 0.14 | +114.2 | 1.94 | 49.5 | +199.9% | 8.0% | 7.7 |
+| RAND1 (BOTH, random side) | 1,006 | 11.4 | 0.52 | -53.6 | 0.78 | 64.4 | -42.8% | 47.6% | 62.1 |
+| RAND2 (BOTH, random side) | 1,001 | 11.3 | 0.52 | +14.0 | 1.07 | 67.0 | +11.5% | 23.0% | 24.5 |
+| Buy & hold USTEC (1x) | 1 | - | - | - | - | - | +26.9% | 75.3% | - |
+
+## Development / validation / OOS (data_split)
+
+| Version | Dev 2019-07 -> 2023-11 | Val 2023-11 -> 2024-11 | OOS 2024-11 -> 2026-11 |
+|---|---|---|---|
+| BOTH | 573 tr (10.9/mo, 0.50/day) +40.2R PF 1.37 | 144 tr (12.0/mo, 0.55/day) **-0.2R PF 0.99** | 317 tr (13.2/mo, 0.61/day) +62.8R PF 2.25 |
+| SWING | 474 tr (9.0/mo, 0.42/day) +5.5R PF 1.10 | 127 tr (10.6/mo, 0.49/day) -1.4R PF 0.89 | 260 tr (10.8/mo, 0.50/day) +8.1R PF 1.45 |
+| MOM | 167 tr (3.2/mo, 0.15/day) +57.8R PF 1.84 | 34 tr (2.8/mo, 0.13/day) +3.0R PF 1.18 | 76 tr (3.2/mo, 0.15/day) +53.4R PF 2.51 |
+| Buy & hold | -22.7% (DD 75.3%) | +15.9% (DD 19.2%) | +6.8% (DD 29.8%) |
+
+## Standard windows (slices of the all run, ending 2026-11-28)
+
+| Version | 6 m | 1 y (last year) | 3 y | 5 y |
+|---|---|---|---|---|
+| BOTH | 84 tr (13.9/mo, 0.64/day) +31.2R PF 3.67 | 158 tr (13.2/mo, 0.61/day) +44.0R PF 3.00 | 461 tr (12.8/mo) +62.6R PF 1.81 | 733 tr (12.2/mo) +92.2R PF 1.70 |
+| SWING | 69 tr +4.4R PF 2.20 | 131 tr +4.5R PF 1.50 | 387 tr +6.7R PF 1.21 | 613 tr +9.4R PF 1.16 |
+| MOM | 18 tr (3.0/mo, 0.14/day) +25.0R PF 3.45 | 34 tr (2.8/mo, 0.13/day) +38.4R PF 3.50 | 110 tr (3.1/mo) +56.5R PF 2.07 | 186 tr (3.1/mo) +106.1R PF 2.24 |
+| Buy & hold | -14.4% (DD 22.1%) | -3.4% (DD 23.5%) | +24.8% (DD 33.4%) | -4.7% (DD 50.5%) |
+
+## Years (R)
+
+| Version | 2019* | 2020 | 2021 | 2022 | 2023 | 2024 | 2025 | 2026* |
+|---|---|---|---|---|---|---|---|---|
+| BOTH | -3.8 | +6.7 | +12.8 | +13.1 | +10.0 | +8.7 | +7.8 | +47.4 |
+| SWING | 0.0 | +1.2 | +0.6 | -5.5 | +9.2 | +0.2 | +1.8 | +4.7 |
+| MOM | -4.9 | +3.8 | +15.7 | +39.0 | +2.9 | +10.2 | +6.1 | +41.5 |
+
+\* 2019 from 07-16; 2026 to 11-28 (real ticks).
+
+## Gate checks
+
+| Check | BOTH | SWING | MOM |
+|---|---|---|---|
+| PF >= 1.15 | 1.55 pass | 1.14 FAIL | 1.94 pass |
+| Dev and val > 0 | val -0.2R **FAIL** | val -1.4R FAIL | +57.8 / +3.0R pass |
+| Without the 5 best days > 0 | +66.4R pass | +6.9R pass | +75.9R pass |
+| >= 1 trade / month | 11.7 pass | 9.7 pass | 3.1 pass |
+| Beats random-direction controls | pass | pass (barely: RAND2 +14.0R) | pass |
+| Random-entry control (200 copies, p <= 0.10) | p 0.005 pass | p 0.005 pass | p 0.005 pass (real +0.41R vs random p95 +0.15R) |
+| Three-way MC (resample <= 5%, randomize <= 10%) | 0% / 0% pass | 10.1% / 100% FAIL | 0% / 0% pass |
+| 2x recorded costs > 0 | +95.6R pass | +7.0R pass | +111.3R pass (3x +108.4R) |
+| Buy & hold | beats (DD 9.5% vs 75%) | - | beats (DD 8.0% vs 75%) |
+
+## What the sheet claimed vs what we got
+
+The sheet reports 869 in-sample trades (2017-01 -> 2023-12, about 10.4 a month) and 363 out-of-sample trades, Sharpe 1.87, on MNQ futures.
+Our BOTH runs at 11.7 trades a month on USTEC from 2019-07, which is close in frequency. We cannot compare P&L directly: different contract,
+history start, costs, and our fills of the unstated details (RULES.md [OURS]). In our test the morning-momentum half carries the result;
+the sheet does not split the two setups.
+
+## Caveats
+
+- Ticks before 2026-01-01 are generated by MT5. 2026 (real ticks) is the best year for both BOTH and MOM.
+- MOM's validation year is weak: +3.0R on 34 trades (PF 1.18). 2019 is negative, and 2022 alone is +39R (one third of the total).
+- The momentum stop is a fixed 75 points. That is about 0.9% of price in 2019 and about 0.3% now, so the setup is tighter relative to price
+  today than at the start of the test.
+- RAND2's momentum trades were positive (+36R, PF 1.33): no target + a late exit gives positive skew in either direction on trending days.
+  The 200-copy random-entry control on random days removes that effect and still gives p 0.005.
+- 38 "Market closed" rejections in BOTH / SWING: swing levels touched around 22:00 UTC before the session reopened; those orders were not filled.
+  Momentum had none.
+- Lots rounded UP to the 0.01 step at 1% risk (slight oversizing on small balances).
+- Buy & hold reused from the identical runs in `Nasdaq IBS Riptide Raw 2026-12-03/buy-hold-native` (same symbol, dates, deposit, model,
+  inputs; see each folder's cache_source.json); dev / val were fresh runs here. Interrupted runs kept in `*-INVALID-*` folders.
+
+## Files
+
+RULES.md, EA/Twin Continuation Research EA.mq5 (+ .ex5, compile log), study.py (ea | native | report | buyhold), controls.py, smoke.py,
+native/ (5 runs), buy-hold-native/, RESULTS.json, CONTROLS.json, native.log. Nothing installed, deployed or pushed.

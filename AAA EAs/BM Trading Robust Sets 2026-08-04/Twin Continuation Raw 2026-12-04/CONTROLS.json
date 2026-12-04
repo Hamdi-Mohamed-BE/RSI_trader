@@ -1,0 +1,45 @@
+{
+ "bars": "USTEC M5 from M1 2019-07-16 -> 2026-11-27",
+ "BOTH": {
+  "rule": "Each copy keeps every real trade's direction, clock time of day, stop distance, target distance and holding time, but enters on a random trading day of the same price history (bars, entry at the bar open). Stop is assumed first when stop and target fall in the same bar. p = (copies with mean R >= real mean R + 1) / (copies + 1). Raw-gate screen: p <= 0.10 (lenient on purpose: it removes market drift, it does not prove an edge).",
+  "trades": 1034,
+  "copies": 200,
+  "seed": 20261111,
+  "real_mean_r": 0.0994,
+  "random_mean_r": {
+   "p05": -0.03303,
+   "p50": -0.00051,
+   "p95": 0.03172
+  },
+  "p_value": 0.005,
+  "verdict": "PASS"
+ },
+ "SWING": {
+  "rule": "Each copy keeps every real trade's direction, clock time of day, stop distance, target distance and holding time, but enters on a random trading day of the same price history (bars, entry at the bar open). Stop is assumed first when stop and target fall in the same bar. p = (copies with mean R >= real mean R + 1) / (copies + 1). Raw-gate screen: p <= 0.10 (lenient on purpose: it removes market drift, it does not prove an edge).",
+  "trades": 861,
+  "copies": 200,
+  "seed": 20261111,
+  "real_mean_r": 0.01421,
+  "random_mean_r": {
+   "p05": -0.02077,
+   "p50": -0.00755,
+   "p95": 0.00441
+  },
+  "p_value": 0.005,
+  "verdict": "PASS"
+ },
+ "MOM": {
+  "rule": "Each copy keeps every real trade's direction, clock time of day, stop distance, target distance and holding time, but enters on a random trading day of the same price history (bars, entry at the bar open). Stop is assumed first when stop and target fall in the same bar. p = (copies with mean R >= real mean R + 1) / (copies + 1). Raw-gate screen: p <= 0.10 (lenient on purpose: it removes market drift, it does not prove an edge).",
+  "trades": 277,
+  "copies": 200,
+  "seed": 20261111,
+  "real_mean_r": 0.41232,
+  "random_mean_r": {
+   "p05": -0.10832,
+   "p50": 0.00063,
+   "p95": 0.15029
+  },
+  "p_value": 0.005,
+  "verdict": "PASS"
+ }
+}

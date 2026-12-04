@@ -136,6 +136,12 @@ def wait_for_port_3000() -> None:
             fail("Port 3000 stayed busy for 6 hours.")
 
 
+def visual_mode() -> bool:
+    """Owner 2026-12-03: visual mode tried, then disabled ("useless for now"). CONFIG['visual'] wins; else env CALYX_MT5_VISUAL (default 0). Set CALYX_MT5_VISUAL=1 to watch a run."""
+    v = CONFIG.get("visual", os.environ.get("CALYX_MT5_VISUAL", "0"))
+    return str(v).strip().lower() not in ("0", "false", "no", "off", "")
+
+
 def run_case(symbol: str, variant: str, period: str) -> dict:
     expert_file = CONFIG["expert_file"]
     tag = variant
@@ -180,7 +186,7 @@ ShutdownTerminal=1
 UseLocal=1
 UseRemote=0
 UseCloud=0
-Visual=0
+Visual={1 if visual_mode() else 0}
 """, encoding="utf-8-sig")
     REPORT_DIR.mkdir(parents=True, exist_ok=True)
     report = REPORT_DIR / f"{case}.htm"

@@ -28,14 +28,15 @@ def load(name, path):
 C9 = load('core9_build', LIVE / 'Core 9/build.py'); P4 = load('p4_build', LIVE / 'P4/build.py')
 BL = C9.BL; read, write, sub1, sha, compile_ea, set_values = C9.read, C9.write, C9.sub1, C9.sha, C9.compile_ea, C9.set_values
 ANY, F1S, EDGE = C9.ANY, C9.F1S, C9.EDGE; NOGUARD = LIVE / 'Packages/Best1Step'; CORE9_NG = LIVE / 'Packages/Core9'; P4_NG = LIVE / 'Packages/P4'
-VERSION = 'BEST1STEP-20261203'; TAG = 'B1O'; SCRIPT = 'Install-Best1Step-1Step.ps1'
+VERSION = 'BEST1STEP-20261204B'; TAG = 'B1O'; SCRIPT = 'Install-Best1Step-1Step.ps1'
 RESEARCH = ['overnight-bias-orb', 'uk100-monday-dip']
 AAA_NEW = ['asia-breakout']   # 2026-11-18 owner: Asia Breakout added (Best 1-Step Add Gold 2026-11-18)
 DROPPED = ['xau-squeeze-momentum-standard', 'gold-band-wave']   # owner 2026-11-17: "keep EMA3 and RSI VWAP, remove Gold Band Wave and XAU Squeeze Momentum"
 GB_NEW = ['gold-breakout-ql']   # 2026-12-03 owner: "add A to the best 1-step profile" (Best 1-Step Add Gold Breakout 2026-12-03)
-SLUGS = [x for x in C9.SLUGS if x not in DROPPED] + RESEARCH + AAA_NEW + GB_NEW
-assert len(SLUGS) == 11 and len(set(SLUGS)) == 11   # 2026-11-11: Sell Nasdaq removed, UK100 Monday dip added; 2026-11-17: Gold Band Wave + XAU Squeeze removed (owner)
-WORD = 'eleven'
+MOM_NEW = ['morning-momentum']   # 2026-12-04 owner: "add morning mom EA too" (Best 1-Step Add Morning Momentum 2026-12-04)
+SLUGS = [x for x in C9.SLUGS if x not in DROPPED] + RESEARCH + AAA_NEW + GB_NEW + MOM_NEW
+assert len(SLUGS) == 12 and len(set(SLUGS)) == 12   # 2026-11-11: Sell Nasdaq removed, UK100 Monday dip added; 2026-11-17: Gold Band Wave + XAU Squeeze removed (owner)
+WORD = 'twelve'
 # 2026-11-18 owner: "update the best profile to respect this and respect all the trading rules" (Best 1-Step Add Gold 2026-11-18/FINAL_PICK.json):
 #   - Asia Breakout (AAA Final engine, XAUUSD H1, market entries), installer effective inputs from the Full EA portfolio (FULL_ITEMS.json);
 #   - Nasdaq 5M at 0.75x the chosen risk (guarded: FTMOEntryRiskFactor on its chart only, total / symbol caps unchanged; no guard: InpPortfolioPercent / fixed USD x0.75);
@@ -47,9 +48,41 @@ NASDAQ_FACTOR = 0.75
 # 2026-12-03 Gold Breakout QL, version A (Gold Breakout QL Optimization 2026-12-03: frozen pick, native Model 4 2019-26 +94% PF 1.74, stage 6 passed except walk-forward).
 # Source v1.20 = v1.10 + live broker clock (UTC hours / day), D1 trend from UTC-day bars on non-UTC brokers, InpVirtualStop (guarded: market entry at the held level,
 # the guards refuse pending orders; no guard keeps the real buy stop). Native parity: Gold Breakout QL Optimization 2026-12-03/V120_PARITY.json.
-GB_SRC = ROOT / 'Gold Breakout QL Optimization 2026-12-03/EA/Gold Breakout QL v120.mq5'
+GB_SRC = ROOT / 'Gold Breakout QL Optimization 2026-12-03/EA/Gold Breakout QL v121.mq5'   # 2026-12-04 v1.21: keep a same-price buy stop instead of cancel + re-create every bar (V121_PARITY.json)
 GB = dict(label='Gold Breakout QL', symbol='XAUUSD', timeframe='M30', period=30)
 GB_PICK = dict(InpChannelBars='300', InpDirBars='288', InpStopATR='5.0', InpTargetATR='12.5', InpTrailATR='2.5', InpTrailMode='1', InpSide='1', InpD1Trend='true', InpMaxPerDay='3')
+
+# 2026-12-04 Morning Momentum = Twin Continuation Raw 2026-12-04 MOM (InpSwing=false): M10 oscillator cross +-100, bars ending 08:40-09:30 CT, 75-pt stop, no target, out 14:50 CT.
+MOM_SRC = ROOT / 'Twin Continuation Raw 2026-12-04/EA/Twin Continuation Research EA.mq5'
+MOM = dict(label='Morning Momentum', symbol='USTEC', timeframe='M10', period=10)
+
+
+def mom_text(noguard):
+    # Asserted edits; the tester path is unchanged: (1) live broker clock instead of the fixed UTC-offset input, (2) restart-safe one trade a day (history check),
+    # (3) unused InpAdaptivePortfolioControls for the installers' preset checks, (4) no guard only: the risk budget comes from RiskSupport.mqh.
+    t = read(MOM_SRC)
+    t = sub1(t, 'datetime Ct(datetime server){datetime u=server-InpServerUtcOffsetHours*3600;return u-(UsDst(u)?5:6)*3600;}',
+             'int SrvOffSec(){if((bool)MQLInfoInteger(MQL_TESTER))return InpServerUtcOffsetHours*3600;datetime s=TimeTradeServer(),u=TimeGMT();if(s<=0||u<=0)return InpServerUtcOffsetHours*3600;return (int)MathRound((double)(s-u)/1800.0)*1800;}\n'
+             'datetime Ct(datetime server){datetime u=server-SrvOffSec();return u-(UsDst(u)?5:6)*3600;}   // Best 1-Step build: live = broker clock')
+    t = sub1(t, 'input int    InpServerUtcOffsetHours=0;  // Exness server = UTC\n',
+             'input int    InpServerUtcOffsetHours=0;  // tester only; live uses the broker clock\ninput bool   InpAdaptivePortfolioControls=false;   // Best 1-Step build: unused, kept for the installer preset checks\n')
+    t = sub1(t, 'void OnTick(){',
+             'bool MomTakenToday(int key){   // Best 1-Step build: after an EA / terminal restart g_momDay is lost; one momentum trade per CT day\n'
+             '   if(!HistorySelect(TimeCurrent()-3*86400,TimeCurrent()+60))return true;\n'
+             '   for(int i=HistoryDealsTotal()-1;i>=0;i--){ulong d=HistoryDealGetTicket(i);if(!d)continue;\n'
+             '      if(HistoryDealGetInteger(d,DEAL_MAGIC)!=InpMagic+1||HistoryDealGetString(d,DEAL_SYMBOL)!=_Symbol||HistoryDealGetInteger(d,DEAL_ENTRY)!=DEAL_ENTRY_IN)continue;\n'
+             '      MqlDateTime x;TimeToStruct(Ct((datetime)HistoryDealGetInteger(d,DEAL_TIME)),x);if(x.year*10000+x.mon*100+x.day==key)return true;}\n'
+             '   return false;}\n'
+             'void OnTick(){')
+    t = sub1(t, 'if(dir!=0){g_momDay=key; if(!pos&&Enter(', 'if(dir!=0){g_momDay=key; if(!pos&&!MomTakenToday(key)&&Enter(')
+    if noguard: t = sub1(t, 'double raw=AccountInfoDouble(ACCOUNT_BALANCE)*InpRiskPercent/100.0/MathAbs(one);', 'double raw=UR_RiskBudget()/MathAbs(one);   // Best 1-Step no guard: installer budget')
+    return t
+
+
+def mom_inputs():
+    v = {m[1]: m[2].strip().strip('"') for m in re.finditer(r'^input\s+\w+\s+(\w+)\s*=\s*([^;]+);', mom_text(False), re.M)}
+    assert v['InpMagic'] == '26120401' and v['InpMomStopPts'] == '75.0'
+    v.update(InpSwing='false', InpMomentum='true', InpSizeMode='1', InpRiskPercent='0.5', InpRandomDirection='false', InpAdaptivePortfolioControls='false'); return v
 
 
 def gb_inputs(virtual):
@@ -147,22 +180,40 @@ function Find-CalyxPython {
 
 MINLOT_PS = r"""# >>> Calyx minimum-lot fallback (owner 2026-11-25) >>>
 function Read-CalyxMinLot([string]$Current, [bool]$NoPrompt) {
-    if ($Current) { if ($Current -notin @('OFF','2','3')) { throw 'MinLot must be OFF, 2 or 3.' }; return $Current }
+    if ($Current) { if ($Current -notin @('OFF','1.5','2','3')) { throw 'MinLot must be OFF, 1.5, 2 or 3.' }; return $Current }
     if ($NoPrompt) { return 'OFF' }
     Write-Host ''
     Write-Host 'MINIMUM LOT - on a small account even the smallest lot (0.01) can risk more than your risk per trade' -ForegroundColor Cyan
     Write-Host '  (example: gold with a wide stop, 0.01 lot = $109 while 0.75% of $10k = $75). What should the guard do then?'
     Write-Host '  OFF = skip the trade (old behaviour)'
     Write-Host '  2   = trade the broker minimum lot if it risks at most 2x your risk per trade   [default, owner 2026-11-25: "minimum lot up to 2x for all bats"; sim 93.5% first try]'
+    Write-Host '  1.5 = up to 1.5x (0.5% risk -> at most 0.75%; owner 2026-12-04, Ready for FTMO)'
     Write-Host '  3   = up to 3x'
     Write-Host '  The daily-loss reserve, open-risk caps, margin cap and every other guard limit still apply to that trade.' -ForegroundColor Yellow
-    $answer = (Read-Host 'Minimum-lot fallback OFF, 2 or 3 [2]').Trim().ToUpperInvariant()
+    $answer = (Read-Host 'Minimum-lot fallback OFF, 1.5, 2 or 3 [2]').Trim().ToUpperInvariant()
     if (-not $answer) { $answer = '2' }
-    if ($answer -notin @('OFF','2','3')) { throw 'Answer OFF, 2 or 3.' }
+    if ($answer -notin @('OFF','1.5','2','3')) { throw 'Answer OFF, 1.5, 2 or 3.' }
     Write-Host ('Minimum-lot fallback: {0}' -f $answer)
     return $answer
 }
 # <<< Calyx minimum-lot fallback <<<
+"""
+
+FLOOR_PS = r"""# >>> Calyx floor stop (owner 2026-12-04) >>>
+function Read-CalyxFloorStop([string]$Current, [bool]$NoPrompt) {
+    if ($Current) { return $Current }
+    if ($NoPrompt) { return 'ON' }
+    Write-Host ''
+    Write-Host 'FLOOR BUFFER - stop new trades when equity is within 2% of the FTMO max-loss floor?' -ForegroundColor Cyan
+    Write-Host '  ON  (default) = no new entries that could take equity below floor + 2% (protects the account, can leave it stuck near the floor)'
+    Write-Host '  OFF = keep trading down to the floor; the account can be lost (owner 2026-12-04: "it is okay to lose the account"). The 2.5% daily stop stays.'
+    $answer = (Read-Host 'Floor buffer ON or OFF [ON]').Trim().ToUpperInvariant()
+    if (-not $answer) { $answer = 'ON' }
+    if ($answer -notin @('ON','OFF')) { throw 'Answer ON or OFF.' }
+    Write-Host ('Floor buffer: {0}' -f $answer)
+    return $answer
+}
+# <<< Calyx floor stop <<<
 """
 
 CNO_PS = (
@@ -260,6 +311,19 @@ def guard_text():
              '      Print("FTMO 1-Step: minimum lot ",DoubleToString(vmin,2)," used, risk ",DoubleToString(unit*vmin,2)," vs budget ",DoubleToString(FTMOAllocationBudget(),2));\n'
              '   }\n'
              '   double risk=unit*volume;\n   if(risk>cap_used+1e-7)return FTMOReject(result,"risk rounding");')
+    # 2026-12-04 owner: "keep trading even if we reach the guard floor, it's okay to lose the account" + accept FTMO reward withdrawals (old: fail closed -> one reward, then no entries)
+    g = sub1(g, 'input double FTMO1BestDayCapPercent=4.5;   // guard: no new entries today once today P&L >= this (0 = off)\n',
+             'input double FTMO1BestDayCapPercent=4.5;   // guard: no new entries today once today P&L >= this (0 = off)\n'
+             'input bool   FTMO1FloorStop=true;        // 2026-12-04: false = no floor-buffer entry stop (equity may fall to the firm floor; the account can be lost). Installer: -FloorStop\n'
+             'input bool   FTMOAcceptWithdrawals=true;  // 2026-12-04: a balance WITHDRAWAL after deployment (FTMO reward) re-bases the trailing high-water mark instead of failing closed; deposits still fail closed\n')
+    g = sub1(g, '         if(deployed && MathAbs(net)>0.001)return false;\n',
+             '         if(deployed && MathAbs(net)>0.001) {\n'
+             '            if(!(FTMOAcceptWithdrawals && type==DEAL_TYPE_BALANCE && net<0))return false;\n'
+             '            if(cur>=0 && FTMODay(when)!=cur){hwm=MathMax(hwm,FTMOReferenceBalance+cum);best=MathMax(best,day_net);cur=FTMODay(when);day_net=0;}\n'
+             '            cum+=net;hwm=FTMOReferenceBalance+cum;   // reward paid out: FTMO resets the trailing max loss to the balance after the payout (not part of the daily P&L)\n'
+             '            continue;\n'
+             '         }\n')
+    g = sub1(g, 'if(projected<FTMOEquityBuffer() || anchor-projected>FTMODailyReserve())', 'if((FTMO1FloorStop && projected<FTMOEquityBuffer()) || anchor-projected>FTMODailyReserve())')
     return sub1(g, '   if(entry && !FTMOAdmit(r,result)){FileClose(lock);return false;}',
                 '   if(entry && InpCalyxNewsBlock && CNO_NewsBlocked(r.symbol)){FileClose(lock);return FTMOReject(result,"news window on "+r.symbol);}\n'
                 '   if(entry && InpCalyxNoOpposite && CNO_OppositeOpen(r.symbol,CNO_Dir(r.type))){FileClose(lock);return FTMOReject(result,"no-opposite rule: opposite position open on "+r.symbol);}\n'
@@ -306,7 +370,13 @@ def build_guarded(anyb, edge):
             code = ('#property strict\n#include "CalyxFTMOGuard.mqh"\n#define OnInit FTMO_StrategyInit\n#define OnTick FTMO_StrategyTick\n#include "' + include + '"\n#undef OnInit\n#undef OnTick\n'
                     'int OnInit(){ if(FTMOInit()!=INIT_SUCCEEDED)return INIT_FAILED; return FTMO_StrategyInit(); }\nvoid OnTick(){ if(FTMOPulse())FTMO_StrategyTick(); }\n')
             assert not re.search(r'void\s+OnTimer\s*\(', C9.expansion(pkg, include))
-            write(pkg / f'{stem}.mq5', code); values = gb_inputs(True); source = ('Gold Breakout QL v1.20 (virtual stop)', str(GB_SRC), 'FINAL.json pick A')
+            write(pkg / f'{stem}.mq5', code); values = gb_inputs(True); source = ('Gold Breakout QL v1.21 (virtual stop)', str(GB_SRC), 'FINAL.json pick A')
+        elif slug == 'morning-momentum':
+            label, symbol, timeframe = MOM['label'], MOM['symbol'], MOM['timeframe']; t = mom_text(False)
+            t = sub1(t, '#include <Trade/Trade.mqh>', '#include "FTMO_Trade.mqh"'); t = re.sub(r'\bOrderSend\(', 'FTMOOrderSend(', t); include = 'src_b1_morning-momentum.mqh'; write(pkg / include, t)
+            code = ('#property strict\n#include "CalyxFTMOGuard.mqh"\n#define OnInit FTMO_StrategyInit\n#define OnTick FTMO_StrategyTick\n#include "' + include + '"\n#undef OnInit\n#undef OnTick\n'
+                    'int OnInit(){ if(FTMOInit()!=INIT_SUCCEEDED)return INIT_FAILED; return FTMO_StrategyInit(); }\nvoid OnTick(){ if(FTMOPulse())FTMO_StrategyTick(); }\n')
+            write(pkg / f'{stem}.mq5', code); values = mom_inputs(); source = ('Twin Continuation MOM (Best 1-Step edits)', str(MOM_SRC), 'raw MOM: InpSwing=false')
         else:
             r = P4.RESEARCH[slug]; label, symbol, timeframe = r['label'], r['symbol'], r['timeframe']; include = P4.flat_include(slug, pkg, True, False)
             code = ('#property strict\n#include "CalyxFTMOGuard.mqh"\n#define OnInit FTMO_StrategyInit\n#define OnTick FTMO_StrategyTick\n#include "' + include + '"\n#undef OnInit\n#undef OnTick\n'
@@ -320,7 +390,7 @@ def build_guarded(anyb, edge):
             assert values['InpMarketEntries'] == 'true'; values.update(InpEnableMomentum='false', InpEnableBreakout='true', InpEnableTurnOfMonth='false')
         if slug == 'nasdaq-5m-candle-momentum': values['InpRequireDIAgreement'] = 'false'          # tested DI OFF (pool stream); the installer asks
         if slug == 'usdjpy-london-open-momentum': assert values['InpRequireDIAgreement'] == 'true'    # tested DI ON (Core 9 stream)
-        values.update(FTMOAllocationMode='1', FTMOAllocationValue='0.5', FTMOPhase='1', **C9.UNARMED); values.update(C9.RULES_1STEP); values['InpCalyxNoOpposite'] = 'false'; values['InpCalyxNewsBlock'] = 'false'; values['FTMOEntryRiskFactor'] = '1.0'; values['FTMOMinLotMaxMultiple'] = '0.0'
+        values.update(FTMOAllocationMode='1', FTMOAllocationValue='0.5', FTMOPhase='1', **C9.UNARMED); values.update(C9.RULES_1STEP); values['InpCalyxNoOpposite'] = 'false'; values['InpCalyxNewsBlock'] = 'false'; values['FTMOEntryRiskFactor'] = '1.0'; values['FTMOMinLotMaxMultiple'] = '0.0'; values['FTMO1FloorStop'] = 'true'; values['FTMOAcceptWithdrawals'] = 'true'
         magic = values.get('InpMagic') or values.get('InpMagicBase'); assert magic and magic not in magics, ('magic clash', slug, magic); magics[magic] = slug
         write(pkg / f'{stem}.set', '\n'.join(f'{k}={v}' for k, v in values.items()) + '\n')
         shutil.copy2(pkg / f'{stem}.ex5', root / 'EAs' / f'{stem}.ex5'); shutil.copy2(pkg / f'{stem}.set', root / 'Sets' / f'{stem}.set')
@@ -340,12 +410,12 @@ def installer():
     s = C9.installer_1step().replace('\r\n', '\n')
     s, n = re.subn(r"\$expected=@\('[^)]*\)", lambda m: '$expected=@(' + ROSTER + ')', s, count=1); assert n == 1
     for a, b in [("[ValidateSet('ON','OFF')][string]$NasdaqDIFilter='ON',", "[ValidateSet('ON','OFF')][string]$NasdaqDIFilter='OFF',"),
-                 ("# Core 9 2026-11-05: nine EAs with the FTMO 1-Step guard", "# Best 1-Step 2026-11-18: Core 9 without Sell Nasdaq / XAU Squeeze + Overnight Bias ORB + UK100 Monday dip + Asia Breakout, ten EAs (Gold Band Wave + XAU Squeeze removed 2026-11-17; Asia Breakout added, Nasdaq 5M 0.75x, news guard 2026-11-18) with the FTMO 1-Step guard; 2026-12-03: + Gold Breakout QL (A), eleven EAs"),
+                 ("# Core 9 2026-11-05: nine EAs with the FTMO 1-Step guard", "# Best 1-Step 2026-11-18: Core 9 without Sell Nasdaq / XAU Squeeze + Overnight Bias ORB + UK100 Monday dip + Asia Breakout, ten EAs (Gold Band Wave + XAU Squeeze removed 2026-11-17; Asia Breakout added, Nasdaq 5M 0.75x, news guard 2026-11-18) with the FTMO 1-Step guard; 2026-12-03: + Gold Breakout QL (A); 2026-12-04: + Morning Momentum, twelve EAs"),
                  ("# GENERATED by Core 9/build.py from ftmo 1_step/Install-FTMO1Step.ps1; do not edit by hand.", "# GENERATED by Best 1-Step/build.py (via Core 9/build.py) from ftmo 1_step/Install-FTMO1Step.ps1; do not edit by hand."),
                  ("if($manifest.entries.Count -ne 9 -or", f"if($manifest.entries.Count -ne {len(SLUGS)} -or"),
                  ("        $answer=(Read-Host 'Nasdaq 5M DI filter ON or OFF [ON]').Trim().ToUpperInvariant()\n        if(-not $answer){$answer='ON'}\n",
                   "        $answer=(Read-Host 'Nasdaq 5M DI filter ON or OFF (tested OFF) [OFF]').Trim().ToUpperInvariant()\n        if(-not $answer){$answer='OFF'}\n"),
-                 ("3 Way Gold breakout only", "3 Way Gold breakout only / Overnight Bias ORB + UK100 Monday dip + Asia Breakout + Gold Breakout QL / Nasdaq 5M 0.75x risk"),
+                 ("3 Way Gold breakout only", "3 Way Gold breakout only / Overnight Bias ORB + UK100 Monday dip + Asia Breakout + Gold Breakout QL + Morning Momentum / Nasdaq 5M risk factor asked"),
                  ("USDJPY=@('USDJPY')}", "USDJPY=@('USDJPY');UK100=@(" + ','.join("'" + a + "'" for a in UK_ALIASES) + ")}"),
                  ("Nasdaq DI default ON.", "Nasdaq DI default OFF.")]:
         s = sub1(s, a, b)
@@ -379,14 +449,14 @@ def installer():
              "Add-CalyxWeekendFlatChart $WeekendFlat $profile $dataRoot ([string]$portfolio[0].BrokerSymbol) ''   # Calyx Weekend Flat (2026-11-11)\n"
              "Add-CalyxNewsGuardChart $NewsGuard $profile $dataRoot ([string]$portfolio[0].BrokerSymbol) ''   # Calyx News Guard (2026-11-18)\n")
     # 2026-11-25: minimum-lot fallback question (-MinLot OFF / 2 / 3; ValidateOnly / non-interactive = OFF)
-    s = sub1(s, "    [double]$NasdaqRiskFactor=0,", "    [double]$NasdaqRiskFactor=0,\n    [ValidateSet('','OFF','2','3')][string]$MinLot='',")
-    s = sub1(s, "$NasdaqStopVersion=Read-CalyxNasdaqVersion $NasdaqStopVersion ([bool]$ValidateOnly)\n", MINLOT_PS + "$NasdaqStopVersion=Read-CalyxNasdaqVersion $NasdaqStopVersion ([bool]$ValidateOnly)\n")
+    s = sub1(s, "    [double]$NasdaqRiskFactor=0,", "    [double]$NasdaqRiskFactor=0,\n    [ValidateSet('','OFF','1.5','2','3')][string]$MinLot='',\n    [ValidateSet('','ON','OFF')][string]$FloorStop='',")
+    s = sub1(s, "$NasdaqStopVersion=Read-CalyxNasdaqVersion $NasdaqStopVersion ([bool]$ValidateOnly)\n", MINLOT_PS + FLOOR_PS + "$NasdaqStopVersion=Read-CalyxNasdaqVersion $NasdaqStopVersion ([bool]$ValidateOnly)\n")
     s = sub1(s, "$NasdaqRiskFactor=Read-CalyxNasdaqFactor $NasdaqRiskFactor ([bool]$ValidateOnly)   # asked; Enter = 0.75 (2026-11-19)\n",
              "$NasdaqRiskFactor=Read-CalyxNasdaqFactor $NasdaqRiskFactor ([bool]$ValidateOnly)   # asked; Enter = 0.75 (2026-11-19)\n"
-             "$MinLot=Read-CalyxMinLot $MinLot ([bool]$ValidateOnly)   # minimum-lot fallback (2026-11-25)\n")
+             "$MinLot=Read-CalyxMinLot $MinLot ([bool]$ValidateOnly)   # minimum-lot fallback (2026-11-25)\n$FloorStop=Read-CalyxFloorStop $FloorStop ([bool]$ValidateOnly)   # floor buffer ON / OFF (2026-12-04)\n")
     s = sub1(s, "{$NasdaqRiskFactor.ToString('G17',[Globalization.CultureInfo]::InvariantCulture)}else{'1.0'}",
-             "{$NasdaqRiskFactor.ToString('G17',[Globalization.CultureInfo]::InvariantCulture)}else{'1.0'};$inputs['FTMOMinLotMaxMultiple']=if($MinLot -eq 'OFF'){'0.0'}else{$MinLot}")
-    s = sub1(s, "Nasdaq 5M risk factor: $NasdaqRiskFactor`r`n", "Nasdaq 5M risk factor: $NasdaqRiskFactor`r`nMinimum-lot fallback: $MinLot`r`n")
+             "{$NasdaqRiskFactor.ToString('G17',[Globalization.CultureInfo]::InvariantCulture)}else{'1.0'};$inputs['FTMOMinLotMaxMultiple']=if($MinLot -eq 'OFF'){'0.0'}else{$MinLot};$inputs['FTMO1FloorStop']=if($FloorStop -eq 'OFF'){'false'}else{'true'}")
+    s = sub1(s, "Nasdaq 5M risk factor: $NasdaqRiskFactor`r`n", "Nasdaq 5M risk factor: $NasdaqRiskFactor`r`nMinimum-lot fallback: $MinLot`r`nFloor buffer: $FloorStop; reward withdrawals accepted (trailing floor re-based)`r`n")
     # 2026-11-25 owner: install with open trades too (the baseline uses the closed BALANCE; floating P&L is not part of it)
     s = sub1(s, "if([double]$probe.account.equity -lt [double]$probe.account.balance-0.005){throw 'Account must be flat (equity = balance) to start an FTMO 1-Step baseline.'}",
              "if([double]$probe.account.equity -lt [double]$probe.account.balance-0.005){Write-Host ('Floating loss on open trades: {0:N2}. The guard baseline uses the closed balance {1:N2}.' -f ([double]$probe.account.equity-[double]$probe.account.balance),[double]$probe.account.balance) -ForegroundColor Yellow}")
@@ -484,6 +554,14 @@ def build_noguard():
     BL.write(NOGUARD / 'Sets' / 'gold-breakout-ql.set', '\n'.join(k + '=' + v for k, v in gbin.items()) + '\n')
     entries.append(dict(key='gold-breakout-ql', label=GB['label'], canonical='XAUUSD', period=30, magic=int(gbin['InpMagic']), hourly=False, expert=gexp, settings='Sets/gold-breakout-ql.set',
                         inputs=gbin, di_input=None, research_source=str(GB_SRC), research_sha256=BL.sha(GB_SRC)))
+    # 2026-12-04 Morning Momentum: research source with the asserted live edits, RiskSupport budget + CNO shim
+    folder = NOGUARD / 'Sources' / 'mom'; folder.mkdir(parents=True, exist_ok=True); mname = 'src_b1_morning-momentum.mqh'; write(folder / mname, cno_text(mom_text(True)))
+    mexp = compile_wrapper('morning-momentum', 'mom', flat.format(inc=mname))
+    mmin = dict(mom_inputs(), InpPortfolioRiskMode='0', InpPortfolioPercent='0.5', InpPortfolioFixedUSD='50.0', InpPortfolioExpectedLogin='0', InpPortfolioExpectedServer='',
+                InpPortfolioExpectedSymbol='', InpPortfolioInstallNonce='', InpCalyxNoOpposite='false', InpCalyxNewsBlock='false')
+    BL.write(NOGUARD / 'Sets' / 'morning-momentum.set', '\n'.join(k + '=' + v for k, v in mmin.items()) + '\n')
+    entries.append(dict(key='morning-momentum', label=MOM['label'], canonical='USTEC', period=10, magic=int(mmin['InpMagic']), hourly=False, expert=mexp, settings='Sets/morning-momentum.set',
+                        inputs=mmin, di_input=None, research_source=str(MOM_SRC), research_sha256=BL.sha(MOM_SRC)))
     entries.sort(key=lambda e: SLUGS.index(e['key']))
     assert [e['key'] for e in entries] == SLUGS and len({e['magic'] for e in entries}) == len(SLUGS)
     assert next(e for e in entries if e['key'] == 'nasdaq-5m-candle-momentum')['inputs']['InpRequireDIAgreement'] == 'false'
@@ -536,7 +614,7 @@ def build_noguard():
         assert text.count(old) == 1, (old[:60], text.count(old)); text = text.replace(old, new)
     BL.write(NOGUARD / 'Install-Portfolio.ps1', text)
     BL.save(NOGUARD / 'Package.json', dict(version=f'{VERSION}-NOGUARD', profile='Calyx BEST1STEP NOGUARD', entries=entries, orb_keys=['us100-selective-orb-v3'], default_percent=0.5, required_margin_mode=2, news=False, ftmo_guard=False,
-                                           shared_daily_stop=False, adaptive_governor=False, selection='Owner 2026-11-11: Core 9 + P4 (Best 1-Step Search 2026-11-11, in-sample, selection-biased); Sell Nasdaq removed; UK100 Monday dip added (Best 1-Step UK100 Monday 2026-11-11). Owner 2026-11-17: Gold Band Wave and XAU Squeeze removed (last-year review, Multi Firm Funded 2026-11-17). Owner 2026-11-18: Asia Breakout added, Nasdaq 5M 0.75x risk, news guard (Best 1-Step Add Gold 2026-11-18). Owner 2026-12-03: Gold Breakout QL (version A) added (Best 1-Step Add Gold Breakout 2026-12-03).', compatibility=c9['compatibility'],
+                                           shared_daily_stop=False, adaptive_governor=False, selection='Owner 2026-11-11: Core 9 + P4 (Best 1-Step Search 2026-11-11, in-sample, selection-biased); Sell Nasdaq removed; UK100 Monday dip added (Best 1-Step UK100 Monday 2026-11-11). Owner 2026-11-17: Gold Band Wave and XAU Squeeze removed (last-year review, Multi Firm Funded 2026-11-17). Owner 2026-11-18: Asia Breakout added, Nasdaq 5M 0.75x risk, news guard (Best 1-Step Add Gold 2026-11-18). Owner 2026-12-03: Gold Breakout QL (version A) added (Best 1-Step Add Gold Breakout 2026-12-03). Owner 2026-12-04: Morning Momentum added (Best 1-Step Add Morning Momentum 2026-12-04).', compatibility=c9['compatibility'],
                                            no_live_installation=True, sources=dict(core9=c9['version'], p4=p4['version'])))
     paths = [NOGUARD / n for n in ('Package.json', 'Install-Portfolio.ps1', 'Installer-Helpers.ps1', 'Probe-MT5.py')] + sorted((NOGUARD / 'Experts').glob('*.ex5')) + sorted((NOGUARD / 'Sets').glob('*.set'))
     BL.save(NOGUARD / 'Checksums.json', {str(p.relative_to(NOGUARD)).replace(chr(92), '/'): BL.sha(p) for p in paths}); print('Built no guard,', len(entries), 'EAs (all wrappers recompiled with the Calyx No Opposite shim)', flush=True)
@@ -545,7 +623,7 @@ def build_noguard():
 def main():
     anyb = json.loads(read(ANY / 'PACKAGE.json')); edge = json.loads(read(EDGE / 'Package.json'))
     for name, digest in anyb['files'].items(): assert sha(ANY / 'package' / name) == digest, ('package altered', name)
-    sources = (ANY, F1S, EDGE, BL.CURRENT, CORE9_NG, P4_NG, LIVE / 'Core 9', LIVE / 'P4', P4.VIDEO_SRC.parent, P4.GBW_SRC.parent, FTSE_SRC.parent, GB_SRC.parent)
+    sources = (ANY, F1S, EDGE, BL.CURRENT, CORE9_NG, P4_NG, LIVE / 'Core 9', LIVE / 'P4', P4.VIDEO_SRC.parent, P4.GBW_SRC.parent, FTSE_SRC.parent, GB_SRC.parent, MOM_SRC.parent)
     before = {str(p): sha(p) for src in sources for p in src.rglob('*') if p.is_file()}
     build_noguard(); build_guarded(anyb, edge); write_installers()
     assert {str(p): sha(p) for src in sources for p in src.rglob('*') if p.is_file()} == before, 'source packages must stay unchanged'

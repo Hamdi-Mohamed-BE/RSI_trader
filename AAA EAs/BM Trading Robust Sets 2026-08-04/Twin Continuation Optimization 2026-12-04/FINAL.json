@@ -1,0 +1,564 @@
+{
+ "B": {
+  "verdict": "PICKED",
+  "configs_evaluated": 191,
+  "wf_configs": 34,
+  "walk_forward": {
+   "rule": "Rolling walk-forward inside the pre-OOS history (development + validation): train on each fold's training window, pick the setting with the best PLATEAU score (mean t-value of the setting and its one-step neighbours, minimum trades), trade it on the following test window, step forward, and chain only the test windows. Blind runs repeat the same selection on scrambled training scores. Gate: chained test total > 0 and the real chained t-value beats the blind runs with p <= 0.10. The fixed last-two-year OOS is still evaluated once afterwards.",
+   "folds": [
+    {
+     "choice": "M4=pts100 M10=max2",
+     "test_trades": 36,
+     "test_total": 10.6282
+    },
+    {
+     "choice": "M4=pts100 M10=max2",
+     "test_trades": 28,
+     "test_total": 7.7623
+    },
+    {
+     "choice": "M1=m15 M4=srng0.3 M10=max2",
+     "test_trades": 16,
+     "test_total": 3.471
+    }
+   ],
+   "chained": {
+    "trades": 80,
+    "total": 21.8615,
+    "mean": 0.27327,
+    "t": 2.046,
+    "positive_folds": 3,
+    "folds": 3
+   },
+   "blind": {
+    "runs": 2000,
+    "real_t_beats_pct": 47.5,
+    "real_total_beats_pct": 39.15,
+    "p_value": 0.5252
+   },
+   "verdict": "FAIL"
+  },
+  "rows": {
+   "raw": {
+    "label": "RAW",
+    "dev": {
+     "trades": 167,
+     "total_r": 58.15,
+     "mean_r": 0.3482,
+     "pf": 1.855,
+     "win": 49.1,
+     "closed_dd_r": 7.27,
+     "r_dd": 8.0,
+     "per_month": 3.18,
+     "per_day": 0.152,
+     "mom_trades": 167,
+     "sw_trades": 0,
+     "mom_r": 58.15,
+     "sw_r": 0.0
+    },
+    "val": {
+     "trades": 34,
+     "total_r": 3.07,
+     "mean_r": 0.0903,
+     "pf": 1.178,
+     "win": 47.1,
+     "closed_dd_r": 5.39,
+     "r_dd": 0.57,
+     "per_month": 2.83,
+     "per_day": 0.135,
+     "mom_trades": 34,
+     "sw_trades": 0,
+     "mom_r": 3.07,
+     "sw_r": 0.0
+    },
+    "oos": {
+     "trades": 76,
+     "total_r": 56.12,
+     "mean_r": 0.7384,
+     "pf": 2.643,
+     "win": 51.3,
+     "closed_dd_r": 7.06,
+     "r_dd": 7.95,
+     "per_month": 3.17,
+     "per_day": 0.151,
+     "mom_trades": 76,
+     "sw_trades": 0,
+     "mom_r": 56.12,
+     "sw_r": 0.0
+    },
+    "all": {
+     "trades": 277,
+     "total_r": 117.34,
+     "mean_r": 0.4236,
+     "pf": 1.983,
+     "win": 49.5,
+     "closed_dd_r": 7.27,
+     "r_dd": 16.15,
+     "per_month": 3.13,
+     "per_day": 0.149
+    },
+    "std": {
+     "6m": {
+      "trades": 18,
+      "total_r": 25.82,
+      "mean_r": 1.4347,
+      "pf": 3.561,
+      "win": 44.4,
+      "closed_dd_r": 4.03,
+      "r_dd": 6.4,
+      "per_month": 2.98,
+      "per_day": 0.142
+     },
+     "1y": {
+      "trades": 34,
+      "total_r": 39.86,
+      "mean_r": 1.1725,
+      "pf": 3.635,
+      "win": 55.9,
+      "closed_dd_r": 5.04,
+      "r_dd": 7.91,
+      "per_month": 2.84,
+      "per_day": 0.135
+     },
+     "3y": {
+      "trades": 110,
+      "total_r": 59.19,
+      "mean_r": 0.5381,
+      "pf": 2.152,
+      "win": 50.0,
+      "closed_dd_r": 7.06,
+      "r_dd": 8.38,
+      "per_month": 3.05,
+      "per_day": 0.145
+     },
+     "5y": {
+      "trades": 186,
+      "total_r": 108.79,
+      "mean_r": 0.5849,
+      "pf": 2.291,
+      "win": 51.6,
+      "closed_dd_r": 7.06,
+      "r_dd": 15.41,
+      "per_month": 3.1,
+      "per_day": 0.148
+     }
+    },
+    "years": {
+     "2019": -4.86,
+     "2020": 4.22,
+     "2021": 15.67,
+     "2022": 38.9,
+     "2023": 2.93,
+     "2024": 10.41,
+     "2025": 7.18,
+     "2026": 42.89
+    },
+    "by_setup": {
+     "swing": 0.0,
+     "mom": 117.3
+    }
+   },
+   "pick": {
+    "label": "M1=m15 M4=pts100",
+    "dev": {
+     "trades": 141,
+     "total_r": 44.3,
+     "mean_r": 0.3142,
+     "pf": 2.057,
+     "win": 59.6,
+     "closed_dd_r": 3.32,
+     "r_dd": 13.34,
+     "per_month": 2.69,
+     "per_day": 0.128,
+     "mom_trades": 141,
+     "sw_trades": 0,
+     "mom_r": 44.3,
+     "sw_r": 0.0
+    },
+    "val": {
+     "trades": 27,
+     "total_r": 10.35,
+     "mean_r": 0.3834,
+     "pf": 2.349,
+     "win": 59.3,
+     "closed_dd_r": 3.37,
+     "r_dd": 3.07,
+     "per_month": 2.25,
+     "per_day": 0.107,
+     "mom_trades": 27,
+     "sw_trades": 0,
+     "mom_r": 10.35,
+     "sw_r": 0.0
+    },
+    "oos": {
+     "trades": 62,
+     "total_r": 36.22,
+     "mean_r": 0.5841,
+     "pf": 2.602,
+     "win": 56.5,
+     "closed_dd_r": 5.7,
+     "r_dd": 6.36,
+     "per_month": 2.59,
+     "per_day": 0.123,
+     "mom_trades": 62,
+     "sw_trades": 0,
+     "mom_r": 36.22,
+     "sw_r": 0.0
+    },
+    "all": {
+     "trades": 230,
+     "total_r": 90.87,
+     "mean_r": 0.3951,
+     "pf": 2.259,
+     "win": 58.7,
+     "closed_dd_r": 5.7,
+     "r_dd": 15.95,
+     "per_month": 2.6,
+     "per_day": 0.124
+    },
+    "std": {
+     "6m": {
+      "trades": 13,
+      "total_r": 19.94,
+      "mean_r": 1.5338,
+      "pf": 4.302,
+      "win": 53.8,
+      "closed_dd_r": 3.02,
+      "r_dd": 6.6,
+      "per_month": 2.15,
+      "per_day": 0.102
+     },
+     "1y": {
+      "trades": 27,
+      "total_r": 27.35,
+      "mean_r": 1.0129,
+      "pf": 3.718,
+      "win": 63.0,
+      "closed_dd_r": 3.02,
+      "r_dd": 9.06,
+      "per_month": 2.25,
+      "per_day": 0.107
+     },
+     "3y": {
+      "trades": 89,
+      "total_r": 46.57,
+      "mean_r": 0.5232,
+      "pf": 2.538,
+      "win": 57.3,
+      "closed_dd_r": 5.7,
+      "r_dd": 8.17,
+      "per_month": 2.47,
+      "per_day": 0.118
+     },
+     "5y": {
+      "trades": 156,
+      "total_r": 81.01,
+      "mean_r": 0.5193,
+      "pf": 2.533,
+      "win": 59.0,
+      "closed_dd_r": 5.7,
+      "r_dd": 14.22,
+      "per_month": 2.6,
+      "per_day": 0.124
+     }
+    },
+    "years": {
+     "2019": -1.69,
+     "2020": 2.62,
+     "2021": 13.13,
+     "2022": 18.37,
+     "2023": 11.86,
+     "2024": 14.81,
+     "2025": 3.52,
+     "2026": 28.24
+    },
+    "by_setup": {
+     "swing": 0.0,
+     "mom": 90.9
+    }
+   }
+  },
+  "oos_pass": true
+ },
+ "A": {
+  "verdict": "REJECTED_AT_VALIDATION",
+  "configs_evaluated": 404,
+  "wf_configs": 82,
+  "walk_forward": {
+   "rule": "Rolling walk-forward inside the pre-OOS history (development + validation): train on each fold's training window, pick the setting with the best PLATEAU score (mean t-value of the setting and its one-step neighbours, minimum trades), trade it on the following test window, step forward, and chain only the test windows. Blind runs repeat the same selection on scrambled training scores. Gate: chained test total > 0 and the real chained t-value beats the blind runs with p <= 0.10. The fixed last-two-year OOS is still evaluated once afterwards.",
+   "folds": [
+    {
+     "choice": "C0=independent S1=8h S3=pct0.25 S4=r6 S5=be1 S6a=last14 S9=skipfri M4=pts100 M5=r4 M6=tr4@0.5 M7=945",
+     "test_trades": 109,
+     "test_total": 21.525
+    },
+    {
+     "choice": "C0=independent S1=8h S3=pct0.25 S4=r6 S5=be1 S6a=last14 S9=skipfri M4=pts100",
+     "test_trades": 89,
+     "test_total": 6.7209
+    },
+    {
+     "choice": "C0=independent S1=8h S3=pct0.25 S4=r6 S5=be1 S6a=last12 S8=long S9=skipfri M4=pts100",
+     "test_trades": 29,
+     "test_total": -2.9909
+    }
+   ],
+   "chained": {
+    "trades": 227,
+    "total": 25.2549,
+    "mean": 0.11126,
+    "t": 0.981,
+    "positive_folds": 2,
+    "folds": 3
+   },
+   "blind": {
+    "runs": 2000,
+    "real_t_beats_pct": 31.3,
+    "real_total_beats_pct": 33.6,
+    "p_value": 0.6872
+   },
+   "verdict": "FAIL"
+  },
+  "rows": {
+   "raw": {
+    "label": "RAW",
+    "dev": {
+     "trades": 550,
+     "total_r": 41.8,
+     "mean_r": 0.076,
+     "pf": 1.394,
+     "win": 74.4,
+     "closed_dd_r": 7.12,
+     "r_dd": 5.87,
+     "per_month": 10.49,
+     "per_day": 0.499,
+     "mom_trades": 132,
+     "sw_trades": 418,
+     "mom_r": 40.32,
+     "sw_r": 1.47
+    },
+    "val": {
+     "trades": 144,
+     "total_r": -1.37,
+     "mean_r": -0.0095,
+     "pf": 0.951,
+     "win": 63.9,
+     "closed_dd_r": 6.11,
+     "r_dd": -0.22,
+     "per_month": 11.98,
+     "per_day": 0.57,
+     "mom_trades": 27,
+     "sw_trades": 117,
+     "mom_r": 1.55,
+     "sw_r": -2.92
+    },
+    "oos": {
+     "trades": 323,
+     "total_r": 67.62,
+     "mean_r": 0.2094,
+     "pf": 2.42,
+     "win": 71.5,
+     "closed_dd_r": 8.09,
+     "r_dd": 8.36,
+     "per_month": 13.47,
+     "per_day": 0.641,
+     "mom_trades": 71,
+     "sw_trades": 252,
+     "mom_r": 59.54,
+     "sw_r": 8.09
+    },
+    "all": {
+     "trades": 1017,
+     "total_r": 108.05,
+     "mean_r": 0.1062,
+     "pf": 1.595,
+     "win": 72.0,
+     "closed_dd_r": 8.09,
+     "r_dd": 13.36,
+     "per_month": 11.5,
+     "per_day": 0.548
+    },
+    "std": {
+     "6m": {
+      "trades": 86,
+      "total_r": 32.0,
+      "mean_r": 0.3721,
+      "pf": 3.771,
+      "win": 69.8,
+      "closed_dd_r": 2.8,
+      "r_dd": 11.42,
+      "per_month": 14.23,
+      "per_day": 0.677
+     },
+     "1y": {
+      "trades": 161,
+      "total_r": 45.95,
+      "mean_r": 0.2854,
+      "pf": 3.131,
+      "win": 71.4,
+      "closed_dd_r": 5.27,
+      "r_dd": 8.72,
+      "per_month": 13.43,
+      "per_day": 0.639
+     },
+     "3y": {
+      "trades": 467,
+      "total_r": 66.25,
+      "mean_r": 0.1419,
+      "pf": 1.879,
+      "win": 69.2,
+      "closed_dd_r": 8.09,
+      "r_dd": 8.19,
+      "per_month": 12.97,
+      "per_day": 0.618
+     },
+     "5y": {
+      "trades": 727,
+      "total_r": 98.3,
+      "mean_r": 0.1352,
+      "pf": 1.77,
+      "win": 71.7,
+      "closed_dd_r": 8.09,
+      "r_dd": 12.15,
+      "per_month": 12.12,
+      "per_day": 0.577
+     }
+    },
+    "years": {
+     "2019": -5.21,
+     "2020": 6.84,
+     "2021": 14.12,
+     "2022": 14.63,
+     "2023": 10.1,
+     "2024": 7.67,
+     "2025": 10.74,
+     "2026": 49.15
+    },
+    "by_setup": {
+     "swing": 6.6,
+     "mom": 101.4
+    }
+   },
+   "finalist1_diagnostic": {
+    "label": "C0=independent S1=8h S3=pct0.25 S4=r6 S5=be1 S6a=last12 S9=skipfri M4=pts100 M5=r4 M6=tr4@0.5 M7=945",
+    "dev": {
+     "trades": 420,
+     "total_r": 179.47,
+     "mean_r": 0.4273,
+     "pf": 2.074,
+     "win": 33.8,
+     "closed_dd_r": 8.24,
+     "r_dd": 21.79,
+     "per_month": 8.01,
+     "per_day": 0.381,
+     "mom_trades": 167,
+     "sw_trades": 253,
+     "mom_r": 51.66,
+     "sw_r": 127.81
+    },
+    "val": {
+     "trades": 90,
+     "total_r": -4.54,
+     "mean_r": -0.0504,
+     "pf": 0.906,
+     "win": 27.8,
+     "closed_dd_r": 16.85,
+     "r_dd": -0.27,
+     "per_month": 7.48,
+     "per_day": 0.356,
+     "mom_trades": 34,
+     "sw_trades": 56,
+     "mom_r": 2.88,
+     "sw_r": -7.42
+    },
+    "oos": {
+     "trades": 183,
+     "total_r": 68.88,
+     "mean_r": 0.3764,
+     "pf": 1.857,
+     "win": 34.4,
+     "closed_dd_r": 15.56,
+     "r_dd": 4.43,
+     "per_month": 7.63,
+     "per_day": 0.363,
+     "mom_trades": 76,
+     "sw_trades": 107,
+     "mom_r": 35.66,
+     "sw_r": 33.22
+    },
+    "all": {
+     "trades": 693,
+     "total_r": 243.81,
+     "mean_r": 0.3518,
+     "pf": 1.825,
+     "win": 33.2,
+     "closed_dd_r": 17.75,
+     "r_dd": 13.73,
+     "per_month": 7.84,
+     "per_day": 0.373
+    },
+    "std": {
+     "6m": {
+      "trades": 51,
+      "total_r": 38.15,
+      "mean_r": 0.7481,
+      "pf": 2.651,
+      "win": 31.4,
+      "closed_dd_r": 8.47,
+      "r_dd": 4.51,
+      "per_month": 8.44,
+      "per_day": 0.402
+     },
+     "1y": {
+      "trades": 95,
+      "total_r": 51.31,
+      "mean_r": 0.5401,
+      "pf": 2.241,
+      "win": 32.6,
+      "closed_dd_r": 9.47,
+      "r_dd": 5.42,
+      "per_month": 7.92,
+      "per_day": 0.377
+     },
+     "3y": {
+      "trades": 273,
+      "total_r": 64.34,
+      "mean_r": 0.2357,
+      "pf": 1.501,
+      "win": 32.2,
+      "closed_dd_r": 16.85,
+      "r_dd": 3.82,
+      "per_month": 7.58,
+      "per_day": 0.361
+     },
+     "5y": {
+      "trades": 460,
+      "total_r": 147.06,
+      "mean_r": 0.3197,
+      "pf": 1.71,
+      "win": 32.0,
+      "closed_dd_r": 17.75,
+      "r_dd": 8.28,
+      "per_month": 7.67,
+      "per_day": 0.365
+     }
+    },
+    "years": {
+     "2019": 6.72,
+     "2020": 35.7,
+     "2021": 57.55,
+     "2022": 66.68,
+     "2023": 7.66,
+     "2024": 11.7,
+     "2025": 3.8,
+     "2026": 53.99
+    },
+    "by_setup": {
+     "swing": 153.6,
+     "mom": 90.2
+    }
+   }
+  },
+  "oos_pass": null
+ }
+}

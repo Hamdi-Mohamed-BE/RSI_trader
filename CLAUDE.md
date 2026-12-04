@@ -1275,7 +1275,74 @@ of what is currently attached to a live terminal.
   Source `Gold Breakout QL Optimization 2026-12-03/EA/Gold Breakout QL v120.mq5`: UTC hours on any broker clock, D1 trend from UTC-day bars on non-UTC brokers, InpVirtualStop
   (guarded = market entry at the held level). Native parity 3y: defaults / D1-from-bars = v1.10 290/290; virtual stop 292 trades same hour+side, +27.6% vs +29.4%;
   no-guard wrapper = v1.20 290/290, news ON identical (`Best 1-Step/parity/PARITY_GBQL.json`). 22 wrappers 0/0, all Best 1-Step BATs -ValidateOnly PASS. Backups *.before-eleven.*.
-  No-guard keeps a real buy stop (retries cancels while the market is closed). Guarded wrapper not natively testable. Not installed; not pushed.
+  No-guard keeps a real buy stop (retries cancels while the market is closed). Guarded wrapper not natively testable. Not installed. Pushed 003d854d8 (owner).
+- 2026-12-03 leave-one-out on the 11-EA profile (`Best 1-Step Add Gold Breakout 2026-12-03/loo.py`, LOO.json): EVERY removal lowers total R and income; none improves all periods.
+  Biggest contributors: Overnight Bias ORB / USDJPY London (-94R, ~-$1,000/month each). Only Nasdaq 5M removal moves FTMO 1-Step 0.75% first try a lot (91.4 -> 98.7%, but
+  64 vs 54 d, $4,000 vs $4,427) -> use the installer's 0.5x Nasdaq factor instead. Asia Breakout / 3WG removal +3-4.5 points but less income and OOS. Keep all 11.
+- 2026-12-03: `Nasdaq IBS Riptide Raw 2026-12-03/` (pasted "Riptide" post: buy when the Nasdaq closes near the day's low, sell near the high; claim 474 trades 71.3% win
+  DD 15.7%, +1,363% vs +820%). USTEC native Model 4, $100k 1x notional, long only, 15:55 NY decision, close location 0.2 / 0.8, 2019-07-16 -> 2026-11-28.
+  MAIN +122.9% PF 1.58 n233 (2.6/month) win 66.5% eqDD 26.6% (swap -$72k); dev +75R / val -4.0R PF 0.81 / OOS +14.6R; 2020 +48R. Random entries -8.6% / +26.7%;
+  buy & hold CFD +26.9% DD 75%. Last 3y +9.5%, 5y +16.2%. T10 (0.1/0.9) +193% PF 2.63 DD 14.4%, T30 +171% (post hoc). REJECTED at the raw gate (validation year).
+  Claim not reproduced (longer non-CFD history). REPORT.md. Nothing installed.
+- 2026-12-03: `Nasdaq IBS Optimization 2026-12-03/` (owner: optimise the tighter T10 with the full pipeline; T10 picked post hoc, disclosed). Engine parity exact,
+  122 configs, EA v1.10 default parity 130/130, pick native = engine 89/89. Pick: 15:55 NY, range from 18:00 NY prior evening, buy <= 5%, sell >= 90% OR first
+  decision above entry, no Friday entries. Native all +127.9% PF 4.37 n89 (1.0/month) win 83% eqDD 11.8%; dev +74.3R / val +5.5R (7) / OOS +4.3R PF 1.68 (13);
+  3y +10.0% (20 trades). MC / 2x cost / best day / DSR 99% pass; walk-forward FAIL p 0.50; random-entry OOS p 0.35 FAIL -> NOT QUALIFIED. REPORT.md. Nothing installed.
+- 2026-12-03: `Index IBS Frequency Raw 2026-12-03/` (owner: IBS at 2-4 trades/week; RULES.md + Addendum 1; numba engine, parity exact vs raw MAIN; ENGINE ONLY, no native).
+  Day fade / follow and long+short swing FAIL; long swing USTEC+US500+US30 basket +65R PF 1.54, 1.76/week (365 distinct days); trailing stop 1.5 ATR + re-entry
+  basket 2.27/week +38R PF 1.20 win 55.6% (0.5 / 1.0 ATR and intraday re-entry fail). Shorts pay no swap at Exness (specs.json). REPORT.md.
+  `Best 1-Step Add IBS 2026-12-03/` (owner: worth adding?): weekend flat cuts 255/591 trades, lanes +5.9R / 5y at 1/3 risk, win 51.0%; FTMO 1-Step 0.75% first try
+  91.4 -> 88.3% (history 98.1 -> 79.2%), $4,427 -> $4,296/month -> NOT added. Nasdaq Overnight ("overnight drift") not re-added: 2019-26 PF 0.95, win 52.3%, -4.0R.
+- 2026-12-03: visual mode added to the shared `No Wick Candle Raw 2026-09-25/run_nw.py` (visual_mode(): CONFIG visual > env CALYX_MT5_VISUAL), then DISABLED
+  by the owner the same day ("useless for now"): default 0 = headless as before. Set CALYX_MT5_VISUAL=1 to watch a run.
+- 2026-12-04: `Trend Grid 3K Raw 2026-12-04/` (owner: our doubling grid two-sided on USTEC / BTCUSD / XAUUSD, D1 EMA50/200 picks buy or sell, $3k
+  like `XAU Doubling Grid Raw 2026-09-13`; step 0.5% of price, leg 1 ~$4k notional, x2 per rung, Model 1). STOPPED by the owner after 45/60 runs, then DROPPED.
+  Every finished TREND / LONG / RANDDIR run (all 3 assets, 6m / 1y / 3y / 5y / all) wiped the $3k, mostly within 3-40 days; TREND = LONG on USTEC / gold (trend up).
+  CAP5 (5 legs, 20% basket stop) bled USTEC to ~$0 in every window; BTC / gold CAP5 not run. Rejected. Nothing installed.
+- 2026-12-04: `Twin Continuation Raw 2026-12-04/` (Matteo Conti video + his strategy sheet; rules owner-confirmed; Addendum 1: 1% risk per idea, no fixed-lot
+  version). USTEC native Model 4, $10k, 1% rounded UP, one position at a time, 2019-07-16 -> 2026-11-28. Swing Breakout (6 h swings from 17:00 CT, stop entries,
+  2 x ATR15m target, out 15:45 CT) + Morning Momentum (M10 oscillator cross +-100 08:40-09:30 CT, 75-pt stop, no target, out 14:50 CT).
+  - BOTH 1,034 trades (11.7/month) +102.8R PF 1.55 +168% eqDD 9.5%; dev +40.2R / val -0.2R PF 0.99 / OOS +62.8R -> FAILS the raw gate (validation).
+  - SWING alone +12.2R PF 1.14, MC randomize 100% red: FAIL. MOM alone 277 trades (3.1/month) +114.2R PF 1.94 +200% eqDD 8.0%, dev / val / OOS +57.8 / +3.0 / +53.4R,
+    without best 5 days +75.9R, random-entry p 0.005, MC 0 / 0%, 2x cost +111R: PASSES. Random-direction BOTH -53.6R / +14.0R. Buy & hold +26.9% DD 75%.
+  - Caveats: generated ticks before 2026 (2026 best year), MOM val only 34 trades, 2022 = +39R, 75-pt stop is ~0.9% of price in 2019 vs ~0.3% now.
+  - Survivor for stage 5: MOM only (owner decision). Nothing installed or pushed. REPORT.md.
+- 2026-12-04: `Twin Continuation Optimization 2026-12-04/` (owner: optimise BOTH first, then MOM; PLAN.md + Addendum 1 frozen) - NO IMPROVEMENT, keep raw.
+  Numba M1 engine, parity PASS (BOTH 95% / SWING 94% / MOM 100% same entries, R within 5-12%). Track A BOTH 404 configs: finalists (independent
+  positions, 8 h swings, 0.25% stop, 6R, BE 1R, last fill 12:00, skip Friday; MOM 100 pts) dev +179R PF 2.07 but validation -4.5R PF 0.91 ->
+  REJECTED_AT_VALIDATION, walk-forward p 0.69. Track B MOM 191 configs: pick M15 + 100-pt stop val +10.4R PF 2.35 but walk-forward FAIL p 0.53, OOS
+  +36.2R vs raw +56.1R, all +90.9R vs raw +117.3R -> not qualified. Diagnostic: raw BOTH with independent positions all +128R PF 1.63 (val +0.5R
+  PF 1.01). Nothing installed or pushed. REPORT.md.
+- 2026-12-04: `Best 1-Step Add Morning Momentum 2026-12-04/` (owner: FTMO 1-Step with MOM / BOTH raw / BOTH optimised added to the 11-EA Best 1-Step; sim_crb.py,
+  no guard, in-sample; BOTH opt = engine ledger of a validation-rejected finalist). FTMO 1-Step 0.75% first try current 91.4% -> +MOM 83.1 / +BOTH raw 79.3 /
+  +BOTH opt 82.9% (history 98 -> 53-66%; worst day -3.9 -> -4.5R) = FAILS the 2-point rule; median 54 -> 45-50 d, $4,427 -> $4,524-5,291 / month.
+  At 0.5%: 99.2 -> 97.8 / 98.6 / 98.2% (passes), median 79 -> 66-68 d, funded <= 60 d 31 -> 41-46%, $3,006 -> $3,491-3,903. Not added to any BAT. README.md.
+- 2026-12-04: `Calyx Research Pipeline/buy_hold.py` CACHE (owner: "no need to always re test buy and hold"): run() first reuses an identical earlier benchmark run from any
+  study (same symbol / period / dates / deposit / model / delay / leverage / server / inputs, newer than the benchmark EX5, ok receipt), copied with cache_source.json;
+  use_cache=False forces a fresh run. Backup buy_hold.before-cache.py; +1 test, 34/34 pipeline tests pass.
+- 2026-12-04: GUARDED Best 1-Step FTMO 1-Step sim (`Best 1-Step Add Morning Momentum 2026-12-04/guard.py`, README; frozen 1-Step guard model + new funded class
+  with 1-Step funded rules, $100k, in-sample). Challenge MC <= 180 d: 0.5% 90% (median 74 d) vs 0.75% 74% (65 d, 26% stuck at the floor buffer), 0 breaches;
+  + MOM 90% / 68 d and 75% / 61 d. Funded 0.5% with Ready for FTMO re-run after every reward: $3,072 / month, 3 y median $96k (+MOM $3,405, $94k), 0% breach;
+  0.75% freezes ~day 205-222 (3 y ~$21k). AS BUILT the guard fails closed after any withdrawal -> one reward (~$4.7k, ~day 33) then no entries. Not changed.
+- 2026-12-04: Gold Breakout QL v1.21 in Best 1-Step BEST1STEP-20261204 (owner: no-guard buy stop was cancelled + re-created every M30 bar). `InpSameLevel` 2 = keep a
+  same-price pending order as placed (lots / SL / TP from the placing bar); new order only when the level changes. Native 3y: cancels 24,466 -> 948, 0 modifies;
+  mode 0 = v1.20 (one swap differs, tester swap drift). Side effect: 2019-26 +$124.2k PF 1.78 641 trades vs v1.20 +$94.1k PF 1.71 637 (every year higher; not a new
+  optimisation; prop sims used v1.20). Mode 1 (keep lots, move SL) rejected: risk creep. Guarded build = virtual stop, unaffected. 22 wrappers 0/0, weekend flat
+  re-added, BATs + Ready for FTMO -ValidateOnly PASS, package parity 291/291 (`_00 Live profiles/Best 1-Step/parity/PARITY_GBQL.json`). Backup build.before-gbql121.py.
+  `Gold Breakout QL Optimization 2026-12-03/V121_PARITY.json`, v121.py. Not installed; not pushed.
+- 2026-12-04 BUILT Best 1-Step BEST1STEP-20261204B (owner: "do all ... keep trading even if we reach the guard floor, it's okay to lose the account ... all EAs 0.5% even
+  Nasdaq 5M ... min lot up to 0.75% else skip ... add Morning Momentum"). 12 EAs (+ Morning Momentum, USTEC M10, magic 26120401; no-guard parity 34/34 = raw).
+  Guard inputs FTMO1FloorStop (default true; Ready for FTMO OFF) + FTMOAcceptWithdrawals (true: a reward withdrawal re-bases the trailing HWM, guard keeps trading
+  on the same login; fixes the "one reward then locked" limitation). `Ready for FTMO.bat`: 0.5% challenge / funded asks (Enter 0.5), Nasdaq factor 1, MinLot 1.5,
+  FloorStop OFF; open trades left untouched. 24 wrappers 0/0, all Best 1-Step BATs -ValidateOnly PASS. Backups build.before-mom.py, before-mom/, *.before-mom.*.
+  Sim (`Best 1-Step Add Morning Momentum 2026-12-04/guard2.py`, guarded 1-Step $100k MC, in-sample): pass <= 60/90/180 d 43/67/92%, median 65 d, 2.6% lose the
+  account (dev 2021-23 history 12.9%); floor ON 87%, 0% breach. Funded guard2 jobs NOT finished (session ended). Other BATs still default Nasdaq factor 0.75;
+  no-guard package has no 1.5x minimum-lot rule.
+  `Best 1-Step FTMO Two Months 2026-12-04/` (run2m.py native on FTMO custom symbols 2026-09-22 -> 11-20, replay2m.py guard replay $10k 0.5%): challenge passed
+  2026-11-10 (97 trades, win 53.6%, RR 1.75, +35.5R, max equity DD $435); funded mode 123 trades, win 56.1%, RR 1.58, +44.2R +$2,097 PF 2.04; best MOM +15.5R
+  (5 trades), Nasdaq 5M +18.4R (44); USDJPY -3.9R (16, win 25%), UK100 -2.0R. Blocks: 5 EMA3 min lot > 1.5x on $10k, 4 projected daily, 2 x 3 s, 1 open-risk cap.
+  FTMO custom symbols (*.ftmo) had Exness session tables -> "Market closed" from ~20:50 UTC after the US DST change (also hit the 11-24 FTMO Nasdaq runs);
+  fixed with `MQL5/Scripts/CalyxFTMO/FixSessionsFTMO.mq5` (24h sessions), all 12 re-run (invalid first runs in native-INVALID-sessions/). Pushed on owner request.
 - 2026-11-10 IN PROGRESS: `Portfolio P7 2026-11-10/` (Vault Break, Overnight Bias ORB, Nasdaq 5M REPLACE DI OFF, EMA3, ORB VP, RSI VWAP, Gold Band Wave). Native all years +390.7R PF 1.16
   63.8 trades/month, worst day -7.1R, MC 0/0.3 but clumped 95.7%. FTMO 2-step / 1-Step guard + no guard 0.5/0.75/1% and each EA alone: p7.py runall (48 jobs). USDJPY search resumed after it.
 - 2026-11-05 IN PROGRESS: tester queue `tester_queue_20261105.sh`: `Nasdaq 5M Candle Rule 2026-11-05/` (13 versions, PLAN.md frozen) and `USDJPY London Optimization 2026-11-05/` (PLAN.md frozen, stage 5 + 6, owner approved). Not finished.

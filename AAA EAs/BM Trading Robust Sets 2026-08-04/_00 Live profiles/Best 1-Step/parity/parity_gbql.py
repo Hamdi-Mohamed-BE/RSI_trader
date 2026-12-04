@@ -5,7 +5,7 @@ NEWSON = NEW with InpCalyxNewsBlock=true and no Calyx News Guard running -> must
 import gzip, importlib.util, json, os, shutil, sys
 from pathlib import Path
 os.environ['EA_STORE_DISABLE_MT5'] = '1'
-H = Path(__file__).resolve().parent; L = H.parents[1]; B = L.parent; PKG = L / 'Packages/Best1Step'; REF = B / 'Gold Breakout QL Optimization 2026-12-03/native/nw-XAUUSD-V120-3y/trades.json.gz'
+H = Path(__file__).resolve().parent; L = H.parents[1]; B = L.parent; PKG = L / 'Packages/Best1Step'; REF = B / 'Gold Breakout QL Optimization 2026-12-03/native/nw-XAUUSD-V121M2-3y/trades.json.gz'   # 2026-12-04: v1.21 InpSameLevel 2 (v1.20 results: native-v120/, PARITY_GBQL_v120.json)
 START, END = '2023-11-28', '2026-11-28'
 
 
@@ -46,8 +46,8 @@ def load(p): return [key(t) for t in sorted(json.loads(gzip.open(p).read()), key
 
 def report():
     ref = load(REF); T = {tag: load(H / 'native' / f'nw-gold-breakout-ql-{tag}' / 'trades.json.gz') for tag, _ in cases()}
-    out = dict(reference_v120=dict(trades=len(ref), net=round(sum(x[4] for x in ref), 2)), **{k: (dict(trades=len(v), net=round(sum(x[4] for x in v), 2)) if v else None) for k, v in T.items()})
-    out['NEW == v1.20 PICK (= tested v1.10)'] = T['NEW'] == ref; out['NEWSON == NEW'] = T['NEWSON'] is not None and T['NEWSON'] == T['NEW']
+    out = dict(reference_v121m2=dict(trades=len(ref), net=round(sum(x[4] for x in ref), 2)), **{k: (dict(trades=len(v), net=round(sum(x[4] for x in v), 2)) if v else None) for k, v in T.items()})
+    out['NEW == v1.21 InpSameLevel 2 (V121M2-3y)'] = T['NEW'] == ref; out['NEWSON == NEW'] = T['NEWSON'] is not None and T['NEWSON'] == T['NEW']
     if T['NEW'] and T['NEW'] != ref: out['first_diff'] = next((i for i, (x, y) in enumerate(zip(T['NEW'], ref)) if x != y), None)
     (H / 'PARITY_GBQL.json').write_text(json.dumps(out, indent=1), encoding='utf-8'); print(json.dumps(out, indent=1))
 

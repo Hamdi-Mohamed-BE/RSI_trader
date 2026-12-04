@@ -111,3 +111,41 @@ If an installer stops at "Account preflight failed" with "Failed to import encod
 - Limitation: the no-guard build keeps the real buy stop; when the market is closed (holiday early closes) the EA retries the cancel each tick until it reopens
   (tester journal: 17k failed cancels in 3 y, same in the tested EA; no trade effect). D1 trend on a non-UTC broker uses UTC days rebuilt from M30 bars (tester-identical on UTC).
 - Not installed on any terminal; not pushed.
+
+## 2026-12-04 Gold Breakout QL v1.21: no more cancel + re-create every 30 min (owner) - BEST1STEP-20261204
+- Problem (live, no-guard build): every M30 bar the EA recomputed the stop from the latest ATR, so SL and lots moved slightly, and it deleted and placed the same
+  buy stop again. Tester journal, 3 y: 24,466 cancels = 17,460 same price with new lots + 6,822 same price and lots (SL / TP only) + 183 level changes.
+- v1.21 (`../../Gold Breakout QL Optimization 2026-12-03/EA/Gold Breakout QL v121.mq5`), input `InpSameLevel` (profile = 2):
+  0 = v1.20; 1 = keep the order and its lots, move SL / TP in place; **2 = keep the order exactly as placed** (lots / SL / TP from the bar it was placed on).
+  A new order is placed only when the breakout level changes (or at the next day / after a fill). Nothing is sent when nothing changed.
+- Native Model 4 (`V121_PARITY.json`, $100k 1%, PICK inputs):
+
+| Version | 3 y trades | 3 y net | PF | 2019-26 trades (/month, /day) | 2019-26 net | PF | closed DD | buy-stop cancels 3 y / 2019-26 |
+|---|---|---|---|---|---|---|---|---|
+| v1.20 (tested) | 290 | +$29,355 | 1.62 | 637 (6.7, 0.31) | +$94,061 | 1.71 | $5,924 | 24,466 / 62,088 |
+| v1.21 mode 0 | 290 | +$29,357 | 1.62 | - | - | - | - | same as v1.20 (one trade's swap differs by $2.46: tester swap rate changed) |
+| v1.21 mode 1 | 290 | +$37,416 | 1.70 | 637 | +$129,859 | 1.80 | $6,754 | 950 / 2,642 (+ 23,536 / 59,526 modifies) |
+| **v1.21 mode 2** | 291 | +$36,686 | 1.69 | 641 (6.8, 0.31) | +$124,207 | 1.78 | $6,636 | **948 / 2,638, 0 modifies** |
+
+  Mode 2 enters on the same bars (99.7% same hour) and risks about the same at entry (median $1,127 vs $1,095 on $100k). It earns more because the lots / stop / target
+  come from the bar the order was first placed, not the last bar before the fill (ATR usually rises while the order waits). Every year 2019-2026 is higher than
+  v1.20 (dev / val / OOS +$63.9k / +$20.8k / +$39.5k vs +$49.8k / +$14.8k / +$29.4k). This is an observed side effect of the fix, not a new optimisation; the FTMO
+  profile sims used v1.20. Mode 1 rejected: it keeps the early lots but widens the stop, so the risk per trade creeps above target.
+- Guarded build: virtual stop (no broker order), unaffected by InpSameLevel; recompiled from v1.21 anyway. Builder backup build.before-gbql121.py.
+- Checks: 22 wrappers 0 errors / 0 warnings; weekend-flat helper re-added (no guard); -ValidateOnly PASS for both BATs and Ready for FTMO (Challenge / Funded).
+  Package parity (`parity/PARITY_GBQL.json`): no-guard wrapper = v1.21 mode 2, 291 / 291 identical, news switch identical; v1.20 parity kept (PARITY_GBQL_v120.json, native-v120/).
+- To use it on a running terminal: re-run the BAT (it needs a flat account and restarts MT5 into a new profile). Not installed; not pushed.
+
+## 2026-12-04 (later) Morning Momentum + "keep trading" guard - BEST1STEP-20261204B (owner: "do all")
+- 12 EAs: + Morning Momentum (Twin Continuation Raw 2026-12-04 MOM, USTEC M10, magic 26120401 / trades 26120402). Asserted edits only: live broker clock,
+  unused governor input, restart-safe "already traded today" check, (no guard) RiskSupport sizing. Parity: no-guard wrapper = raw research EX5, 34 / 34 identical
+  trades, news guard ON identical (`parity/PARITY_MOM.json`, native Model 4 2025-11-28 -> 2026-11-28).
+- Guard inputs: `FTMO1FloorStop` (default true = old rule; false = entries continue down to the FTMO floor, "it's okay to lose the account"; the 2.5% daily
+  reserve / latch and the breach latch stay) and `FTMOAcceptWithdrawals` (true: an FTMO reward withdrawal re-bases the trailing high-water mark and is left out of
+  the daily loss, so the guard keeps trading after a payout on the same login; deposits still fail closed). Installer: `-FloorStop ON|OFF`, `-MinLot` now accepts 1.5.
+- `Ready for FTMO.bat`: challenge 0.5% (was 0.75%), funded asks (Enter 0.5%), Nasdaq 5M factor 1 (same 0.5% as every EA), minimum lot when it risks <= 1.5x
+  (0.75%) else skip, floor stop OFF. Open trades are left untouched at install. All three Best 1-Step BATs -ValidateOnly PASS; 24 wrappers 0 / 0.
+- Evidence: `../../Best 1-Step Add Morning Momentum 2026-12-04/` (guard2.py; F1P-NEWNF-0.50 = as built: FTMO 1-Step $100k MC pass <= 60 / 90 / 180 d 43 / 67 / 92%,
+  median 65 d, 2.6% lose the account (dev 2021-23 history 12.9%); floor ON 87%, 0% breach, 12% stuck). Funded part of guard2 not finished.
+  Last two months on FTMO prices: `../../Best 1-Step FTMO Two Months 2026-12-04/` (REPLAY_2M.json): challenge passed 2026-11-10, funded mode 123 trades, win 56.1%,
+  RR 1.58, +44.2R; 12 guard blocks (5 EMA3 minimum lot > 1.5x on $10k, 4 projected daily loss, 2 x 3 s, 1 open-risk cap). Not installed on any terminal.

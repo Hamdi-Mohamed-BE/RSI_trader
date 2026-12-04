@@ -1,9 +1,13 @@
 // Calyx: quant_launch "Gold Breakout" rules (RULES.md, frozen 2026-12-03). v1.20 = live build for Best 1-Step (owner 2026-12-03: "add A to the best 1-step profile").
 // 72-bar direction filter, stop order at the 210-bar extreme, SL 3.9 ATR / TP 4.2 ATR, 2.5 ATR trail, flat before the end of the day.
-#property version "1.20"   // v1.10 (2026-12-03 optimisation): InpSide, InpD1Trend, InpMaxPerDay; defaults = v1.00
+#property version "1.21"   // v1.10 (2026-12-03 optimisation): InpSide, InpD1Trend, InpMaxPerDay; defaults = v1.00
 // v1.20 (2026-12-03 live): (1) broker clock: hours / flat / day count in UTC (tester = InpServerUtcOffsetHours, Exness tester 0; live = TimeTradeServer - TimeGMT);
 //   (2) D1 trend from UTC days built from chart bars when the broker is not on UTC (or InpD1FromBars); (3) InpVirtualStop: hold the stop level in the EA
 //   and enter at market when price reaches it (prop guards refuse pending orders). Defaults on a UTC server = v1.10.
+// v1.21 (2026-12-04 owner: "keeps cancelling and re-creating the buy stops each 30 min ... if the same order would be re-created don't create it"):
+//   InpSameLevel: when the pending order already sits at the same price, 0 = v1.20 (delete + place again whenever SL / volume moved),
+//   1 = keep it and its volume, move SL / TP in place (OrderModify), 2 = keep it unchanged (volume / SL / TP from the bar it was placed on).
+//   A new order is placed only when the level (or the direction) changes. Nothing is sent when nothing changed.
 #property strict
 #include "CNO_Trade.mqh"
 
@@ -31,6 +35,7 @@ input int    InpMaxPerDay = 0;          // max entries per UTC day, 0 = unlimite
 input bool   InpVirtualStop = false;    // v1.20: true = no pending order; market entry when the ask (long) / bid (short) reaches the level
 input bool   InpD1FromBars = false;     // v1.20: true = D1 trend from UTC days of chart bars even on a UTC server (test switch)
 input int    InpServerUtcOffsetHours = 0;   // v1.20: tester only (Exness tester = UTC); live uses the broker clock
+input int    InpSameLevel = 2;           // v1.21: same price pending order: 0 re-create (v1.20), 1 keep + move SL/TP, 2 keep unchanged
 input bool   InpAdaptivePortfolioControls = false;   // v1.20: unused, kept for the installers' preset checks
 
 CTrade g_trade;
@@ -206,8 +211,18 @@ void OnTick()
      }
    if(ot > 0)
      {
-      if(OrderSelect(ot) && MathAbs(OrderGetDouble(ORDER_PRICE_OPEN) - level) < _Point && MathAbs(OrderGetDouble(ORDER_SL) - sl) < _Point && MathAbs(OrderGetDouble(ORDER_VOLUME_CURRENT) - v) < 1e-9) return;
-      DeletePendings();   // re-price: volume can change with the new SL, so delete and place again
+      if(OrderSelect(ot) && MathAbs(OrderGetDouble(ORDER_PRICE_OPEN) - level) < _Point)
+        {
+         bool samesl = MathAbs(OrderGetDouble(ORDER_SL) - sl) < _Point, same = samesl && MathAbs(OrderGetDouble(ORDER_TP) - tp) < _Point;
+         if(samesl && MathAbs(OrderGetDouble(ORDER_VOLUME_CURRENT) - v) < 1e-9) return;            // same price / SL / volume: kept (the v1.20 test, TP not compared)
+         if(InpSameLevel == 2) return;                                                              // v1.21: same level, keep the order as placed
+         if(InpSameLevel == 1)
+           {
+            if(same || g_trade.OrderModify(ot, level, sl, tp, ORDER_TIME_GTC, 0)) return;            // v1.21: same level, move SL / TP only
+            Print("GBQL modify rejected: ", g_trade.ResultRetcodeDescription(), " - placing the order again");
+           }
+        }
+      DeletePendings();   // level changed (or InpSameLevel 0): delete and place again
      }
    bool ok = (dir > 0 ? g_trade.BuyStop(v, level, _Symbol, sl, tp, ORDER_TIME_GTC, 0, "GBQL") : g_trade.SellStop(v, level, _Symbol, sl, tp, ORDER_TIME_GTC, 0, "GBQL"));
    if(!ok) Print("GBQL order rejected: ", g_trade.ResultRetcodeDescription());
