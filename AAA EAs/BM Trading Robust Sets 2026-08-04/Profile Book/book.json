@@ -1,0 +1,204 @@
+{
+  "_help": "Edit this file (and rules/<slug>.md) when the profile changes, then run 'Make Book.bat'. Paths are relative to the 'BM Trading Robust Sets 2026-08-04' folder. The EA list itself comes from the profile's PACKAGE.json: an EA added to the package and listed under 'eas' gets its own chapter; an EA in the package but missing here is flagged in red in the PDF.",
+  "title": "Best 1-Step profile report",
+  "profile_folder": "_00 Live profiles/Best 1-Step",
+  "package_json": "_00 Live profiles/Best 1-Step/1-Step/PACKAGE.json",
+  "package_dir": "_00 Live profiles/Best 1-Step/1-Step/package",
+  "stream": "Best 1-Step Final 13 2026-12-08/INPUTS_PROFILE_F14.json",
+  "stream_note": "Trades = the native MT5 strategy-tester ledgers of every EA (Exness prices, every tick, 2021-10-07 to 2026-10-06), with the profile's weekend / holiday flat applied, combined into one time-ordered stream. 1R = the planned loss to the initial stop. Nasdaq 5M at the same 0.5% as every other EA.",
+  "split": {
+    "start": "2021-10-07",
+    "dev_end": "2023-10-06",
+    "val_end": "2024-10-06",
+    "end": "2026-10-06",
+    "note": "Pipeline split (data_split.py): out-of-sample = the last two years, validation = the year before, development = before that. Several EAs were chosen or tuned after these years had been seen, so 'out-of-sample' here is out-of-sample for the split, NOT untouched data."
+  },
+  "eas": [
+    {
+      "slug": "nasdaq-5m-candle-momentum",
+      "stream_key": "nasdaq-5m-candle-momentum",
+      "rules": "rules/nasdaq-5m-candle-momentum.md",
+      "evidence": [
+        "Nasdaq 5M ATR6 Stop Deployment 2026-11-02/README.md",
+        "Nasdaq 5M Carry Fix 2026-11-09/RESULTS.md",
+        "Nasdaq 5M Replace Retry Fix 2026-12-08/README.md"
+      ]
+    },
+    {
+      "slug": "usdjpy-london-open-momentum",
+      "stream_key": "usdjpy-london-open-momentum",
+      "rules": "rules/usdjpy-london-open-momentum.md",
+      "evidence": [
+        "USDJPY London MC OOS 2026-11-04",
+        "USDJPY London Optimization 2026-11-05/REPORT.md"
+      ]
+    },
+    {
+      "slug": "3-way-gold",
+      "stream_key": "3-way-gold#930930101",
+      "rules": "rules/3-way-gold.md",
+      "evidence": [
+        "QuantLab Gold Trio Pipeline 2026-09-30/REPORT.md",
+        "3 Way Gold Deployment 2026-09-30/README.md"
+      ]
+    },
+    {
+      "slug": "ema3",
+      "stream_key": "ema3",
+      "rules": "rules/ema3.md",
+      "evidence": []
+    },
+    {
+      "slug": "us100-selective-orb-v3",
+      "stream_key": "us100-selective-orb-v3",
+      "rules": "rules/us100-selective-orb-v3.md",
+      "evidence": []
+    },
+    {
+      "slug": "xau-rsi-vwap",
+      "stream_key": "xau-rsi-vwap",
+      "rules": "rules/xau-rsi-vwap.md",
+      "evidence": [
+        "Recent EA Shortlist 2026-09-30/REPORT.md"
+      ]
+    },
+    {
+      "slug": "orb-volume-profile-volume-confirmed",
+      "stream_key": "orb-volume-profile-volume-confirmed",
+      "rules": "rules/orb-volume-profile-volume-confirmed.md",
+      "evidence": []
+    },
+    {
+      "slug": "overnight-bias-orb",
+      "stream_key": "overnight-bias-orb",
+      "rules": "rules/overnight-bias-orb.md",
+      "evidence": [
+        "Video ORB VWAP Ideas Raw 2026-11-09/PLAN.md",
+        "Overnight Bias ORB Optimization 2026-11-10/REPORT.md"
+      ]
+    },
+    {
+      "slug": "asia-breakout",
+      "stream_key": "asia-breakout",
+      "rules": "rules/asia-breakout.md",
+      "evidence": [
+        "Best 1-Step Add Gold 2026-11-18"
+      ]
+    },
+    {
+      "slug": "gold-breakout-ql",
+      "stream_key": "gold-breakout-ql-a",
+      "rules": "rules/gold-breakout-ql.md",
+      "evidence": [
+        "Gold Breakout QuantLaunch Raw 2026-12-03",
+        "Gold Breakout QL Optimization 2026-12-03"
+      ]
+    },
+    {
+      "slug": "morning-momentum",
+      "stream_key": "twin-mom",
+      "rules": "rules/morning-momentum.md",
+      "evidence": [
+        "Twin Continuation Raw 2026-12-04/REPORT.md",
+        "Twin Continuation Optimization 2026-12-04/REPORT.md"
+      ]
+    },
+    {
+      "slug": "usdjpy-gotobi",
+      "stream_key": "usdjpy-gotobi",
+      "rules": "rules/usdjpy-gotobi.md",
+      "evidence": [
+        "USDJPY Gotobi PLB Raw 2026-12-08/REPORT.md",
+        "Gotobi FTMO Prices 2026-12-08/README.md"
+      ]
+    },
+    {
+      "slug": "nasdaq-efficiency-breakout",
+      "stream_key": "viewer-ndq-nx",
+      "rules": "rules/nasdaq-efficiency-breakout.md",
+      "evidence": [
+        "Viewer Nasdaq Day Trade Raw 2026-12-08/REPORT.md",
+        "Best 1-Step Add Viewer Nasdaq 2026-12-08"
+      ]
+    },
+    {
+      "slug": "relative-strength",
+      "stream_key": "rel-strength",
+      "rules": "rules/relative-strength.md",
+      "evidence": [
+        "Relative Strength Raw 2026-12-05/REPORT.md",
+        "Relative Strength Optimization 2026-12-05/REPORT.md",
+        "Best 1-Step Add Relative Strength 2026-12-05/README.md"
+      ],
+      "funded_only": true
+    }
+  ],
+  "profile_pages": [
+    "rules/_profile.md",
+    "rules/_guard.md"
+  ],
+  "ready_for_ftmo_overrides": {
+    "Risk per trade": "0.5% challenge; funded asks (Enter = 0.5%)",
+    "Nasdaq 5M risk factor": "1 (FTMOEntryRiskFactor)",
+    "Minimum lot": "trade it if it risks <= 1.5x the budget (FTMOMinLotMaxMultiple=1.5)",
+    "Floor stop": "OFF (FTMO1FloorStop=false)",
+    "Open-risk caps": "4.5x total / 3x per symbol",
+    "Weekend / holiday flat": "ON",
+    "News guard": "challenge OFF, funded +-2 min",
+    "No opposite trades": "OFF",
+    "Nasdaq DI / USDJPY DI": "OFF / ON",
+    "Account state": "asked: NEW or CONTINUE (size, highest end-of-day balance, best day)"
+  },
+  "single_results": "Profile vs Single EA 2026-12-08/RESULTS.json",
+  "single_note": "Each EA ALONE on its own FTMO 1-Step $100k account, no guard, fixed % risk, buy a new account after a breach, withdraw every 14 days, Monte Carlo 1,000 x 36 months. Nasdaq Efficiency Breakout and Relative Strength were not part of that comparison (no single-account row).",
+  "guarded": {
+    "challenge": "Best 1-Step Final 13 2026-12-08/F1P-F13-0.50.json",
+    "funded": "Best 1-Step Final 13 2026-12-08/F1F-F13-0.50-REINSTALL.json",
+    "note": "Python replay of the FTMO 1-Step guard with the FTMO install settings (0.5% every EA, floor stop OFF, withdrawals accepted), FTMO 1-Step rules, $100k. Challenge: every weekday start in history + 2,000 Monte Carlo paths built from 28-day blocks. Funded: FTMO 1-Step funded rules, reward requested every 14 days, guard re-based after each reward. The guard itself cannot run in the MT5 strategy tester, so these numbers come from a replay of its rules. News closes are not simulated. Challenge roster = 13 EAs (Relative Strength excluded).",
+    "challenge_rs": "Best 1-Step Final 13 2026-12-08/F1P-F14-0.50.json",
+    "funded_rs": "Best 1-Step Final 13 2026-12-08/F1F-F14-0.50-REINSTALL.json"
+  },
+  "noguard_profile": "Profile vs Single EA 2026-12-08/RESULTS.json",
+  "live_replay": "Best 1-Step FTMO Two Months 2026-12-04/REPLAY_2M.json",
+  "live_replay_note": "Native MT5 runs on FTMO's own prices (read-only export of the FTMO terminal, real ticks 2026-09-22 to 2026-11-20), then the guard replayed on a $10k account at 0.5%. Roster at the time: 12 EAs, including UK100 Monday Dip (since removed) and without USDJPY Gotobi, Nasdaq Efficiency Breakout and Relative Strength. One period only.",
+  "out_dir": "Profile Book/out",
+  "pdf_name": "Best 1-Step Profile Report.pdf",
+  "audit_dir": "C:/Users/hama101/Desktop/audit",
+  "audit_extra": [
+    "Best 1-Step Add Viewer Nasdaq 2026-12-08/INPUTS-B13.json",
+    "Best 1-Step Add Gotobi 2026-12-08/README.md",
+    "Best 1-Step Add Morning Momentum 2026-12-04/README.md",
+    "Multi Firm Funded 2026-11-17/REPORT.md",
+    "Multi Firm Funded 2026-11-17/RULES.md",
+    "Best 1-Step FTMO Two Months 2026-12-04/replay2m.py",
+    "FTMO vs Exness 2026-11-24/REPORT.md",
+    "Nasdaq 5M Replace Retry Fix 2026-12-08/VERIFY.json",
+    "Best 1-Step Add Viewer Nasdaq 2026-12-08/INPUTS_PROFILE14.json",
+    "_00 Live profiles/Best 1-Step/parity/PARITY_NEB.json"
+  ],
+  "_help_audit": "make_audit.py copies the profile package, Profile Book, every 'evidence' path, 'audit_extra' and the engines they load into audit_dir.",
+  "rs_note": "Same engine and starts for both versions; only the Relative Strength trades are added. On this final roster the difference is small in both phases (challenge pass and lost accounts within about 1 point; funded income about the same, slightly more accounts lost by the end in Monte Carlo, fewer in history). Keeping it for the funded phase only is an owner decision, not a result of these tables. In-sample: Relative Strength was found on public material and tested on the same years.",
+  "verification": [
+    "Every EA was compiled from source with 0 errors and 0 warnings, for both the guarded and the no-guard version.",
+    "Parity: each profile build was run in the MT5 strategy tester against the tested research version and produced the same trades (e.g. Nasdaq Efficiency Breakout 128 of 128 trades, identical profit; Relative Strength checked the same way).",
+    "No-guard sizing check (native tester, Nasdaq 5M, $104,000 account): budget $520 per trade = 0.5% of the current balance, recalculated after every closed trade.",
+    "The installers were validated offline (integrity of every compiled EA and setting checked); no account was touched while building.",
+    "Statistical gates per EA (pipeline): profit factor, development / validation split, random-entry control, cost stress, three-way Monte Carlo (reshuffle, resample, randomize)."
+  ],
+  "limitations": [
+    "Several EAs were chosen after the 'out-of-sample' years had been seen. Treat every result here as in-sample evidence, not a forecast.",
+    "Prices: Exness CFDs; tester ticks before 2026 are generated from one-minute bars. FTMO prices give somewhat different fills (checked over two months).",
+    "The guard is enforced inside MT5 but cannot run in the tester; guarded results are a Python replay of the same rules.",
+    "News closes, slippage beyond the tester's 150 ms delay, and broker outages are not simulated.",
+    "Nasdaq exposure is concentrated: five of the thirteen challenge EAs (six once funded) trade the Nasdaq.",
+    "Risk stacks: 0.5% is per trade per EA. On the no-guard version there is no shared daily stop."
+  ],
+  "questions": [
+    "Do the rules pages match the source code of each EA? (Every value in [brackets] is checked automatically against the installed settings.)",
+    "Is any EA's edge likely to be an artefact of generated ticks, CFD pricing or the time zone handling?",
+    "Is the guard replay a fair model of what the guard does live (daily loss, open-risk caps, minimum-lot rule)?",
+    "Is keeping Relative Strength for the funded phase only the right call, given the with / without tables?",
+    "Is 0.5% of the current balance per trade sensible for the no-guard account, given that risk stacks across EAs?",
+    "Anything missing that would change the decision to trade this profile?"
+  ]
+}

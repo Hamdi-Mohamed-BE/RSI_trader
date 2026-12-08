@@ -1430,6 +1430,24 @@ of what is currently attached to a live terminal.
   USTEC MAIN 1,125 trades (12.7/month) +163.6R PF 1.28 win 38.7% eqDD 24.3%, dev/val/OOS +66.3/+23.7/+73.6R, last 12 m +42.5R PF 1.68; EXIT (no trail) +234.3R PF 1.36;
   random side -26 / -19R, random-entry p 0.005, MC 0/0%, 2x cost +146R: PASS. US500 +70R PF 1.11 / US30 +54R PF 1.09: FAIL. Claim (+197R PF 1.40 futures) largely reproduced.
   2-3 holiday half-day trades held overnight (+5-6R; needs an early-close rule). Correlation with Best 1-Step not measured. Nothing installed.
+- 2026-12-08: Nasdaq 5M REPLACE LIVE FIX (owner: FTMO 12-08, REPLACE closed yesterday's short at 09:35 NY but never opened today's long; tester closes instantly,
+  live the closed position is still listed a moment -> EA gave up). `Nasdaq 5M Replace Retry Fix 2026-12-08/` (deploy.py prepare|patch|compile|finish, README.md): live only,
+  wait up to 5 s for the close, then retry today's entry every 5 s for InpLiveRetrySeconds (300, max 30 tries); tester path unchanged. Owner kept REPLACE (mode 2) after the
+  REPLACE vs FLIP_ONLY table (Carry Fix 2026-11-09). New production EX5 fb411b8b24b1 (canonical installer path updated), 15 wrappers 0/0, Current14 payload rebuilt
+  (c14_payload.py, Verify-Release PASS), Best 1-Step guarded + no guard rebuilt, P4 no guard gets the Current14 EX5; Edge 10 NOT changed (parked, pre-REPLACE).
+  Native parity old vs new 6 m: DI OFF 132/132, DI ON 92/92 identical. All BATs -ValidateOnly PASS (reviwed_Eas pre-existing). Live retry not testable in the tester.
+  VPS must pull + re-run the installer. Not pushed.
+- 2026-12-08: `Profile vs Single EA 2026-12-08/` (REPORT.md; owner: profile together vs each EA alone on its own FTMO account at 1-1.5%). sim_crb engine, no guard, B13 stream with
+  Nasdaq 1.0x, FTMO 1-Step $100k MC 36 m. Profile 0.5% $4,388/month median, funded median 54 d, 0% lose; 1% $2,099; 1.5% loses (96%). Best singles at 1.5%: ONB $1,741 (101 d),
+  USDJPY London $1,466, MOM $1,376, Gotobi $1,300; Nasdaq 5M best at 1% $1,076; 7 EAs < $420 or negative alone. Best 4 singles ($400k cap) ~$5,900/month. Together wins per account.
+  `Best 1-Step Add Viewer Nasdaq 2026-12-08/` guarded 1-Step 0.5% challenge: B13 / +NX / +NM pass <=60 d 48.8 / 55.6 / 53.3%, <=180 d 94.8 / 92.5 / 91.6%, lost 2.6 / 6.5 / 6.6%.
+- 2026-12-08 Best 1-Step BEST1STEP-20261208D (owner). 14 EAs: UK100 Monday dip REMOVED; + Nasdaq Efficiency Breakout (Viewer Nasdaq EXIT version, USTEC M5, magic 26120811,
+  parity 128/128) + Relative Strength (USTEC M1 vs US500, magic 26120510, parity 142/142; FUNDED ONLY by owner decision, the guarded installer asks per EA).
+  NO GUARD now ALWAYS risks 0.5% of the CURRENT BALANCE on every EA (owner: Exness $104k Nasdaq 5M risked $75 = fixed $100 x 0.75 factor); RiskSupport uses ACCOUNT_BALANCE,
+  no risk / Nasdaq factor question, factor 1; native check $104k -> $520 budget (parity/RISK_104K.json). 28 wrappers 0/0, all Best 1-Step BATs -ValidateOnly PASS.
+  Guarded FTMO 1-Step 0.5% sims (`Best 1-Step Final 13 2026-12-08/`): 13 EAs MC pass <=60/180 d 55.5/92.4%, lost 6.5%, median 52 d; +RS 56.1/92.5%, 6.3%. Funded MC
+  $4,439 vs $4,484/month, 3y total median $87.5k vs $85.0k, lost by end 72 vs 75% (hist 42 vs 32%). Report redesigned (Calyx colours, reviewer text, no file names):
+  `Profile Book/out/Best 1-Step Profile Report.pdf`; audit folder `Desktop/audit` = EAs/NN name/{guarded,no guard,original,results} + data/ (make_audit.py). VPS not updated; not pushed.
 - 2026-11-10 IN PROGRESS: `Portfolio P7 2026-11-10/` (Vault Break, Overnight Bias ORB, Nasdaq 5M REPLACE DI OFF, EMA3, ORB VP, RSI VWAP, Gold Band Wave). Native all years +390.7R PF 1.16
   63.8 trades/month, worst day -7.1R, MC 0/0.3 but clumped 95.7%. FTMO 2-step / 1-Step guard + no guard 0.5/0.75/1% and each EA alone: p7.py runall (48 jobs). USDJPY search resumed after it.
 - 2026-11-05 IN PROGRESS: tester queue `tester_queue_20261105.sh`: `Nasdaq 5M Candle Rule 2026-11-05/` (13 versions, PLAN.md frozen) and `USDJPY London Optimization 2026-11-05/` (PLAN.md frozen, stage 5 + 6, owner approved). Not finished.

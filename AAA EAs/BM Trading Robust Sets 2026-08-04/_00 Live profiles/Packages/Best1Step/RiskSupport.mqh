@@ -47,7 +47,7 @@ double UR_USDConversion()
 double UR_RiskBudget()
 {
  if(!UR_BindingOK())return 0.0;
- double equity=AccountInfoDouble(ACCOUNT_EQUITY);
+ double equity=AccountInfoDouble(ACCOUNT_BALANCE);   // Best 1-Step no guard 2026-12-08: current balance (was equity)
  double budget=InpPortfolioRiskMode==1?InpPortfolioFixedUSD*UR_USDConversion():equity*InpPortfolioPercent/100.0;
  if(!MathIsValidNumber(budget)||budget<=0||equity<=0)return 0.0;
  PrintFormat("UNIVERSAL_RISK mode=%d budget=%.8f equity=%.8f percent=%.8f currency=%s; broker minimum/rounding and costs can exceed target",InpPortfolioRiskMode,budget,equity,InpPortfolioPercent,AccountInfoString(ACCOUNT_CURRENCY));
@@ -58,7 +58,7 @@ double UR_RiskMultiplier()
 {
  // All native strategy risk inputs are calibrated to 0.5% by the package.
  // This conversion makes every requested trade budget dynamic, including fixed USD.
- double equity=AccountInfoDouble(ACCOUNT_EQUITY);
+ double equity=AccountInfoDouble(ACCOUNT_BALANCE);   // Best 1-Step no guard 2026-12-08: current balance (was equity)
  return equity>0?UR_RiskBudget()/(equity*0.005):0.0;
 }
 

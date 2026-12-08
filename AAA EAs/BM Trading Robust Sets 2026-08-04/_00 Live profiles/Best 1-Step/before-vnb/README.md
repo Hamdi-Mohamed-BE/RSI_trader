@@ -1,0 +1,189 @@
+# Best 1-Step (BEST1STEP-20261118)
+
+Owner 2026-11-11. Core 9 + Overnight Bias ORB + Gold Band Wave = 11 EAs (Nasdaq 5M REPLACE DI OFF, USDJPY London DI ON, 3 Way Gold breakout only,
+Sell Nasdaq 15min, EMA3, ORB VP Volume Confirmed, XAU Squeeze, US100 Selective ORB V3 0.5R, XAU RSI VWAP, Overnight Bias ORB, Gold Band Wave).
+
+- `Best 1-Step - FTMO 1-Step guard.bat` -> `1-Step/` (ftmo 1_step guard, state key B1O, default 0.5% risk = tested best).
+- `Best 1-Step - no guard.bat` -> `../Packages/Best1Step` (no guard; the already compiled Core 9 / P4 no-guard EX5s).
+- `build.py` regenerates both (`python build.py installer` = installer only).
+
+Evidence: `../../Best 1-Step Search 2026-11-11/REPORT.md`. FTMO 1-Step $100k MC: guard 0.5% pass within 60 / 90 / 180 days 35 / 57 / 78%, 0% breach;
+no guard 0.5% 46 / 68 / 90%, 7.4% breach. 60% within 60 days is NOT reached. In-sample, selection-biased.
+
+Checks 2026-11-11: 11 guarded wrappers 0 errors / 0 warnings; both BATs -ValidateOnly PASS; source packages unchanged (asserted).
+Not done: native parity of the new guarded wrappers (guard refuses the tester; members are the same sources as Core 9 / P4, whose parity passed), any install, push.
+Sell Nasdaq (guarded) holds its stop in the EA and sells at market. Gold Band Wave / EMA3 use H4 bars: non-UTC brokers (FTMO UTC+2/+3) give different bars.
+
+## 2026-11-11 changes
+- Sell Nasdaq 15min removed (owner). UK100 Monday dip added (owner): FTSE Three Setup Raw 2026-10-27 S2, unchanged rules, UK100 H1; asserted edits only for the live broker
+  clock, the unused governor input and (no guard) RiskSupport sizing. Installers map UK100 / UK100.cash / FTSE100 / UKX / GBR100. 11 EAs in both BATs, -ValidateOnly PASS.
+- Parity: no-guard UK100 wrapper = raw EA, 183 / 183 identical trades (native Model 4, 2019-08 -> 2026-09-28; UK100 Monday Dip QuantLab Check 2026-11-11/PARITY_B1.json).
+  The guarded wrapper has no native run (the guard refuses the tester).
+- FTMO simulation with the Monday dip (Best 1-Step UK100 Monday 2026-11-11): 1-Step guard 0.5% pass <=60/90/180 d 30/53/81%, median 74 d; funded guard $2,669/month.
+- LATER 2026-11-11 (owner: "update the profile now with the new approved EAs"): Best 1-Step = 7 EAs: Nasdaq 5M (REPLACE, DI OFF), Overnight Bias ORB, EMA3, Gold Band Wave,
+  ORB VP Volume Confirmed, XAU RSI VWAP, UK100 Monday dip. Removed USDJPY London, 3 Way Gold, XAU Squeeze, US100 Selective ORB V3. Chosen on the last two months
+  (hindsight selection); over all years 2021-26 the 7 made +258R PF 1.22 vs the 11's +419R PF 1.29 (Best 1-Step Seven 2026-11-11). Both BATs pass -UsdJpyDIFilter OFF; -ValidateOnly PASS.
+- FINAL 2026-11-11 (owner: "keep all 11 ... just remove sell nasdaq" + "make the bat ask me one by one"): the package holds all 11 EAs (Core 9 without Sell Nasdaq = 8,
+  + Overnight Bias ORB, Gold Band Wave, UK100 Monday dip). Both installers ask for EACH EA (Enter = install; Select-CalyxEntries, `_00 Live profiles/Calyx-SelectEAs.ps1`,
+  dot-sourced via Calyx-InstallChoices.ps1, inline in the no-guard installer); `-SkipEAs slug1,slug2` skips without asking. Integrity checks cover all 11; symbols, charts and
+  load checks only the chosen ones (a broker without UK100 works if UK100 is skipped). The 7-EA builder is kept as build.seven.py (not used). A smaller set is untested.
+
+
+## 2026-11-17 change (owner: "keep EMA3 and RSI VWAP, remove Gold Band Wave and XAU Squeeze Momentum")
+- Package = 9 EAs: Nasdaq 5M (REPLACE, DI OFF), USDJPY London (DI ON), 3 Way Gold breakout, EMA3, US100 Selective ORB V3 (0.5R), XAU RSI VWAP,
+  ORB VP Volume Confirmed, Overnight Bias ORB, UK100 Monday dip. Version BEST1STEP-20261117. Builder backup: build.before-nine.py.
+- Rebuilt with build.py (9 guarded wrappers 0/0 compiled, no-guard package copied + UK100 wrapper compiled), weekend-flat helper re-added
+  (Calyx Weekend Flat/wire_weekendflat.py patch_b), both BATs -ValidateOnly PASS. Still asks for each EA. Not installed on any terminal; not pushed.
+- The no-opposite-trade rule (needed at FundingPips) is NOT in these EAs.
+- Evidence: Multi Firm Funded 2026-11-17 (Addendum 3). Gold EAs picked on the last 12 months (hindsight).
+
+## 2026-11-17 no-opposite rule (owner: "build the no opposite trade rule into the EAs and add to profile along side with weekend hold")
+- Both installers ask: "No opposite trades on the same symbol? ON or OFF [OFF]" (-NoOpposite ON|OFF), next to the weekend-flat question.
+  ON = no new entry / pending order against an open opposite position on the same symbol (FundingPips hedging rule); OFF = tested behaviour.
+- No guard: all 9 wrappers recompiled from their package sources with the Calyx No Opposite shim (`../Calyx No Opposite/`). They are now named
+  `Calyx Best1Step - <ea>.ex5`, and Package.json keeps the tested EX5 name + sha per entry. Guarded: the check runs inside the FTMO 1-Step guard lock.
+- Every set has InpCalyxNoOpposite=false. 18 EAs compiled 0/0; weekend-flat helper re-added; both BATs -ValidateOnly PASS.
+  The native harness passed 11/11 checks with the rule ON and 11/11 with it OFF. Wrapper parity: `../Calyx No Opposite/parity/PARITY.json`.
+- Builder backup before this change: build.before-noopposite.py.
+
+## 2026-11-18 "best perfect profile" (owner: "update the best profile to respect this and respect all the trading rules check inbox responses")
+- 10 EAs: the 9 above + **Asia Breakout** (AAA Final engine, XAUUSD H1, market entries only, Full EA inputs, magic 290729). Builder backup: build.before-ten.py.
+- **Nasdaq 5M at 0.75x** the chosen risk (`-NasdaqRiskFactor`, default 0.75, range (0, 1]). Guarded: new guard input `FTMOEntryRiskFactor` (Nasdaq chart only) scales the
+  per-entry cap; total / symbol caps unchanged. No guard: InpPortfolioPercent (or the fixed USD) x0.75 on the Nasdaq chart.
+- **News guard** (`../Calyx News Guard/`): question `OFF / 2 / 5` (`-NewsGuard`); guarded default Funded = 2, Challenge = OFF; no guard default 5. ON adds the helper
+  chart, downloads the calendar and sets `InpCalyxNewsBlock=true` on every EA (entries refused while the guard blocks the symbol).
+- Firm rules behind it (email replies): FTMO funded Standard 2 min news + flat before weekends (weekend-flat ON), challenges exempt; The5ers 2 min; FundingPips 5 min
+  soft breach + no hedging (no-opposite ON); FTMO $400k per client AND per strategy; no copying the same trades into opposite directions across accounts.
+- Checks: 20 wrappers compiled 0/0; weekend flat re-added; both BATs -ValidateOnly PASS; installer sandbox test 25/25 (news question, Nasdaq 0.375% / $75 at
+  0.5% / $100, Asia inputs, chart writer, calendar download to a redirected APPDATA, guarded per-chart inputs, guard text). Native parity: `parity/PARITY.json`.
+- Evidence for the list (Best 1-Step Add Gold 2026-11-18/FINAL_PICK.json, no-guard multi-firm engine, in-sample, hindsight-selected): FTMO 1-Step 0.75% first-try 93.1%,
+  median 59 d; FTMO 2-Step / The5ers 0.75% 95.4%, 89 d; FundingPips Standard 0.75% 96.2%, 79 d. Weekend / holiday flat was applied;
+  news closes were NOT simulated, so the real effect of the news guard is not measured. Not installed; not pushed.
+
+## 2026-11-18 all-in-one setup (owner: "one script file that will apply all these extra stuff")
+`Setup Best 1-Step (all in one).bat` (-> Setup-Best1Step.ps1): pick the account type 1-7 (FTMO 1-Step challenge / funded, FTMO 2-Step challenge / funded,
+The5ers, FundingPips, custom). It downloads the news calendar, creates / refreshes the daily task "Calyx News Calendar" (06:00, asked), then runs the right
+installer with risk / weekend flat / no-opposite / news guard / Nasdaq / DI / caps answers filled in. Still asked: each EA (Enter = install) and the installer's
+typed confirmation. `-Type N -ValidateOnly` PASS for types 1-6. Not run on a terminal.
+
+## 2026-11-19 Nasdaq 5M factor is now ASKED (owner: "make it ask me what to use for it")
+Both installers ask: 1 = 0.75x (recommended, Enter), 2 = 1.00x (full), 3 = 0.50x, or a typed factor 0.05-1. `-NasdaqRiskFactor <f>` skips the question;
+-ValidateOnly / no-prompt runs use 0.75. The all-in-one setup no longer forces 0.75 (the installer asks). Builder backup build.before-nasdaqask.py,
+setup backup Setup-Best1Step.before-nasdaqask.ps1. Rebuilt (20 wrappers 0/0), weekend flat re-added, both BATs + setup types 1-6 -ValidateOnly PASS,
+question tested with typed answers on both installers (Enter/1/2/3/0.6/invalid/no-prompt/param) PASS. Not installed; not pushed.
+
+## 2026-11-20 `Ready for FTMO.bat` (owner: one file, 0.75% risk, DI off, all FTMO rules, "just run it on the account")
+`Ready for FTMO.bat` -> `Ready-For-FTMO.ps1` -> the FTMO 1-Step guarded installer, non-interactive, all 10 EAs. Fixed: risk 0.75% (challenge), Nasdaq 5M x0.75,
+Nasdaq DI OFF, USDJPY DI ON (tested), Nasdaq stop ATR6, caps 4.5x / 3x, weekend flat ON, no-opposite OFF, news guard Challenge OFF / Funded +-2 min, news
+calendar now + daily task "Calyx News Calendar" (refreshed silently; a funded install stops if the calendar download fails). Asks: Challenge or Funded;
+on Funded also the risk per trade (Enter = 0.5%, 0.1-1.5; `-FundedRisk x` skips it); then the installer's typed confirmation. -ValidateOnly PASS for
+Challenge / Funded / -FundedRisk 0.6; risk question tested (Enter, 0.75, 0.3, rejects 2 / abc, param skip, challenge no question). Not installed; not pushed.
+
+## 2026-11-25 minimum-lot fallback (owner: EMA3 trade skipped on the $10k FTMO account but taken on Exness)
+- Cause: on 2026-11-24 EMA3 sold XAUUSD with a ~109-point stop. 0.01 lot = ~$109 risk; the guard budget was 0.75% of $10k = $75, so the FTMO 1-Step guard
+  rounded the lot DOWN to 0 and rejected it ("minimum lot exceeds budget"). EMA3's own sizing rounds UP, so the order did reach the guard. Exness ($108k) sized 0.08 lot.
+- New guard input `FTMOMinLotMaxMultiple` (default 0.0 = skip, the old rule): when even the broker minimum lot risks more than the budget, the guard trades the
+  minimum lot if its risk is at most this x the per-entry cap. Every other guard check still applies to the larger risk (total / symbol open-risk caps, daily
+  reserve, floor buffer, margin cap, entries / losses per day). The journal prints "FTMO 1-Step: minimum lot 0.01 used, risk ... vs budget ...".
+- Installer question `-MinLot OFF / 2 / 3` (Enter = 2). Ready for FTMO passes `-MinLot 2`. -ValidateOnly / non-interactive = OFF.
+- build.py patch (guard_text + installer); `python build.py guarded` rebuilds only the guarded package + installers. 10 wrappers 0 errors / 0 warnings;
+  guarded, no-guard, Ready for FTMO and all-in-one -ValidateOnly PASS; question tested with typed answers. Backups: build.before-minlot.py,
+  Ready-For-FTMO.before-minlot.ps1, before-minlot/1-Step/. No native guard test (the guard refuses the tester). Backtests / FTMO sims were run without it.
+- 2026-11-25 later (owner: "apply 0.75% + minimum lot up to 3x"): default is now 3x (installer Enter = 3; Ready for FTMO passes `-MinLot 3`); challenge risk stays 0.75%.
+  Sim ($10k FTMO 1-Step 0.75%, INPUTS_N75, no guard, `FTMO vs Exness 2026-11-24/minlot.py`): skip 93.2% first try / 61 d, 2x 93.5% / 61 d, 3x 93.4% / 60 d (4 gold
+  trades skipped in 5 y), raising every trade to 1% 54.9%.
+
+## 2026-11-25 Fix Python for MT5.bat
+If an installer stops at "Account preflight failed" with "Failed to import encodings module": run `Fix Python for MT5.bat` (Fix-PythonForMT5.ps1). It removes a stale PYTHONHOME / PYTHONPATH, finds or installs Python 3.12 (winget, else the signed python.org installer), installs the MetaTrader5 package and checks `import encodings, MetaTrader5`. Asks before each change; `-CheckOnly` reports only. The guarded installer also skips broken Pythons by itself (Find-CalyxPython).
+
+## 2026-12-03 Gold Breakout QL (version A) added (owner: "add A to the best 1-step profile then") - BEST1STEP-20261203, 11 EAs
+- EA: `../../Gold Breakout QL Optimization 2026-12-03/EA/Gold Breakout QL v120.mq5`, XAUUSD M30, magic 26120301, long only, frozen pick A: stop order at the
+  300-bar high, direction filter 288 bars, D1 SMA20 trend, stop 5 ATR, 2.5 ATR trail from entry, target 12.5 ATR (2.5R), new orders 01-20 UTC, flat 20:45 UTC, max 3 a day.
+- v1.20 = tested v1.10 + live fixes: hours / flat / day count in UTC on any broker clock (FTMO UTC+2/+3); D1 trend built from UTC days of chart bars on a non-UTC
+  broker; `InpVirtualStop` (guarded build = true: the level is held in the EA and the entry is a market order, because the guard refuses pending orders).
+- Native Model 4 parity, 3y 2023-11-28 -> 2026-11-28, $100k 1% (`Gold Breakout QL Optimization 2026-12-03/V120_PARITY.json`): v1.20 defaults = v1.10 290/290 identical;
+  D1-from-bars identical; virtual stop 292 trades, 100% same hour + side, +27.6% vs +29.4%. No-guard wrapper (RiskSupport + CNO) = v1.20 290/290 identical, news switch
+  ON without the helper identical (`parity/PARITY_GBQL.json`). The guarded wrapper has no native run (the guard refuses the tester).
+- Builder backup build.before-eleven.py; Ready-For-FTMO / Setup backups *.before-eleven.ps1 (text "10 EAs" -> "11 EAs" only).
+- Checks: 22 wrappers 0 errors / 0 warnings; weekend-flat helper re-added (no guard); -ValidateOnly PASS for both BATs, Ready for FTMO (Challenge / Funded) and setup types 1-6.
+- Evidence (`../../Best 1-Step Add Gold Breakout 2026-12-03/RESULTS.json`, no guard, multi-firm engine, in-sample, A selected on 2019-2024): FTMO 1-Step 0.75% first try
+  93.1% -> 91.4%, median 59 -> 54 d, $4,090 -> $4,427 / month; +0.05R cost 66.0 -> 61.6%. FTMO 2-Step 0.75% 95.4 -> 96.7%; FundingPips Standard 96.2 -> 97.3%.
+- Limitation: the no-guard build keeps the real buy stop; when the market is closed (holiday early closes) the EA retries the cancel each tick until it reopens
+  (tester journal: 17k failed cancels in 3 y, same in the tested EA; no trade effect). D1 trend on a non-UTC broker uses UTC days rebuilt from M30 bars (tester-identical on UTC).
+- Not installed on any terminal; not pushed.
+
+## 2026-12-04 Gold Breakout QL v1.21: no more cancel + re-create every 30 min (owner) - BEST1STEP-20261204
+- Problem (live, no-guard build): every M30 bar the EA recomputed the stop from the latest ATR, so SL and lots moved slightly, and it deleted and placed the same
+  buy stop again. Tester journal, 3 y: 24,466 cancels = 17,460 same price with new lots + 6,822 same price and lots (SL / TP only) + 183 level changes.
+- v1.21 (`../../Gold Breakout QL Optimization 2026-12-03/EA/Gold Breakout QL v121.mq5`), input `InpSameLevel` (profile = 2):
+  0 = v1.20; 1 = keep the order and its lots, move SL / TP in place; **2 = keep the order exactly as placed** (lots / SL / TP from the bar it was placed on).
+  A new order is placed only when the breakout level changes (or at the next day / after a fill). Nothing is sent when nothing changed.
+- Native Model 4 (`V121_PARITY.json`, $100k 1%, PICK inputs):
+
+| Version | 3 y trades | 3 y net | PF | 2019-26 trades (/month, /day) | 2019-26 net | PF | closed DD | buy-stop cancels 3 y / 2019-26 |
+|---|---|---|---|---|---|---|---|---|
+| v1.20 (tested) | 290 | +$29,355 | 1.62 | 637 (6.7, 0.31) | +$94,061 | 1.71 | $5,924 | 24,466 / 62,088 |
+| v1.21 mode 0 | 290 | +$29,357 | 1.62 | - | - | - | - | same as v1.20 (one trade's swap differs by $2.46: tester swap rate changed) |
+| v1.21 mode 1 | 290 | +$37,416 | 1.70 | 637 | +$129,859 | 1.80 | $6,754 | 950 / 2,642 (+ 23,536 / 59,526 modifies) |
+| **v1.21 mode 2** | 291 | +$36,686 | 1.69 | 641 (6.8, 0.31) | +$124,207 | 1.78 | $6,636 | **948 / 2,638, 0 modifies** |
+
+  Mode 2 enters on the same bars (99.7% same hour) and risks about the same at entry (median $1,127 vs $1,095 on $100k). It earns more because the lots / stop / target
+  come from the bar the order was first placed, not the last bar before the fill (ATR usually rises while the order waits). Every year 2019-2026 is higher than
+  v1.20 (dev / val / OOS +$63.9k / +$20.8k / +$39.5k vs +$49.8k / +$14.8k / +$29.4k). This is an observed side effect of the fix, not a new optimisation; the FTMO
+  profile sims used v1.20. Mode 1 rejected: it keeps the early lots but widens the stop, so the risk per trade creeps above target.
+- Guarded build: virtual stop (no broker order), unaffected by InpSameLevel; recompiled from v1.21 anyway. Builder backup build.before-gbql121.py.
+- Checks: 22 wrappers 0 errors / 0 warnings; weekend-flat helper re-added (no guard); -ValidateOnly PASS for both BATs and Ready for FTMO (Challenge / Funded).
+  Package parity (`parity/PARITY_GBQL.json`): no-guard wrapper = v1.21 mode 2, 291 / 291 identical, news switch identical; v1.20 parity kept (PARITY_GBQL_v120.json, native-v120/).
+- To use it on a running terminal: re-run the BAT (it needs a flat account and restarts MT5 into a new profile). Not installed; not pushed.
+
+## 2026-12-04 (later) Morning Momentum + "keep trading" guard - BEST1STEP-20261204B (owner: "do all")
+- 12 EAs: + Morning Momentum (Twin Continuation Raw 2026-12-04 MOM, USTEC M10, magic 26120401 / trades 26120402). Asserted edits only: live broker clock,
+  unused governor input, restart-safe "already traded today" check, (no guard) RiskSupport sizing. Parity: no-guard wrapper = raw research EX5, 34 / 34 identical
+  trades, news guard ON identical (`parity/PARITY_MOM.json`, native Model 4 2025-11-28 -> 2026-11-28).
+- Guard inputs: `FTMO1FloorStop` (default true = old rule; false = entries continue down to the FTMO floor, "it's okay to lose the account"; the 2.5% daily
+  reserve / latch and the breach latch stay) and `FTMOAcceptWithdrawals` (true: an FTMO reward withdrawal re-bases the trailing high-water mark and is left out of
+  the daily loss, so the guard keeps trading after a payout on the same login; deposits still fail closed). Installer: `-FloorStop ON|OFF`, `-MinLot` now accepts 1.5.
+- `Ready for FTMO.bat`: challenge 0.5% (was 0.75%), funded asks (Enter 0.5%), Nasdaq 5M factor 1 (same 0.5% as every EA), minimum lot when it risks <= 1.5x
+  (0.75%) else skip, floor stop OFF. Open trades are left untouched at install. All three Best 1-Step BATs -ValidateOnly PASS; 24 wrappers 0 / 0.
+- Evidence: `../../Best 1-Step Add Morning Momentum 2026-12-04/` (guard2.py; F1P-NEWNF-0.50 = as built: FTMO 1-Step $100k MC pass <= 60 / 90 / 180 d 43 / 67 / 92%,
+  median 65 d, 2.6% lose the account (dev 2021-23 history 12.9%); floor ON 87%, 0% breach, 12% stuck). Funded part of guard2 not finished.
+  Last two months on FTMO prices: `../../Best 1-Step FTMO Two Months 2026-12-04/` (REPLAY_2M.json): challenge passed 2026-11-10, funded mode 123 trades, win 56.1%,
+  RR 1.58, +44.2R; 12 guard blocks (5 EMA3 minimum lot > 1.5x on $10k, 4 projected daily loss, 2 x 3 s, 1 open-risk cap). Not installed on any terminal.
+
+## 2026-12-08 USDJPY Gotobi added - BEST1STEP-20261208, 13 EAs (owner: "add the best version to profile" + "push the new changes and apply everything")
+- EA: `../../USDJPY Gotobi PLB Raw 2026-12-08/EA/USDJPY Gotobi PLB Research EA.mq5` MAIN (InpStrategy=1), USDJPY M1 chart, magic 26120801: sell at 00:55 UTC on
+  Gotobi days (date table `GotobiDates.mqh`, ends 2027-12-30; the EA prints a warning after that), 12-pip stop, no target, close 01:30 UTC. Risk 0.5% like every EA.
+- Asserted edits only (build.py gt_text): live broker clock, restart-safe one trade per UTC day (history check), unused governor input, end-of-table warning,
+  (no guard) RiskSupport budget + No Opposite shim. Guarded: market sell through the FTMO 1-Step guard.
+- Native parity (`parity/PARITY_GOTOBI.json`, Model 4, Exness USDJPY real ticks 2026-01-02 -> 2026-11-28, $10k 0.5%): no-guard wrapper = research EX5, 65 / 65
+  identical trades (+$325.83, PF 1.33); news guard ON identical. Exness prices: +1.63 pips / trade, win 50.8%, vs Dukascopy +1.58 pips on the same 65 days.
+- 26 wrappers 0 errors / 0 warnings; weekend flat re-added; all Best 1-Step BATs + Ready for FTMO + Setup -ValidateOnly PASS. Backups: build.before-gotobi.py,
+  Ready-For-FTMO.before-gotobi.ps1, before-gotobi/.
+- Evidence: `../../Best 1-Step Add Gotobi 2026-12-08/README.md` (guarded FTMO 1-Step 0.5% MC pass <= 60 / 180 d 48.8 / 94.8% vs 42.6 / 92.3%, lost 2.6% both,
+  median 59 vs 65 d; funded $4,047 vs $3,597 / month, 3 y $133.4k vs $119.6k). In-sample; FTMO commission assumed. Not installed on any terminal.
+
+## 2026-12-08 (later) Account state NEW / CONTINUE (research plan A5)
+- Problem: every install re-based the guard on today's balance. A mid-challenge re-install (example: size $10k, FTMO's highest end-of-day balance $10,450,
+  balance $10,300) put the guard floor at $9,270 (10,300 - 10%) while FTMO's floor is $9,450, and the target at $11,330 instead of $11,000.
+- Guard inputs (0 = old behaviour, built SETs = 0): `FTMOInitialBalance` (firm account size; max loss, daily loss, buffer / reserve, target, best-day rule and
+  best-day cap use it), `FTMO1HighWaterSeed` (FTMO's highest end-of-day balance so far), `FTMO1BestDaySeed` (best day so far). Per-trade risk still uses the
+  install balance.
+- Installer question: NEW (Enter, old behaviour) or CONTINUE (account size, highest EOD balance [Enter = max(size, balance)], best day [Enter = 0]); refuses
+  a high-water mark below the size and a balance already at / below FTMO's floor. Params: `-AccountState NEW|CONTINUE -FirmAccountSize -FirmHighWater -FirmBestDay`.
+  `Ready for FTMO.bat` asks it too (1 = NEW, 2 = CONTINUE) and passes the numbers.
+- Checks: 13 guarded wrappers 0 / 0; question tested with typed answers (8 cases incl. the two refusals); all Best 1-Step BATs -ValidateOnly PASS.
+  Not natively testable (the guard refuses the tester). Other FTMO 1-Step profiles (ftmo 1_step, Core 9, P4) still re-base on today's balance. Backup build.before-firmstate.py.
+
+## 2026-12-08: no guard always trades (minimum-lot fallback)
+Owner: "no guard should run the trade no matter what".
+- **Before:** in the no-guard package, Gold Breakout QL and USDJPY Gotobi skipped a trade when the budget was smaller than the broker minimum lot. The other 11 EAs already rounded UP to the minimum lot.
+- **Now:** both trade the minimum lot. The journal prints the budget and the real risk of that lot (e.g. "trading the minimum lot (risk 43.55)").
+  - On a small account the real risk can be many times the chosen %. Example: $100 account, 0.5% = $0.50 budget, GBQL at 0.01 lot risks about $45.
+- **Still stops a trade:** a margin / broker reject, a zero budget (binding or currency check failed).
+- **Build:** `python build.py noguard` (new mode: no-guard package only; guarded package untouched). Edits in `gb_text` / `gt_text`. Weekend flat re-added. 13 wrappers 0/0, `Best 1-Step - no guard.bat -ValidateOnly` PASS.
+  - Backups: `build.before-minlotng.py`, `before-minlotng-Packages-Best1Step/`.
+- **Native test** (`parity/minlot_test.py` -> `parity/MINLOT.json`, Model 4, Exness):
+  - Gotobi $10k 2026: 65/65 trades identical to the earlier package (normal path unchanged).
+  - Gotobi $100: 65 trades, all 0.01 lot (old build: 0).
+  - GBQL $100 2026-08-28 -> 11-28: 0.01-lot buy stops placed on 7 days, 1 filled (gold fell; GBQL A is long only).
+- Not installed; not pushed.

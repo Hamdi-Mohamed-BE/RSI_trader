@@ -28,16 +28,18 @@ def load(name, path):
 C9 = load('core9_build', LIVE / 'Core 9/build.py'); P4 = load('p4_build', LIVE / 'P4/build.py')
 BL = C9.BL; read, write, sub1, sha, compile_ea, set_values = C9.read, C9.write, C9.sub1, C9.sha, C9.compile_ea, C9.set_values
 ANY, F1S, EDGE = C9.ANY, C9.F1S, C9.EDGE; NOGUARD = LIVE / 'Packages/Best1Step'; CORE9_NG = LIVE / 'Packages/Core9'; P4_NG = LIVE / 'Packages/P4'
-VERSION = 'BEST1STEP-20261208'; TAG = 'B1O'; SCRIPT = 'Install-Best1Step-1Step.ps1'
-RESEARCH = ['overnight-bias-orb', 'uk100-monday-dip']
+VERSION = 'BEST1STEP-20261208D'; TAG = 'B1O'; SCRIPT = 'Install-Best1Step-1Step.ps1'
+RESEARCH = ['overnight-bias-orb']   # 2026-12-08 owner: "remove uk dip from profile" (UK100 Monday dip removed; code kept below, unused while not in SLUGS)
 AAA_NEW = ['asia-breakout']   # 2026-11-18 owner: Asia Breakout added (Best 1-Step Add Gold 2026-11-18)
 DROPPED = ['xau-squeeze-momentum-standard', 'gold-band-wave']   # owner 2026-11-17: "keep EMA3 and RSI VWAP, remove Gold Band Wave and XAU Squeeze Momentum"
 GB_NEW = ['gold-breakout-ql']   # 2026-12-03 owner: "add A to the best 1-step profile" (Best 1-Step Add Gold Breakout 2026-12-03)
 MOM_NEW = ['morning-momentum']   # 2026-12-04 owner: "add morning mom EA too" (Best 1-Step Add Morning Momentum 2026-12-04)
 GT_NEW = ['usdjpy-gotobi']   # 2026-12-08 owner: "add the best version to profile" + "push the new changes and apply everything" (Best 1-Step Add Gotobi 2026-12-08)
-SLUGS = [x for x in C9.SLUGS if x not in DROPPED] + RESEARCH + AAA_NEW + GB_NEW + MOM_NEW + GT_NEW
-assert len(SLUGS) == 13 and len(set(SLUGS)) == 13   # 2026-11-11: Sell Nasdaq removed, UK100 Monday dip added; 2026-11-17: Gold Band Wave + XAU Squeeze removed (owner)
-WORD = 'thirteen'
+RS_NEW = ['relative-strength']   # 2026-12-08 owner: "add relative strength to profile and pdf" (Best 1-Step Final 13 2026-12-08: F14 = F13 + RS)
+NEB_NEW = ['nasdaq-efficiency-breakout']   # 2026-12-08 owner: "add this new nasdaq EA to the profile (give it a real name) ... with 5m nasdaq at the same time" (Best 1-Step Add Viewer Nasdaq 2026-12-08, NX lane)
+SLUGS = [x for x in C9.SLUGS if x not in DROPPED] + RESEARCH + AAA_NEW + GB_NEW + MOM_NEW + GT_NEW + NEB_NEW + RS_NEW
+assert len(SLUGS) == 14 and len(set(SLUGS)) == 14 and 'uk100-monday-dip' not in SLUGS   # 2026-11-11: Sell Nasdaq removed, UK100 Monday dip added; 2026-11-17: Gold Band Wave + XAU Squeeze removed (owner)
+WORD = 'fourteen'
 # 2026-11-18 owner: "update the best profile to respect this and respect all the trading rules" (Best 1-Step Add Gold 2026-11-18/FINAL_PICK.json):
 #   - Asia Breakout (AAA Final engine, XAUUSD H1, market entries), installer effective inputs from the Full EA portfolio (FULL_ITEMS.json);
 #   - Nasdaq 5M at 0.75x the chosen risk (guarded: FTMOEntryRiskFactor on its chart only, total / symbol caps unchanged; no guard: InpPortfolioPercent / fixed USD x0.75);
@@ -126,6 +128,85 @@ def gt_inputs():
     v = {m[1]: m[2].strip().strip('"') for m in re.finditer(r'^input\s+\w+\s+(\w+)\s*=\s*([^;]+);', gt_text(False), re.M)}
     assert v['InpMagic'] == '26120801' and v['InpStrategy'] == '1' and v['InpStopPips'] == '12.0' and v['InpEntryMinuteUTC'] == '55' and v['InpExitMinuteUTC'] == '90' and v['InpAllDays'] == 'false'
     v.update(InpRiskPercent='0.5', InpServerUTCOffsetHours='0', InpAdaptivePortfolioControls='false'); return v
+
+
+# 2026-12-08 Nasdaq Efficiency Breakout = Viewer Nasdaq Day Trade Raw 2026-12-08 EXIT version (the NX lane of the profile sims): USTEC M5, NY time, close > rising SMA16,
+# 8-bar breakout, Kaufman efficiency ER20 > 0.40, beyond the 14-day noise band, signals 09:40-15:00 NY, stop 2 ATR(14), no target, no trailing, flat 15:55 NY.
+NEB_SRC = ROOT / 'Viewer Nasdaq Day Trade Raw 2026-12-08/EA/Viewer Nasdaq Day Trade Research EA.mq5'
+NEB = dict(label='Nasdaq Efficiency Breakout', symbol='USTEC', timeframe='M5', period=5)
+
+
+def neb_text(noguard):
+    # Asserted edits; the tester path is unchanged: (1) live broker clock instead of the fixed UTC-offset input, (2) restart-safe flat rule (the old rule closed an open
+    # position after an EA restart because g_day is lost; now: close when the position was opened on an earlier NY day = the same trades in the tester),
+    # (3) unused InpAdaptivePortfolioControls for the installers' preset checks, (4) no guard only: the risk budget comes from RiskSupport.mqh (still rounded UP).
+    t = read(NEB_SRC)
+    t = sub1(t, 'datetime Ny(datetime server){datetime u=server-InpServerUtcOffsetHours*3600;return u-(UsDst(u)?4:5)*3600;}',
+             'int SrvOffSec(){if((bool)MQLInfoInteger(MQL_TESTER))return InpServerUtcOffsetHours*3600;datetime s=TimeTradeServer(),u=TimeGMT();if(s<=0||u<=0)return InpServerUtcOffsetHours*3600;return (int)MathRound((double)(s-u)/1800.0)*1800;}\n'
+             'datetime Ny(datetime server){datetime u=server-SrvOffSec();return u-(UsDst(u)?4:5)*3600;}   // Best 1-Step build: live = broker clock')
+    t = sub1(t, 'input int    InpServerUtcOffsetHours=0;   // Exness server = UTC\n',
+             'input int    InpServerUtcOffsetHours=0;   // tester only; live uses the broker clock\ninput bool   InpAdaptivePortfolioControls=false;   // Best 1-Step build: unused, kept for the installer preset checks\n')
+    t = sub1(t, 'if(side!=0&&(nm>=InpFlatMin||nm<570||today!=g_day)&&now-g_lastClose>=60)',
+             'if(side!=0&&(nm>=InpFlatMin||nm<570||(PositionSelectByTicket(t)&&NyKey((datetime)PositionGetInteger(POSITION_TIME))!=today))&&now-g_lastClose>=60) /* Best 1-Step build: restart-safe */')
+    t = sub1(t, '#property description "Research only (2026-12-08).', '#property description "Nasdaq Efficiency Breakout (Best 1-Step build of the 2026-12-08 research EA).')
+    if noguard: t = sub1(t, 'double raw=AccountInfoDouble(ACCOUNT_BALANCE)*InpRiskPercent/100.0/MathAbs(one);', 'double raw=UR_RiskBudget()/MathAbs(one);   // Best 1-Step no guard: installer budget')
+    return t
+
+
+def neb_inputs():
+    v = {m[1]: m[2].strip().strip('"') for m in re.finditer(r'^input\s+\w+\s+(\w+)\s*=\s*([^;]+);', neb_text(False), re.M)}
+    assert v['InpMagic'] == '26120811' and v['InpStopAtr'] == '2.0' and v['InpErMin'] == '0.40' and v['InpBandDays'] == '14' and v['InpFlatMin'] == '955'
+    v.update(InpTrail='false', InpRiskPercent='0.5', InpRandomDirection='false', InpServerUtcOffsetHours='0', InpAdaptivePortfolioControls='false'); return v   # EXIT version (tested NX lane)
+
+
+# 2026-12-08 Relative Strength = Relative Strength Raw 2026-12-05 MAIN (USTEC M1 vs the S&P 500 CFD): at 10:00 NY Z = (ln NQ move since the 09:29 close - beta x ES move) /
+# (20-day 1m residual sigma x sqrt 30); Z >= 1.25 buy / <= -1.25 sell; stop 0.6 / target 1.0 x 20-day average RTH range; flat 15:58 NY; early-close days skipped.
+RS_SRC = ROOT / 'Relative Strength Raw 2026-12-05/EA/Relative Strength Research EA.mq5'
+RS = dict(label='Relative Strength', symbol='USTEC', timeframe='M1', period=1)
+RS_REF_NAMES = ['US500', 'US500.cash', 'US500cash', 'US500Cash', 'SPX500', 'SP500', 'USA500', 'US500m', 'US500.r', 'SPX500.cash', 'US500.f', 'SPXUSD']
+
+
+def rs_text(noguard):
+    # Asserted edits; the tester path is unchanged: (1) live broker clock instead of the fixed UTC-offset input, (2) restart-safe flat rule (close only a position opened on an
+    # earlier NY day) and one trade per NY day from the deal history, (3) the S&P 500 reference symbol is found under the broker's name (US500, US500.cash, SPX500 ...),
+    # (4) unused InpAdaptivePortfolioControls for the installers' preset checks, (5) no guard only: the risk budget comes from RiskSupport.mqh (still rounded UP).
+    t = read(RS_SRC)
+    t = sub1(t, 'datetime Ny(datetime server){datetime u=server-InpServerUtcOffsetHours*3600;return u-(UsDst(u)?4:5)*3600;}',
+             'int SrvOffSec(){if((bool)MQLInfoInteger(MQL_TESTER))return InpServerUtcOffsetHours*3600;datetime s=TimeTradeServer(),u=TimeGMT();if(s<=0||u<=0)return InpServerUtcOffsetHours*3600;return (int)MathRound((double)(s-u)/1800.0)*1800;}\n'
+             'datetime Ny(datetime server){datetime u=server-SrvOffSec();return u-(UsDst(u)?4:5)*3600;}   // Best 1-Step build: live = broker clock')
+    t = sub1(t, 'input int    InpServerUtcOffsetHours=0;  // Exness server = UTC\n',
+             'input int    InpServerUtcOffsetHours=0;  // tester only; live uses the broker clock\ninput bool   InpAdaptivePortfolioControls=false;   // Best 1-Step build: unused, kept for the installer preset checks\n')
+    t = sub1(t, 'CTrade g_tr; int g_doneDay=0,g_posDay=0; datetime g_lastClose=0;',
+             'CTrade g_tr; int g_doneDay=0,g_posDay=0; datetime g_lastClose=0;\nstring g_ref="";   // Best 1-Step build: broker name of the S&P 500 reference')
+    t = sub1(t, 'nb=CopyRates(InpRefSymbol,PERIOD_M1,from,checkBarTime,b);', 'nb=CopyRates(g_ref,PERIOD_M1,from,checkBarTime,b);')
+    t = sub1(t, 'if(side!=0&&(nm>=InpFlatMinNY||today!=g_posDay)&&now-g_lastClose>=60)',
+             'if(side!=0&&(nm>=InpFlatMinNY||(PositionSelectByTicket(t)&&NyKey((datetime)PositionGetInteger(POSITION_TIME))!=today))&&now-g_lastClose>=60) /* Best 1-Step build: restart-safe */')
+    t = sub1(t, '   g_doneDay=today;\n   if(EarlyClose(today)){nSkipDay++;return;}',
+             '   g_doneDay=today;\n   if(RsTakenToday(today)) return;   // Best 1-Step build: restart-safe one trade per NY day\n   if(EarlyClose(today)){nSkipDay++;return;}')
+    t = sub1(t, 'void OnTick(){',
+             'bool RsTakenToday(int key){   // Best 1-Step build: after an EA / terminal restart g_doneDay is lost\n'
+             '   if(!HistorySelect(TimeCurrent()-2*86400,TimeCurrent()+60))return true;\n'
+             '   for(int i=HistoryDealsTotal()-1;i>=0;i--){ulong d=HistoryDealGetTicket(i);if(!d)continue;\n'
+             '      if(HistoryDealGetInteger(d,DEAL_MAGIC)!=InpMagic||HistoryDealGetString(d,DEAL_SYMBOL)!=_Symbol||HistoryDealGetInteger(d,DEAL_ENTRY)!=DEAL_ENTRY_IN)continue;\n'
+             '      if(NyKey((datetime)HistoryDealGetInteger(d,DEAL_TIME))==key)return true;}\n'
+             '   return false;}\n'
+             'bool RsPickRef(){   // Best 1-Step build: the input name first, then common broker names, also with the chart symbol\'s suffix\n'
+             '   string names[]={' + ','.join('"' + n + '"' for n in RS_REF_NAMES) + '};\n'
+             '   string suf=""; int dot=StringFind(_Symbol,"."); if(dot>=0) suf=StringSubstr(_Symbol,dot);\n'
+             '   if(SymbolSelect(InpRefSymbol,true)){g_ref=InpRefSymbol;return true;}\n'
+             '   for(int i=0;i<ArraySize(names);i++){ if(suf!="" && SymbolSelect(names[i]+suf,true)){g_ref=names[i]+suf;return true;} if(SymbolSelect(names[i],true)){g_ref=names[i];return true;} }\n'
+             '   return false;}\n'
+             'void OnTick(){')
+    t = sub1(t, 'int OnInit(){ if(!SymbolSelect(InpRefSymbol,true)) return INIT_FAILED;',
+             'int OnInit(){ if(!RsPickRef()){ Print("Relative Strength: no S&P 500 symbol found (tried ",InpRefSymbol," and common names); set InpRefSymbol"); return INIT_FAILED; } Print("Relative Strength: reference ",g_ref);')
+    if noguard: t = sub1(t, 'double raw=AccountInfoDouble(ACCOUNT_BALANCE)*InpRiskPercent/100.0/MathAbs(one);', 'double raw=UR_RiskBudget()/MathAbs(one);   // Best 1-Step no guard: installer budget')
+    return t
+
+
+def rs_inputs():
+    v = {m[1]: m[2].strip().strip('"') for m in re.finditer(r'^input\s+\w+\s+(\w+)\s*=\s*([^;]+);', rs_text(False), re.M)}
+    assert v['InpMagic'] == '26120510' and v['InpZ'] == '1.25' and v['InpStopMult'] == '0.6' and v['InpTargetMult'] == '1.0' and v['InpMode'] == '0' and v['InpLookbackDays'] == '20' and v['InpFlatMinNY'] == '958' and v['InpSide'] == '0'
+    v.update(InpRiskPercent='0.5', InpRandomDirection='false', InpServerUtcOffsetHours='0', InpAdaptivePortfolioControls='false'); return v   # raw MAIN
 
 
 def gb_inputs(virtual):
@@ -484,6 +565,20 @@ def build_guarded(anyb, edge):
                     'int OnInit(){ if(FTMOInit()!=INIT_SUCCEEDED)return INIT_FAILED; return FTMO_StrategyInit(); }\nvoid OnTick(){ if(FTMOPulse())FTMO_StrategyTick(); }\n')
             assert not re.search(r'void\s+OnTimer\s*\(', t)
             write(pkg / f'{stem}.mq5', code); values = gt_inputs(); source = ('USDJPY Gotobi MAIN (Best 1-Step edits)', str(GT_SRC), 'raw MAIN: InpStrategy=1')
+        elif slug == 'relative-strength':
+            label, symbol, timeframe = RS['label'], RS['symbol'], RS['timeframe']; t = rs_text(False)
+            t = sub1(t, '#include <Trade/Trade.mqh>', '#include "FTMO_Trade.mqh"'); t = re.sub(r'\bOrderSend\(', 'FTMOOrderSend(', t); include = 'src_b1_relative-strength.mqh'; write(pkg / include, t)
+            code = ('#property strict\n#include "CalyxFTMOGuard.mqh"\n#define OnInit FTMO_StrategyInit\n#define OnTick FTMO_StrategyTick\n#include "' + include + '"\n#undef OnInit\n#undef OnTick\n'
+                    'int OnInit(){ if(FTMOInit()!=INIT_SUCCEEDED)return INIT_FAILED; return FTMO_StrategyInit(); }\nvoid OnTick(){ if(FTMOPulse())FTMO_StrategyTick(); }\n')
+            assert not re.search(r'void\s+OnTimer\s*\(', t)
+            write(pkg / f'{stem}.mq5', code); values = rs_inputs(); source = ('Relative Strength MAIN (Best 1-Step edits)', str(RS_SRC), 'raw MAIN')
+        elif slug == 'nasdaq-efficiency-breakout':
+            label, symbol, timeframe = NEB['label'], NEB['symbol'], NEB['timeframe']; t = neb_text(False)
+            t = sub1(t, '#include <Trade/Trade.mqh>', '#include "FTMO_Trade.mqh"'); t = re.sub(r'\bOrderSend\(', 'FTMOOrderSend(', t); include = 'src_b1_nasdaq-efficiency-breakout.mqh'; write(pkg / include, t)
+            code = ('#property strict\n#include "CalyxFTMOGuard.mqh"\n#define OnInit FTMO_StrategyInit\n#define OnTick FTMO_StrategyTick\n#include "' + include + '"\n#undef OnInit\n#undef OnTick\n'
+                    'int OnInit(){ if(FTMOInit()!=INIT_SUCCEEDED)return INIT_FAILED; return FTMO_StrategyInit(); }\nvoid OnTick(){ if(FTMOPulse())FTMO_StrategyTick(); }\n')
+            assert not re.search(r'void\s+OnTimer\s*\(', t)
+            write(pkg / f'{stem}.mq5', code); values = neb_inputs(); source = ('Viewer Nasdaq Day Trade EXIT (Best 1-Step edits)', str(NEB_SRC), 'raw EXIT: InpTrail=false')
         else:
             r = P4.RESEARCH[slug]; label, symbol, timeframe = r['label'], r['symbol'], r['timeframe']; include = P4.flat_include(slug, pkg, True, False)
             code = ('#property strict\n#include "CalyxFTMOGuard.mqh"\n#define OnInit FTMO_StrategyInit\n#define OnTick FTMO_StrategyTick\n#include "' + include + '"\n#undef OnInit\n#undef OnTick\n'
@@ -517,12 +612,12 @@ def installer():
     s = C9.installer_1step().replace('\r\n', '\n')
     s, n = re.subn(r"\$expected=@\('[^)]*\)", lambda m: '$expected=@(' + ROSTER + ')', s, count=1); assert n == 1
     for a, b in [("[ValidateSet('ON','OFF')][string]$NasdaqDIFilter='ON',", "[ValidateSet('ON','OFF')][string]$NasdaqDIFilter='OFF',"),
-                 ("# Core 9 2026-11-05: nine EAs with the FTMO 1-Step guard", "# Best 1-Step 2026-11-18: Core 9 without Sell Nasdaq / XAU Squeeze + Overnight Bias ORB + UK100 Monday dip + Asia Breakout, ten EAs (Gold Band Wave + XAU Squeeze removed 2026-11-17; Asia Breakout added, Nasdaq 5M 0.75x, news guard 2026-11-18) with the FTMO 1-Step guard; 2026-12-03: + Gold Breakout QL (A); 2026-12-04: + Morning Momentum; 2026-12-08: + USDJPY Gotobi, thirteen EAs"),
+                 ("# Core 9 2026-11-05: nine EAs with the FTMO 1-Step guard", "# Best 1-Step 2026-11-18: Core 9 without Sell Nasdaq / XAU Squeeze + Overnight Bias ORB + UK100 Monday dip + Asia Breakout, ten EAs (Gold Band Wave + XAU Squeeze removed 2026-11-17; Asia Breakout added, Nasdaq 5M 0.75x, news guard 2026-11-18) with the FTMO 1-Step guard; 2026-12-03: + Gold Breakout QL (A); 2026-12-04: + Morning Momentum; 2026-12-08: + USDJPY Gotobi; 2026-12-08: + Nasdaq Efficiency Breakout, UK100 Monday dip removed; + Relative Strength, fourteen EAs"),
                  ("# GENERATED by Core 9/build.py from ftmo 1_step/Install-FTMO1Step.ps1; do not edit by hand.", "# GENERATED by Best 1-Step/build.py (via Core 9/build.py) from ftmo 1_step/Install-FTMO1Step.ps1; do not edit by hand."),
                  ("if($manifest.entries.Count -ne 9 -or", f"if($manifest.entries.Count -ne {len(SLUGS)} -or"),
                  ("        $answer=(Read-Host 'Nasdaq 5M DI filter ON or OFF [ON]').Trim().ToUpperInvariant()\n        if(-not $answer){$answer='ON'}\n",
                   "        $answer=(Read-Host 'Nasdaq 5M DI filter ON or OFF (tested OFF) [OFF]').Trim().ToUpperInvariant()\n        if(-not $answer){$answer='OFF'}\n"),
-                 ("3 Way Gold breakout only", "3 Way Gold breakout only / Overnight Bias ORB + UK100 Monday dip + Asia Breakout + Gold Breakout QL + Morning Momentum + USDJPY Gotobi / Nasdaq 5M risk factor asked"),
+                 ("3 Way Gold breakout only", "3 Way Gold breakout only / Overnight Bias ORB + Asia Breakout + Gold Breakout QL + Morning Momentum + USDJPY Gotobi + Nasdaq Efficiency Breakout + Relative Strength / Nasdaq 5M risk factor asked"),
                  ("USDJPY=@('USDJPY')}", "USDJPY=@('USDJPY');UK100=@(" + ','.join("'" + a + "'" for a in UK_ALIASES) + ")}"),
                  ("Nasdaq DI default ON.", "Nasdaq DI default OFF.")]:
         s = sub1(s, a, b)
@@ -596,6 +691,30 @@ def write_installers():
     print('installer + helpers written', flush=True)
 
 
+def ng_risksupport():
+    """2026-12-08 owner: "the system bat should risk 0.5% of the current balance always" (Exness $104k: Nasdaq 5M risked $75 = fixed $100 x the 0.75 Nasdaq factor).
+    No-guard RiskSupport copy: the percentage budget and the strategy multiplier use the current BALANCE (was equity)."""
+    t = read(BL.CURRENT / 'RiskSupport.mqh').replace('\r\n', '\n')
+    t = sub1(t, ' double equity=AccountInfoDouble(ACCOUNT_EQUITY);\n double budget=',
+             ' double equity=AccountInfoDouble(ACCOUNT_BALANCE);   // Best 1-Step no guard 2026-12-08: current balance (was equity)\n double budget=')
+    t = sub1(t, ' double equity=AccountInfoDouble(ACCOUNT_EQUITY);\n return equity>0?',
+             ' double equity=AccountInfoDouble(ACCOUNT_BALANCE);   // Best 1-Step no guard 2026-12-08: current balance (was equity)\n return equity>0?')
+    write(NOGUARD / 'RiskSupport.mqh', t)
+
+
+def build_uk_noguard(entries, compile_wrapper, flat):
+    folder = NOGUARD / 'Sources' / 'b1'; folder.mkdir(parents=True, exist_ok=True); include = ftse_include(folder, False, True)
+    write(folder / include, cno_text(read(folder / include))); name = 'Calyx Best1Step - uk100-monday-dip'
+    compile_wrapper('uk100-monday-dip', 'b1', flat.format(inc=include))
+    ng_risksupport()
+    ukin = dict(FTSE_INPUTS, InpAdaptivePortfolioControls='false', InpPortfolioRiskMode='0', InpPortfolioPercent='0.5', InpPortfolioFixedUSD='50.0', InpPortfolioExpectedLogin='0',
+                InpPortfolioExpectedServer='', InpPortfolioExpectedSymbol='', InpPortfolioInstallNonce='')
+    BL.write(NOGUARD / 'Sets' / 'uk100-monday-dip.set', '\n'.join(k + '=' + v for k, v in ukin.items()) + '\n')
+    ukin['InpCalyxNoOpposite'] = 'false'; ukin['InpCalyxNewsBlock'] = 'false'; BL.write(NOGUARD / 'Sets' / 'uk100-monday-dip.set', '\n'.join(k + '=' + v for k, v in ukin.items()) + '\n')
+    entries.append(dict(key='uk100-monday-dip', label=UK['label'], canonical='UK100', period=60, magic=int(ukin['InpMagic']), hourly=False, expert='Experts/' + name + '.ex5',
+                        settings='Sets/uk100-monday-dip.set', inputs=ukin, di_input=None, research_source=str(FTSE_SRC), research_sha256=BL.sha(FTSE_SRC)))
+
+
 def build_noguard():
     """2026-11-17: every wrapper is recompiled from its package source with the Calyx No Opposite shim (InpCalyxNoOpposite, default false = the old
     order path). Inputs / sets = the Core 9 no-guard entries (minus its DI-ON Nasdaq) + the P4 no-guard Nasdaq (DI OFF) and Overnight Bias ORB, as before."""
@@ -606,7 +725,7 @@ def build_noguard():
     if NOGUARD.exists(): shutil.rmtree(NOGUARD)          # generated package only
     (NOGUARD / 'Experts').mkdir(parents=True); (NOGUARD / 'Sets').mkdir(); entries = []
     pick = [(CORE9_NG, e) for e in c9['entries'] if e['key'] != 'nasdaq-5m-candle-momentum' and e['key'] not in DROPPED] + [(P4_NG, e) for e in p4['entries'] if e['key'] in ('nasdaq-5m-candle-momentum', 'overnight-bias-orb')]
-    cno_check(); caches = {}; shutil.copy2(BL.CURRENT / 'RiskSupport.mqh', NOGUARD / 'RiskSupport.mqh')   # the wrappers include ../../RiskSupport.mqh
+    cno_check(); caches = {}; ng_risksupport()   # the wrappers include ../../RiskSupport.mqh
     flat = ('#property strict\n#include "../RiskSupport.mqh"\n#define OnInit UR_StrategyInit\n#define OnTick UR_StrategyTick\n#include "{inc}"\n#undef OnInit\n#undef OnTick\n'
             'int OnInit(){{if(!UR_InputsValid(InpRiskPercent))return INIT_PARAMETERS_INCORRECT;int r=UR_StrategyInit();if(r==INIT_SUCCEEDED)UR_Heartbeat(InpMagic,true);return r;}}\n'
             'void OnTick(){{if(!UR_BindingOK())return;UR_Heartbeat(InpMagic);UR_StrategyTick();}}\n')
@@ -651,17 +770,9 @@ def build_noguard():
     BL.write(NOGUARD / 'Sets' / 'asia-breakout.set', '\n'.join(k + '=' + v for k, v in asin.items()) + '\n')
     entries.append(dict(key='asia-breakout', label=ASIA['label'], canonical='XAUUSD', period=60, magic=int(asin['InpMagic']), hourly=False, expert=expert, settings='Sets/asia-breakout.set',
                         inputs=asin, di_input=None, production_source=str(ASIA_SRC), production_sha256=BL.sha(ASIA_SRC), production_ex5=str(ASIA_SRC.with_suffix('.ex5'))))
-    # UK100 Monday dip: no-guard wrapper (RiskSupport sizing), the FTSE S2 inputs
-    folder = NOGUARD / 'Sources' / 'b1'; folder.mkdir(parents=True, exist_ok=True); include = ftse_include(folder, False, True)
-    write(folder / include, cno_text(read(folder / include))); name = 'Calyx Best1Step - uk100-monday-dip'
-    compile_wrapper('uk100-monday-dip', 'b1', flat.format(inc=include))
-    shutil.copy2(BL.CURRENT / 'RiskSupport.mqh', NOGUARD / 'RiskSupport.mqh')
-    ukin = dict(FTSE_INPUTS, InpAdaptivePortfolioControls='false', InpPortfolioRiskMode='0', InpPortfolioPercent='0.5', InpPortfolioFixedUSD='50.0', InpPortfolioExpectedLogin='0',
-                InpPortfolioExpectedServer='', InpPortfolioExpectedSymbol='', InpPortfolioInstallNonce='')
-    BL.write(NOGUARD / 'Sets' / 'uk100-monday-dip.set', '\n'.join(k + '=' + v for k, v in ukin.items()) + '\n')
-    ukin['InpCalyxNoOpposite'] = 'false'; ukin['InpCalyxNewsBlock'] = 'false'; BL.write(NOGUARD / 'Sets' / 'uk100-monday-dip.set', '\n'.join(k + '=' + v for k, v in ukin.items()) + '\n')
-    entries.append(dict(key='uk100-monday-dip', label=UK['label'], canonical='UK100', period=60, magic=int(ukin['InpMagic']), hourly=False, expert='Experts/' + name + '.ex5',
-                        settings='Sets/uk100-monday-dip.set', inputs=ukin, di_input=None, research_source=str(FTSE_SRC), research_sha256=BL.sha(FTSE_SRC)))
+    # UK100 Monday dip: no-guard wrapper (RiskSupport sizing), the FTSE S2 inputs (2026-12-08: removed from the profile -> skipped)
+    if 'uk100-monday-dip' in SLUGS: build_uk_noguard(entries, compile_wrapper, flat)
+    # 2026-12-03 Gold Breakout QL A; folder.mkdir(parents=True, exist_ok=True); include = ftse_include(folder, False, True)
     # 2026-12-03 Gold Breakout QL A: v1.20 source, real buy stop (InpVirtualStop false = the tested order path), RiskSupport budget + CNO shim
     folder = NOGUARD / 'Sources' / 'gbql'; folder.mkdir(parents=True, exist_ok=True); gname = 'src_b1_gold-breakout-ql.mqh'; write(folder / gname, cno_text(gb_text(True)))
     gexp = compile_wrapper('gold-breakout-ql', 'gbql', flat.format(inc=gname))
@@ -687,11 +798,28 @@ def build_noguard():
     BL.write(NOGUARD / 'Sets' / 'usdjpy-gotobi.set', '\n'.join(k + '=' + v for k, v in gtin.items()) + '\n')
     entries.append(dict(key='usdjpy-gotobi', label=GT['label'], canonical='USDJPY', period=1, magic=int(gtin['InpMagic']), hourly=False, expert=texp, settings='Sets/usdjpy-gotobi.set',
                         inputs=gtin, di_input=None, research_source=str(GT_SRC), research_sha256=BL.sha(GT_SRC)))
+    # 2026-12-08 Nasdaq Efficiency Breakout: research source with the asserted live edits, RiskSupport budget + CNO shim
+    folder = NOGUARD / 'Sources' / 'neb'; folder.mkdir(parents=True, exist_ok=True); nname = 'src_b1_nasdaq-efficiency-breakout.mqh'; write(folder / nname, cno_text(neb_text(True)))
+    nexp = compile_wrapper('nasdaq-efficiency-breakout', 'neb', flat.format(inc=nname))
+    nbin = dict(neb_inputs(), InpPortfolioRiskMode='0', InpPortfolioPercent='0.5', InpPortfolioFixedUSD='50.0', InpPortfolioExpectedLogin='0', InpPortfolioExpectedServer='',
+                InpPortfolioExpectedSymbol='', InpPortfolioInstallNonce='', InpCalyxNoOpposite='false', InpCalyxNewsBlock='false')
+    BL.write(NOGUARD / 'Sets' / 'nasdaq-efficiency-breakout.set', '\n'.join(k + '=' + v for k, v in nbin.items()) + '\n')
+    entries.append(dict(key='nasdaq-efficiency-breakout', label=NEB['label'], canonical='USTEC', period=5, magic=int(nbin['InpMagic']), hourly=False, expert=nexp, settings='Sets/nasdaq-efficiency-breakout.set',
+                        inputs=nbin, di_input=None, research_source=str(NEB_SRC), research_sha256=BL.sha(NEB_SRC)))
+    # 2026-12-08 Relative Strength: research source with the asserted live edits, RiskSupport budget + CNO shim
+    folder = NOGUARD / 'Sources' / 'rs'; folder.mkdir(parents=True, exist_ok=True); rname = 'src_b1_relative-strength.mqh'; write(folder / rname, cno_text(rs_text(True)))
+    rexp = compile_wrapper('relative-strength', 'rs', flat.format(inc=rname))
+    rsin = dict(rs_inputs(), InpPortfolioRiskMode='0', InpPortfolioPercent='0.5', InpPortfolioFixedUSD='50.0', InpPortfolioExpectedLogin='0', InpPortfolioExpectedServer='',
+                InpPortfolioExpectedSymbol='', InpPortfolioInstallNonce='', InpCalyxNoOpposite='false', InpCalyxNewsBlock='false')
+    BL.write(NOGUARD / 'Sets' / 'relative-strength.set', '\n'.join(k + '=' + v for k, v in rsin.items()) + '\n')
+    entries.append(dict(key='relative-strength', label=RS['label'], canonical='USTEC', period=1, magic=int(rsin['InpMagic']), hourly=False, expert=rexp, settings='Sets/relative-strength.set',
+                        inputs=rsin, di_input=None, research_source=str(RS_SRC), research_sha256=BL.sha(RS_SRC)))
     entries.sort(key=lambda e: SLUGS.index(e['key']))
     assert [e['key'] for e in entries] == SLUGS and len({e['magic'] for e in entries}) == len(SLUGS)
     assert next(e for e in entries if e['key'] == 'nasdaq-5m-candle-momentum')['inputs']['InpRequireDIAgreement'] == 'false'
     assert next(e for e in entries if e['key'] == 'usdjpy-london-open-momentum')['inputs']['InpRequireDIAgreement'] == 'true'
-    for name in ('RiskSupport.mqh', 'Installer-Helpers.ps1', 'Probe-MT5.py'): shutil.copy2(BL.CURRENT / name, NOGUARD / name)
+    for name in ('Installer-Helpers.ps1', 'Probe-MT5.py'): shutil.copy2(BL.CURRENT / name, NOGUARD / name)
+    ng_risksupport()
     helpers = read(NOGUARD / 'Installer-Helpers.ps1'); wf = "Contains('path=Experts\\Calyx Weekend Flat\\')"
     assert helpers.count(wf) == 1, 'chart audit filter'
     BL.write(NOGUARD / 'Installer-Helpers.ps1', helpers.replace(wf, wf + " -or ([string](Get-Content -LiteralPath $_.FullName -Raw)).Contains('path=Experts\\Calyx News Guard\\')"))   # helper charts are not portfolio charts
@@ -727,7 +855,7 @@ def build_noguard():
                       "        if ($cash) { $inputs['InpPortfolioFixedUSD'] = ([double]::Parse($inputs['InpPortfolioFixedUSD'], $inv) * $NasdaqRiskFactor).ToString('G17', $inv) }\n"
                       "        else { $inputs['InpPortfolioPercent'] = ([double]::Parse($inputs['InpPortfolioPercent'], $inv) * $NasdaqRiskFactor).ToString('G17', $inv) }\n"
                       "    }\n"),
-                     ("    [ValidateSet('', 'ON', 'OFF')][string]$NoOpposite = '',\n", "    [ValidateSet('', 'ON', 'OFF')][string]$NoOpposite = '',\n    [ValidateSet('', 'OFF', '2', '5')][string]$NewsGuard = '',\n    [double]$NasdaqRiskFactor = 0,\n"),   # 0 = ask (Enter = 0.75)
+                     ("    [ValidateSet('', 'ON', 'OFF')][string]$NoOpposite = '',\n", "    [ValidateSet('', 'ON', 'OFF')][string]$NoOpposite = '',\n    [ValidateSet('', 'OFF', '2', '5')][string]$NewsGuard = '',\n    [double]$NasdaqRiskFactor = 1,\n"),   # owner 2026-12-08: no-guard Nasdaq 5M factor 1, not asked
                      ("function Read-CalyxNasdaqVersion", NASDAQ_FACTOR_PS + news_functions() + "\nfunction Read-CalyxNasdaqVersion"),
                      ("    $script:NoOpposite=Read-CalyxNoOpposite $NoOpposite $false   # Calyx No Opposite (2026-11-17)\n",
                       "    $script:NoOpposite=Read-CalyxNoOpposite $NoOpposite $false   # Calyx No Opposite (2026-11-17)\n"
@@ -737,9 +865,15 @@ def build_noguard():
                       "    Add-CalyxWeekendFlatChart $WeekendFlat (Join-Path $stage 'Charts') $dataRoot ([string]$portfolio[0].BrokerSymbol) $PackageRoot   # Calyx Weekend Flat (2026-11-11)\n"
                       "    Add-CalyxNewsGuardChart $script:NewsGuard (Join-Path $stage 'Charts') $dataRoot ([string]$portfolio[0].BrokerSymbol) $PackageRoot   # Calyx News Guard (2026-11-18)\n")]:
         assert text.count(old) == 1, (old[:60], text.count(old)); text = text.replace(old, new)
+    # 2026-12-08 owner: always 0.5% of the current balance (no fixed-USD / percentage question)
+    i = text.index("    if (-not $RiskMode) {\n        Write-Host 'CALYX - BEST 1-STEP PORTFOLIO (NO GUARD)'"); j = text.index("    Assert-Risk $RiskMode $RiskValue\n", i)
+    assert "Read-Host 'Risk mode [2]'" in text[i:j] and "'Percentage per trade [0.75]'" in text[i:j]
+    text = text[:i] + ("    if (-not $RiskMode) { $script:RiskMode='PERCENT' }   # owner 2026-12-08: always a percentage of the current balance\n"
+                       "    if ($RiskValue -eq 0) { $script:RiskValue=0.5 }   # owner 2026-12-08: 0.5% per trade on every EA\n"
+                       "    Write-Host ('CALYX - BEST 1-STEP PORTFOLIO (NO GUARD): risk {0} {1} of the CURRENT BALANCE per trade on every EA (Nasdaq 5M factor {2})' -f $RiskValue, $(if ($RiskMode -eq 'PERCENT') {'%'} else {'USD'}), $NasdaqRiskFactor) -ForegroundColor Green\n") + text[j:]
     BL.write(NOGUARD / 'Install-Portfolio.ps1', text)
     BL.save(NOGUARD / 'Package.json', dict(version=f'{VERSION}-NOGUARD', profile='Calyx BEST1STEP NOGUARD', entries=entries, orb_keys=['us100-selective-orb-v3'], default_percent=0.5, required_margin_mode=2, news=False, ftmo_guard=False,
-                                           shared_daily_stop=False, adaptive_governor=False, selection='Owner 2026-11-11: Core 9 + P4 (Best 1-Step Search 2026-11-11, in-sample, selection-biased); Sell Nasdaq removed; UK100 Monday dip added (Best 1-Step UK100 Monday 2026-11-11). Owner 2026-11-17: Gold Band Wave and XAU Squeeze removed (last-year review, Multi Firm Funded 2026-11-17). Owner 2026-11-18: Asia Breakout added, Nasdaq 5M 0.75x risk, news guard (Best 1-Step Add Gold 2026-11-18). Owner 2026-12-03: Gold Breakout QL (version A) added (Best 1-Step Add Gold Breakout 2026-12-03). Owner 2026-12-04: Morning Momentum added (Best 1-Step Add Morning Momentum 2026-12-04). Owner 2026-12-08: USDJPY Gotobi added (Best 1-Step Add Gotobi 2026-12-08).', compatibility=c9['compatibility'],
+                                           shared_daily_stop=False, adaptive_governor=False, selection='Owner 2026-11-11: Core 9 + P4 (Best 1-Step Search 2026-11-11, in-sample, selection-biased); Sell Nasdaq removed; UK100 Monday dip added (Best 1-Step UK100 Monday 2026-11-11). Owner 2026-11-17: Gold Band Wave and XAU Squeeze removed (last-year review, Multi Firm Funded 2026-11-17). Owner 2026-11-18: Asia Breakout added, Nasdaq 5M 0.75x risk, news guard (Best 1-Step Add Gold 2026-11-18). Owner 2026-12-03: Gold Breakout QL (version A) added (Best 1-Step Add Gold Breakout 2026-12-03). Owner 2026-12-04: Morning Momentum added (Best 1-Step Add Morning Momentum 2026-12-04). Owner 2026-12-08: USDJPY Gotobi added (Best 1-Step Add Gotobi 2026-12-08). Owner 2026-12-08: Nasdaq Efficiency Breakout (Viewer Nasdaq EXIT) added next to Nasdaq 5M (Best 1-Step Add Viewer Nasdaq 2026-12-08); UK100 Monday dip removed (Best 1-Step Final 13 2026-12-08). Owner 2026-12-08: Relative Strength added (F14).', compatibility=c9['compatibility'],
                                            no_live_installation=True, sources=dict(core9=c9['version'], p4=p4['version'])))
     paths = [NOGUARD / n for n in ('Package.json', 'Install-Portfolio.ps1', 'Installer-Helpers.ps1', 'Probe-MT5.py')] + sorted((NOGUARD / 'Experts').glob('*.ex5')) + sorted((NOGUARD / 'Sets').glob('*.set'))
     BL.save(NOGUARD / 'Checksums.json', {str(p.relative_to(NOGUARD)).replace(chr(92), '/'): BL.sha(p) for p in paths}); print('Built no guard,', len(entries), 'EAs (all wrappers recompiled with the Calyx No Opposite shim)', flush=True)
@@ -748,7 +882,7 @@ def build_noguard():
 def main():
     anyb = json.loads(read(ANY / 'PACKAGE.json')); edge = json.loads(read(EDGE / 'Package.json'))
     for name, digest in anyb['files'].items(): assert sha(ANY / 'package' / name) == digest, ('package altered', name)
-    sources = (ANY, F1S, EDGE, BL.CURRENT, CORE9_NG, P4_NG, LIVE / 'Core 9', LIVE / 'P4', P4.VIDEO_SRC.parent, P4.GBW_SRC.parent, FTSE_SRC.parent, GB_SRC.parent, MOM_SRC.parent, GT_SRC.parent)
+    sources = (ANY, F1S, EDGE, BL.CURRENT, CORE9_NG, P4_NG, LIVE / 'Core 9', LIVE / 'P4', P4.VIDEO_SRC.parent, P4.GBW_SRC.parent, FTSE_SRC.parent, GB_SRC.parent, MOM_SRC.parent, GT_SRC.parent, NEB_SRC.parent, RS_SRC.parent)
     before = {str(p): sha(p) for src in sources for p in src.rglob('*') if p.is_file()}
     build_noguard(); build_guarded(anyb, edge); write_installers()
     assert {str(p): sha(p) for src in sources for p in src.rglob('*') if p.is_file()} == before, 'source packages must stay unchanged'

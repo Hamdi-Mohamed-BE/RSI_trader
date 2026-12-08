@@ -1,0 +1,266 @@
+{
+ "Nasdaq 5M Candle Momentum": {
+  "strategy": "US-open five-minute momentum",
+  "tagline": "Opening momentum with DI agreement, a volatility-scaled ATR stop and an ATR-managed exit.",
+  "description": "After the 09:30-09:35 New York M5 candle closes, this EA buys above EMA12 with +DI14 > -DI14, or sells below EMA12 with -DI14 > +DI14. The selected version (2026-11-02) uses an initial stop of 6x M5 ATR(14), no take profit, and a 6x ATR trail starting at +1R. It may hold overnight and over weekends; Standard and Full Safe are archived comparisons, not current BAT settings.",
+  "session": "09:30 New York",
+  "logic": [
+   {
+    "title": "Wait for the opening candle to finish",
+    "detail": "The signal is evaluated only when the closed M5 candle is timestamped 09:30 New York, meaning entry occurs just after the 09:30-09:35 bar has completed. Weekends are rejected and New York DST is calculated automatically."
+   },
+   {
+    "title": "Require EMA and DI agreement",
+    "detail": "Buy above EMA12 only when +DI(14) exceeds -DI(14); sell below EMA12 only when -DI exceeds +DI. Indicators use the closed signal bar. Equality produces no entry."
+   },
+   {
+    "title": "Set the ATR stop",
+    "detail": "Initial stop distance is 6x the M5 ATR(14) at entry, subject to broker stop constraints. It adapts to volatility: over 2019-2026 losing stop-outs had a median distance of 0.61% of price (p10 0.28%, p90 1.20%). This is price distance, not account risk. Ordinary launchers retain selected risk and upward lot rounding; actual risk can exceed the target."
+   },
+   {
+    "title": "Leave take profit unset",
+    "detail": "There is no fixed profit target. The old 2.5R target is disabled; a larger winner may continue while the protective stop tightens."
+   },
+   {
+    "title": "Trail with ATR after +1R",
+    "detail": "Once open profit reaches one original stop distance, the stop follows the running favorable extreme at six times current M5 ATR(14), never loosening. This is tick-driven ATR management, not the separate completed-M15 Dynamic 50/20 overlay. Break-even and MA trailing are off."
+   },
+   {
+    "title": "Allow overnight holding",
+    "detail": "The 15:55 close is disabled. One position at a time; an existing position suppresses the next daily signal. Overnight/weekend holding adds swap and gap risk. Stops cannot guarantee a cash loss cap."
+   }
+  ],
+  "risk_note": "Normal BAT risk policies are unchanged; Recommended Adaptive retains its 0.25x Nasdaq multiplier. FTMO uses its separate guarded $50 maximum planned stop risk, News OFF. Five-year standalone equity drawdown was 20.49% at 1% risk (MT5 maximal; 2021-11 to 2026-11); the 2019-2026 Model 4 run closed-balance drawdown was 24.0%. Prior fixed-target FTMO pass estimates do not apply to this changed portfolio."
+ },
+ "USDJPY London Open Momentum": {
+  "strategy": "London-open intraday momentum continuation",
+  "tagline": "A selective USDJPY continuation model built from the first completed London trading hour.",
+  "description": "This pipeline-selected USDJPY M15 deployment measures the completed 08:00-09:00 London move and follows its direction only on Wednesday through Friday. It requires a meaningful move and acceptable formation activity, uses a wide volatility-scaled protective stop, protects the trade at +0.75R and closes remaining exposure at 16:00 London.",
+  "session": "08:00-16:00 Europe/London / M15",
+  "logic": [
+   {
+    "title": "Measure the completed London opening hour",
+    "detail": "The EA converts broker time to Europe/London with daylight-saving handling and builds the 08:00-09:00 range from completed M5 candles."
+   },
+   {
+    "title": "Follow the opening direction",
+    "detail": "A positive opening-hour return produces a long signal and a negative return produces a short signal. Both directions are enabled."
+   },
+   {
+    "title": "Demand meaningful participation",
+    "detail": "The absolute opening move must measure at least 0.20 of M15 ATR, and formation tick activity must reach at least 25% of the median activity from the previous twenty comparable windows."
+   },
+   {
+    "title": "Trade only the selected weekdays",
+    "detail": "The promoted configuration trades Wednesday, Thursday and Friday. Monday and Tuesday were removed during development selection and were not reintroduced after seeing the validation periods."
+   },
+   {
+    "title": "Use volatility-scaled protection",
+    "detail": "The initial stop is five times M15 ATR(14). OrderCalcProfit sizes volume from current equity using the percentage selected in the BAT; pressing Enter keeps the 1% default."
+   },
+   {
+    "title": "Protect and close intraday",
+    "detail": "At +0.75R the stop advances to breakeven. Fixed and adaptive profit targets remain disabled, and any surviving position is closed thirty seconds before 16:00 London."
+   }
+  ],
+  "risk_note": "Every BAT applies the user's selected equity-risk percentage; pressing Enter defaults to the tested 1%. The latest unseen year returned +12.72% with PF 1.33, 51.85% wins and 10.13% drawdown, but the preceding validation year produced only PF 1.09. Treat it as a demo/watch allocation, not a proven core strategy."
+ },
+ "3 Way Gold": {
+  "strategy": "Three independent XAUUSD modules: momentum, breakout and turn of month",
+  "tagline": "Gold H4 momentum, an M15 London-New York breakout and a month-end long, each with its own risk.",
+  "description": "3 Way Gold runs three independent XAUUSD modules on one chart, each with its own magic number and the BAT-selected risk per trade. Momentum (H4) buys or sells after a 24-bar breakout with an EMA200 bias; the breakout module (M15) trades a 60-bar break at the edge of the 960-bar range during the London-New York overlap; the turn-of-month module buys on the last trading day and exits on trading day +2. The settings are the optimised BEST version from a 1,770-test pipeline.",
+  "session": "Momentum all hours (H4) \u00b7 Breakout 12:00-16:00 UTC (M15) \u00b7 Turn of month from session open",
+  "logic": [
+   {
+    "title": "Momentum module (H4)",
+    "detail": "Requires the 24-bar close change to exceed 0.5 ATR, EMA50 rising (falling for shorts), a close beyond the prior 24-bar high (low) and price on the right side of EMA200. No Monday entries. Entry is a limit order 0.5 ATR back, valid for four bars."
+   },
+   {
+    "title": "Breakout module (M15)",
+    "detail": "Requires a close beyond the prior 60-bar high (low) while price sits in the top (bottom) 10% of the prior 960-bar range and ATR is above its 50-bar average. Entries only 12:00-16:00 UTC and only when the spread is at most 0.1 ATR; limit order 0.5 ATR back."
+   },
+   {
+    "title": "Turn-of-month module (D1 calendar)",
+    "detail": "Buys at the session open of the last trading day of each month and exits in the last 15 minutes of trading day +2 of the new month. No entry when the last trading day is a Monday."
+   },
+   {
+    "title": "Stops and targets",
+    "detail": "Momentum: 3 ATR stop, no target, 50% closed at +1R and an ATR trail of 1 ATR from +0.5R. Breakout: 4 ATR stop, 2.5R target, 50% at +1R and a 1.5 ATR trail from +1R. Turn of month: 2 D1-ATR stop, 2.5R target, stop to entry at +0.5R."
+   },
+   {
+    "title": "Risk per module",
+    "detail": "Each module sizes its own trade from the BAT-selected risk (percent of equity or fixed USD; adaptive controls when the BAT enables them). Volume is rounded up to the broker step; the minimum lot is used if needed. All three modules can be open at once, so combined planned risk can reach three times the per-trade setting."
+   },
+   {
+    "title": "Clock and execution",
+    "detail": "Session filters are defined in UTC; the EA derives the broker's UTC offset automatically on live accounts. Trailing-stop updates rejected during the daily market break are retried after the reopen. A hedging account is required."
+   }
+  ],
+  "risk_note": "Research evidence only. The optimised version made +114% over five years (PF 1.44, 7.9% equity drawdown) but those years include the data it was tuned on; on untouched 2019-2021 history it lost 20.3% (PF 0.74). The Monte Carlo deflated Sharpe was 63% (the pipeline needs 95%). Run on demo first."
+ },
+ "AAA Final EMA3": {
+  "strategy": "Three-EMA trend breakout",
+  "tagline": "An H4 five-bar breakout gated by EMA 20/50 alignment and the slope of EMA 200.",
+  "description": "EMA3 combines trend alignment with a five-bar structure break. It waits for the completed H4 candle to close beyond the previous five bars while EMA 20, EMA 50 and a rising or falling EMA 200 agree with the direction. The selected exit was re-optimized with a locked year, an exact three-year MT5 run and Monte Carlo testing.",
+  "session": "All sessions / H4",
+  "logic": [
+   {
+    "title": "Define the five-bar structure",
+    "detail": "At every new H4 bar, the EA finds the highest high and lowest low of the five candles before the just-closed signal candle."
+   },
+   {
+    "title": "Require the three-EMA trend",
+    "detail": "For a buy, EMA 20 must be above EMA 50, the signal close must be above EMA 200, and EMA 200 must be above its value six H4 bars earlier. A sell uses the exact inverse."
+   },
+   {
+    "title": "Demand a closing breakout",
+    "detail": "The just-closed H4 candle must finish above the five-bar high for a long or below the five-bar low for a short. A wick through the level without a closing break is insufficient."
+   },
+   {
+    "title": "Enter at market",
+    "detail": "The order is submitted at the first tick of the new H4 bar, provided there is no existing position or pending order for this EA and symbol."
+   },
+   {
+    "title": "Use the opposite five-bar extreme",
+    "detail": "Long stop loss is the five-bar low; short stop loss is the five-bar high. Take profit is 1.7 times the entry-to-stop distance."
+   },
+   {
+    "title": "Protect at 60% progress",
+    "detail": "Native R-trailing is disabled. After a newly completed M15 candle closes at least 60% of the original entry-to-target path, the stop moves to lock 20% of that path. Each trade is dynamically sized to the risk chosen by the BAT, defaulting to 1% of equity."
+   }
+  ],
+  "risk_note": "Dynamic risk chosen by the installer, default 1% of current equity, with the stop at the opposite five-bar extreme and a 1.7R target. Wide H4 structures produce smaller volume and gaps can exceed the planned loss."
+ },
+ "US100 Selective ORB V3": {
+  "strategy": "Selective New York opening-range retest",
+  "tagline": "A low-frequency USTEC M5 retest model using range quality, VWAP and time-direction controls.",
+  "description": "This V3 configuration builds the first thirty minutes of the New York cash session, requires a strong volume-backed breakout and waits up to three completed M5 candles for a controlled retest of the broken edge. It retains its native 2R target and 1R break-even rule. Its positive one-year result contains only five trades, so the page presents it as a cautious demo candidate rather than strong proof.",
+  "session": "09:30-15:55 New York / M5",
+  "logic": [
+   {
+    "title": "Build the 30-minute New York range",
+    "detail": "The EA measures USTEC high, low and broker tick activity from 09:30 through 10:00 New York, using automatic daylight-saving and broker-server offset conversion."
+   },
+   {
+    "title": "Reject weak or distorted openings",
+    "detail": "Opening activity must reach 0.60 of its twenty-session baseline and range width must stay between 0.05 and 0.35 of daily ATR, excluding unusually quiet or expanded cash opens."
+   },
+   {
+    "title": "Demand strong breakout evidence",
+    "detail": "A completed M5 candle needs 0.90 relative tick activity, a body covering at least 75% of its range, a 0.015 daily-ATR boundary buffer and agreement with session VWAP."
+   },
+   {
+    "title": "Wait for a controlled retest",
+    "detail": "Up to three completed M5 candles may return to the broken opening-range edge. A retest tolerance above 0.25 range or pre-retest excursion above 0.60 range cancels the setup."
+   },
+   {
+    "title": "Apply the time-direction schedule",
+    "detail": "Both directions are allowed from 10:00-10:29 New York, only longs from 10:30-10:59, and only shorts from 11:00 until the 11:30 entry cutoff."
+   },
+   {
+    "title": "Target 2R and protect at 1R",
+    "detail": "The stop sits beyond the opposite range boundary with a 0.05 range buffer, advances to break-even at +1R and targets 2R. The BAT-selected equity risk defaults to 1%, and exposure closes by 15:55 New York."
+   }
+  ],
+  "risk_note": "The exact last-year report returned 1.54% with PF 1.53, 60.00% wins and 2.73% drawdown, but only five trades occurred. The broader 2020-2026 context returned 18.70% with PF 2.16 over fifty-three trades; that longer sample is context rather than untouched one-year proof."
+ },
+ "XAU RSI VWAP": {
+  "strategy": "RSI-of-VWAP pullback continuation",
+  "tagline": "A long-only XAUUSD H1 pullback model built from session VWAP momentum and a structural swing stop.",
+  "description": "This locked XAUUSD build calculates a broker-volume VWAP that resets each broker day, applies Wilder RSI to that VWAP series, and buys only when the completed H1 signal crosses up from an unusually oversold reading. The selected setup uses a recent-swing stop and a compact 0.5R target.",
+  "session": "All broker sessions / H1",
+  "logic": [
+   {
+    "title": "Rebuild the daily anchored VWAP",
+    "detail": "On every new H1 bar, the EA reconstructs VWAP from completed chart bars and resets the cumulative price-volume calculation at each broker-day boundary. Real volume is used when available, otherwise broker tick volume is used."
+   },
+   {
+    "title": "Measure momentum on VWAP rather than price",
+    "detail": "A 16-period Wilder RSI is calculated from the reconstructed VWAP series. This deliberately smooths the input and asks whether accepted value, rather than one candle's close, is recovering from an extreme."
+   },
+   {
+    "title": "Enter only the completed oversold cross",
+    "detail": "The selected build is long-only. It requires the prior completed RSI-of-VWAP value to be at or below 18 and the newest completed value to cross above 18; the signal is evaluated once when the next H1 bar begins."
+   },
+   {
+    "title": "Place the stop beyond recent structure",
+    "detail": "The stop is placed below the lowest low of the preceding five completed H1 candles with an additional 0.10 ATR(14) buffer. Broker minimum stop distance is enforced before position size is calculated."
+   },
+   {
+    "title": "Size the trade from current equity",
+    "detail": "OrderCalcProfit measures the one-lot loss from entry to the structural stop, then volume is rounded up to the broker step to target 1% of current equity. The dynamic BAT can replace that percentage without changing the signal rules; the broker minimum lot is used when necessary."
+   },
+   {
+    "title": "Take the compact continuation objective",
+    "detail": "The locked target is 0.5 times initial risk. A break-even rule is configured at 0.75R, which is beyond the target and therefore does not activate in normal fills; ATR trailing and maximum-hold exits are disabled."
+   }
+  ],
+  "risk_note": "Dynamic equity risk, default 1%, with no spread ceiling in the locked research preset. The 0.5R target needs a win rate above roughly 66.7% before costs; the locked year achieved 72.73% over only 44 trades."
+ },
+ "ORB Volume Profile Volume Confirmed": {
+  "strategy": "Volume-confirmed New York opening-range breakout",
+  "tagline": "A selective 2.5R XAUUSD ORB that requires stronger opening and breakout quote activity.",
+  "description": "This separate XAUUSD M5 instance keeps the validated 09:30-09:45 New York range, 2.5R objective and Dynamic 50/20 management, but raises the opening relative-volume gate from 0.60 to 0.80 and the breakout gate from 0.80 to 1.10. Its untouched year returned 12.57% with PF 2.88, a 52.17% win rate, 2.92% maximum drawdown and 23 trades. The exact three-year confirmation returned 25.92% with PF 2.01 over 68 trades.",
+  "session": "09:30 New York / weekdays",
+  "logic": [
+   {
+    "title": "Build the 15-minute New York range",
+    "detail": "At 09:45 New York time, the EA takes the high and low of 09:30-09:45 from M1 bars. The range must measure between 0.20 and 1.20 times M15 ATR(14). Server offset and US daylight saving are handled automatically."
+   },
+   {
+    "title": "Demand stronger opening activity",
+    "detail": "Opening-window tick volume must be at least 0.80 times the median activity of the same window across the previous twenty valid weekdays. This is broker quote activity rather than centralized exchange volume."
+   },
+   {
+    "title": "Calculate profile levels for display",
+    "detail": "Quote ticks from 08:00 through 09:45 are distributed into 48 price bins to draw POC, VAH and VAL for a 70% value area. In the active preset all three profile entry filters are OFF, so these lines are visual context only."
+   },
+   {
+    "title": "Demand a volume-confirmed M5 breakout",
+    "detail": "During the next 120 minutes, a closed M5 candle must have at least a 55% body, at least 1.10 relative tick volume versus its prior twenty bars, and close beyond the range by 0.03 ATR in its own direction. Retest mode, VWAP and EMA trend filtering remain disabled."
+   },
+   {
+    "title": "Use the opposite range boundary as the stop",
+    "detail": "The EA enters at market. Stop loss is beyond the opposite side of the opening range by 0.10 ATR; signals needing more than 2.0 ATR of stop distance are rejected. Take profit is 2.5R and spread may not exceed 12% of the opening-range width."
+   },
+   {
+    "title": "Manage one trade for the session",
+    "detail": "Risk is 1% of current equity. The stop first moves to entry at +1R. Dynamic 50/20 then evaluates completed M15 candles and, after a close reaches halfway to the 2.5R target, advances the stop to lock 20% of the target path. Candle trailing is disabled, no second trade is allowed that New York date, and any open position is closed at 15:55 New York."
+   }
+  ],
+  "risk_note": "The BAT-selected percentage applies independently to this EA and defaults to 1% of current equity. It shares the same opening range with the core and high-win ORBs, so running all three at 1% can create approximately 3% combined planned exposure when their signals align."
+ },
+ "AAA Final Asia Breakout": {
+  "strategy": "Asia-range close and retest breakout",
+  "tagline": "An H1 gold breakout of the 00:00-08:00 UTC range with a same-candle threshold retest.",
+  "description": "The source code measures the 00:00-08:00 UTC range and accepts only an H1 candle that closes outside a buffered boundary while its wick touches that threshold. The retained build then checks a no-lookahead D1 Markov regime before permitting the directional entry.",
+  "session": "08:00-13:59 UTC / H1",
+  "logic": [
+   {
+    "title": "Measure the Asian range",
+    "detail": "M15 bars from 00:00 through 07:59 UTC define the current day's high, low and midpoint. Broker time is converted to UTC; the preset uses the EET/EEST tester clock model."
+   },
+   {
+    "title": "Evaluate only the London transition",
+    "detail": "Signals are checked on each new H1 bar from 08:00 through 13:59 UTC. The EA allows no new setup if it already has exposure or has opened a trade that UTC day."
+   },
+   {
+    "title": "Require a buffered close and touch",
+    "detail": "The buffer is 3% of the Asian range. A buy requires the closed H1 candle above range high plus buffer while that candle's low touched the threshold. A sell is the mirror condition below range low."
+   },
+   {
+    "title": "Apply the completed-D1 Markov gate",
+    "detail": "Before entry, the EA labels completed D1 returns over forty bars as Bull, Sideways or Bear and builds transition probabilities without counting the newest transition. Longs require Bull-minus-Bear probability above +0.05; shorts require it below -0.05."
+   },
+   {
+    "title": "Enter with a midpoint stop",
+    "detail": "The order is sent at market after the H1 confirmation and regime direction both pass. Long and short stops use the Asian range midpoint, while volume targets 1% of current equity."
+   },
+   {
+    "title": "Target 3R and trail after +2R",
+    "detail": "Take profit is three times the entry-to-midpoint risk. After price reaches +2R, the stop follows at a distance of 0.5R; these hard-coded trailing values override the generic shared inputs."
+   }
+  ],
+  "risk_note": "Dynamic 1% of current equity with one trade per UTC day. The embedded D1 Markov gate uses a 40-bar return window, 5% state threshold and 0.05 direction gate. Actual loss can exceed plan if price gaps through the midpoint stop."
+ }
+}

@@ -2,7 +2,7 @@
 setlocal
 title READY FOR FTMO - Best 1-Step
 echo.
-echo  READY FOR FTMO: Best 1-Step, 13 EAs, FTMO 1-Step guard, 0.5%% risk per trade on every EA (min lot up to 0.75%%), floor buffer OFF,
+echo  READY FOR FTMO: Best 1-Step, 14 EAs, FTMO 1-Step guard, 0.5%% risk per trade on every EA (min lot up to 0.75%%), floor buffer OFF,
 echo  Nasdaq DI OFF, weekend/holiday flat ON, news guard +-2 min on the funded account, daily news calendar task.
 echo  It asks only: Challenge or Funded (Funded also asks the risk per trade, Enter = 0.5%%), then the installer confirmation. MT5 restarts into a new profile with Algo Trading OFF.
 echo  Before you continue: MT5 open and logged in on the FTMO account, Algo Trading OFF (open trades are left untouched).

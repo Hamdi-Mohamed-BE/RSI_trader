@@ -1,0 +1,142 @@
+{
+  "folder": "Prop ready",
+  "launchers": [
+    {
+      "slug": "prop-ready",
+      "name": "Prop ready - Core 4 + five ORBs 0.5R",
+      "file": "Prop ready.bat"
+    },
+    {
+      "slug": "codex-best-ftmo",
+      "name": "Codex_Best_FTMO",
+      "file": "Codex_Best_FTMO.bat"
+    }
+  ],
+  "builds": [
+    {
+      "build": "Prop ready",
+      "installs_from": "_00 Live profiles/Packages/PropReady",
+      "package_version": "PROP-READY9-BROKER-NEUTRAL-20261030",
+      "members": [
+        {
+          "n": 1,
+          "label": "XAU RSI VWAP",
+          "slug": "xau-rsi-vwap",
+          "symbol": "XAUUSD",
+          "timeframe": "H1",
+          "expert": "EAs/FTMO13-xau-rsi-vwap.ex5",
+          "expert_sha256": "1b32c514295962cc3ff46ee556d344f7a0e0af90c7405c091a636ae214c6e992",
+          "source_expert": "_00 Live profiles/Packages/PropReady/package/FTMO13-xau-rsi-vwap.ex5",
+          "settings": "Sets/FTMO13-xau-rsi-vwap.set",
+          "settings_sha256": "146ffc55cc2103345161f2611fb16d1b54d2b5a4cbf3577a5bc9a9f93b1ac642",
+          "source_settings": "_00 Live profiles/Packages/PropReady/package/FTMO13-xau-rsi-vwap.set"
+        },
+        {
+          "n": 2,
+          "label": "XAU ORB London NY Overlap M30",
+          "slug": "xau-orb-london-ny-overlap-m30",
+          "symbol": "XAUUSD",
+          "timeframe": "M30",
+          "expert": "EAs/FTMO13-xau-orb-london-ny-overlap-m30.ex5",
+          "expert_sha256": "f2ba24ff2e8a7f7ba51c28b8e82c2568ae465edb2ac5722e0177028c366d84e7",
+          "source_expert": "_00 Live profiles/Packages/PropReady/package/FTMO13-xau-orb-london-ny-overlap-m30.ex5",
+          "settings": "Sets/FTMO13-xau-orb-london-ny-overlap-m30.set",
+          "settings_sha256": "e3f7340a618e32a9e9d9fbebe88c209b51581f46cdcd507b65797c4358eb1ee4",
+          "source_settings": "_00 Live profiles/Packages/PropReady/package/FTMO13-xau-orb-london-ny-overlap-m30.set"
+        },
+        {
+          "n": 3,
+          "label": "US100 H1 ORB 13UTC",
+          "slug": "us100-h1-orb-13utc",
+          "symbol": "USTEC",
+          "timeframe": "M15",
+          "expert": "EAs/FTMO13-us100-h1-orb-13utc.ex5",
+          "expert_sha256": "1fadf996826bf50852f04491a5298ec84c8109a277170aca1eb3aec9e6797307",
+          "source_expert": "_00 Live profiles/Packages/PropReady/package/FTMO13-us100-h1-orb-13utc.ex5",
+          "settings": "Sets/FTMO13-us100-h1-orb-13utc.set",
+          "settings_sha256": "0886522be6c982e8750bf2f22236c7ec136194d2c778859917611e7003df9b8b",
+          "source_settings": "_00 Live profiles/Packages/PropReady/package/FTMO13-us100-h1-orb-13utc.set"
+        },
+        {
+          "n": 4,
+          "label": "USDJPY London Open Momentum",
+          "slug": "usdjpy-london-open-momentum",
+          "symbol": "USDJPY",
+          "timeframe": "M15",
+          "expert": "EAs/FTMO13-usdjpy-london-open-momentum.ex5",
+          "expert_sha256": "ebbe494dc3cd81448316b1c80e5786c824321f580b43fbd466d059a1dae613f4",
+          "source_expert": "_00 Live profiles/Packages/PropReady/package/FTMO13-usdjpy-london-open-momentum.ex5",
+          "settings": "Sets/FTMO13-usdjpy-london-open-momentum.set",
+          "settings_sha256": "eae1f945f3a8f74af2fde65921dad49230c56c114aa100217ecef97f72d760e9",
+          "source_settings": "_00 Live profiles/Packages/PropReady/package/FTMO13-usdjpy-london-open-momentum.set"
+        },
+        {
+          "n": 5,
+          "label": "US100 Month End Flow",
+          "slug": "us100-month-end-flow",
+          "symbol": "USTEC",
+          "timeframe": "M30",
+          "expert": "EAs/FTMO13-us100-month-end-flow.ex5",
+          "expert_sha256": "f3c6afe2b58cff30f87b020597a53c9ba655c9f12087a351cf995b9b28c1f190",
+          "source_expert": "_00 Live profiles/Packages/PropReady/package/FTMO13-us100-month-end-flow.ex5",
+          "settings": "Sets/FTMO13-us100-month-end-flow.set",
+          "settings_sha256": "8a73de69f28b5c1406d12d523aa571bedaa177c60bdee9469b0cbd06c3e98dbd",
+          "source_settings": "_00 Live profiles/Packages/PropReady/package/FTMO13-us100-month-end-flow.set"
+        },
+        {
+          "n": 6,
+          "label": "Nasdaq 5M Candle Momentum",
+          "slug": "nasdaq-5m-candle-momentum",
+          "symbol": "USTEC",
+          "timeframe": "M5",
+          "expert": "EAs/FTMO13-nasdaq-5m-candle-momentum.ex5",
+          "expert_sha256": "55447a5995a93cd3f314875c6ca8bef2fca42e93be15a902fae423a27f7d81a2",
+          "source_expert": "_00 Live profiles/Packages/PropReady/package/FTMO13-nasdaq-5m-candle-momentum.ex5",
+          "settings": "Sets/FTMO13-nasdaq-5m-candle-momentum.set",
+          "settings_sha256": "a8d5daa07069820e2d020139c0e13bb08256e5a6ffe94bdadd169e109ccf21b8",
+          "source_settings": "_00 Live profiles/Packages/PropReady/package/FTMO13-nasdaq-5m-candle-momentum.set"
+        },
+        {
+          "n": 7,
+          "label": "US100 ORB New York M30",
+          "slug": "us100-orb-new-york-m30",
+          "symbol": "USTEC",
+          "timeframe": "M30",
+          "expert": "EAs/FTMO13-us100-orb-new-york-m30.ex5",
+          "expert_sha256": "782b41e41d9812927239fc8fb623ae817013fa7c7a3ed4709a72707af6ee336b",
+          "source_expert": "_00 Live profiles/Packages/PropReady/package/FTMO13-us100-orb-new-york-m30.ex5",
+          "settings": "Sets/FTMO13-us100-orb-new-york-m30.set",
+          "settings_sha256": "dd322ee2c4492ab7002367eaea48f0e50f10bbb6da13325fe3e3e328fe4b2305",
+          "source_settings": "_00 Live profiles/Packages/PropReady/package/FTMO13-us100-orb-new-york-m30.set"
+        },
+        {
+          "n": 8,
+          "label": "US100 Selective ORB V3",
+          "slug": "us100-selective-orb-v3",
+          "symbol": "USTEC",
+          "timeframe": "M5",
+          "expert": "EAs/FTMO13-us100-selective-orb-v3.ex5",
+          "expert_sha256": "106c1208ff32254a855ceff50297cb49d6bd6430ac889c13acdea84d74485b94",
+          "source_expert": "_00 Live profiles/Packages/PropReady/package/FTMO13-us100-selective-orb-v3.ex5",
+          "settings": "Sets/FTMO13-us100-selective-orb-v3.set",
+          "settings_sha256": "c9560c5033c48dc652b395401364659aa9fe226e0a351b6faf69fd6c258aad4d",
+          "source_settings": "_00 Live profiles/Packages/PropReady/package/FTMO13-us100-selective-orb-v3.set"
+        },
+        {
+          "n": 9,
+          "label": "XAU ORB New York M30",
+          "slug": "xau-orb-new-york-m30",
+          "symbol": "XAUUSD",
+          "timeframe": "M30",
+          "expert": "EAs/FTMO13-xau-orb-new-york-m30.ex5",
+          "expert_sha256": "5c7e26624e7c1862bb76cd2c2e27b4df97f02439776d5731b447e985ff5f656f",
+          "source_expert": "_00 Live profiles/Packages/PropReady/package/FTMO13-xau-orb-new-york-m30.ex5",
+          "settings": "Sets/FTMO13-xau-orb-new-york-m30.set",
+          "settings_sha256": "3b0ad2374f2f2de1fbb9d82fc8a20076485f42fe13e200ed79b47b08996f6803",
+          "source_settings": "_00 Live profiles/Packages/PropReady/package/FTMO13-xau-orb-new-york-m30.set"
+        }
+      ]
+    }
+  ],
+  "note": "EAs/ and Sets/ are exact copies (SHA-256 above) of what the launcher installs. The installer applies your risk and DI choices and binds the account at install time; these are the unarmed base presets. Installers read their own packages."
+}

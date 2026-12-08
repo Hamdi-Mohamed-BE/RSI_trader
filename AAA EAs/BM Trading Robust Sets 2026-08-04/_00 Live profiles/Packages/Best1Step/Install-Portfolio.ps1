@@ -7,7 +7,7 @@ param(
     [ValidateSet('', 'ON', 'OFF')][string]$WeekendFlat = '',
     [ValidateSet('', 'ON', 'OFF')][string]$NoOpposite = '',
     [ValidateSet('', 'OFF', '2', '5')][string]$NewsGuard = '',
-    [double]$NasdaqRiskFactor = 0,
+    [double]$NasdaqRiskFactor = 1,
     [ValidateSet('', 'NEW', 'OLD')][string]$NasdaqStopVersion = '',
     [string]$TargetTerminal = '',
     [switch]$ValidateOnly,
@@ -574,13 +574,13 @@ function Test-Package {
         if ($digest -ine $property.Value) { throw "Package integrity check failed: $($property.Name). Extract the complete ZIP again." }
     }
     $package = Get-Content -LiteralPath (Join-Path $PackageRoot 'Package.json') -Raw | ConvertFrom-Json
-    if ($package.entries.Count -ne 13 -or @($package.entries.key | Sort-Object -Unique).Count -ne 13) { throw 'Portfolio roster is incomplete or duplicated.' }
+    if ($package.entries.Count -ne 14 -or @($package.entries.key | Sort-Object -Unique).Count -ne 14) { throw 'Portfolio roster is incomplete or duplicated.' }
     if (@($package.entries | Where-Object { $_.key -in $package.orb_keys -and [double]$_.inputs.InpRewardRisk -ne 0.5 }).Count -ne 0) { throw 'An ORB target is not 0.5R.' }
     foreach ($entry in $package.entries) {
         [void](Assert-ChildPath $PackageRoot (Join-Path $PackageRoot $entry.expert))
         [void](Assert-ChildPath $PackageRoot (Join-Path $PackageRoot $entry.settings))
     }
-    if (@($package.entries.magic | Sort-Object -Unique).Count -ne 13) { throw 'Duplicate portfolio magic numbers.' }
+    if (@($package.entries.magic | Sort-Object -Unique).Count -ne 14) { throw 'Duplicate portfolio magic numbers.' }
     return $package
 }
 function Assert-Risk([string]$Mode, [double]$Amount) {
@@ -725,22 +725,9 @@ function Main {
         Write-Host 'Validated all selected compiled EAs, presets and installer files. No MT5/API/account accessed.' -ForegroundColor Green
         return
     }
-    if (-not $RiskMode) {
-        Write-Host 'CALYX - BEST 1-STEP PORTFOLIO (NO GUARD)' -ForegroundColor Green
-        Write-Host '1 = fixed USD per trade; 2 = dynamic percentage per trade'
-        $choice=Read-Host 'Risk mode [2]'
-        if (-not $choice) { $choice='2' }
-        if ($choice -notin @('1','2')) { throw 'Choose 1 or 2.' }
-        $script:RiskMode=if ($choice -eq '1') { 'FIXED_USD' } else { 'PERCENT' }
-    }
-    if ($RiskValue -eq 0) {
-        $question=if ($RiskMode -eq 'FIXED_USD') { 'USD per trade (for example 50)' } else { 'Percentage per trade [0.75]' }
-        $answer=Read-Host $question
-        if (-not $answer -and $RiskMode -eq 'PERCENT') { $answer='0.75' }
-        $parsed=0.0
-        if (-not [double]::TryParse($answer, [Globalization.NumberStyles]::Float, [Globalization.CultureInfo]::InvariantCulture, [ref]$parsed)) { throw 'Enter a number using a decimal point.' }
-        $script:RiskValue=$parsed
-    }
+    if (-not $RiskMode) { $script:RiskMode='PERCENT' }   # owner 2026-12-08: always a percentage of the current balance
+    if ($RiskValue -eq 0) { $script:RiskValue=0.5 }   # owner 2026-12-08: 0.5% per trade on every EA
+    Write-Host ('CALYX - BEST 1-STEP PORTFOLIO (NO GUARD): risk {0} {1} of the CURRENT BALANCE per trade on every EA (Nasdaq 5M factor {2})' -f $RiskValue, $(if ($RiskMode -eq 'PERCENT') {'%'} else {'USD'}), $NasdaqRiskFactor) -ForegroundColor Green
     Assert-Risk $RiskMode $RiskValue
     Write-Host 'PER TRADE / PER EA, not a portfolio cap. Broker minimum/rounding, gaps and costs can exceed the target.' -ForegroundColor Yellow
     Write-Host 'NO GUARD: no FTMO / prop limits, no shared daily stop, no adaptive governor. Risk is per trade per EA and stacks across open trades. 3 Way Gold runs its breakout module only.' -ForegroundColor Yellow
@@ -772,7 +759,7 @@ function Main {
     Write-Host ("Active account: {0} / {1} / {2}" -f $ActiveLogin,$ActiveServer,$probe.account.currency) -ForegroundColor Cyan
     foreach ($item in $portfolio) { Write-Host ("  {0}: {1}, {2} minutes" -f $item.Label,$item.BrokerSymbol,$item.Period) }
     Write-Host ("Chosen risk: {0} {1} per trade. Nasdaq DI=$NasdaqDIFilter; USDJPY DI=$UsdJpyDIFilter." -f $RiskValue,$RiskMode)
-    Write-Host ("A separate 13-chart profile will replace current chart management, not delete it. {0} open position(s) will NOT be closed. EAs excluded from this profile will stop managing their trades." -f $probe.account.open_positions) -ForegroundColor Yellow
+    Write-Host ("A separate 14-chart profile will replace current chart management, not delete it. {0} open position(s) will NOT be closed. EAs excluded from this profile will stop managing their trades." -f $probe.account.open_positions) -ForegroundColor Yellow
     Write-Host 'MT5 will restart once. Algo Trading preferences stay unchanged; profile-change protection may switch it OFF. Check the toolbar afterwards.' -ForegroundColor Yellow
     if ($PreflightOnly) { Write-Host 'Preflight complete; no terminal restart or MT5 data-folder writes. Symbol inspection may subscribe Market Watch symbols.'; return }
     if (-not $Yes -and (Read-Host 'Apply these selected EAs to this account? [y/N]') -notin @('y','Y','yes','YES')) { Write-Host 'Cancelled. No portfolio installed.'; return }

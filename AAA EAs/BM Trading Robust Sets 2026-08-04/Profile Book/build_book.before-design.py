@@ -1,0 +1,464 @@
+"""Build the profile book PDF from book.json + rules/*.md + the evidence files they point to.
+
+Run:  uv run --with reportlab --with matplotlib --with numpy python build_book.py
+(or double-click 'Make Book.bat'). Nothing here touches MT5 or any account.
+
+What it does
+- Roster = the profile's PACKAGE.json (the installed EAs). Every EA gets a chapter: its rules page (rules/<slug>.md),
+  the inputs it is installed with (read from the package .set + the strategy source, enum codes decoded), its
+  5-year results split dev / validation / out-of-sample / last 12 months, per-year R, an equity chart, a three-way
+  Monte Carlo, and how it would do alone on an FTMO account.
+- Rule check: every [InpName=value] written in a rules page is compared with the installed .set. A mismatch is printed
+  in red in the PDF and listed in out/CHECKS.json, so the text cannot silently drift from what the EA trades.
+- Profile chapters: how the EAs work together, the guard, guarded challenge / funded results, no-guard results,
+  the FTMO-price two-month replay, correlation, contribution of each EA.
+"""
+import datetime as dt
+import hashlib
+import json
+import math
+import re
+import sys
+from pathlib import Path
+
+import matplotlib
+matplotlib.use('Agg')
+import matplotlib.pyplot as plt
+import numpy as np
+from reportlab.lib import colors
+from reportlab.lib.enums import TA_LEFT
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.styles import ParagraphStyle
+from reportlab.lib.units import mm
+from reportlab.pdfbase import pdfmetrics
+from reportlab.pdfbase.ttfonts import TTFont
+from reportlab.platypus import (Image, KeepTogether, PageBreak, Paragraph, SimpleDocTemplate, Spacer, Table,
+                                TableStyle)
+
+HERE = Path(__file__).resolve().parent
+BASE = HERE.parent                                   # BM Trading Robust Sets 2026-08-04
+sys.path.insert(0, str(HERE / 'lib'))
+sys.path.insert(0, str(BASE.parent / 'Calyx Research Pipeline'))
+from eainputs import ea_inputs, read_set              # noqa: E402
+import robustness                                      # noqa: E402
+
+CFG = json.loads((HERE / 'book.json').read_text(encoding='utf-8'))
+OUT = BASE / CFG['out_dir']; CH = OUT / 'charts'; CH.mkdir(parents=True, exist_ok=True)
+CHECKS = []
+
+# ----------------------------------------------------------------------------------------------- fonts / styles
+pdfmetrics.registerFont(TTFont('Arial', 'C:/Windows/Fonts/arial.ttf'))
+pdfmetrics.registerFont(TTFont('Arial-Bold', 'C:/Windows/Fonts/arialbd.ttf'))
+pdfmetrics.registerFont(TTFont('Arial-Italic', 'C:/Windows/Fonts/ariali.ttf'))
+pdfmetrics.registerFont(TTFont('Consolas', 'C:/Windows/Fonts/consola.ttf'))
+from reportlab.lib.fonts import addMapping   # noqa: E402
+addMapping('Arial', 0, 0, 'Arial'); addMapping('Arial', 1, 0, 'Arial-Bold'); addMapping('Arial', 0, 1, 'Arial-Italic'); addMapping('Arial', 1, 1, 'Arial-Bold')
+INK, MUTED, ACCENT, RED, GREEN = colors.HexColor('#1f2328'), colors.HexColor('#6b7280'), colors.HexColor('#1d4ed8'), colors.HexColor('#b91c1c'), colors.HexColor('#15803d')
+S = dict(
+    title=ParagraphStyle('t', fontName='Arial-Bold', fontSize=22, leading=27, textColor=INK, spaceAfter=6),
+    h1=ParagraphStyle('h1', fontName='Arial-Bold', fontSize=16, leading=20, textColor=INK, spaceBefore=4, spaceAfter=4),
+    sub=ParagraphStyle('sub', fontName='Arial', fontSize=9.5, leading=12, textColor=MUTED, spaceAfter=8),
+    h2=ParagraphStyle('h2', fontName='Arial-Bold', fontSize=11.5, leading=14, textColor=ACCENT, spaceBefore=8, spaceAfter=3),
+    body=ParagraphStyle('b', fontName='Arial', fontSize=9, leading=12, textColor=INK, alignment=TA_LEFT, spaceAfter=3),
+    li=ParagraphStyle('li', fontName='Arial', fontSize=9, leading=12, textColor=INK, leftIndent=14, firstLineIndent=-10, spaceAfter=2),
+    small=ParagraphStyle('s', fontName='Arial', fontSize=7.5, leading=9.5, textColor=MUTED, spaceAfter=3),
+    cell=ParagraphStyle('c', fontName='Arial', fontSize=7.3, leading=9, textColor=INK),
+    cellb=ParagraphStyle('cb', fontName='Arial-Bold', fontSize=7.3, leading=9, textColor=INK),
+    warn=ParagraphStyle('w', fontName='Arial-Bold', fontSize=9, leading=12, textColor=RED, spaceAfter=4),
+)
+
+
+def esc(t: str) -> str:
+    return str(t).replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
+
+
+def inline(t: str) -> str:
+    t = esc(t)
+    t = re.sub(r'\*\*(.+?)\*\*', r'<b>\1</b>', t)
+    t = re.sub(r'`([^`]+)`', r'<font face="Consolas" size="8">\1</font>', t)
+    t = re.sub(r'\[(Inp[^\]]+)\]', r'<font color="#6b7280" size="7.5">[\1]</font>', t)
+    return t
+
+
+def P(t, st='body'):
+    return Paragraph(inline(t) if st not in ('cell', 'cellb') else esc(t), S[st])
+
+
+def table(rows, widths=None, head=1, zebra=True, font=7.3, bold_first_col=False):
+    data = [[Paragraph(esc(c) if not isinstance(c, Paragraph) else c.text, S['cellb'] if (i < head or (bold_first_col and j == 0)) else S['cell'])
+             if not isinstance(c, Paragraph) else c for j, c in enumerate(r)] for i, r in enumerate(rows)]
+    t = Table(data, colWidths=widths, repeatRows=head)
+    st = [('GRID', (0, 0), (-1, -1), 0.25, colors.HexColor('#d0d7de')), ('VALIGN', (0, 0), (-1, -1), 'TOP'),
+          ('BACKGROUND', (0, 0), (-1, head - 1), colors.HexColor('#eef2f7')),
+          ('TOPPADDING', (0, 0), (-1, -1), 1.5), ('BOTTOMPADDING', (0, 0), (-1, -1), 1.5), ('LEFTPADDING', (0, 0), (-1, -1), 3), ('RIGHTPADDING', (0, 0), (-1, -1), 3)]
+    if zebra:
+        for i in range(head, len(rows)):
+            if (i - head) % 2: st.append(('BACKGROUND', (0, i), (-1, i), colors.HexColor('#f8fafc')))
+    t.setStyle(TableStyle(st)); return t
+
+
+def md_flow(path: Path, setvals: dict | None = None, name: str = ''):
+    """Tiny markdown renderer: # title, first line under it = subtitle, ## heading, 1. / - lists, paragraphs."""
+    lines = path.read_text(encoding='utf-8').splitlines(); out = []; after_title = False
+    warn = []
+    if setvals is not None:
+        check_rules(path, lines, setvals, name, warn)
+    for ln in lines:
+        s = ln.rstrip()
+        if not s: continue
+        if s.startswith('# '): out.append(P(s[2:], 'h1')); out += warn; after_title = True; continue
+        if after_title and not s.startswith('#'):
+            out.append(P(s, 'sub')); after_title = False; continue
+        after_title = False
+        if s.startswith('## '): out.append(P(s[3:], 'h2')); continue
+        m = re.match(r'^(\d+)\.\s+(.*)', s)
+        if m: out.append(Paragraph(f'{m.group(1)}.&nbsp;&nbsp;' + inline(m.group(2)), S['li'])); continue
+        if s.startswith('- '): out.append(Paragraph('•&nbsp;&nbsp;' + inline(s[2:]), S['li'])); continue
+        out.append(P(s))
+    return out
+
+
+def _val_ok(written: str, installed: str, shown: str) -> bool:
+    w = written.strip().split()[0].strip().rstrip('.').lower()
+    cands = {installed.strip().lower()} | {x.lower() for x in re.findall(r'[\w.-]+', shown or '')}
+    if re.fullmatch(r'-?\d+(\.\d+)?', w):
+        return any(abs(float(w) - float(c)) < 1e-9 for c in cands if re.fullmatch(r'-?\d+(\.\d+)?', c))
+    return w in cands or any(w in c for c in cands)
+
+
+def check_rules(path, lines, setvals, name, out):
+    text = '\n'.join(lines); bad = []; n = 0
+    for grp in re.findall(r'\[(Inp[^\]]+)\]', text):
+        for part in grp.split(','):
+            m = re.match(r'\s*(Inp\w+)\s*=\s*(.+)', part)
+            if not m: continue
+            n += 1; k, w = m.group(1), m.group(2)
+            if k not in setvals:
+                bad.append(f'{k}: not an input of this EA'); continue
+            inst, shown = setvals[k]
+            if not _val_ok(w, inst, shown): bad.append(f'{k}: page says {w.strip()}, installed {shown}')
+    CHECKS.append(dict(ea=name, rules=path.name, input_refs=n, mismatches=bad))
+    if bad:
+        out.append(P('RULE CHECK FAILED - the page does not match the installed SET: ' + '; '.join(bad), 'warn'))
+
+
+# ----------------------------------------------------------------------------------------------- stream statistics
+def utc(t):
+    return dt.datetime.fromtimestamp(t, dt.timezone.utc).replace(tzinfo=None)
+
+
+def ep(d):
+    return dt.datetime.strptime(d, '%Y-%m-%d').replace(tzinfo=dt.timezone.utc).timestamp()
+
+
+SPL = CFG['split']
+WIN = [('All 5 years', ep(SPL['start']), ep(SPL['end'])), ('Dev (in-sample)', ep(SPL['start']), ep(SPL['dev_end'])),
+       ('Validation', ep(SPL['dev_end']), ep(SPL['val_end'])), ('Out-of-sample', ep(SPL['val_end']), ep(SPL['end'])),
+       ('Last 12 months', ep(SPL['end']) - 365 * 86400, ep(SPL['end']))]
+
+
+def r_of(c):
+    return (c['unit_gross'] + c['unit_commission'] + c['unit_swap']) / c['unit_risk']
+
+
+def stats(trades, a, b):
+    t = sorted([x for x in trades if a <= x['op'] < b], key=lambda x: (x['cl'], x['op'])); r = [x['R'] for x in t]
+    months = (b - a) / 86400 / 30.4375; wdays = np.busday_count(utc(a).date(), utc(b).date())
+    if not t: return dict(n=0, pm=0, pd=0, R=0, PF=None, win=None, aw=None, al=None, dd=0, wd=None)
+    wins = [v for v in r if v > 0]; losses = [v for v in r if v <= 0]
+    cum = np.cumsum(r); dd = float(np.max(np.maximum.accumulate(np.concatenate([[0], cum])) - np.concatenate([[0], cum])))
+    days = {}
+    for x in t: days[x['day']] = days.get(x['day'], 0) + x['R']
+    return dict(n=len(t), pm=len(t) / months, pd=len(t) / max(wdays, 1), R=sum(r), PF=(sum(wins) / -sum(losses)) if losses and sum(losses) < 0 else None,
+                win=100 * len(wins) / len(t), aw=np.mean(wins) if wins else None, al=np.mean(losses) if losses else None, dd=dd, wd=min(days.values()))
+
+
+def f(v, d=1, pct=False, sign=False):
+    if v is None or (isinstance(v, float) and math.isnan(v)): return '-'
+    s = f'{v:+,.{d}f}' if sign else f'{v:,.{d}f}'
+    return s + ('%' if pct else '')
+
+
+def usd(v, d=0):
+    if v is None: return '-'
+    return ('-$' if v < 0 else '$') + f'{abs(v):,.{d}f}'
+
+
+def stats_rows(trades):
+    rows = [['Window', 'Trades', '/month', '/day', 'R', 'PF', 'Win %', 'Avg win R', 'Avg loss R', 'Closed DD R', 'Worst day R']]
+    for name, a, b in WIN:
+        s = stats(trades, a, b)
+        rows.append([name, f(s['n'], 0), f(s['pm']), f(s['pd'], 2), f(s['R'], 1, sign=True), f(s['PF'], 2), f(s['win']), f(s['aw'], 2), f(s['al'], 2), f(s['dd']), f(s['wd'], 2)])
+    return rows
+
+
+def year_rows(trades):
+    ys = sorted({utc(x['op']).year for x in trades})
+    row_r = ['R']; row_n = ['Trades']
+    for y in ys:
+        t = [x['R'] for x in trades if utc(x['op']).year == y]
+        row_r.append(f(sum(t), 1, sign=True)); row_n.append(str(len(t)))
+    return [['Year'] + [str(y) for y in ys], row_r, row_n]
+
+
+def mc_rows(trades):
+    r = [x['R'] for x in sorted(trades, key=lambda x: (x['cl'], x['op']))]
+    if len(r) < 10: return None, None
+    full = robustness.three_monte_carlo(r)
+    per_year = max(1, round(len(r) / ((ep(SPL['end']) - ep(SPL['start'])) / 86400 / 365.25)))
+    one = robustness.three_monte_carlo(r, horizon=per_year)
+    rows = [['Test (1,000 runs, seed 20261104)', '5 years', '1 year (' + str(per_year) + ' trades)'],
+            ['Reshuffle: real closed DD R / shuffle p95 DD R', f"{full['real']['max_drawdown']:.1f} / {full['reshuffle']['max_drawdown']['p95']:.1f}", '-'],
+            ['Reshuffle: real DD worse than % of shuffles (> 95 = clumped)', f"{full['reshuffle']['real_drawdown_worse_than_pct']:.0f}%", '-'],
+            ['Resample: % of runs that lose (gate <= 5%)', f"{full['resample']['red_pct']:.1f}%", f"{one['resample']['red_pct']:.1f}%"],
+            ['Resample: total R p05 / p50 / p95', '{:+.0f} / {:+.0f} / {:+.0f}'.format(*[full['resample']['total'][k] for k in ('p05', 'p50', 'p95')]),
+             '{:+.1f} / {:+.1f} / {:+.1f}'.format(*[one['resample']['total'][k] for k in ('p05', 'p50', 'p95')])],
+            ['Resample: max DD R p95', f"{full['resample']['max_drawdown']['p95']:.1f}", f"{one['resample']['max_drawdown']['p95']:.1f}"],
+            ['Randomize (drop 10% + extra cost 0-0.1R): % lose (gate <= 10%)', f"{full['randomize']['both']['red_pct']:.1f}%", f"{one['randomize']['both']['red_pct']:.1f}%"],
+            ['Randomize: cost only / drop only % lose', f"{full['randomize']['cost_only']['red_pct']:.1f}% / {full['randomize']['drop_only']['red_pct']:.1f}%",
+             f"{one['randomize']['cost_only']['red_pct']:.1f}% / {one['randomize']['drop_only']['red_pct']:.1f}%"]]
+    verdict = ('PASS' if full['resample']['red_pct'] <= 5 and full['randomize']['both']['red_pct'] <= 10 else 'FAIL') + ' (pipeline stage-6 gates on the full sample)'
+    return rows, verdict
+
+
+def equity_chart(trades, path, title, per_ea=None):
+    fig, ax = plt.subplots(figsize=(7.2, 2.5), dpi=150)
+    for (n, a, b), col in zip(WIN[1:4], ('#f3f4f6', '#fef3c7', '#dcfce7')):
+        ax.axvspan(utc(a), utc(b), color=col, lw=0)
+        ax.text(utc(a + 86400 * 10), 0.98, n, transform=ax.get_xaxis_transform(), fontsize=6.5, va='top', color='#4b5563')
+    t = sorted(trades, key=lambda x: x['cl']); x = [utc(v['cl']) for v in t]; y = np.cumsum([v['R'] for v in t])
+    ax.plot(x, y, color='#1d4ed8', lw=1.6)
+    ax.axhline(0, color='#9ca3af', lw=0.6)
+    ax.set_ylabel('Cumulative R', fontsize=7); ax.tick_params(labelsize=6.5); ax.set_title(title, fontsize=8, loc='left')
+    for s in ('top', 'right'): ax.spines[s].set_visible(False)
+    ax.grid(axis='y', color='#e5e7eb', lw=0.5)
+    fig.tight_layout(); fig.savefig(path); plt.close(fig)
+    return Image(str(path), width=180 * mm, height=62 * mm)
+
+
+# ----------------------------------------------------------------------------------------------- FTMO tables
+def single_rows(res_key, res):
+    r = res.get(res_key)
+    if not r: return None
+    rows = [['FTMO 1-Step, alone, risk', 'Funded <= 60 d', '<= 180 d', 'Median days to funded', 'Accounts bought', 'Net $/month median', 'Lose money over 36 m']]
+    for k, v in sorted(r['types'].items(), key=lambda kv: float(kv[0].split('@')[1])):
+        if not k.startswith('FTMO_1S'): continue
+        m = v['mc']
+        rows.append([k.split('@')[1] + '%', f(m['funded_within']['60'], 1, True), f(m['funded_within']['180'], 1, True), f(m['first_funded_day_median'], 0),
+                     f(m['buys_mean'], 2), usd(m['monthly_median']), f(m['loss_36m'], 1, True)])
+    return rows
+
+
+def load_stream():
+    d = json.loads((BASE / CFG['stream']).read_text())
+    out = []
+    for c in d['candidates']:
+        out.append(dict(ea=c['ea'], op=c['op'], cl=c['cl'] or c['op'], R=r_of(c), symbol=c['symbol'], side=c['side'],
+                        day=utc(c['op']).strftime('%Y-%m-%d')))
+    return out
+
+
+def sha(p: Path):
+    return hashlib.sha256(p.read_bytes()).hexdigest()[:12] if p.exists() else 'MISSING'
+
+
+# ----------------------------------------------------------------------------------------------- build
+def main():
+    pkg = json.loads((BASE / CFG['package_json']).read_text(encoding='utf-8')); pdir = BASE / CFG['package_dir']
+    eacfg = {e['slug']: e for e in CFG['eas']}
+    stream = load_stream(); single = json.loads((BASE / CFG['single_results']).read_text())
+    story = []; toc = []
+
+    # ---- cover
+    story += [Spacer(1, 30 * mm), P(CFG['title'], 'title'),
+              P(f"Package {pkg['version']} · {len(pkg['entries'])} EAs · ruleset {pkg['ruleset']} · built {dt.date.today().isoformat()}", 'sub'),
+              P('Research document. Backtest and simulation results are not a forecast. Native MT5, Python replay and Monte Carlo are different kinds of evidence; '
+                'each table says which one it is. Nothing in this book was produced by trading a live account.', 'small'), Spacer(1, 6 * mm)]
+    total = stats(stream, WIN[0][1], WIN[0][2])
+    story.append(P('At a glance', 'h2'))
+    story.append(table(stats_rows(stream), [30 * mm] + [14.5 * mm] * 10))
+    story.append(P(CFG['stream_note'], 'small')); story.append(P(SPL['note'], 'small'))
+    story.append(P('Contents', 'h2'))
+    roster = [P('1. How the profile works together, and the guard', 'li'), P('2. Profile results: combined trades, Monte Carlo, guarded FTMO challenge and funded, no guard, FTMO-price replay', 'li'),
+              P('3. One chapter per EA (rules as coded, installed inputs, results, Monte Carlo, alone on FTMO):', 'li')]
+    for i, e in enumerate(pkg['entries'], 1):
+        roster.append(P(f"   3.{i} {e['label']} · {e['symbol']} {e['timeframe']} · magic {e['magic']}", 'li'))
+    roster.append(P('4. Data sources and hashes', 'li')); story += roster; story.append(PageBreak())
+
+    # ---- profile pages
+    for p in CFG['profile_pages']:
+        story += md_flow(HERE / p); story.append(Spacer(1, 3 * mm))
+    story.append(P('Guard inputs as installed by Ready for FTMO', 'h2'))
+    story.append(table([['Setting', 'Value']] + [[k, v] for k, v in CFG['ready_for_ftmo_overrides'].items()], [60 * mm, 115 * mm]))
+    helpers = read_set(pdir / pkg['entries'][0]['settings'])
+    story.append(P('Guard inputs stored in the package SET files (before the installer writes the choices above):', 'small'))
+    hv = [[k, v] for k, v in helpers.items() if k.startswith('FTMO') and not k.startswith('FTMOExpected')]
+    story.append(table([['Input', 'SET value']] + hv, [70 * mm, 40 * mm])); story.append(PageBreak())
+
+    # ---- profile results
+    story.append(P('2. Profile results (all EAs together)', 'h1'))
+    story.append(P('Native MT5 trade ledgers of all EAs combined in time order, at 1R per trade each (no guard). This is the raw edge of the profile before sizing.', 'sub'))
+    story.append(table(stats_rows(stream), [30 * mm] + [14.5 * mm] * 10))
+    story.append(table(year_rows(stream), None))
+    story.append(equity_chart(stream, CH / 'profile.png', 'Profile, cumulative R (all EAs, 1R each)'))
+    rows, verdict = mc_rows(stream); story.append(P('Three-way Monte Carlo (profile)', 'h2')); story.append(table(rows, [95 * mm, 40 * mm, 40 * mm])); story.append(P('Verdict: ' + verdict, 'small'))
+
+    # contribution + correlation
+    story.append(P('What each EA adds', 'h2'))
+    crow = [['EA', 'Trades', '/month', 'R 5 y', 'Share of R', 'R dev', 'R val', 'R OOS', 'R last 12 m', 'PF']]
+    for e in pkg['entries']:
+        k = eacfg.get(e['slug'], {}).get('stream_key'); t = [x for x in stream if x['ea'] == k]
+        s = [stats(t, a, b) for _, a, b in WIN]
+        crow.append([e['label'], f(s[0]['n'], 0), f(s[0]['pm']), f(s[0]['R'], 1, sign=True), f(100 * s[0]['R'] / total['R'], 1, True), f(s[1]['R'], 1, sign=True),
+                     f(s[2]['R'], 1, sign=True), f(s[3]['R'], 1, sign=True), f(s[4]['R'], 1, sign=True), f(s[0]['PF'], 2)])
+    story.append(table(crow, [44 * mm, 13 * mm, 13 * mm, 15 * mm, 15 * mm, 15 * mm, 15 * mm, 15 * mm, 17 * mm, 11 * mm]))
+    story.append(corr_chart(pkg, eacfg, stream)); story.append(PageBreak())
+
+    # guarded
+    g = CFG['guarded']; story.append(P('Guarded FTMO 1-Step: challenge', 'h1')); story.append(P(g['note'], 'small'))
+    ch = json.loads((BASE / g['challenge']).read_text())
+    rws = [['Starts', 'Runs', 'Pass <= 30 d', '<= 60 d', '<= 90 d', '<= 180 d', 'Account lost', 'Median days', 'Median trades']]
+    for lab, key in (('Monte Carlo', None), ('History: all starts', 'all'), ('History: dev starts', 'dev'), ('History: validation starts', 'val'), ('History: OOS starts', 'oos')):
+        m = ch['mc'] if key is None else ch['hist'][key]
+        rws.append([lab, f(m['n'], 0)] + [f(100 * m[x], 1, True) for x in ('pass_30', 'pass_60', 'pass_90', 'pass_180', 'breach')] + [f(m['median_days'], 0), f(m['median_trades'], 0)])
+    story.append(table(rws, [38 * mm, 14 * mm] + [17 * mm] * 7))
+    story.append(P('Guarded FTMO 1-Step: funded', 'h2'))
+    fu = json.loads((BASE / g['funded']).read_text())
+    rws = [['Starts', 'Runs', 'Horizon', '$/month while alive (median)', 'Total median', 'Total p25 / p75', 'First reward day / $ (median)', 'Account lost by 12 m / end', 'Trades / month']]
+    for lab, key in (('Monte Carlo', 'mc'), ('History', 'hist')):
+        m = fu[key]
+        rws.append([lab, f(m['n'], 0), f(m['horizon_days'] / 30.44, 0) + ' months', '$' + f(m['monthly_income_while_alive_median'], 0), '$' + f(m['income_total_median'], 0),
+                    '$' + f(m['income_total_p25'], 0) + ' / $' + f(m['income_total_p75'], 0), f(m['first_payout_day_median'], 0) + ' / $' + f(m['first_payout_median'], 0),
+                    f(100 * m['ended_by_12m'], 1, True) + ' / ' + f(100 * m['ends_breach'], 1, True), f(m['trades_per_month_alive_median'], 1)])
+    story.append(table(rws, [22 * mm, 12 * mm, 17 * mm, 22 * mm, 20 * mm, 26 * mm, 24 * mm, 24 * mm, 15 * mm]))
+    story.append(P('With floor stop OFF the guard keeps trading down to FTMO\'s floor, so a funded account can be lost (the "lost" column). With floor stop ON the challenge sims showed 0% breaches but more accounts stuck near the floor.', 'small'))
+
+    # no guard profile
+    story.append(P('No guard (Best 1-Step - no guard.bat), FTMO 1-Step $100k', 'h2'))
+    story.append(P(CFG['single_note'].replace('Each EA ALONE on its own', 'The whole profile on one'), 'small'))
+    pr = single['PROFILE']['types']
+    rws = [['Risk per trade', 'Funded <= 30 d', '<= 60 d', '<= 180 d', 'Median days', 'Accounts bought', 'Net $/month median', 'First year mean', 'Lose money over 36 m']]
+    for k, v in sorted(pr.items(), key=lambda kv: float(kv[0].split('@')[1])):
+        if not k.startswith('FTMO_1S'): continue
+        m = v['mc']
+        rws.append([k.split('@')[1] + '%', f(m['funded_within']['30'], 1, True), f(m['funded_within']['60'], 1, True), f(m['funded_within']['180'], 1, True), f(m['first_funded_day_median'], 0),
+                    f(m['buys_mean'], 2), usd(m['monthly_median']), usd(m['first_year_mean']), f(m['loss_36m'], 1, True)])
+    story.append(table(rws, [20 * mm] + [17.5 * mm] * 8)); story.append(PageBreak())
+
+    # live replay
+    lr = json.loads((BASE / CFG['live_replay']).read_text())
+    story.append(P('FTMO prices, last two months (guard replay, $10k, 0.5%)', 'h1')); story.append(P(CFG['live_replay_note'], 'small'))
+    rws = [['Mode', 'Trades', '/month', '/day', 'Win %', 'RR', 'R', 'Net $', 'PF', 'Max equity DD $', 'Result']]
+    for mode, m in lr['modes'].items():
+        t = m['total']
+        res = ('passed ' + m['passed']) if m.get('passed') else ('breached ' + m['breached']) if m.get('breached') else '-'
+        rws.append([mode, f(t['taken'], 0), f(t['taken_per_month']), f(t['taken_per_weekday'], 2), f(t['win_rate']), f(t['RR'], 2), f(t['R'], 1, sign=True), f(t['net'], 0, sign=True),
+                    f(t['PF'], 2), f(m['max_equity_dd'], 0), res])
+    story.append(table(rws, [22 * mm, 13 * mm, 13 * mm, 12 * mm, 13 * mm, 11 * mm, 14 * mm, 16 * mm, 11 * mm, 20 * mm, 30 * mm]))
+    for mode in ('CHALLENGE', 'FUNDED'):
+        m = lr['modes'].get(mode)
+        if not m: continue
+        story.append(P(f'{mode.title()} mode, per EA', 'h2'))
+        rws = [['EA', 'Signals', 'Taken', 'Win %', 'RR', 'R', 'Net $', 'Blocked by the guard']]
+        for ea, v in m['per_ea'].items():
+            rws.append([ea, f(v['signals'], 0), f(v['taken'], 0), f(v['win_rate']), f(v['RR'], 2), f(v['R'], 2, sign=True), f(v['net'], 0, sign=True),
+                        '; '.join(f'{k} {n}' for k, n in (v.get('blocked') or {}).items()) or '-'])
+        story.append(table(rws, [45 * mm, 13 * mm, 12 * mm, 12 * mm, 10 * mm, 13 * mm, 14 * mm, 61 * mm]))
+        story.append(P('Guard blocks (all EAs): ' + '; '.join(f'{k} {n}' for k, n in m['total'].get('blocked', {}).items()), 'small'))
+    story.append(PageBreak())
+
+    # ---- EA chapters
+    for i, e in enumerate(pkg['entries'], 1):
+        c = eacfg.get(e['slug'])
+        story.append(P(f"3.{i} {e['label']}", 'h1'))
+        story.append(P(f"{e['symbol']} · {e['timeframe']} chart · magic {e['magic']} · installed EX5 {e['expert']} (sha {e['expert_sha'][:12]}) · SET {e['settings']} (sha {e['settings_sha'][:12]})", 'sub'))
+        if not c:
+            story.append(P(f"This EA is in the package but has no entry in book.json: add it (slug {e['slug']}) with its rules page and stream key.", 'warn')); story.append(PageBreak()); continue
+        inp = ea_inputs(pdir / e['expert'].replace('.ex5', '.mq5'), pdir / e['settings'])
+        setvals = {r['name']: (r['value'], r['shown']) for r in inp['strategy']}
+        setvals.update({x['name']: (x['value'], x['value']) for x in inp['set_only']})
+        rp = HERE / c['rules']
+        if rp.exists():
+            fl = md_flow(rp, setvals, e['label']); story += [x for x in fl if getattr(x, 'style', None) is None or x.style.name not in ('h1', 'sub')]
+        else:
+            story.append(P(f'Rules page missing: {c["rules"]}', 'warn'))
+        story.append(P('Installed inputs (from the package SET; code default in grey when the profile changes it)', 'h2'))
+        story.append(P('Strategy sources: ' + ', '.join(inp['sources'][:4]) + ('…' if len(inp['sources']) > 4 else '') + '. Inputs of the shared engine that this strategy does not read are listed too; they have no effect.', 'small'))
+        changed = [r for r in inp['strategy'] if r['changed']]; same = [r for r in inp['strategy'] if not r['changed']]
+        rws = [['Input', 'Installed', 'Code default', 'Meaning (source comment)']]
+        for r in changed:
+            rws.append([Paragraph(f"<b>{esc(r['name'])}</b>", S['cell']), Paragraph(f"<b>{esc(r['shown'])}</b>", S['cell']), Paragraph(f"<font color='#6b7280'>{esc(r['default_shown'])}</font>", S['cell']), esc(r['comment'])])
+        for r in same:
+            rws.append([r['name'], r['shown'], '=', r['comment']])
+        for x in inp['set_only']:
+            rws.append([x['name'], x['value'], '(not in source)', ''])
+        story.append(table(rws, [48 * mm, 32 * mm, 26 * mm, 69 * mm], zebra=False))
+        cno = {k: v for k, v in inp['helpers'].items() if k.startswith('InpCalyx')}
+        if cno: story.append(P('Profile helper switches in the SET (the installer sets them): ' + ', '.join(f'{k}={v}' for k, v in cno.items()), 'small'))
+
+        t = [x for x in stream if x['ea'] == c['stream_key']]
+        story.append(P('Results, 5 years (native MT5 ledger, 1R per trade, weekend flat applied)', 'h2'))
+        if not t:
+            story.append(P(f"No trades for stream key {c['stream_key']} in the profile stream.", 'warn'))
+        else:
+            story.append(table(stats_rows(t), [30 * mm] + [14.5 * mm] * 10)); story.append(table(year_rows(t), None))
+            story.append(equity_chart(t, CH / f"{e['slug']}.png", f"{e['label']}, cumulative R"))
+            rows, verdict = mc_rows(t)
+            if rows:
+                story.append(KeepTogether([P('Three-way Monte Carlo', 'h2'), table(rows, [95 * mm, 40 * mm, 40 * mm]), P('Verdict: ' + verdict, 'small')]))
+        sr = single_rows(c['stream_key'], single)
+        if sr:
+            story.append(KeepTogether([P('Alone on its own FTMO 1-Step $100k account (no guard)', 'h2'), table(sr, [30 * mm] + [24 * mm] * 6), P(CFG['single_note'], 'small')]))
+        if c.get('evidence'):
+            story.append(P('Study reports: ' + '; '.join(c['evidence']), 'small'))
+        story.append(PageBreak())
+    missing = [s for s in eacfg if s not in {e['slug'] for e in pkg['entries']}]
+    if missing:
+        story.append(P('Listed in book.json but NOT in the installed package (removed from the profile?): ' + ', '.join(missing), 'warn'))
+
+    # ---- sources
+    story.append(P('4. Data sources and hashes', 'h1'))
+    srcs = [CFG['package_json'], CFG['stream'], CFG['single_results'], g['challenge'], g['funded'], CFG['live_replay']]
+    story.append(table([['File', 'sha256 (12)']] + [[s, sha(BASE / s)] for s in srcs], [150 * mm, 25 * mm]))
+    bad = [c for c in CHECKS if c['mismatches']]
+    story.append(P(f"Rule check: {sum(c['input_refs'] for c in CHECKS)} input references in {len(CHECKS)} rules pages compared with the installed SET files; "
+                   f"{'no mismatches' if not bad else str(len(bad)) + ' page(s) with mismatches (shown in red on the page)'}.", 'body'))
+
+    pdf = OUT / CFG['pdf_name']
+    doc = SimpleDocTemplate(str(pdf), pagesize=A4, leftMargin=15 * mm, rightMargin=15 * mm, topMargin=14 * mm, bottomMargin=14 * mm,
+                            title=CFG['title'], author='Calyx research')
+
+    def foot(cv, d):
+        cv.saveState(); cv.setFont('Arial', 7); cv.setFillColor(MUTED)
+        cv.drawString(15 * mm, 8 * mm, f"{CFG['title']} · {pkg['version']}"); cv.drawRightString(195 * mm, 8 * mm, f'page {d.page}'); cv.restoreState()
+    doc.build(story, onFirstPage=foot, onLaterPages=foot)
+    (OUT / 'CHECKS.json').write_text(json.dumps(CHECKS, indent=1), encoding='utf-8')
+    print('PDF', pdf, 'rule-check mismatches:', sum(len(c['mismatches']) for c in CHECKS))
+    for c in CHECKS:
+        for m in c['mismatches']: print('  MISMATCH', c['ea'], m)
+
+
+def corr_chart(pkg, eacfg, stream):
+    labels, keys = [], []
+    for e in pkg['entries']:
+        k = eacfg.get(e['slug'], {}).get('stream_key')
+        if k: labels.append(e['label'][:22]); keys.append(k)
+    days = sorted({x['day'] for x in stream}); idx = {d: i for i, d in enumerate(days)}
+    M = np.zeros((len(days), len(keys)))
+    for x in stream:
+        if x['ea'] in keys: M[idx[x['day']], keys.index(x['ea'])] += x['R']
+    C = np.corrcoef(M.T)
+    fig, ax = plt.subplots(figsize=(7.2, 5.4), dpi=150)
+    im = ax.imshow(C, cmap='RdBu_r', vmin=-1, vmax=1)
+    ax.set_xticks(range(len(keys))); ax.set_xticklabels(labels, rotation=60, ha='right', fontsize=6); ax.set_yticks(range(len(keys))); ax.set_yticklabels(labels, fontsize=6)
+    for i in range(len(keys)):
+        for j in range(len(keys)):
+            ax.text(j, i, f'{C[i, j]:.2f}', ha='center', va='center', fontsize=5, color='white' if abs(C[i, j]) > 0.5 else '#111827')
+    ax.set_title('Daily R correlation between EAs (days with trades, 2021-10 to 2026-10)', fontsize=8, loc='left')
+    fig.colorbar(im, ax=ax, shrink=0.7).ax.tick_params(labelsize=6); fig.tight_layout(); p = CH / 'correlation.png'; fig.savefig(p); plt.close(fig)
+    off = C[~np.eye(len(keys), dtype=bool)]
+    return KeepTogether([Image(str(p), width=170 * mm, height=127 * mm), P(f'Average pairwise daily correlation {off.mean():.3f}; highest {off.max():.2f}.', 'small')])
+
+
+if __name__ == '__main__':
+    main()

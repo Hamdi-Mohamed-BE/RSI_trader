@@ -484,6 +484,57 @@ bool TryLateEntry(const MqlRates &bar)
    return true;
   }
 
+// 2026-12-08 live fix (Nasdaq 5M Replace Retry Fix 2026-12-08): on a live server a just-closed position can still be listed for a moment, so REPLACE gave up
+// and no entry was taken that day (FTMO 2026-12-08). Live only: wait for the close, then retry today's entry. The strategy tester path is unchanged.
+input int    InpLiveRetrySeconds=300;      // live only: keep retrying today's 09:35 entry this many seconds if the close / entry did not go through (0 = off)
+int g_retry_dir=0,g_retry_key=0,g_retry_count=0;
+datetime g_retry_until=0,g_retry_next=0;
+MqlRates g_retry_bar;
+double g_retry_atr=0.0;
+
+bool N5WaitFlat(const int milliseconds)
+  {
+   ulong ticket=0;
+   if(MQLInfoInteger(MQL_TESTER)) return !SelectOurPosition(ticket);
+   uint started=GetTickCount();
+   while(SelectOurPosition(ticket))
+     {
+      if(GetTickCount()-started>(uint)milliseconds) return false;
+      Sleep(100);
+     }
+   return true;
+  }
+
+void N5ArmRetry(const int direction,const int date_key,const MqlRates &bar,const double atr)
+  {
+   if(MQLInfoInteger(MQL_TESTER) || InpLiveRetrySeconds<=0 || direction==0) return;
+   g_retry_dir=direction; g_retry_key=date_key; g_retry_bar=bar; g_retry_atr=atr; g_retry_count=0;
+   g_retry_until=TimeCurrent()+InpLiveRetrySeconds; g_retry_next=TimeCurrent()+2;
+   Print("N5EMA: today's entry is not done yet; retrying every 5 s for up to ",InpLiveRetrySeconds," s");
+  }
+
+void N5Retry()
+  {
+   if(g_retry_dir==0) return;
+   datetime now=TimeCurrent();
+   if(AlreadyTradedOnNewYorkDate(g_retry_key)) { g_retry_dir=0; return; }
+   if(now>g_retry_until || g_retry_count>=30 || !InpEnableTrading) { Print("N5EMA: retry window over, no entry today"); g_retry_dir=0; return; }
+   if(now<g_retry_next) return;
+   g_retry_next=now+5; g_retry_count++;
+   ulong ticket=0;
+   if(SelectOurPosition(ticket))
+     {
+      int held=(PositionGetInteger(POSITION_TYPE)==POSITION_TYPE_BUY ? 1 : -1);
+      if(InpCarryMode==0 || (InpCarryMode==3 && held==g_retry_dir)) { g_retry_dir=0; return; }
+      if(InpCarryMode==1) return;
+      g_trade.SetExpertMagicNumber((ulong)InpMagic);
+      g_trade.SetDeviationInPoints(InpMaximumDeviationPoints);
+      if(!g_trade.PositionClose(ticket,(ulong)InpMaximumDeviationPoints)) { Print("N5EMA retry ",g_retry_count,": close failed: ",g_trade.ResultRetcodeDescription()); return; }
+      if(!N5WaitFlat(5000)) return;
+     }
+   if(SendEntry(g_retry_dir,g_retry_atr,g_retry_bar,SelectedRewardRisk(g_retry_bar,g_retry_atr))) { Print("N5EMA: entry done on retry ",g_retry_count); g_retry_dir=0; }
+  }
+
 void ProcessNewBar()
   {
    MqlRates rates[];
@@ -511,10 +562,11 @@ void ProcessNewBar()
       if(InpCarryMode==3 && held_direction==direction) return;
       g_trade.SetExpertMagicNumber((ulong)InpMagic);
       g_trade.SetDeviationInPoints(InpMaximumDeviationPoints);
-      if(!g_trade.PositionClose(ticket,(ulong)InpMaximumDeviationPoints)) { Print("N5EMA carry close failed: ",g_trade.ResultRetcodeDescription()); return; }
-      if(SelectOurPosition(ticket)) return;
+      bool closed=g_trade.PositionClose(ticket,(ulong)InpMaximumDeviationPoints);
+      if(!closed) Print("N5EMA carry close failed: ",g_trade.ResultRetcodeDescription());
+      if(!closed || !N5WaitFlat(5000)) { N5ArmRetry(direction,date_key,rates[1],atr); return; }   // 2026-12-08 live fix
      }
-   SendEntry(direction,atr,rates[1],SelectedRewardRisk(rates[1],atr));
+   if(!SendEntry(direction,atr,rates[1],SelectedRewardRisk(rates[1],atr))) N5ArmRetry(direction,date_key,rates[1],atr);
   }
 
 int OnInit()
@@ -564,6 +616,7 @@ void OnTick()
   {
    DTS_ManageDynamicTrailing(InpMagic);
    ManagePosition();
+   N5Retry();   // 2026-12-08 live fix
    datetime bar_time=iTime(_Symbol,InpSignalTimeframe,0);
    if(bar_time<=0 || bar_time==g_last_bar_time) return;
    g_last_bar_time=bar_time;

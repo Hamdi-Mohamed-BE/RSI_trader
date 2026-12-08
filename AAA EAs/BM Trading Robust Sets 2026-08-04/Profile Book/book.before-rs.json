@@ -1,0 +1,177 @@
+{
+  "_help": "Edit this file (and rules/<slug>.md) when the profile changes, then run 'Make Book.bat'. Paths are relative to the 'BM Trading Robust Sets 2026-08-04' folder. The EA list itself comes from the profile's PACKAGE.json: an EA added to the package and listed under 'eas' gets its own chapter; an EA in the package but missing here is flagged in red in the PDF.",
+  "title": "Best 1-Step profile book",
+  "profile_folder": "_00 Live profiles/Best 1-Step",
+  "package_json": "_00 Live profiles/Best 1-Step/1-Step/PACKAGE.json",
+  "package_dir": "_00 Live profiles/Best 1-Step/1-Step/package",
+  "stream": "Best 1-Step Add Viewer Nasdaq 2026-12-08/INPUTS_PROFILE14.json",
+  "stream_note": "Trades = the native MT5 ledgers of every EA (Exness prices, 2021-10-07 to 2026-10-06), with the profile's weekend / holiday flat applied, as one stream. 1R = the planned loss to the initial stop. Nasdaq 5M at factor 1.0 (as Ready for FTMO installs it). Nasdaq Efficiency Breakout = the EXIT-version lane of Viewer Nasdaq Day Trade Raw 2026-12-08 (stream key viewer-ndq-nx).",
+  "split": {
+    "start": "2021-10-07",
+    "dev_end": "2023-10-06",
+    "val_end": "2024-10-06",
+    "end": "2026-10-06",
+    "note": "Pipeline split (data_split.py): out-of-sample = the last two years, validation = the year before, development = before that. Several EAs were chosen or tuned after these years had been seen, so 'out-of-sample' here is out-of-sample for the split, NOT untouched data."
+  },
+  "eas": [
+    {
+      "slug": "nasdaq-5m-candle-momentum",
+      "stream_key": "nasdaq-5m-candle-momentum",
+      "rules": "rules/nasdaq-5m-candle-momentum.md",
+      "evidence": [
+        "Nasdaq 5M ATR6 Stop Deployment 2026-11-02/README.md",
+        "Nasdaq 5M Carry Fix 2026-11-09/RESULTS.md",
+        "Nasdaq 5M Replace Retry Fix 2026-12-08/README.md"
+      ]
+    },
+    {
+      "slug": "usdjpy-london-open-momentum",
+      "stream_key": "usdjpy-london-open-momentum",
+      "rules": "rules/usdjpy-london-open-momentum.md",
+      "evidence": [
+        "USDJPY London MC OOS 2026-11-04",
+        "USDJPY London Optimization 2026-11-05/REPORT.md"
+      ]
+    },
+    {
+      "slug": "3-way-gold",
+      "stream_key": "3-way-gold#930930101",
+      "rules": "rules/3-way-gold.md",
+      "evidence": [
+        "QuantLab Gold Trio Pipeline 2026-09-30/REPORT.md",
+        "3 Way Gold Deployment 2026-09-30/README.md"
+      ]
+    },
+    {
+      "slug": "ema3",
+      "stream_key": "ema3",
+      "rules": "rules/ema3.md",
+      "evidence": []
+    },
+    {
+      "slug": "us100-selective-orb-v3",
+      "stream_key": "us100-selective-orb-v3",
+      "rules": "rules/us100-selective-orb-v3.md",
+      "evidence": []
+    },
+    {
+      "slug": "xau-rsi-vwap",
+      "stream_key": "xau-rsi-vwap",
+      "rules": "rules/xau-rsi-vwap.md",
+      "evidence": [
+        "Recent EA Shortlist 2026-09-30/REPORT.md"
+      ]
+    },
+    {
+      "slug": "orb-volume-profile-volume-confirmed",
+      "stream_key": "orb-volume-profile-volume-confirmed",
+      "rules": "rules/orb-volume-profile-volume-confirmed.md",
+      "evidence": []
+    },
+    {
+      "slug": "overnight-bias-orb",
+      "stream_key": "overnight-bias-orb",
+      "rules": "rules/overnight-bias-orb.md",
+      "evidence": [
+        "Video ORB VWAP Ideas Raw 2026-11-09/PLAN.md",
+        "Overnight Bias ORB Optimization 2026-11-10/REPORT.md"
+      ]
+    },
+    {
+      "slug": "uk100-monday-dip",
+      "stream_key": "uk100-monday-dip",
+      "rules": "rules/uk100-monday-dip.md",
+      "evidence": [
+        "FTSE Three Setup Raw 2026-10-27/REPORT.md",
+        "UK100 Monday Dip QuantLab Check 2026-11-11"
+      ]
+    },
+    {
+      "slug": "asia-breakout",
+      "stream_key": "asia-breakout",
+      "rules": "rules/asia-breakout.md",
+      "evidence": [
+        "Best 1-Step Add Gold 2026-11-18"
+      ]
+    },
+    {
+      "slug": "gold-breakout-ql",
+      "stream_key": "gold-breakout-ql-a",
+      "rules": "rules/gold-breakout-ql.md",
+      "evidence": [
+        "Gold Breakout QuantLaunch Raw 2026-12-03",
+        "Gold Breakout QL Optimization 2026-12-03"
+      ]
+    },
+    {
+      "slug": "morning-momentum",
+      "stream_key": "twin-mom",
+      "rules": "rules/morning-momentum.md",
+      "evidence": [
+        "Twin Continuation Raw 2026-12-04/REPORT.md",
+        "Twin Continuation Optimization 2026-12-04/REPORT.md"
+      ]
+    },
+    {
+      "slug": "usdjpy-gotobi",
+      "stream_key": "usdjpy-gotobi",
+      "rules": "rules/usdjpy-gotobi.md",
+      "evidence": [
+        "USDJPY Gotobi PLB Raw 2026-12-08/REPORT.md",
+        "Gotobi FTMO Prices 2026-12-08/README.md"
+      ]
+    },
+    {
+      "slug": "nasdaq-efficiency-breakout",
+      "stream_key": "viewer-ndq-nx",
+      "rules": "rules/nasdaq-efficiency-breakout.md",
+      "evidence": [
+        "Viewer Nasdaq Day Trade Raw 2026-12-08/REPORT.md",
+        "Viewer Nasdaq Day Trade Raw 2026-12-08/RULES.md",
+        "Best 1-Step Add Viewer Nasdaq 2026-12-08"
+      ]
+    }
+  ],
+  "profile_pages": [
+    "rules/_profile.md",
+    "rules/_guard.md"
+  ],
+  "ready_for_ftmo_overrides": {
+    "Risk per trade": "0.5% challenge; funded asks (Enter = 0.5%)",
+    "Nasdaq 5M risk factor": "1 (FTMOEntryRiskFactor)",
+    "Minimum lot": "trade it if it risks <= 1.5x the budget (FTMOMinLotMaxMultiple=1.5)",
+    "Floor stop": "OFF (FTMO1FloorStop=false)",
+    "Open-risk caps": "4.5x total / 3x per symbol",
+    "Weekend / holiday flat": "ON",
+    "News guard": "challenge OFF, funded +-2 min",
+    "No opposite trades": "OFF",
+    "Nasdaq DI / USDJPY DI": "OFF / ON",
+    "Account state": "asked: NEW or CONTINUE (size, highest end-of-day balance, best day)"
+  },
+  "single_results": "Profile vs Single EA 2026-12-08/RESULTS.json",
+  "single_note": "Each EA ALONE on its own FTMO 1-Step $100k account, no guard, fixed % risk, rebuy after a breach, withdraw every 14 days, Monte Carlo 1,000 x 36 months. Engine: Multi Firm Funded 2026-11-17/sim_crb.py. Nasdaq Efficiency Breakout was not in that study (no single-account row).",
+  "guarded": {
+    "challenge": "Best 1-Step Add Viewer Nasdaq 2026-12-08/F1P-NX-0.50.json",
+    "funded": "Best 1-Step Add Viewer Nasdaq 2026-12-08/F1F-NX-0.50-REINSTALL.json",
+    "note": "Python replay of the FTMO 1-Step guard as installed by Ready for FTMO (0.5% every EA, floor stop OFF, withdrawals accepted), FTMO 1-Step rules, $100k. Challenge: every weekday start (history) + 2,000 Monte Carlo paths of 28-day blocks. Funded: 1-Step funded rules, reward requested every 14 days, Ready for FTMO re-run after each reward. Engine: Best 1-Step Add Morning Momentum 2026-12-04/guard.py. The guard itself cannot run in the MT5 tester. News closes are not simulated."
+  },
+  "noguard_profile": "Profile vs Single EA 2026-12-08/RESULTS.json",
+  "live_replay": "Best 1-Step FTMO Two Months 2026-12-04/REPLAY_2M.json",
+  "live_replay_note": "Native MT5 Model 4 runs on FTMO's own prices (read-only export of the FTMO terminal, real ticks 2026-09-22 to 2026-11-20), then the guard replayed on a $10k account at 0.5%. 12 EAs: USDJPY Gotobi was added later (on FTMO prices it traded 11 of 11 days, -0.34 pip vs Dukascopy). One period only. Nasdaq Efficiency Breakout (added 2026-12-08) is not in this replay either.",
+  "out_dir": "Profile Book/out",
+  "pdf_name": "Best 1-Step Profile Book.pdf",
+  "audit_dir": "C:/Users/hama101/Desktop/audit",
+  "audit_extra": [
+    "Best 1-Step Add Viewer Nasdaq 2026-12-08/INPUTS-B13.json",
+    "Best 1-Step Add Gotobi 2026-12-08/README.md",
+    "Best 1-Step Add Morning Momentum 2026-12-04/README.md",
+    "Multi Firm Funded 2026-11-17/REPORT.md",
+    "Multi Firm Funded 2026-11-17/RULES.md",
+    "Best 1-Step FTMO Two Months 2026-12-04/replay2m.py",
+    "FTMO vs Exness 2026-11-24/REPORT.md",
+    "Nasdaq 5M Replace Retry Fix 2026-12-08/VERIFY.json",
+    "Best 1-Step Add Viewer Nasdaq 2026-12-08/INPUTS_PROFILE14.json",
+    "_00 Live profiles/Best 1-Step/parity/PARITY_NEB.json"
+  ],
+  "_help_audit": "make_audit.py copies the profile package, Profile Book, every 'evidence' path, 'audit_extra' and the engines they load into audit_dir."
+}
