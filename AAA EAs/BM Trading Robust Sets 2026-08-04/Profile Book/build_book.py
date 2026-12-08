@@ -358,8 +358,8 @@ def main():
     story.append(table(rws, [22 * mm, 12 * mm, 17 * mm, 22 * mm, 20 * mm, 26 * mm, 24 * mm, 24 * mm, 15 * mm]))
     story.append(P('With floor stop OFF the guard keeps trading down to FTMO\'s floor, so a funded account can be lost (the "lost" column). With floor stop ON the challenge sims showed 0% breaches but more accounts stuck near the floor.', 'small'))
 
-    story.append(P('The no-guard version (own / broker accounts) uses the same EAs at 0.5% of the current balance per trade with no prop limits; it was not re-simulated for this exact roster.', 'small'))
     story.append(PageBreak())
+    story += noguard_section()
     story += rs_section(full, g)
 
     # live replay
@@ -477,6 +477,35 @@ def main():
     print('PDF', pdf, 'rule-check mismatches:', sum(len(c['mismatches']) for c in CHECKS))
     for c in CHECKS:
         for m in c['mismatches']: print('  MISMATCH', c['ea'], m)
+
+
+def noguard_section():
+    ng = CFG['noguard']; out = [P('No guard on FTMO 1-Step: 13 EAs and 14 EAs', 'h1'), P(ng['note'], 'sub')]
+    hdr = ['Risk per trade', 'Funded <= 30 d', '<= 60 d', '<= 90 d', '<= 180 d', 'Median days', 'Funded on 1st challenge', 'Challenges bought (36 m)', 'Net $/month median', '3 y total p10 / p90', 'Lose money 36 m']
+    W = [17 * mm, 14 * mm, 13 * mm, 13 * mm, 14 * mm, 14 * mm, 17 * mm, 17 * mm, 18 * mm, 25 * mm, 15 * mm]
+
+    def rows(path, risks=None):
+        d = json.loads((BASE / path).read_text()); r = [hdr]
+        for k, v in sorted(d.items(), key=lambda kv: float(kv[0].split('@')[1])):
+            if not k.startswith('FTMO_1S'): continue
+            rk = k.split('@')[1]
+            if risks and rk not in risks: continue
+            m = v['mc']; fw = m['funded_within']
+            r.append([rk + '%'] + [f(fw[x], 1, True) for x in ('30', '60', '90', '180')] + [f(m['first_funded_day_median'], 0), f(m['one_attempt_share'], 1, True), f(m['buys_mean'], 1),
+                     usd(m['monthly_median']), usd(m['total_p10']) + ' / ' + usd(m['total_p90']), f(m['loss_36m'], 1, True)])
+        return r
+    for lab, k in (('13 EAs (challenge roster, without Relative Strength)', 'f13'), ('14 EAs (with Relative Strength)', 'f14')):
+        out += [P(lab, 'h2'), table(rows(ng[k]), W)]
+    out.append(P('Cost stress: + 0.05R cost on every trade', 'h2'))
+    r = [['Version'] + hdr]
+    for lab, k in (('13 EAs', 'f13_cost'), ('14 EAs', 'f14_cost')):
+        for x in rows(ng[k], ('0.5', '0.75'))[1:]: r.append([lab] + x)
+    out.append(table(r, [14 * mm] + [w * 0.92 for w in W]))
+    out.append(P('Reading: 0.5% is the best no-guard risk (highest income, no run loses money over 36 months). From 0.75% up, breaches and new challenge fees eat the profit. '
+                 'Compared with the guard at 0.5%, no guard is funded a little faster but about 1 in 6 challenges breaches before funding. Without the guard, Relative Strength lowers '
+                 'the first-challenge pass rate (83% to 71%) and the income, which supports keeping it for the funded phase.', 'small'))
+    out.append(PageBreak())
+    return out
 
 
 def rs_section(full, g):

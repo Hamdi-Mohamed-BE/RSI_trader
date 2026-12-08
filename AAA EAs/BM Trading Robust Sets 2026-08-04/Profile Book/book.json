@@ -200,5 +200,12 @@
     "Is keeping Relative Strength for the funded phase only the right call, given the with / without tables?",
     "Is 0.5% of the current balance per trade sensible for the no-guard account, given that risk stacks across EAs?",
     "Anything missing that would change the decision to trade this profile?"
-  ]
+  ],
+  "noguard": {
+    "f13": "Multi Firm Funded 2026-11-17/TYPES_B1F13.json",
+    "f14": "Multi Firm Funded 2026-11-17/TYPES_B1F14.json",
+    "f13_cost": "Multi Firm Funded 2026-11-17/TYPES_B1F13_cost0.05.json",
+    "f14_cost": "Multi Firm Funded 2026-11-17/TYPES_B1F14_cost0.05.json",
+    "note": "Python replay of FTMO 1-Step rules on the no-guard version: every EA at the same fixed % of the balance (Nasdaq 5M too), no prop limits, $100k. A new challenge is bought after a breach, rewards withdrawn every 14 days, Monte Carlo 1,000 runs x 36 months. Fees are included in the net. Cost stress = an extra 0.05R cost on every trade. In-sample."
+  }
 }

@@ -131,6 +131,7 @@ def main():
     for k in ('stream', 'single_results', 'live_replay'): put(BASE / CFG[k], D / 'simulation results' / Path(CFG[k]).name)
     for k in ('challenge', 'funded', 'challenge_rs', 'funded_rs'): put(BASE / CFG['guarded'][k], D / 'simulation results' / Path(CFG['guarded'][k]).name)
     fin = BASE / 'Best 1-Step Final 13 2026-12-08'
+    for k in ('f13', 'f14', 'f13_cost', 'f14_cost'): put(BASE / CFG['noguard'][k], D / 'simulation results' / ('no guard ' + Path(CFG['noguard'][k]).name))
     for f in ('INPUTS-F13.json', 'INPUTS-F14.json', 'FREEZE_DISCLOSURE.json'): put(fin / f, D / 'simulation results' / f)
     # parity / sizing checks
     for f in sorted((LP / 'Best 1-Step' / 'parity').glob('*.json')): put(f, D / 'parity checks' / f.name)
