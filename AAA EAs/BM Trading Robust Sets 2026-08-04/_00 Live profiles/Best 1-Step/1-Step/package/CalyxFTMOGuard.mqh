@@ -28,18 +28,22 @@ input double FTMO1FloorBufferPercent=2.0;  // guard: new entries need projected 
 input double FTMO1DailyReservePercent=2.5; // guard: projected daily loss <= this; the day latches here
 input double FTMO1BestDayCapPercent=4.5;   // guard: no new entries today once today P&L >= this (0 = off)
 input bool   FTMO1FloorStop=true;        // 2026-12-04: false = no floor-buffer entry stop (equity may fall to the firm floor; the account can be lost). Installer: -FloorStop
+input double FTMOInitialBalance=0.0;   // 2026-12-08: firm account size when CONTINUING an account (0 = FTMOReferenceBalance); FTMO limits are % of this
+input double FTMO1HighWaterSeed=0.0;   // 2026-12-08: FTMO highest end-of-day balance before this install (0 = none)
+input double FTMO1BestDaySeed=0.0;     // 2026-12-08: best single-day profit before this install (0 = none)
+double FTMOInitial(){return FTMOInitialBalance>0?FTMOInitialBalance:FTMOReferenceBalance;}
 input bool   FTMOAcceptWithdrawals=true;  // 2026-12-04: a balance WITHDRAWAL after deployment (FTMO reward) re-bases the trailing high-water mark instead of failing closed; deposits still fail closed
 
 double FTMORiskCap(){return FTMOReferenceBalance*FTMORiskCapPercent/100.0*MathMax(0.05,MathMin(1.0,FTMOEntryRiskFactor));}
 double FTMOTotalRiskCap(){return FTMOTotalRiskMultiple<=0?DBL_MAX:FTMOReferenceBalance*FTMORiskCapPercent*(FTMOTotalRiskMultiple/100.0);}
 double FTMOSymbolRiskCap(){return FTMOSymbolRiskMultiple<=0?DBL_MAX:FTMOReferenceBalance*FTMORiskCapPercent*(FTMOSymbolRiskMultiple/100.0);}
-double FTMODailyReserve(){return FTMOReferenceBalance*FTMO1DailyReservePercent/100.0;}
+double FTMODailyReserve(){return FTMOInitial()*FTMO1DailyReservePercent/100.0;}
 // Highest Prague-midnight balance since this install (FTMOLedger stores it); never below the initial capital.
 double FTMO1HighWater(){string k=FTMOKey("HWM_"+IntegerToString(FTMOStartUtcTime));
-   return MathMax(FTMOReferenceBalance,GlobalVariableCheck(k)?GlobalVariableGet(k):0.0);}
-double FTMOHardFloor(){return FTMO1HighWater()-FTMOReferenceBalance*FTMO1MaxLossPercent/100.0;}
-double FTMOEquityBuffer(){return FTMOHardFloor()+FTMOReferenceBalance*FTMO1FloorBufferPercent/100.0;}
-double FTMODailyHardLoss(){return FTMOReferenceBalance*FTMO1DailyLossPercent/100.0;}
+   return MathMax(MathMax(FTMOReferenceBalance,FTMO1HighWaterSeed),GlobalVariableCheck(k)?GlobalVariableGet(k):0.0);}
+double FTMOHardFloor(){return FTMO1HighWater()-FTMOInitial()*FTMO1MaxLossPercent/100.0;}
+double FTMOEquityBuffer(){return FTMOHardFloor()+FTMOInitial()*FTMO1FloorBufferPercent/100.0;}
+double FTMODailyHardLoss(){return FTMOInitial()*FTMO1DailyLossPercent/100.0;}
 double ftmo1_best_day=0; // best single-day net since the install (FTMOLedger)
 
 bool FTMOCapMultipleValid(const double m){return MathIsValidNumber(m) && (m==0 || (m>=1 && m<=20));}   // 0 = that cap OFF
@@ -127,7 +131,7 @@ bool FTMOLedger(double &anchor,int &ftmo_entries,int &losses,int &ftmo_days,cons
    int today=FTMODay(utc),start_day=FTMODay(FTMOStartUtcTime);
    if(today<start_day)return false;
    long opened[],closed[],trading_days[];
-   double delta=0,cum=0,day_net=0,best=0,hwm=FTMOReferenceBalance;int cur=-1;
+   double delta=0,cum=0,day_net=0,best=MathMax(0.0,FTMO1BestDaySeed),hwm=MathMax(FTMOReferenceBalance,FTMO1HighWaterSeed);int cur=-1;
    bool install_day=today==start_day;
    for(int i=0;i<HistoryDealsTotal();i++) {
       ulong d=HistoryDealGetTicket(i);if(d==0)return false;
@@ -276,10 +280,10 @@ bool FTMOAdmit(MqlTradeRequest &r,MqlTradeResult &result) {
    if(equity<=anchor-FTMODailyReserve())GlobalVariableSet(daystop,1);
    if(GlobalVariableCheck(breach) || GlobalVariableCheck(daystop) || GlobalVariableCheck(FTMOKey("UNCERTAIN")))return FTMOReject(result,"latched loss stop: review required");
    if(ftmo_entries>=7 || losses>=3)return FTMOReject(result,"daily entries/losses cap");
-   double target=FTMOReferenceBalance*(1.0+FTMO1TargetPercent/100.0);
-   if(FTMOPhase==1 && balance>=target && ftmo1_best_day<=0.5*(balance-FTMOReferenceBalance)+0.005)
+   double target=FTMOInitial()*(1.0+FTMO1TargetPercent/100.0);
+   if(FTMOPhase==1 && balance>=target && ftmo1_best_day<=0.5*(balance-FTMOInitial())+0.005)
       return FTMOReject(result,"1-Step target and best-day rule met; await review/new account");
-   if(FTMO1BestDayCapPercent>0 && equity-anchor>=FTMOReferenceBalance*FTMO1BestDayCapPercent/100.0)return FTMOReject(result,"best-day cap reached today");
+   if(FTMO1BestDayCapPercent>0 && equity-anchor>=FTMOInitial()*FTMO1BestDayCapPercent/100.0)return FTMOReject(result,"best-day cap reached today");
    double total=0,same=0,reserve=0;
    if(!FTMOExposure(r.symbol,total,same,reserve))return FTMOReject(result,"unprotected/unknown exposure or pending order");
    if(total+risk>FTMOTotalRiskCap()+1e-7 || same+risk>FTMOSymbolRiskCap()+1e-7)return FTMOReject(result,"aggregate/symbol risk cap");
@@ -342,7 +346,7 @@ bool FTMOOrderSend(const MqlTradeRequest &request,MqlTradeResult &result) {
 int FTMOInit() {
    if(!FTMOAllocationValid())return INIT_PARAMETERS_INCORRECT;
    if(!FTMOAccountOK()){Print("FTMO 1-Step initialization blocked: account/server/currency/symbol/baseline lock or tester.");return INIT_FAILED;}
-   PrintFormat("FTMO 1-Step armed: stop-risk cap %.2f %s; initial balance %.2f; Prague daily reset; news OFF. Gaps/broker failures remain possible.",FTMORiskCap(),FTMOExpectedCurrency,FTMOReferenceBalance);
+   PrintFormat("FTMO 1-Step armed: stop-risk cap %.2f %s; initial balance %.2f (firm size %.2f, floor %.2f); Prague daily reset; news OFF. Gaps/broker failures remain possible.",FTMORiskCap(),FTMOExpectedCurrency,FTMOReferenceBalance,FTMOInitial(),FTMOHardFloor());
    return INIT_SUCCEEDED;
 }
 // Observation never suppresses strategy management after the account is verified.

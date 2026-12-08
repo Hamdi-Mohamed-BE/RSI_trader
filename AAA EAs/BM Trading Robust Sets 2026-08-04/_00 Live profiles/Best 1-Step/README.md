@@ -161,3 +161,15 @@ If an installer stops at "Account preflight failed" with "Failed to import encod
   Ready-For-FTMO.before-gotobi.ps1, before-gotobi/.
 - Evidence: `../../Best 1-Step Add Gotobi 2026-12-08/README.md` (guarded FTMO 1-Step 0.5% MC pass <= 60 / 180 d 48.8 / 94.8% vs 42.6 / 92.3%, lost 2.6% both,
   median 59 vs 65 d; funded $4,047 vs $3,597 / month, 3 y $133.4k vs $119.6k). In-sample; FTMO commission assumed. Not installed on any terminal.
+
+## 2026-12-08 (later) Account state NEW / CONTINUE (research plan A5)
+- Problem: every install re-based the guard on today's balance. A mid-challenge re-install (example: size $10k, FTMO's highest end-of-day balance $10,450,
+  balance $10,300) put the guard floor at $9,270 (10,300 - 10%) while FTMO's floor is $9,450, and the target at $11,330 instead of $11,000.
+- Guard inputs (0 = old behaviour, built SETs = 0): `FTMOInitialBalance` (firm account size; max loss, daily loss, buffer / reserve, target, best-day rule and
+  best-day cap use it), `FTMO1HighWaterSeed` (FTMO's highest end-of-day balance so far), `FTMO1BestDaySeed` (best day so far). Per-trade risk still uses the
+  install balance.
+- Installer question: NEW (Enter, old behaviour) or CONTINUE (account size, highest EOD balance [Enter = max(size, balance)], best day [Enter = 0]); refuses
+  a high-water mark below the size and a balance already at / below FTMO's floor. Params: `-AccountState NEW|CONTINUE -FirmAccountSize -FirmHighWater -FirmBestDay`.
+  `Ready for FTMO.bat` asks it too (1 = NEW, 2 = CONTINUE) and passes the numbers.
+- Checks: 13 guarded wrappers 0 / 0; question tested with typed answers (8 cases incl. the two refusals); all Best 1-Step BATs -ValidateOnly PASS.
+  Not natively testable (the guard refuses the tester). Other FTMO 1-Step profiles (ftmo 1_step, Core 9, P4) still re-base on today's balance. Backup build.before-firmstate.py.

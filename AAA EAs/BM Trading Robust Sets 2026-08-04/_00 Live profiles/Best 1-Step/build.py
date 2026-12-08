@@ -238,6 +238,38 @@ function Read-CalyxMinLot([string]$Current, [bool]$NoPrompt) {
 # <<< Calyx minimum-lot fallback <<<
 """
 
+FIRM_PS = r"""# >>> Calyx firm account state (owner 2026-12-08, research plan A5) >>>
+function Read-CalyxFirmState([string]$Mode, [double]$Size, [double]$HighWater, [double]$BestDay, [double]$Balance, [bool]$NoPrompt) {
+    if (-not $Mode) {
+        if ($NoPrompt) { $Mode = if ($Size -gt 0) { 'CONTINUE' } else { 'NEW' } }
+        else {
+            Write-Host ''
+            Write-Host 'ACCOUNT STATE - FTMO measures its limits from the ACCOUNT SIZE and its highest END-OF-DAY balance, not from today''s balance.' -ForegroundColor Cyan
+            Write-Host '  NEW      = fresh account, no trades yet (balance = account size)   [default]'
+            Write-Host '  CONTINUE = the account has already traded (re-install mid-challenge / funded). You type 3 numbers from FTMO MetriX.'
+            $answer = (Read-Host 'NEW or CONTINUE [NEW]').Trim().ToUpperInvariant()
+            if (-not $answer) { $answer = 'NEW' }
+            if ($answer -notin @('NEW','CONTINUE')) { throw 'Answer NEW or CONTINUE.' }
+            $Mode = $answer
+        }
+    }
+    if ($Mode -eq 'NEW') { Write-Host 'Account state: NEW (limits from the current balance)'; return [pscustomobject]@{Mode='NEW';Size=0.0;HighWater=0.0;BestDay=0.0} }
+    $inv = [Globalization.CultureInfo]::InvariantCulture
+    function Read-Num([string]$q, [double]$def) { $a = (Read-Host $q).Trim(); if (-not $a) { return $def }; $v = 0.0; if (-not [double]::TryParse($a.Replace(',',''), [Globalization.NumberStyles]::Float, $inv, [ref]$v)) { throw "Not a number: $a" }; return $v }
+    if ($Size -le 0) { if ($NoPrompt) { throw 'CONTINUE needs -FirmAccountSize.' }; $Size = Read-Num 'FTMO account size, e.g. 10000' 0 }
+    if ($Size -le 0) { throw 'Account size must be above 0.' }
+    if ($HighWater -le 0) { $def = [Math]::Max($Size, $Balance); if ($NoPrompt) { $HighWater = $def } else { $HighWater = Read-Num ("Highest END-OF-DAY balance so far (MetriX; Enter = {0:N2})" -f $def) $def } }
+    if ($BestDay -lt 0) { throw 'Best day cannot be negative.' }
+    if (-not $NoPrompt -and $BestDay -eq 0) { $BestDay = Read-Num 'Best single-day PROFIT so far (Enter = 0)' 0 }
+    if ($HighWater -lt $Size) { throw 'The highest end-of-day balance cannot be below the account size (FTMO never trails below it).' }
+    $floor = $HighWater - 0.10 * $Size
+    if ($Balance -le $floor) { throw ("Balance {0:N2} is at or below the FTMO floor {1:N2}: the account is already lost." -f $Balance, $floor) }
+    Write-Host ("Account state: CONTINUE - size {0:N2}, highest EOD balance {1:N2}, FTMO floor {2:N2} (room {3:N2}), daily loss limit {4:N2}, target {5:N2}, best day so far {6:N2}" -f $Size, $HighWater, $floor, ($Balance - $floor), (0.03 * $Size), (1.10 * $Size), $BestDay) -ForegroundColor Green
+    return [pscustomobject]@{Mode='CONTINUE';Size=$Size;HighWater=$HighWater;BestDay=$BestDay}
+}
+# <<< Calyx firm account state <<<
+"""
+
 FLOOR_PS = r"""# >>> Calyx floor stop (owner 2026-12-04) >>>
 function Read-CalyxFloorStop([string]$Current, [bool]$NoPrompt) {
     if ($Current) { return $Current }
@@ -363,6 +395,26 @@ def guard_text():
              '            continue;\n'
              '         }\n')
     g = sub1(g, 'if(projected<FTMOEquityBuffer() || anchor-projected>FTMODailyReserve())', 'if((FTMO1FloorStop && projected<FTMOEquityBuffer()) || anchor-projected>FTMODailyReserve())')
+    # 2026-12-08 owner (research plan A5): a re-install mid-challenge re-based every FTMO limit on today's balance, so the guard floor could sit below FTMO's real
+    # trailing floor. Three inputs (0 = old behaviour): the firm account size, FTMO's highest end-of-day balance so far, the best day so far. The firm limits
+    # (max loss, daily loss, buffer / reserve, target, best-day rule / cap) use the firm account size; per-trade risk still uses the install balance.
+    g = sub1(g, 'input bool   FTMOAcceptWithdrawals=true;',
+             'input double FTMOInitialBalance=0.0;   // 2026-12-08: firm account size when CONTINUING an account (0 = FTMOReferenceBalance); FTMO limits are % of this\n'
+             'input double FTMO1HighWaterSeed=0.0;   // 2026-12-08: FTMO highest end-of-day balance before this install (0 = none)\n'
+             'input double FTMO1BestDaySeed=0.0;     // 2026-12-08: best single-day profit before this install (0 = none)\n'
+             'double FTMOInitial(){return FTMOInitialBalance>0?FTMOInitialBalance:FTMOReferenceBalance;}\n'
+             'input bool   FTMOAcceptWithdrawals=true;')
+    g = sub1(g, 'double FTMODailyReserve(){return FTMOReferenceBalance*FTMO1DailyReservePercent/100.0;}', 'double FTMODailyReserve(){return FTMOInitial()*FTMO1DailyReservePercent/100.0;}')
+    g = sub1(g, 'return MathMax(FTMOReferenceBalance,GlobalVariableCheck(k)?GlobalVariableGet(k):0.0);}', 'return MathMax(MathMax(FTMOReferenceBalance,FTMO1HighWaterSeed),GlobalVariableCheck(k)?GlobalVariableGet(k):0.0);}')
+    g = sub1(g, 'double FTMOHardFloor(){return FTMO1HighWater()-FTMOReferenceBalance*FTMO1MaxLossPercent/100.0;}', 'double FTMOHardFloor(){return FTMO1HighWater()-FTMOInitial()*FTMO1MaxLossPercent/100.0;}')
+    g = sub1(g, 'double FTMOEquityBuffer(){return FTMOHardFloor()+FTMOReferenceBalance*FTMO1FloorBufferPercent/100.0;}', 'double FTMOEquityBuffer(){return FTMOHardFloor()+FTMOInitial()*FTMO1FloorBufferPercent/100.0;}')
+    g = sub1(g, 'double FTMODailyHardLoss(){return FTMOReferenceBalance*FTMO1DailyLossPercent/100.0;}', 'double FTMODailyHardLoss(){return FTMOInitial()*FTMO1DailyLossPercent/100.0;}')
+    g = sub1(g, 'double delta=0,cum=0,day_net=0,best=0,hwm=FTMOReferenceBalance;int cur=-1;', 'double delta=0,cum=0,day_net=0,best=MathMax(0.0,FTMO1BestDaySeed),hwm=MathMax(FTMOReferenceBalance,FTMO1HighWaterSeed);int cur=-1;')
+    g = sub1(g, 'double target=FTMOReferenceBalance*(1.0+FTMO1TargetPercent/100.0);\n   if(FTMOPhase==1 && balance>=target && ftmo1_best_day<=0.5*(balance-FTMOReferenceBalance)+0.005)',
+             'double target=FTMOInitial()*(1.0+FTMO1TargetPercent/100.0);\n   if(FTMOPhase==1 && balance>=target && ftmo1_best_day<=0.5*(balance-FTMOInitial())+0.005)')
+    g = sub1(g, 'equity-anchor>=FTMOReferenceBalance*FTMO1BestDayCapPercent/100.0', 'equity-anchor>=FTMOInitial()*FTMO1BestDayCapPercent/100.0')
+    g = sub1(g, 'initial balance %.2f; Prague daily reset; news OFF. Gaps/broker failures remain possible.",FTMORiskCap(),FTMOExpectedCurrency,FTMOReferenceBalance);',
+             'initial balance %.2f (firm size %.2f, floor %.2f); Prague daily reset; news OFF. Gaps/broker failures remain possible.",FTMORiskCap(),FTMOExpectedCurrency,FTMOReferenceBalance,FTMOInitial(),FTMOHardFloor());')
     return sub1(g, '   if(entry && !FTMOAdmit(r,result)){FileClose(lock);return false;}',
                 '   if(entry && InpCalyxNewsBlock && CNO_NewsBlocked(r.symbol)){FileClose(lock);return FTMOReject(result,"news window on "+r.symbol);}\n'
                 '   if(entry && InpCalyxNoOpposite && CNO_OppositeOpen(r.symbol,CNO_Dir(r.type))){FileClose(lock);return FTMOReject(result,"no-opposite rule: opposite position open on "+r.symbol);}\n'
@@ -437,7 +489,7 @@ def build_guarded(anyb, edge):
             assert values['InpMarketEntries'] == 'true'; values.update(InpEnableMomentum='false', InpEnableBreakout='true', InpEnableTurnOfMonth='false')
         if slug == 'nasdaq-5m-candle-momentum': values['InpRequireDIAgreement'] = 'false'          # tested DI OFF (pool stream); the installer asks
         if slug == 'usdjpy-london-open-momentum': assert values['InpRequireDIAgreement'] == 'true'    # tested DI ON (Core 9 stream)
-        values.update(FTMOAllocationMode='1', FTMOAllocationValue='0.5', FTMOPhase='1', **C9.UNARMED); values.update(C9.RULES_1STEP); values['InpCalyxNoOpposite'] = 'false'; values['InpCalyxNewsBlock'] = 'false'; values['FTMOEntryRiskFactor'] = '1.0'; values['FTMOMinLotMaxMultiple'] = '0.0'; values['FTMO1FloorStop'] = 'true'; values['FTMOAcceptWithdrawals'] = 'true'
+        values.update(FTMOAllocationMode='1', FTMOAllocationValue='0.5', FTMOPhase='1', **C9.UNARMED); values.update(C9.RULES_1STEP); values['InpCalyxNoOpposite'] = 'false'; values['InpCalyxNewsBlock'] = 'false'; values['FTMOEntryRiskFactor'] = '1.0'; values['FTMOMinLotMaxMultiple'] = '0.0'; values['FTMO1FloorStop'] = 'true'; values['FTMOAcceptWithdrawals'] = 'true'; values['FTMOInitialBalance'] = '0.0'; values['FTMO1HighWaterSeed'] = '0.0'; values['FTMO1BestDaySeed'] = '0.0'
         magic = values.get('InpMagic') or values.get('InpMagicBase'); assert magic and magic not in magics, ('magic clash', slug, magic); magics[magic] = slug
         write(pkg / f'{stem}.set', '\n'.join(f'{k}={v}' for k, v in values.items()) + '\n')
         shutil.copy2(pkg / f'{stem}.ex5', root / 'EAs' / f'{stem}.ex5'); shutil.copy2(pkg / f'{stem}.set', root / 'Sets' / f'{stem}.set')
@@ -504,6 +556,15 @@ def installer():
     s = sub1(s, "{$NasdaqRiskFactor.ToString('G17',[Globalization.CultureInfo]::InvariantCulture)}else{'1.0'}",
              "{$NasdaqRiskFactor.ToString('G17',[Globalization.CultureInfo]::InvariantCulture)}else{'1.0'};$inputs['FTMOMinLotMaxMultiple']=if($MinLot -eq 'OFF'){'0.0'}else{$MinLot};$inputs['FTMO1FloorStop']=if($FloorStop -eq 'OFF'){'false'}else{'true'}")
     s = sub1(s, "Nasdaq 5M risk factor: $NasdaqRiskFactor`r`n", "Nasdaq 5M risk factor: $NasdaqRiskFactor`r`nMinimum-lot fallback: $MinLot`r`nFloor buffer: $FloorStop; reward withdrawals accepted (trailing floor re-based)`r`n")
+    # 2026-12-08 (A5): NEW / CONTINUE account state; CONTINUE passes FTMO's account size / highest EOD balance / best day to the guard
+    s = sub1(s, "    [ValidateSet('','ON','OFF')][string]$FloorStop='',", "    [ValidateSet('','ON','OFF')][string]$FloorStop='',\n    [ValidateSet('','NEW','CONTINUE')][string]$AccountState='',\n    [double]$FirmAccountSize=0,\n    [double]$FirmHighWater=0,\n    [double]$FirmBestDay=0,")
+    s = sub1(s, "Write-Host 'Every run starts a NEW baseline from the current balance (owner 2026-11-03). On a prop account that is already down, the firm still measures its loss limits from the ORIGINAL balance, so the guard floor/buffer can sit below the firm floor.' -ForegroundColor Yellow\n",
+             FIRM_PS + "$firm=Read-CalyxFirmState $AccountState $FirmAccountSize $FirmHighWater $FirmBestDay ([double]$probe.account.balance) ([bool]($ValidateOnly -or -not $Interactive))   # 2026-12-08 (A5)\n"
+             "if($firm.Mode -eq 'NEW'){Write-Host 'Account state NEW: the guard measures the FTMO limits from the current balance. If this account has ALREADY traded, re-run and answer CONTINUE.' -ForegroundColor Yellow}\n")
+    s = sub1(s, "    $inputs['FTMO1BestDayCapPercent']='4.5'\n",
+             "    $inputs['FTMO1BestDayCapPercent']='4.5'\n"
+             "    $inv=[Globalization.CultureInfo]::InvariantCulture;$inputs['FTMOInitialBalance']=([double]$firm.Size).ToString('G17',$inv);$inputs['FTMO1HighWaterSeed']=([double]$firm.HighWater).ToString('G17',$inv);$inputs['FTMO1BestDaySeed']=([double]$firm.BestDay).ToString('G17',$inv)   # 2026-12-08 (A5)\n")
+    s = sub1(s, "Floor buffer: $FloorStop; reward withdrawals accepted (trailing floor re-based)`r`n", "Floor buffer: $FloorStop; reward withdrawals accepted (trailing floor re-based)`r`nAccount state: $($firm.Mode); firm size $($firm.Size); highest EOD balance $($firm.HighWater); best day $($firm.BestDay)`r`n")
     # 2026-11-25 owner: install with open trades too (the baseline uses the closed BALANCE; floating P&L is not part of it)
     s = sub1(s, "if([double]$probe.account.equity -lt [double]$probe.account.balance-0.005){throw 'Account must be flat (equity = balance) to start an FTMO 1-Step baseline.'}",
              "if([double]$probe.account.equity -lt [double]$probe.account.balance-0.005){Write-Host ('Floating loss on open trades: {0:N2}. The guard baseline uses the closed balance {1:N2}.' -f ([double]$probe.account.equity-[double]$probe.account.balance),[double]$probe.account.balance) -ForegroundColor Yellow}")

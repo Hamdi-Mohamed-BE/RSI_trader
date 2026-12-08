@@ -1417,6 +1417,11 @@ of what is currently attached to a live terminal.
   BUILT (owner "apply everything"): Best 1-Step BEST1STEP-20261208 = 13 EAs (+ USDJPY Gotobi, USDJPY M1, magic 26120801; date table ends 2027-12-30).
   26 wrappers 0/0, weekend flat re-added, all Best 1-Step BATs / Ready for FTMO / Setup -ValidateOnly PASS. Native parity Exness 2026 65/65 identical (+1.63 pips vs
   Dukascopy +1.58 on the same days). Pushed. Not installed on any terminal; guard not natively testable. Research plan A6 done.
+- 2026-12-08: `Gotobi FTMO Prices 2026-12-08/` (README): Gotobi on the read-only FTMO USDJPY export. Real ticks 2026-09-22 -> 11-20: 11/11 same days, FTMO -0.34 pip vs Dukascopy.
+  M1 2021-07 -> 2026-11 (Model 1 optimistic for a 12-pip stop): FTMO +3.11 pips (+2.39 after ASSUMED $2.5/lot/side) vs Dukascopy +3.60; 2026 FTMO +0.39 after commission.
+  Expect ~+1.3-1.5 pips on FTMO vs +2.6 Dukascopy; the profile sim lane is ~15R / 5 y too optimistic. FTMO USDJPY commission still to measure from the owner's deals.
+- 2026-12-08: Best 1-Step account state NEW / CONTINUE (research plan A5): guard inputs FTMOInitialBalance / FTMO1HighWaterSeed / FTMO1BestDaySeed (0 = old), installer +
+  Ready for FTMO ask NEW or CONTINUE (size, highest EOD balance, best day). 13 wrappers 0/0, question tested (8 cases), BATs -ValidateOnly PASS. Other 1-Step profiles unchanged. Not pushed.
 - 2026-11-10 IN PROGRESS: `Portfolio P7 2026-11-10/` (Vault Break, Overnight Bias ORB, Nasdaq 5M REPLACE DI OFF, EMA3, ORB VP, RSI VWAP, Gold Band Wave). Native all years +390.7R PF 1.16
   63.8 trades/month, worst day -7.1R, MC 0/0.3 but clumped 95.7%. FTMO 2-step / 1-Step guard + no guard 0.5/0.75/1% and each EA alone: p7.py runall (48 jobs). USDJPY search resumed after it.
 - 2026-11-05 IN PROGRESS: tester queue `tester_queue_20261105.sh`: `Nasdaq 5M Candle Rule 2026-11-05/` (13 versions, PLAN.md frozen) and `USDJPY London Optimization 2026-11-05/` (PLAN.md frozen, stage 5 + 6, owner approved). Not finished.

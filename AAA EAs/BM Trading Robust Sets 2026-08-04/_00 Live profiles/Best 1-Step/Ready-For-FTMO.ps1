@@ -13,7 +13,8 @@
 #   * news calendar downloaded now + daily Windows task "Calyx News Calendar" (06:00) created / refreshed
 # Asked: Challenge or Funded (one key); on Funded also the risk per trade (Enter = 0.5%, the challenge always uses 0.5%). The installer then shows everything and asks you to type a confirmation before it restarts MT5.
 [CmdletBinding()]
-param([ValidateSet('', 'Challenge', 'Funded')][string]$Phase = '', [double]$FundedRisk = 0, [switch]$ValidateOnly)   # -FundedRisk 0.5 skips the funded risk question
+param([ValidateSet('', 'Challenge', 'Funded')][string]$Phase = '', [double]$FundedRisk = 0, [ValidateSet('', 'NEW', 'CONTINUE')][string]$AccountState = '',
+      [double]$FirmAccountSize = 0, [double]$FirmHighWater = 0, [double]$FirmBestDay = 0, [switch]$ValidateOnly)   # -FundedRisk 0.5 skips the funded risk question
 Set-StrictMode -Version 2.0
 $ErrorActionPreference = 'Stop'
 $here = $PSScriptRoot
@@ -52,6 +53,26 @@ if ($Phase -eq 'Funded') {
     if ($risk -lt 0.1 -or $risk -gt 1.5) { throw 'Funded risk must be between 0.1 and 1.5 %.' }
 }
 $riskText = $risk.ToString('0.###', [Globalization.CultureInfo]::InvariantCulture)
+# 2026-12-08 (research plan A5): a re-install on an account that already traded must use FTMO's numbers, not today's balance.
+$inv = [Globalization.CultureInfo]::InvariantCulture
+function Read-Number([string]$q) { $a = (Read-Host $q).Trim(); if (-not $a) { return 0.0 }; $v = 0.0; if (-not [double]::TryParse($a.Replace(',', ''), [Globalization.NumberStyles]::Float, $inv, [ref]$v)) { throw "Not a number: $a" }; return $v }
+if (-not $AccountState) {
+    if ($ValidateOnly) { $AccountState = 'NEW' }
+    else {
+        Write-Host ''
+        Write-Host 'ACCOUNT STATE - FTMO measures its limits from the ACCOUNT SIZE and its highest END-OF-DAY balance.' -ForegroundColor Cyan
+        Write-Host '  1 = NEW account, no trades yet   [default]'
+        Write-Host '  2 = CONTINUING an account that already traded (re-install mid-challenge or funded). You type 3 numbers from FTMO MetriX.'
+        $a = (Read-Host 'Account state 1 or 2 [1]').Trim()
+        if ($a -eq '' -or $a -eq '1') { $AccountState = 'NEW' } elseif ($a -eq '2') { $AccountState = 'CONTINUE' } else { throw 'Answer 1 or 2.' }
+    }
+}
+if ($AccountState -eq 'CONTINUE' -and -not $ValidateOnly) {
+    if ($FirmAccountSize -le 0) { $FirmAccountSize = Read-Number 'FTMO account size, e.g. 10000' }
+    if ($FirmAccountSize -le 0) { throw 'Account size must be above 0.' }
+    if ($FirmHighWater -le 0) { $FirmHighWater = Read-Number 'Highest END-OF-DAY balance so far (MetriX; Enter = the larger of account size and current balance)' }
+    if ($FirmBestDay -le 0) { $FirmBestDay = Read-Number 'Best single-day PROFIT so far (Enter = 0)' }
+}
 Write-Host ("Phase {0}: risk {1}% per trade on every EA (Nasdaq 5M too), Nasdaq DI OFF, weekend flat ON, news guard {2}, no-opposite OFF, floor buffer OFF, minimum lot used when it risks <= 1.5x your risk ({3}%)." -f $Phase, $riskText,
     $(if ($newsMode -eq 'OFF') { 'OFF (challenge is exempt)' } else { '+-2 min' }), ($risk * 1.5).ToString('0.####', [Globalization.CultureInfo]::InvariantCulture)) -ForegroundColor Cyan
 
@@ -70,7 +91,8 @@ if (-not $ValidateOnly) {
 # 2. installer with every answer filled in (non-interactive: all 13 EAs, no per-EA questions)
 Write-Host ''; Write-Host 'STEP 3/3 - install' -ForegroundColor Cyan
 $args2 = @('-Phase', $Phase, '-RiskMode', 'PERCENT', '-RiskValue', $riskText, '-NasdaqDIFilter', 'OFF', '-UsdJpyDIFilter', 'ON', '-NasdaqStopVersion', 'NEW',
-           '-TotalRiskCap', '4.5', '-SymbolRiskCap', '3', '-WeekendFlat', 'ON', '-NoOpposite', 'OFF', '-NewsGuard', $newsMode, '-NasdaqRiskFactor', '1', '-MinLot', '1.5', '-FloorStop', 'OFF')   # 2026-12-04 owner: all EAs 0.5%, min lot up to 1.5x (0.75%), keep trading near the floor
+           '-TotalRiskCap', '4.5', '-SymbolRiskCap', '3', '-WeekendFlat', 'ON', '-NoOpposite', 'OFF', '-NewsGuard', $newsMode, '-NasdaqRiskFactor', '1', '-MinLot', '1.5', '-FloorStop', 'OFF',
+           '-AccountState', $AccountState, '-FirmAccountSize', $FirmAccountSize.ToString('G17', $inv), '-FirmHighWater', $FirmHighWater.ToString('G17', $inv), '-FirmBestDay', $FirmBestDay.ToString('G17', $inv))   # 2026-12-04 owner: all EAs 0.5%, min lot up to 1.5x (0.75%), keep trading near the floor
 if ($ValidateOnly) { $args2 += '-ValidateOnly' }
 & powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -File $guarded @args2
 $code = $LASTEXITCODE
