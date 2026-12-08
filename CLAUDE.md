@@ -1419,7 +1419,7 @@ of what is currently attached to a live terminal.
   Dukascopy +1.58 on the same days). Pushed. Not installed on any terminal; guard not natively testable. Research plan A6 done.
 - 2026-12-08: `Gotobi FTMO Prices 2026-12-08/` (README): Gotobi on the read-only FTMO USDJPY export. Real ticks 2026-09-22 -> 11-20: 11/11 same days, FTMO -0.34 pip vs Dukascopy.
   M1 2021-07 -> 2026-11 (Model 1 optimistic for a 12-pip stop): FTMO +3.11 pips (+2.39 after ASSUMED $2.5/lot/side) vs Dukascopy +3.60; 2026 FTMO +0.39 after commission.
-  Expect ~+1.3-1.5 pips on FTMO vs +2.6 Dukascopy; the profile sim lane is ~15R / 5 y too optimistic. FTMO USDJPY commission still to measure from the owner's deals.
+  Expect ~+1.3-1.5 pips on FTMO vs +2.6 Dukascopy; the profile sim lane is ~15R / 5 y too optimistic. FTMO USDJPY commission MEASURED read-only from the owner's deals: $2.51/lot/side median (10 deals) = the assumed $2.5 (commission.py, COMMISSION.json).
 - 2026-12-08: Best 1-Step account state NEW / CONTINUE (research plan A5): guard inputs FTMOInitialBalance / FTMO1HighWaterSeed / FTMO1BestDaySeed (0 = old), installer +
   Ready for FTMO ask NEW or CONTINUE (size, highest EOD balance, best day). 13 wrappers 0/0, question tested (8 cases), BATs -ValidateOnly PASS. Other 1-Step profiles unchanged. Not pushed.
 - 2026-11-10 IN PROGRESS: `Portfolio P7 2026-11-10/` (Vault Break, Overnight Bias ORB, Nasdaq 5M REPLACE DI OFF, EMA3, ORB VP, RSI VWAP, Gold Band Wave). Native all years +390.7R PF 1.16
