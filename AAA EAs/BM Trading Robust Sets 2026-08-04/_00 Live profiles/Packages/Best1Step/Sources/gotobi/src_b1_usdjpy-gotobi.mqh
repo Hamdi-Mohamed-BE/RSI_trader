@@ -75,7 +75,9 @@ double Lots(const ENUM_ORDER_TYPE type,const double entry,const double sl)
    double loss=0.0; if(!OrderCalcProfit(type,_Symbol,1.0,entry,sl,loss) || loss>=0.0) return 0.0;
    double money=UR_RiskBudget();   // Best 1-Step no guard: installer budget
    double step=SymbolInfoDouble(_Symbol,SYMBOL_VOLUME_STEP), mn=SymbolInfoDouble(_Symbol,SYMBOL_VOLUME_MIN), mx=SymbolInfoDouble(_Symbol,SYMBOL_VOLUME_MAX);
-   double v=MathFloor(money/(-loss)/step)*step; if(v<mn-1e-12) return 0.0; return MathMin(v,mx);
+   if(money<=0.0) return 0.0;
+   double v=MathFloor(money/(-loss)/step)*step; if(v<mn-1e-12){ PrintFormat("USDJPY Gotobi: budget %.2f fits %.4f lots < broker minimum %.2f; trading the minimum lot (risk %.2f)",money,money/(-loss),mn,-loss*mn); return mn; }   // Best 1-Step no guard 2026-12-08
+   return MathMin(v,mx);
   }
 int MyPositions(){ int n=0; for(int i=PositionsTotal()-1;i>=0;i--){ ulong t=PositionGetTicket(i); if(t>0 && PositionGetInteger(POSITION_MAGIC)==InpMagic && PositionGetString(POSITION_SYMBOL)==_Symbol) n++; } return n; }
 int MyOrders(){ int n=0; for(int i=OrdersTotal()-1;i>=0;i--){ ulong t=OrderGetTicket(i); if(t>0 && OrderGetInteger(ORDER_MAGIC)==InpMagic && OrderGetString(ORDER_SYMBOL)==_Symbol) n++; } return n; }

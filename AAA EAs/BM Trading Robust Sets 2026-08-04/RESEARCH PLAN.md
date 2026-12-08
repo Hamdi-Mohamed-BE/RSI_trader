@@ -14,13 +14,13 @@ Created 2026-12-07. Owner: "update plan and be aware ... mark the plan when I as
   - optimisation only with approval.
 
 ## A. Open decisions / unfinished work (carried over)
-- [ ] A1. No-guard package: also trade the broker minimum lot when it risks <= 1.5x the budget? (owner question, unanswered)
+- [x] A1. (done 2026-12-08, owner: "no guard should run the trade no matter what": Best 1-Step no guard GBQL + Gotobi now trade the broker minimum lot instead of skipping; the other 11 already rounded up; margin / broker rejects still stop a trade; native test `_00 Live profiles/Best 1-Step/parity/MINLOT.json`) No-guard package: also trade the broker minimum lot when it risks <= 1.5x the budget? (owner question, unanswered)
 - [ ] A2. Second account: Range Breakout gold at 2% is the pick (`Second Account 2026-12-06/`). Not built. Blockers:
   - FTMO's no-opposite-positions rule across accounts (gold);
   - Range Breakout DST hours;
   - guarded wrapper with 1 trade/day.
 - [ ] A3. Edge 10 package installs the OLD Nasdaq 5M (skip-the-day, no InpCarryMode). Fix it to REPLACE.
-- [ ] A4. Other profiles still default the Nasdaq 5M risk factor to 0.75 (Best 1-Step uses 1.0). Align or leave as is?
+- [-] A4. (owner 2026-12-08: forget the other profiles) Other profiles still default the Nasdaq 5M risk factor to 0.75 (Best 1-Step uses 1.0). Align or leave as is?
 - [x] A5. (done 2026-12-08 for Best 1-Step + Ready for FTMO: NEW / CONTINUE question, guard inputs FTMOInitialBalance / FTMO1HighWaterSeed / FTMO1BestDaySeed; ftmo 1_step / Core 9 / P4 not changed) ftmo 1_step: a mid-challenge rerun re-bases the guard below FTMO's trailing floor; the installer should ask for the FTMO high-water mark.
 - [x] A6. (done 2026-12-08: base $3,597 / month, 3 y $119.6k; + Gotobi $4,047, $133.4k, `Best 1-Step Add Gotobi 2026-12-08/`) Best 1-Step funded sim (`guard2.py`, floor OFF, withdrawals accepted): the challenge part is done, but the funded jobs never finished.
 - [-] A7. Portfolio P7 (partly run): superseded by Best 1-Step; drop unless the owner wants it.
@@ -40,7 +40,7 @@ Created 2026-12-07. Owner: "update plan and be aware ... mark the plan when I as
   - ENQc1 from 2021 (98% quality); GCEc1 / SIEc1 only from 2024-02-28 (65-68%); no 6J.
   - Run the Nasdaq bots there natively with flat 15:10 CT, then redo the Topstep sim on those trades.
   - Never touch the running Ava terminal or its live "Calyx-Ava-Futures-Top10" profile.
-- [ ] B2b. Ava live demo profile uses the December 2026 contracts (MNQZ26 / MGCZ26 / SILZ26). Roll and reinstall before expiry (needs the owner's go).
+- [-] B2b. (owner 2026-12-08: forget Ava) Ava live demo profile uses the December 2026 contracts (MNQZ26 / MGCZ26 / SILZ26). Roll and reinstall before expiry (needs the owner's go).
 - [ ] B3. Apex / other futures firms. Rules first from the firms' own pages (third-party pages conflict).
 - [ ] B4. Futures ports of the bots (only Nasdaq 5M has a Quantower port; order handling untested).
 
@@ -66,7 +66,7 @@ He rebuilds other people's strategies on futures 1-minute data with random "twin
 Rules are in the video / his paid lab, so step 1 for each item is extracting the rules from the video.
 
 **E-1. High priority (testable on our CFDs, intraday index / FX / gold, strategy he could not break)**
-- [ ] E1. vP9YNnrftiA (2026-12-06) "A Viewer Built a Day Trading Strategy I Couldn't Break": a member's Nasdaq day-trading strategy (32 pages, 3,750 combos); survived luck tests, 80 settings, 4x costs, every big US index.
+- [x] E1. DONE 2026-12-08 (`Viewer Nasdaq Day Trade Raw 2026-12-08/REPORT.md`): USTEC PASSES the raw gate - MAIN 1,125 trades +163.6R PF 1.28, EXIT (no trail) +234.3R PF 1.36, random-entry p 0.005, MC 0/0%; US500 / US30 fail. Next = Best 1-Step add-on sim (owner). vP9YNnrftiA (2026-12-06) "A Viewer Built a Day Trading Strategy I Couldn't Break": a member's Nasdaq day-trading strategy (32 pages, 3,750 combos); survived luck tests, 80 settings, 4x costs, every big US index.
 - [ ] E2. hA07k__fdfU (2026-12-02) VWAP "Holy Grail" paper (Zarattini & Aziz): QQQ / TQQQ 1-minute, side vs VWAP. He matched the paper; the bid/ask spread hurts. Test on USTEC.
 - [ ] E3. hrsyFccgOOE (2026-11-25) 2023 paper "one trade a day on QQQ decided by the first 5-minute candle" (5-min ORB, $25k -> $192k). One version "I couldn't kill"; another dies at 2 cents slippage. Test on USTEC.
 - [x] E4. DONE 2026-12-08: Gotobi PASSES the raw gate on Dukascopy real ticks (782 trades, +2.6 pips, PF 1.83, every year positive, random calendars p<0.0001). 5JrP-Abm0bg (2026-11-07) **Gotobi USDJPY**: sell right after the Tokyo fix on gotobi days (5th / 10th / 15th / 20th / 25th / 30th). Survived 10,000 random calendars and an independent rebuild. Pair with D (USDJPY).

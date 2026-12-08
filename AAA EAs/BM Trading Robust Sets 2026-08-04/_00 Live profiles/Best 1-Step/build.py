@@ -114,7 +114,11 @@ def gt_text(noguard):
     t = sub1(t, '   trade.SetExpertMagicNumber(InpMagic); trade.SetDeviationInPoints(50);\n',
              '   trade.SetExpertMagicNumber(InpMagic); trade.SetDeviationInPoints(50);\n'
              '   { MqlDateTime n; TimeToStruct(TimeCurrent(),n); if(Key(n)>g_gotobi[ArraySize(g_gotobi)-1]) Print("USDJPY Gotobi: the date table ends ",g_gotobi[ArraySize(g_gotobi)-1],", no more trades; regenerate GotobiDates.mqh (gotobi.py)"); }   // Best 1-Step build\n')
-    if noguard: t = sub1(t, 'double money=AccountInfoDouble(ACCOUNT_BALANCE)*InpRiskPercent/100.0;', 'double money=UR_RiskBudget();   // Best 1-Step no guard: installer budget')
+    if noguard:
+        t = sub1(t, 'double money=AccountInfoDouble(ACCOUNT_BALANCE)*InpRiskPercent/100.0;', 'double money=UR_RiskBudget();   // Best 1-Step no guard: installer budget')
+        # owner 2026-12-08 (plan A1): "no guard should run the trade no matter what" -> below the broker minimum lot trade the minimum lot (was: skip)
+        t = sub1(t, '   double v=MathFloor(money/(-loss)/step)*step; if(v<mn-1e-12) return 0.0; return MathMin(v,mx);',
+                 '   if(money<=0.0) return 0.0;\n   double v=MathFloor(money/(-loss)/step)*step; if(v<mn-1e-12){ PrintFormat("USDJPY Gotobi: budget %.2f fits %.4f lots < broker minimum %.2f; trading the minimum lot (risk %.2f)",money,money/(-loss),mn,-loss*mn); return mn; }   // Best 1-Step no guard 2026-12-08\n   return MathMin(v,mx);')
     return t
 
 
@@ -132,7 +136,11 @@ def gb_inputs(virtual):
 
 def gb_text(noguard):
     t = read(GB_SRC)
-    if noguard: t = sub1(t, 'double raw = AccountInfoDouble(ACCOUNT_BALANCE) * InpRiskPercent / 100.0 / MathAbs(one);', 'double raw = UR_RiskBudget() / MathAbs(one);   // Best 1-Step no guard: installer budget')
+    if noguard:
+        t = sub1(t, 'double raw = AccountInfoDouble(ACCOUNT_BALANCE) * InpRiskPercent / 100.0 / MathAbs(one);', 'double raw = UR_RiskBudget() / MathAbs(one);   // Best 1-Step no guard: installer budget')
+        # owner 2026-12-08 (plan A1): below the broker minimum lot trade the minimum lot (was: skip)
+        t = sub1(t, '   return (v < mn ? 0.0 : v);',
+                 '   if(raw <= 0.0) return 0.0;\n   if(v < mn - 1e-12) { PrintFormat("Gold Breakout QL: budget fits %.4f lots < broker minimum %.2f; trading the minimum lot (risk %.2f)", raw, mn, MathAbs(one) * mn); return mn; }   // Best 1-Step no guard 2026-12-08\n   return v;')
     return t
 
 
@@ -749,6 +757,8 @@ def main():
 
 if __name__ == '__main__':
     if sys.argv[1:] == ['installer']: write_installers()
+    elif sys.argv[1:] == ['noguard']:   # 2026-12-08: no-guard package only (guarded package untouched)
+        build_noguard()
     elif sys.argv[1:] == ['guarded']:   # 2026-11-25: guarded package + installers only; the no-guard package is not rebuilt
         anyb = json.loads(read(ANY / 'PACKAGE.json')); edge = json.loads(read(EDGE / 'Package.json')); build_guarded(anyb, edge); write_installers()
     else: main()

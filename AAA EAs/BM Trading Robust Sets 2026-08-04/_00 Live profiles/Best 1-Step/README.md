@@ -173,3 +173,17 @@ If an installer stops at "Account preflight failed" with "Failed to import encod
   `Ready for FTMO.bat` asks it too (1 = NEW, 2 = CONTINUE) and passes the numbers.
 - Checks: 13 guarded wrappers 0 / 0; question tested with typed answers (8 cases incl. the two refusals); all Best 1-Step BATs -ValidateOnly PASS.
   Not natively testable (the guard refuses the tester). Other FTMO 1-Step profiles (ftmo 1_step, Core 9, P4) still re-base on today's balance. Backup build.before-firmstate.py.
+
+## 2026-12-08: no guard always trades (minimum-lot fallback)
+Owner: "no guard should run the trade no matter what".
+- **Before:** in the no-guard package, Gold Breakout QL and USDJPY Gotobi skipped a trade when the budget was smaller than the broker minimum lot. The other 11 EAs already rounded UP to the minimum lot.
+- **Now:** both trade the minimum lot. The journal prints the budget and the real risk of that lot (e.g. "trading the minimum lot (risk 43.55)").
+  - On a small account the real risk can be many times the chosen %. Example: $100 account, 0.5% = $0.50 budget, GBQL at 0.01 lot risks about $45.
+- **Still stops a trade:** a margin / broker reject, a zero budget (binding or currency check failed).
+- **Build:** `python build.py noguard` (new mode: no-guard package only; guarded package untouched). Edits in `gb_text` / `gt_text`. Weekend flat re-added. 13 wrappers 0/0, `Best 1-Step - no guard.bat -ValidateOnly` PASS.
+  - Backups: `build.before-minlotng.py`, `before-minlotng-Packages-Best1Step/`.
+- **Native test** (`parity/minlot_test.py` -> `parity/MINLOT.json`, Model 4, Exness):
+  - Gotobi $10k 2026: 65/65 trades identical to the earlier package (normal path unchanged).
+  - Gotobi $100: 65 trades, all 0.01 lot (old build: 0).
+  - GBQL $100 2026-08-28 -> 11-28: 0.01-lot buy stops placed on 7 days, 1 filled (gold fell; GBQL A is long only).
+- Not installed; not pushed.

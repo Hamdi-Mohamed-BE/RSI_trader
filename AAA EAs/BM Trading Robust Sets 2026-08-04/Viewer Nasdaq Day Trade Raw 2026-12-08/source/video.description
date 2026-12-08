@@ -1,0 +1,24 @@
+A member of my community sent me his Nasdaq day trading strategy: 32 pages, 3,750 parameter combinations, random-direction controls, a deflated Sharpe ratio. So I rebuilt it from his rules, without his code, on Nasdaq futures exchange data from 2020 to November 2026, and attacked it with luck tests, 80 different settings, 4x the costs, a simpler exit and every big US index.
+
+Run it yourself: support my work and get access to all code and infrastructure and 50+ hours of educational video material (this analysis included: the full rebuild, the coin-flip test, the 80-setting grid, the cost stress test and the four index markets).
+👉 https://lab.wisequant.app
+
+The strategy (all must be true, 5-minute candles, New York time)
+- Price above a rising 16-period average (shorts: mirrored)
+- Close breaks the high of the previous 8 candles
+- Efficiency ratio over 20 candles above 0.40
+- Close outside the noise band (average move from the open at that time of day over the last 14 sessions, from Zarattini, Aziz & Barbon, "Beat the Market", 2024)
+- Entries between 9:40 and 15:00
+- Stop 2x ATR(14), trailing stop 3.5x ATR(14), always flat at 15:55
+
+How it was tested
+- Data: CME Nasdaq futures 1-minute bars, January 2020 to 27 November 2026 (2,441,227 minutes). One tick of slippage on every fill plus commission. R = the initial risk of a trade.
+- Result: 1,020 trades, +197R, profit factor 1.40, every year positive. 2020-2025: +156R (his CFD test: +154R).
+- Luck: same trades with random direction, 100 runs: median +60R, best +131R.
+- Overfitting: 80 parameter combinations, all profitable, worst +120R.
+- Costs: 1 full point slippage per fill: +157R.
+- Exit: initial stop + exit at 15:55 instead of the trailing stop: +270R, max drawdown 16R instead of 21R.
+- Other indices (same rules, January 2020 - October 2026): S&P 500 +135R, Dow +47R, Russell 2000 -104R.
+- The hard part: 40% winners, median trade -0.44R, without the best 5% of trades the result is -48R, longest losing streak 12, longest time without a new equity high 304 days.
+
+Not financial or investment advice. For education only. My opinion, based on my own backtest of the rules as published by the viewer. Futures prices replace his broker's CFD prices; slippage is an assumption, not measured fills. Nothing before 2020 has been tested. Past performance says nothing about the future. Jokes are jokes.

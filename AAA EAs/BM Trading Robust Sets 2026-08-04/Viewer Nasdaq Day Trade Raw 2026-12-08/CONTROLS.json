@@ -1,0 +1,58 @@
+{
+ "USTEC-MAIN": {
+  "rule": "Each copy keeps every real trade's direction, clock time of day, stop distance, target distance and holding time, but enters on a random trading day of the same price history (bars, entry at the bar open). Stop is assumed first when stop and target fall in the same bar. p = (copies with mean R >= real mean R + 1) / (copies + 1). Raw-gate screen: p <= 0.10 (lenient on purpose: it removes market drift, it does not prove an edge).",
+  "trades": 1125,
+  "copies": 200,
+  "seed": 20261111,
+  "real_mean_r": 0.14544,
+  "random_mean_r": {
+   "p05": -0.05833,
+   "p50": 0.00449,
+   "p95": 0.07303
+  },
+  "p_value": 0.005,
+  "verdict": "PASS"
+ },
+ "USTEC-EXIT": {
+  "rule": "Each copy keeps every real trade's direction, clock time of day, stop distance, target distance and holding time, but enters on a random trading day of the same price history (bars, entry at the bar open). Stop is assumed first when stop and target fall in the same bar. p = (copies with mean R >= real mean R + 1) / (copies + 1). Raw-gate screen: p <= 0.10 (lenient on purpose: it removes market drift, it does not prove an edge).",
+  "trades": 1075,
+  "copies": 200,
+  "seed": 20261111,
+  "real_mean_r": 0.21791,
+  "random_mean_r": {
+   "p05": -0.0691,
+   "p50": 0.00078,
+   "p95": 0.08835
+  },
+  "p_value": 0.005,
+  "verdict": "PASS"
+ },
+ "US500-MAIN": {
+  "rule": "Each copy keeps every real trade's direction, clock time of day, stop distance, target distance and holding time, but enters on a random trading day of the same price history (bars, entry at the bar open). Stop is assumed first when stop and target fall in the same bar. p = (copies with mean R >= real mean R + 1) / (copies + 1). Raw-gate screen: p <= 0.10 (lenient on purpose: it removes market drift, it does not prove an edge).",
+  "trades": 1130,
+  "copies": 200,
+  "seed": 20261111,
+  "real_mean_r": 0.06232,
+  "random_mean_r": {
+   "p05": -0.07098,
+   "p50": -0.01161,
+   "p95": 0.05468
+  },
+  "p_value": 0.0299,
+  "verdict": "PASS"
+ },
+ "US30-MAIN": {
+  "rule": "Each copy keeps every real trade's direction, clock time of day, stop distance, target distance and holding time, but enters on a random trading day of the same price history (bars, entry at the bar open). Stop is assumed first when stop and target fall in the same bar. p = (copies with mean R >= real mean R + 1) / (copies + 1). Raw-gate screen: p <= 0.10 (lenient on purpose: it removes market drift, it does not prove an edge).",
+  "trades": 1154,
+  "copies": 200,
+  "seed": 20261111,
+  "real_mean_r": 0.04669,
+  "random_mean_r": {
+   "p05": -0.05323,
+   "p50": -9e-05,
+   "p95": 0.05354
+  },
+  "p_value": 0.0995,
+  "verdict": "PASS"
+ }
+}

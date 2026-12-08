@@ -90,7 +90,9 @@ double Lots(ENUM_ORDER_TYPE type, double entry, double stop)
    double raw = UR_RiskBudget() / MathAbs(one);   // Best 1-Step no guard: installer budget
    double mn = SymbolInfoDouble(_Symbol, SYMBOL_VOLUME_MIN), mx = SymbolInfoDouble(_Symbol, SYMBOL_VOLUME_MAX), st = SymbolInfoDouble(_Symbol, SYMBOL_VOLUME_STEP);
    double v = MathFloor((MathMin(raw, mx) + 1e-9) / st) * st;
-   return (v < mn ? 0.0 : v);
+   if(raw <= 0.0) return 0.0;
+   if(v < mn - 1e-12) { PrintFormat("Gold Breakout QL: budget fits %.4f lots < broker minimum %.2f; trading the minimum lot (risk %.2f)", raw, mn, MathAbs(one) * mn); return mn; }   // Best 1-Step no guard 2026-12-08
+   return v;
   }
 
 int MinutesUtc(datetime t) { MqlDateTime m; TimeToStruct(t, m); return m.hour * 60 + m.min; }
