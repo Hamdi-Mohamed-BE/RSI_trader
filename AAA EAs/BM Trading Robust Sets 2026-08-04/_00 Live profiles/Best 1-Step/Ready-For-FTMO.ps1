@@ -2,7 +2,7 @@
 # so we just run it on the account and that's all").
 # 2026-12-04 owner: "keep trading even if we reach the guard floor, it's okay to lose the account; all EAs 0.5% (even Nasdaq 5M); lowest broker lot if the risk
 # is over 0.5%, up to 0.75%, else skip; add Morning Momentum". Fixed answers now:
-#   * FTMO 1-Step guard (3% daily, 10% trailing max loss, +10% target with best day <= 50%), all 12 EAs, risk 0.5% per trade on EVERY EA (Nasdaq 5M factor 1)
+#   * FTMO 1-Step guard (3% daily, 10% trailing max loss, +10% target with best day <= 50%), all 13 EAs, risk 0.5% per trade on EVERY EA (Nasdaq 5M factor 1)
 #   * floor buffer OFF (entries continue down to the FTMO floor; the 2.5% daily stop stays); FTMO reward withdrawals accepted (trailing floor re-based)
 #   * minimum lot used when it risks <= 1.5x the budget (0.5% -> at most 0.75%), otherwise the trade is skipped
 #   * Nasdaq 5M DI OFF (tested default); USDJPY London DI stays ON (its tested setting); Nasdaq 5M stop = ATR x6 (current)
@@ -23,7 +23,7 @@ $guarded = Join-Path $here '1-Step\Install-Best1Step-1Step.ps1'
 foreach ($p in @($updaterBat, (Join-Path $news 'Update-NewsCalendar.ps1'), $guarded)) { if (-not (Test-Path -LiteralPath $p)) { throw "Missing file: $p" } }
 
 Write-Host ''
-Write-Host 'READY FOR FTMO - Best 1-Step, 12 EAs, FTMO 1-Step guard, 0.5% risk on every EA, all FTMO rules ON, floor buffer OFF' -ForegroundColor Green
+Write-Host 'READY FOR FTMO - Best 1-Step, 13 EAs, FTMO 1-Step guard, 0.5% risk on every EA, all FTMO rules ON, floor buffer OFF' -ForegroundColor Green
 Write-Host 'Before you start: MT5 open and logged in on the FTMO account, Algo Trading OFF. Open trades / orders are left untouched (the guard starts from the closed balance).' -ForegroundColor Yellow
 Write-Host 'After an FTMO reward the guard keeps trading on the same login (the withdrawal re-bases its trailing floor). If FTMO gives you a NEW login, run this file again on it.' -ForegroundColor Yellow
 Write-Host ''
@@ -67,7 +67,7 @@ if (-not $ValidateOnly) {
     $null = & (Join-Path $news 'Register-NewsCalendarTask.ps1')   # 2026-11-20: schtasks.exe broke on the space in the path
 }
 
-# 2. installer with every answer filled in (non-interactive: all 12 EAs, no per-EA questions)
+# 2. installer with every answer filled in (non-interactive: all 13 EAs, no per-EA questions)
 Write-Host ''; Write-Host 'STEP 3/3 - install' -ForegroundColor Cyan
 $args2 = @('-Phase', $Phase, '-RiskMode', 'PERCENT', '-RiskValue', $riskText, '-NasdaqDIFilter', 'OFF', '-UsdJpyDIFilter', 'ON', '-NasdaqStopVersion', 'NEW',
            '-TotalRiskCap', '4.5', '-SymbolRiskCap', '3', '-WeekendFlat', 'ON', '-NoOpposite', 'OFF', '-NewsGuard', $newsMode, '-NasdaqRiskFactor', '1', '-MinLot', '1.5', '-FloorStop', 'OFF')   # 2026-12-04 owner: all EAs 0.5%, min lot up to 1.5x (0.75%), keep trading near the floor
@@ -76,7 +76,7 @@ if ($ValidateOnly) { $args2 += '-ValidateOnly' }
 $code = $LASTEXITCODE
 Write-Host ''
 if ($code -eq 0 -and -not $ValidateOnly) {
-    Write-Host 'DONE. In MT5 check: 12 EA charts + Calyx Weekend Flat' $(if ($newsMode -ne 'OFF') { '+ Calyx News Guard' }) '- then turn Algo Trading ON yourself.' -ForegroundColor Green
+    Write-Host 'DONE. In MT5 check: 13 EA charts + Calyx Weekend Flat' $(if ($newsMode -ne 'OFF') { '+ Calyx News Guard' }) '- then turn Algo Trading ON yourself.' -ForegroundColor Green
     Write-Host 'Keep the total size of all FTMO accounts running these EAs at or below $400,000 (FTMO limit per client and per strategy).' -ForegroundColor Yellow
     if ($Phase -eq 'Challenge') { Write-Host 'When the challenge is passed, run this file again on the new FTMO Account and choose 2 = Funded.' -ForegroundColor Yellow }
 } elseif ($code -ne 0) { Write-Host ("Installer stopped (exit {0}). Read the message above before running it again." -f $code) -ForegroundColor Red }

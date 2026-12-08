@@ -149,3 +149,15 @@ If an installer stops at "Account preflight failed" with "Failed to import encod
   median 65 d, 2.6% lose the account (dev 2021-23 history 12.9%); floor ON 87%, 0% breach, 12% stuck). Funded part of guard2 not finished.
   Last two months on FTMO prices: `../../Best 1-Step FTMO Two Months 2026-12-04/` (REPLAY_2M.json): challenge passed 2026-11-10, funded mode 123 trades, win 56.1%,
   RR 1.58, +44.2R; 12 guard blocks (5 EMA3 minimum lot > 1.5x on $10k, 4 projected daily loss, 2 x 3 s, 1 open-risk cap). Not installed on any terminal.
+
+## 2026-12-08 USDJPY Gotobi added - BEST1STEP-20261208, 13 EAs (owner: "add the best version to profile" + "push the new changes and apply everything")
+- EA: `../../USDJPY Gotobi PLB Raw 2026-12-08/EA/USDJPY Gotobi PLB Research EA.mq5` MAIN (InpStrategy=1), USDJPY M1 chart, magic 26120801: sell at 00:55 UTC on
+  Gotobi days (date table `GotobiDates.mqh`, ends 2027-12-30; the EA prints a warning after that), 12-pip stop, no target, close 01:30 UTC. Risk 0.5% like every EA.
+- Asserted edits only (build.py gt_text): live broker clock, restart-safe one trade per UTC day (history check), unused governor input, end-of-table warning,
+  (no guard) RiskSupport budget + No Opposite shim. Guarded: market sell through the FTMO 1-Step guard.
+- Native parity (`parity/PARITY_GOTOBI.json`, Model 4, Exness USDJPY real ticks 2026-01-02 -> 2026-11-28, $10k 0.5%): no-guard wrapper = research EX5, 65 / 65
+  identical trades (+$325.83, PF 1.33); news guard ON identical. Exness prices: +1.63 pips / trade, win 50.8%, vs Dukascopy +1.58 pips on the same 65 days.
+- 26 wrappers 0 errors / 0 warnings; weekend flat re-added; all Best 1-Step BATs + Ready for FTMO + Setup -ValidateOnly PASS. Backups: build.before-gotobi.py,
+  Ready-For-FTMO.before-gotobi.ps1, before-gotobi/.
+- Evidence: `../../Best 1-Step Add Gotobi 2026-12-08/README.md` (guarded FTMO 1-Step 0.5% MC pass <= 60 / 180 d 48.8 / 94.8% vs 42.6 / 92.3%, lost 2.6% both,
+  median 59 vs 65 d; funded $4,047 vs $3,597 / month, 3 y $133.4k vs $119.6k). In-sample; FTMO commission assumed. Not installed on any terminal.

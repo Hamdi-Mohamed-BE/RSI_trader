@@ -22,7 +22,7 @@ Created 2026-12-07. Owner: "update plan and be aware ... mark the plan when I as
 - [ ] A3. Edge 10 package installs the OLD Nasdaq 5M (skip-the-day, no InpCarryMode). Fix it to REPLACE.
 - [ ] A4. Other profiles still default the Nasdaq 5M risk factor to 0.75 (Best 1-Step uses 1.0). Align or leave as is?
 - [ ] A5. ftmo 1_step: a mid-challenge rerun re-bases the guard below FTMO's trailing floor; the installer should ask for the FTMO high-water mark.
-- [ ] A6. Best 1-Step funded sim (`guard2.py`, floor OFF, withdrawals accepted): the challenge part is done, but the funded jobs never finished.
+- [x] A6. (done 2026-12-08: base $3,597 / month, 3 y $119.6k; + Gotobi $4,047, $133.4k, `Best 1-Step Add Gotobi 2026-12-08/`) Best 1-Step funded sim (`guard2.py`, floor OFF, withdrawals accepted): the challenge part is done, but the funded jobs never finished.
 - [-] A7. Portfolio P7 (partly run): superseded by Best 1-Step; drop unless the owner wants it.
 - [ ] A8. Website:
   - research-only changes and research listings are local only (VPS not updated);

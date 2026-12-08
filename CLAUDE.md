@@ -1414,7 +1414,9 @@ of what is currently attached to a live terminal.
 - 2026-12-08: `Best 1-Step Add Gotobi 2026-12-08/` (owner: add Gotobi MAIN to Best 1-Step + FTMO sims; README.md, in-sample, frozen engines). Lane 349 trades (5.8/month) +78.4R after ASSUMED
   $2.5/lot/side commission, corr 0.001. Profile +555 -> +633R, PF 1.36 -> 1.38, DD 22.7 -> 21.1R, dev +135 -> +172R. Guarded 1-Step 0.5% MC pass <=60/180 d 42.6/92.3 -> 48.8/94.8%,
   lost 2.6 = 2.6%, median 65 -> 59 d; funded $3,597 -> $4,047/month, 3 y $119.6k -> $133.4k. No guard first try +-1 point, income +$570-770/month, +0.05R cost still better.
-  Recommended to build (owner decision); first check live 00:55 UTC USDJPY spread + build guarded / no-guard wrappers. Nothing built or pushed.
+  BUILT (owner "apply everything"): Best 1-Step BEST1STEP-20261208 = 13 EAs (+ USDJPY Gotobi, USDJPY M1, magic 26120801; date table ends 2027-12-30).
+  26 wrappers 0/0, weekend flat re-added, all Best 1-Step BATs / Ready for FTMO / Setup -ValidateOnly PASS. Native parity Exness 2026 65/65 identical (+1.63 pips vs
+  Dukascopy +1.58 on the same days). Pushed. Not installed on any terminal; guard not natively testable. Research plan A6 done.
 - 2026-11-10 IN PROGRESS: `Portfolio P7 2026-11-10/` (Vault Break, Overnight Bias ORB, Nasdaq 5M REPLACE DI OFF, EMA3, ORB VP, RSI VWAP, Gold Band Wave). Native all years +390.7R PF 1.16
   63.8 trades/month, worst day -7.1R, MC 0/0.3 but clumped 95.7%. FTMO 2-step / 1-Step guard + no guard 0.5/0.75/1% and each EA alone: p7.py runall (48 jobs). USDJPY search resumed after it.
 - 2026-11-05 IN PROGRESS: tester queue `tester_queue_20261105.sh`: `Nasdaq 5M Candle Rule 2026-11-05/` (13 versions, PLAN.md frozen) and `USDJPY London Optimization 2026-11-05/` (PLAN.md frozen, stage 5 + 6, owner approved). Not finished.
