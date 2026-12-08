@@ -1,0 +1,88 @@
+{
+ "USTEC-bars": "USTEC M5 from M1 2019-07-16 -> 2026-11-27",
+ "USTEC-PAPER": {
+  "rule": "Each copy keeps every real trade's direction, clock time of day, stop distance, target distance and holding time, but enters on a random trading day of the same price history (bars, entry at the bar open). Stop is assumed first when stop and target fall in the same bar. p = (copies with mean R >= real mean R + 1) / (copies + 1). Raw-gate screen: p <= 0.10 (lenient on purpose: it removes market drift, it does not prove an edge).",
+  "trades": 1511,
+  "copies": 200,
+  "seed": 20261111,
+  "real_mean_r": 0.00093,
+  "random_mean_r": {
+   "p05": -0.00065,
+   "p50": -0.00011,
+   "p95": 0.00044
+  },
+  "p_value": 0.005,
+  "verdict": "PASS"
+ },
+ "USTEC-DYN": {
+  "rule": "Each copy keeps every real trade's direction, clock time of day, stop distance, target distance and holding time, but enters on a random trading day of the same price history (bars, entry at the bar open). Stop is assumed first when stop and target fall in the same bar. p = (copies with mean R >= real mean R + 1) / (copies + 1). Raw-gate screen: p <= 0.10 (lenient on purpose: it removes market drift, it does not prove an edge).",
+  "trades": 1511,
+  "copies": 200,
+  "seed": 20261111,
+  "real_mean_r": 0.00093,
+  "random_mean_r": {
+   "p05": -0.00065,
+   "p50": -0.00011,
+   "p95": 0.00044
+  },
+  "p_value": 0.005,
+  "verdict": "PASS"
+ },
+ "USTEC-EMA20": {
+  "rule": "Each copy keeps every real trade's direction, clock time of day, stop distance, target distance and holding time, but enters on a random trading day of the same price history (bars, entry at the bar open). Stop is assumed first when stop and target fall in the same bar. p = (copies with mean R >= real mean R + 1) / (copies + 1). Raw-gate screen: p <= 0.10 (lenient on purpose: it removes market drift, it does not prove an edge).",
+  "trades": 1496,
+  "copies": 200,
+  "seed": 20261111,
+  "real_mean_r": 0.00088,
+  "random_mean_r": {
+   "p05": -0.00065,
+   "p50": -0.0001,
+   "p95": 0.00058
+  },
+  "p_value": 0.005,
+  "verdict": "PASS"
+ },
+ "USTEC-D20": {
+  "rule": "Each copy keeps every real trade's direction, clock time of day, stop distance, target distance and holding time, but enters on a random trading day of the same price history (bars, entry at the bar open). Stop is assumed first when stop and target fall in the same bar. p = (copies with mean R >= real mean R + 1) / (copies + 1). Raw-gate screen: p <= 0.10 (lenient on purpose: it removes market drift, it does not prove an edge).",
+  "trades": 1459,
+  "copies": 200,
+  "seed": 20261111,
+  "real_mean_r": 0.00093,
+  "random_mean_r": {
+   "p05": -0.0007,
+   "p50": -8e-05,
+   "p95": 0.00053
+  },
+  "p_value": 0.005,
+  "verdict": "PASS"
+ },
+ "US500-bars": "US500 M5 from M1 2019-07-16 -> 2026-11-24",
+ "US500-PAPER": {
+  "rule": "Each copy keeps every real trade's direction, clock time of day, stop distance, target distance and holding time, but enters on a random trading day of the same price history (bars, entry at the bar open). Stop is assumed first when stop and target fall in the same bar. p = (copies with mean R >= real mean R + 1) / (copies + 1). Raw-gate screen: p <= 0.10 (lenient on purpose: it removes market drift, it does not prove an edge).",
+  "trades": 1554,
+  "copies": 200,
+  "seed": 20261111,
+  "real_mean_r": 0.00017,
+  "random_mean_r": {
+   "p05": -0.00051,
+   "p50": -8e-05,
+   "p95": 0.00024
+  },
+  "p_value": 0.1244,
+  "verdict": "FAIL"
+ },
+ "US500-DYN": {
+  "rule": "Each copy keeps every real trade's direction, clock time of day, stop distance, target distance and holding time, but enters on a random trading day of the same price history (bars, entry at the bar open). Stop is assumed first when stop and target fall in the same bar. p = (copies with mean R >= real mean R + 1) / (copies + 1). Raw-gate screen: p <= 0.10 (lenient on purpose: it removes market drift, it does not prove an edge).",
+  "trades": 1554,
+  "copies": 200,
+  "seed": 20261111,
+  "real_mean_r": 0.00017,
+  "random_mean_r": {
+   "p05": -0.00051,
+   "p50": -8e-05,
+   "p95": 0.00024
+  },
+  "p_value": 0.1244,
+  "verdict": "FAIL"
+ }
+}

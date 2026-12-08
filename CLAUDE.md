@@ -1343,6 +1343,78 @@ of what is currently attached to a live terminal.
   (5 trades), Nasdaq 5M +18.4R (44); USDJPY -3.9R (16, win 25%), UK100 -2.0R. Blocks: 5 EMA3 min lot > 1.5x on $10k, 4 projected daily, 2 x 3 s, 1 open-risk cap.
   FTMO custom symbols (*.ftmo) had Exness session tables -> "Market closed" from ~20:50 UTC after the US DST change (also hit the 11-24 FTMO Nasdaq runs);
   fixed with `MQL5/Scripts/CalyxFTMO/FixSessionsFTMO.mq5` (24h sessions), all 12 re-run (invalid first runs in native-INVALID-sessions/). Pushed on owner request.
+- 2026-12-04: `Noise Band 15M Raw 2026-12-04/` (Matteo Conti video _p0sQu9wsnk, his sheet page 07/07: NQ M15, band = max/min(08:30 CT open, prior close)
+  +/- 20-day average |move from open| per 15m slot 09:00-14:15 CT, bullish close above / bearish below -> next bar, stop 50 / target 25 pts, trail close back
+  inside max(band, EMA20), re-entry max 10/day, flat 14:30 CT) - REJECTED at the raw gate. USTEC native Model 4 2019-07-16 -> 2026-11-28, 1%.
+  MAIN 4,692 trades (53/month, his card ~56) -25.0R PF 0.98 win 61.4% eqDD 58.6%; dev -46.9R / val -22.0R / OOS +43.9R (only 2025-26 positive);
+  beats random sides (-304 / -225R) and random entries (p 0.045), but MC fail, 2x cost -84R, before costs ~+34R. NOTRAIL -28R, NOREENTRY -19R,
+  H24 -101R, PCT stop -324R. No optimisation. Nothing installed or pushed. REPORT.md, BALANCE.png. Relative Strength is next (owner).
+- 2026-12-04: `Noise Area Paper Raw 2026-12-04/` (owner doubted the sheet result -> paper rules: Zarattini / Aziz / Barbon 2024 "Beat the Market": 14-day % noise area
+  from max/min(09:30 open, prior close), checks HH:00 / HH:30 10:00-15:30 NY, trail max(band, VWAP), reversal, flat 15:55 NY, no stop). USTEC native Model 4 2019-07-16 ->
+  2026-11-28, $10k: PAPER (1x notional) 1,511 trades (17.1/month) +70.5R PF 1.27 win 41% +96.4% eqDD 8.7%, dev / val / OOS +44.8 / +2.4 / +23.4R, every year 2020-26
+  positive, random-entry p 0.005, random sides +16.8 / -0.6R, 2x cost +64R; fails only MC randomize (71% red; R-unit artifact, no stop). DYN (2% vol target, cap 4x)
+  +108R PF 1.25 +174% eqDD 18.9%: ALL gates pass. US500 FAILS (val negative, p 0.124). Last 2 months 39 trades win 51% (DYN +9.5%). REPORT.md. Nothing installed.
+- 2026-12-05: `Best 1-Step Add Noise Area 2026-12-05/` (owner: add Noise Area to the profile with all rules and guards). Profile as built (BEST1STEP-20261204B, Ready for
+  FTMO, 0.5%, floor OFF, withdrawals accepted); lane = paper ledger with an ASSUMED protective stop at the opposite band (7/1,511 hit; median 1.67% of price ->
+  0.5% risk = ~0.3x notional) -> lane +21.1R / 5y, 18/month, daily corr 0.33. Profile +555 -> +576R, PF 1.36 -> 1.35, DD 22.7 -> 24.8R, worst day -4.71 -> -5.03R.
+  Guarded 1-Step 0.5% MC: pass <= 60 / 180 d 42.6 / 92.3% -> 39.4 / 90.2%, lose 2.6 -> 3.2%, median 65 -> 67.5 d; funded $3,597 -> $3,316/month, 3y $119.6k -> $109.6k.
+  No guard: 1-Step 0.75% 66.9 -> 62.5%. NOT added to any BAT. README.md.
+- 2026-12-05: `Relative Strength Raw 2026-12-05/` (Matteo Conti PDF page 6 RELSTRENGTH_V3: at 10:00 NY Z = (ln NQ move since the 09:29 close - beta x ES move) /
+  (20-day 1m RTH residual sigma x sqrt 30); Z >= 1.25 buy / <= -1.25 sell; stop 0.6 / target 1.0 x 20-day avg RTH range; flat 15:58 NY). USTEC + US500 M1 native Model 4,
+  $10k, 1% to the stop, 2019-07-16 -> 2026-11-28 (effective start 2019-12). MAIN 990 trades (11.2/month, 0.52/day) +86.1R +127.4% PF 1.26 win 52.3% eqDD 13.3%,
+  dev / val / OOS +34.9 / +18.1 / +33.1R, random-entry p 0.005, MC 0.3 / 0%, 2x cost +81.5R: ALL raw gates PASS. Beats random sides (-28 / -19R) and the
+  OWNMOVE control (+44R, val +1.1R). Every sensitivity positive (LONG +49R, SHORT +37R, Z1.0 +74R, Z1.5 +87R, beta=1 +68R). 2023 flat. Fires on ~50% of days
+  (sheet's sigma scaling). 2 holiday trades (-0.15R). REPORT.md. Survivor for stage 5 (owner). Nothing installed.
+- 2026-12-05: `Relative Strength Optimization 2026-12-05/` (owner "do both", PLAN.md frozen) - NO_IMPROVEMENT_AT_VALIDATION, keep raw MAIN. Numba M1 engine, parity EXACT
+  (MAIN 990/990, R 86.2 vs 86.1; Z vs RS_TABLE mean diff 0.0002). 221 configs (191 search + 30 plateau). Finalists = Z 2.5, stop 0.3 x avg range, BE at 1R, no target / 3R:
+  dev +58R PF 1.54 n253 (raw +34.8R PF 1.19 n541), plateau 100%; validation +23.3R PF 1.89 R/DD 3.84 vs raw +18.0R PF 1.38 R/DD 4.01 -> no improvement; walk-forward FAIL p 0.92.
+  Diagnostic OOS after the decision: F1 +18.1R PF 1.26 vs raw +33.5R PF 1.36. REPORT.md, FINAL.json, DIAG.json. Nothing installed or pushed.
+- 2026-12-05: `Best 1-Step Add Relative Strength 2026-12-05/` (README) - NOT added: guarded 1-Step 0.5% pass <=180 d 92.3 -> 90.8%, lost 2.6 -> 4.5%; funded $3,597 -> $3,585/month,
+  3 y $119.6k -> $105.1k, lost by 36 m 36 -> 53%. `USTEC Only Profile 2026-12-05/` (README): U4 / U5 / U8 USTEC-only profiles all worse (guarded pass <=180 d 67-72%, lost 9-13%,
+  funded 3 y $31-45k). `Single EA 2pct Scan 2026-12-05/` (README, owner: 2% + 1 trade/day single EA): best 1-Step MC pass <=60 d Noise Band USTEC 38% (fail 38%), Range Breakout
+  gold 35% (last year 70.5%, 2021-23 12%), ONB 32% (all-history <=180 d 73%, fail 27%); none beats the guarded profile at 0.5%. In-sample. Nothing built or installed.
+- 2026-12-06: `Second Account 2026-12-06/` (README; owner: second account next to Best 1-Step). Research sim only: A = Best 1-Step 0.5% FTMO 1-Step, B = single EA 1 trade/day.
+  MC at least one passes <= 30/60/90 d: A alone 15.7/47.8/73.2%; + Range Breakout gold 2% 31.2/62.9/83.1% (B fail <= 60 d 28%, corr 0.10); + RB 1.5% 23.6/58.3/80.7%;
+  + Noise Band US100 2% 25.7/59.1/79.5%. Both fail <= 60 d <= 0.3%. Open: FTMO cross-account opposite-position rule (gold), RB DST hours, guarded wrapper. Nothing built.
+  Addendum 1 greedy search (search2.py): best B basket = RS USTEC + Gold Breakout QL C + 3WG#100 at 2%: MC any <= 30/60/90 35.4/66.8/83.0% but B fails 45% (RB 28%) -> RB 2% stays the pick.
+  Best single 1.5% one-trade-a-day profile (ONB + EMA3 + GBQL A + 3WG#102): MC pass <= 60/180 d 38.6/68.0%, fail 18/30% -> worse than Best 1-Step.
+- 2026-12-07: `Topstep Futures Best 1-Step 2026-12-07/` (owner: our bots on futures prop accounts like Topstep, same rules; research replay, README.md / RESULTS.json).
+  Rules from help.topstep.com (read 2026-12-07): Combine 50K / 100K / 150K target 3k / 6k / 9k, EOD-trailing MLL 2k / 3k / 4.5k (locks at start, intraday touch fails),
+  best day < 55% of target (raises the target), min 2 days, flat 15:10 CT; XFA MLL locks at $0, set to $0 after the first payout; Standard 5 x $150 days, 50% / cap 2k / 3k / 5k;
+  Consistency 3 days <= 40%; 90% split; scaling tiers ASSUMED (image). Best 1-Step INPUTS-NEWNF minus UK100 -> MNQ / MGC / 6J, forced flat 15:10 CT, contracts round down (1 if <= 1.5x).
+  Combine <= 120 d: 50K $200 81% (fail 19%, median 40 d, 47 trades/month), 100K $300 80%, 150K $300 76% (fail 0.2%, median 70 d); stress -6 to -10 points.
+  XFA 12 m: max payouts lose ~100% of accounts (median ~$700-1,400 paid); keeping one MLL of cushion: 50K $200 mean $9.2k (breach 37%), 150K $300 mean $16.7k (breach 0.3%).
+  Fees not modelled; in-sample; CFD prices; EAs would need futures ports. Nothing built.
+- 2026-12-07: `Ava Nasdaq Topstep 2026-12-07/` (owner: Nasdaq bots on Ava real futures, 1 contract, $50k test, MNQ, Topstep 50K per bot; README.md).
+  Isolated Ava tester copy only; ENQc1 server clock = UTC; native Model 1 2021-03 -> 2026-12-05 (Model 4 ticks ~20 GB > free disk); package wrappers refuse netting, so the
+  underlying EAs + package inputs, research copies round order prices to the 0.25 tick and send 1 contract (`EA/Ava Tick *.mq5`). Nasdaq 5M flat version closes 15:55 NY
+  (16:05 NY failed: Ava session ends 21:00 UTC). Per 1 MNQ: Nasdaq DI ON flat +$47.2k PF 1.40 16.4/month; DI OFF flat +$44.7k PF 1.28; ONB +$22.6k PF 1.50 8.9/month;
+  MOM +$17.0k PF 2.32 2.9/month; Selective V3 53 trades only. Topstep 50K (history starts, 120 d, keep-cushion payouts): ONB+MOM $300 risk 72% pass / 20% fail / 60 d,
+  XFA 12 m mean $4.4k, breach 44%; Nasdaq DI ON 1 MNQ 56% / 27% / 51 d; ONB 1 MNQ 31% / 0% fail; MOM 2 MNQ 33% / 0%; 2+ MNQ Nasdaq fails 64%+. Fees not modelled; in-sample.
+- 2026-12-07: `Ava Gold Topstep 2026-12-07/` (owner: gold bots on Ava + "compare to iq capital rules" for gold AND Nasdaq; README.md, TABLES.md, PROPS.json).
+  Native GCEc1 (100 oz) 1 contract, $50k, Model 1, 2024-03-01 -> 2026-12-05 (Ava gold history starts 2024-02-28). Research copies: tick header, GBQL / RSI VWAP min lot, 3WG hedging check removed
+  (breakout only; first run 0 trades -> native-INVALID-netting/). ORB VP VC NOT testable (needs real ticks; native-INVALID-noticks/). Per MGC native: EMA3 +$15.7k PF 1.36 (94% overnight),
+  3WG +$8.2k PF 1.66, RSI VWAP -$0.7k PF 0.95, Asia +$10.9k PF 1.68, GBQL +$10.2k PF 2.02; forced flat 15:10 CT: EMA3 PF 1.95, GBQL 1.52, 3WG 1.25, Asia 1.06, RSI 1.03.
+  props.py: Topstep 50K vs IQ Capital 50K Core / Core-DLL / Rapid / Flex (support.iqcapital.io, read 2026-12-07: $3k target, $2k EOD-only drawdown, flat 16:45 NY, trade every 8 days,
+  Core 0.5% funded position-loss cap, Core-DLL 30% consistency + 10 days + 50% per payout, Flex 5 x $250 days, Rapid 40% / 80%); stops parity exact vs the Nasdaq study (15 ONB trades open
+  after 15:10 CT now flattened). ONB + MOM + GBQL 1 micro each: ~91% pass <=120 d, 0% fail on Topstep / IQ Core-DLL / Flex (median 61-66 d), funded 0% breach, mean paid 250 d Topstep $5.9k,
+  IQ Flex $4.8k, Core-DLL $2.2k. IQ Core funded breaches ~100% ($250 cap). In-sample, gold bull years only, fees not modelled. Nothing installed.
+- 2026-12-08: `FTMO Three Bots 2026-12-08/` (owner: ONB + Morning Momentum + GBQL A alone on FTMO 1-Step, guard2 engine, REINSTALL, $100k MC, in-sample): pass <=180 d 0.5/0.75/1% 54/75/81%,
+  funded $1,476 / $2,292 / $2,639 per month, lost by 36 m 2 / 19 / 45% vs full Best 1-Step 0.5% 92% / ~$3,600. Not built.
+- 2026-12-08: disk cleanup (owner "free space", chose reports + caches): `_Backtests/maintenance/free_space_20261208.py` archived every `MT5-DMC-20260811/reports/<sub>` to
+  `reports-archive-20261208/<sub>.tar.gz` (members verified) then removed it; deleted Tester/bases + Tester/cache in all 3 tester copies and DMC Exness tick caches except USDJPY. 9.7 -> 34 GB free.
+- 2026-12-08: `USDJPY Gotobi PLB Raw 2026-12-08/` (owner: "all usdjpy test on mt5" + "use real data"; RULES.md + Addenda 1-2, REPORT.md). DUKASCOPY real ticks 2016-01 -> 2026-12-04
+  (dukascopy-node, owner-approved; 281.8M ticks, MANIFEST.json hashes; bins in Common\Files\CalyxDuka, 6.6 GB) imported as custom `USDJPY.duka` in the isolated tester (ImportDuka.mq5,
+  FixSessionsDuka.mq5 = 24 h sessions). Native Model 4 real ticks, $10k. EA v1.20 (Friday / Dec 24 / Dec 31 flat 16:30 NY; v1.00 / v1.10 runs INVALID: weekend holds).
+  GOTOBI (sell 00:55 UTC, SL 12 pips, close 01:30 UTC, 0.5%) PASSES every raw gate: 782 trades (6.0/month) +168R PF 1.83 +2.6 pips win 58.8% +129% eqDD 5.9% Sharpe 1.81,
+  every year 2016-26 positive, dev/val/OOS +116/+14/+38R, other weekdays +0.29 pips, 10,000 random calendars best +2.36 (p<0.0001), shifted calendars +0.45-0.64 pips,
+  +0.7 pip commission + 0.4 pip spread still +96R; corr with USDJPY London 0.005. Video claim reproduced. One skipped day (2024-08-05 spread > stop). Survivor (no optimisation needed);
+  next = live spread check at 00:55 UTC + Best 1-Step lane sim (owner decision). PLB v4 (assumed rules) FAILS: PF 1.10, MC randomize 98% red, 245 trades/yr vs claimed 78; corr 0.34 with
+  USDJPY London (75% same direction); NY22 sensitivity (flat 22:00 NY) PF 1.16 = post-hoc lead only. Buy & hold +27% DD 21%. Nothing installed or pushed.
+- 2026-12-08: `Best 1-Step Add Gotobi 2026-12-08/` (owner: add Gotobi MAIN to Best 1-Step + FTMO sims; README.md, in-sample, frozen engines). Lane 349 trades (5.8/month) +78.4R after ASSUMED
+  $2.5/lot/side commission, corr 0.001. Profile +555 -> +633R, PF 1.36 -> 1.38, DD 22.7 -> 21.1R, dev +135 -> +172R. Guarded 1-Step 0.5% MC pass <=60/180 d 42.6/92.3 -> 48.8/94.8%,
+  lost 2.6 = 2.6%, median 65 -> 59 d; funded $3,597 -> $4,047/month, 3 y $119.6k -> $133.4k. No guard first try +-1 point, income +$570-770/month, +0.05R cost still better.
+  Recommended to build (owner decision); first check live 00:55 UTC USDJPY spread + build guarded / no-guard wrappers. Nothing built or pushed.
 - 2026-11-10 IN PROGRESS: `Portfolio P7 2026-11-10/` (Vault Break, Overnight Bias ORB, Nasdaq 5M REPLACE DI OFF, EMA3, ORB VP, RSI VWAP, Gold Band Wave). Native all years +390.7R PF 1.16
   63.8 trades/month, worst day -7.1R, MC 0/0.3 but clumped 95.7%. FTMO 2-step / 1-Step guard + no guard 0.5/0.75/1% and each EA alone: p7.py runall (48 jobs). USDJPY search resumed after it.
 - 2026-11-05 IN PROGRESS: tester queue `tester_queue_20261105.sh`: `Nasdaq 5M Candle Rule 2026-11-05/` (13 versions, PLAN.md frozen) and `USDJPY London Optimization 2026-11-05/` (PLAN.md frozen, stage 5 + 6, owner approved). Not finished.
@@ -1358,6 +1430,8 @@ of what is currently attached to a live terminal.
 - Statistical audit: `AAA EAs/Calyx Research Pipeline`
 - Separate prediction system: `AI news`
 - Crypto arbitrage: `AAA crypto arbitage/CRYPTO_ARBITRAGE_MASTER_PLAN.md` (plan only)
+- Owner's research plan / to-do list (2026-12-07): `AAA EAs/BM Trading Robust Sets 2026-08-04/RESEARCH PLAN.md` (read it when the owner asks about "the plan"; mark items done).
+- Research EA library (2026-12-05): `AAA EAs/Research EA Library/` - Relative Strength, Noise Band WIDE, Noise Area Paper, Calyx Range Breakout: tested source / EX5 / SETs / rules / reports, MANIFEST.json hashes. Research builds only (no guard / installer).
 
 ## Evidence and completion
 Reconcile card/detail/trades/chart/portfolio from one matching generation after authorized changes.
