@@ -1,0 +1,30 @@
+{
+ "USTEC-ORB": {
+  "rule": "Each copy keeps every real trade's direction, clock time of day, stop distance, target distance and holding time, but enters on a random trading day of the same price history (bars, entry at the bar open). Stop is assumed first when stop and target fall in the same bar. p = (copies with mean R >= real mean R + 1) / (copies + 1). Raw-gate screen: p <= 0.10 (lenient on purpose: it removes market drift, it does not prove an edge).",
+  "trades": 1890,
+  "copies": 200,
+  "seed": 20261111,
+  "real_mean_r": 0.0591,
+  "random_mean_r": {
+   "p05": -0.05812,
+   "p50": -0.00238,
+   "p95": 0.0632
+  },
+  "p_value": 0.0647,
+  "verdict": "PASS"
+ },
+ "USTEC-ORBX": {
+  "rule": "Each copy keeps every real trade's direction, clock time of day, stop distance, target distance and holding time, but enters on a random trading day of the same price history (bars, entry at the bar open). Stop is assumed first when stop and target fall in the same bar. p = (copies with mean R >= real mean R + 1) / (copies + 1). Raw-gate screen: p <= 0.10 (lenient on purpose: it removes market drift, it does not prove an edge).",
+  "trades": 1890,
+  "copies": 200,
+  "seed": 20261111,
+  "real_mean_r": 0.0591,
+  "random_mean_r": {
+   "p05": -0.05813,
+   "p50": -0.00238,
+   "p95": 0.0632
+  },
+  "p_value": 0.0647,
+  "verdict": "PASS"
+ }
+}

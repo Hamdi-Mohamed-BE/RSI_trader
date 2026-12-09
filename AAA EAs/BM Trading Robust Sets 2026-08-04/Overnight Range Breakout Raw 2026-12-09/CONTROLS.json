@@ -1,0 +1,44 @@
+{
+ "US100.ftmo-MAIN": {
+  "rule": "Each copy keeps every real trade's direction, clock time of day, stop distance, target distance and holding time, but enters on a random trading day of the same price history (bars, entry at the bar open). Stop is assumed first when stop and target fall in the same bar. p = (copies with mean R >= real mean R + 1) / (copies + 1). Raw-gate screen: p <= 0.10 (lenient on purpose: it removes market drift, it does not prove an edge).",
+  "trades": 691,
+  "copies": 200,
+  "seed": 20261111,
+  "real_mean_r": -0.09349,
+  "random_mean_r": {
+   "p05": -0.11088,
+   "p50": -0.07037,
+   "p95": -0.02751
+  },
+  "p_value": 0.8259,
+  "verdict": "FAIL"
+ },
+ "US100.ftmo-LONG": {
+  "rule": "Each copy keeps every real trade's direction, clock time of day, stop distance, target distance and holding time, but enters on a random trading day of the same price history (bars, entry at the bar open). Stop is assumed first when stop and target fall in the same bar. p = (copies with mean R >= real mean R + 1) / (copies + 1). Raw-gate screen: p <= 0.10 (lenient on purpose: it removes market drift, it does not prove an edge).",
+  "trades": 392,
+  "copies": 200,
+  "seed": 20261111,
+  "real_mean_r": -0.16305,
+  "random_mean_r": {
+   "p05": -0.16412,
+   "p50": -0.10464,
+   "p95": -0.0494
+  },
+  "p_value": 0.9502,
+  "verdict": "FAIL"
+ },
+ "US100.ftmo-M1": {
+  "rule": "Each copy keeps every real trade's direction, clock time of day, stop distance, target distance and holding time, but enters on a random trading day of the same price history (bars, entry at the bar open). Stop is assumed first when stop and target fall in the same bar. p = (copies with mean R >= real mean R + 1) / (copies + 1). Raw-gate screen: p <= 0.10 (lenient on purpose: it removes market drift, it does not prove an edge).",
+  "trades": 748,
+  "copies": 200,
+  "seed": 20261111,
+  "real_mean_r": -0.12543,
+  "random_mean_r": {
+   "p05": -0.11602,
+   "p50": -0.06745,
+   "p95": -0.022
+  },
+  "p_value": 0.9701,
+  "verdict": "FAIL"
+ }
+}

@@ -26,9 +26,10 @@ def load(name, path):
 
 
 C9 = load('core9_build', LIVE / 'Core 9/build.py'); P4 = load('p4_build', LIVE / 'P4/build.py')
+GS = load('gbql_stop', HERE / 'gbql_stop.py')   # 2026-12-09 owner: "use old version but with buy stops" (guarded Gold Breakout: real stop orders through the guard)
 BL = C9.BL; read, write, sub1, sha, compile_ea, set_values = C9.read, C9.write, C9.sub1, C9.sha, C9.compile_ea, C9.set_values
 ANY, F1S, EDGE = C9.ANY, C9.F1S, C9.EDGE; NOGUARD = LIVE / 'Packages/Best1Step'; CORE9_NG = LIVE / 'Packages/Core9'; P4_NG = LIVE / 'Packages/P4'
-VERSION = 'BEST1STEP-20261208D'; TAG = 'B1O'; SCRIPT = 'Install-Best1Step-1Step.ps1'
+VERSION = 'BEST1STEP-20261209'; TAG = 'B1O'; SCRIPT = 'Install-Best1Step-1Step.ps1'
 RESEARCH = ['overnight-bias-orb']   # 2026-12-08 owner: "remove uk dip from profile" (UK100 Monday dip removed; code kept below, unused while not in SLUGS)
 AAA_NEW = ['asia-breakout']   # 2026-11-18 owner: Asia Breakout added (Best 1-Step Add Gold 2026-11-18)
 DROPPED = ['xau-squeeze-momentum-standard', 'gold-band-wave']   # owner 2026-11-17: "keep EMA3 and RSI VWAP, remove Gold Band Wave and XAU Squeeze Momentum"
@@ -504,10 +505,10 @@ def guard_text():
     g = sub1(g, 'equity-anchor>=FTMOReferenceBalance*FTMO1BestDayCapPercent/100.0', 'equity-anchor>=FTMOInitial()*FTMO1BestDayCapPercent/100.0')
     g = sub1(g, 'initial balance %.2f; Prague daily reset; news OFF. Gaps/broker failures remain possible.",FTMORiskCap(),FTMOExpectedCurrency,FTMOReferenceBalance);',
              'initial balance %.2f (firm size %.2f, floor %.2f); Prague daily reset; news OFF. Gaps/broker failures remain possible.",FTMORiskCap(),FTMOExpectedCurrency,FTMOReferenceBalance,FTMOInitial(),FTMOHardFloor());')
-    return sub1(g, '   if(entry && !FTMOAdmit(r,result)){FileClose(lock);return false;}',
+    return GS.guard(sub1(g, '   if(entry && !FTMOAdmit(r,result)){FileClose(lock);return false;}',
                 '   if(entry && InpCalyxNewsBlock && CNO_NewsBlocked(r.symbol)){FileClose(lock);return FTMOReject(result,"news window on "+r.symbol);}\n'
                 '   if(entry && InpCalyxNoOpposite && CNO_OppositeOpen(r.symbol,CNO_Dir(r.type))){FileClose(lock);return FTMOReject(result,"no-opposite rule: opposite position open on "+r.symbol);}\n'
-                '   if(entry && !FTMOAdmit(r,result)){FileClose(lock);return false;}')
+                '   if(entry && !FTMOAdmit(r,result)){FileClose(lock);return false;}'))
 
 
 def build_guarded(anyb, edge):
@@ -546,11 +547,11 @@ def build_guarded(anyb, edge):
             write(pkg / f'{stem}.mq5', code); values = asia_inputs(); source = ('AAA Final engine (Full EA preset)', str(ASIA_SRC), 'FULL_ITEMS.json')
             assert 'AAA_SendPending' not in read(ASIA_SRC) and 'AAA_SendMarket' in read(ASIA_SRC.parent / 'AAA_Final_Strategy_Engine.mqh')
         elif slug == 'gold-breakout-ql':
-            label, symbol, timeframe = GB['label'], GB['symbol'], GB['timeframe']; include = C9.graph_copy(GB_SRC, pkg, cache, True)
+            label, symbol, timeframe = GB['label'], GB['symbol'], GB['timeframe']; include = C9.graph_copy(GB_SRC, pkg, cache, True, GS.gbql)
             code = ('#property strict\n#include "CalyxFTMOGuard.mqh"\n#define OnInit FTMO_StrategyInit\n#define OnTick FTMO_StrategyTick\n#include "' + include + '"\n#undef OnInit\n#undef OnTick\n'
                     'int OnInit(){ if(FTMOInit()!=INIT_SUCCEEDED)return INIT_FAILED; return FTMO_StrategyInit(); }\nvoid OnTick(){ if(FTMOPulse())FTMO_StrategyTick(); }\n')
             assert not re.search(r'void\s+OnTimer\s*\(', C9.expansion(pkg, include))
-            write(pkg / f'{stem}.mq5', code); values = gb_inputs(True); source = ('Gold Breakout QL v1.21 (virtual stop)', str(GB_SRC), 'FINAL.json pick A')
+            write(pkg / f'{stem}.mq5', code); values = gb_inputs(False); source = ('Gold Breakout QL v1.21 (real stop orders through the guard, 2026-12-09)', str(GB_SRC), 'FINAL.json pick A')
         elif slug == 'morning-momentum':
             label, symbol, timeframe = MOM['label'], MOM['symbol'], MOM['timeframe']; t = mom_text(False)
             t = sub1(t, '#include <Trade/Trade.mqh>', '#include "FTMO_Trade.mqh"'); t = re.sub(r'\bOrderSend\(', 'FTMOOrderSend(', t); include = 'src_b1_morning-momentum.mqh'; write(pkg / include, t)
@@ -587,12 +588,13 @@ def build_guarded(anyb, edge):
         compile_ea(pkg / f'{stem}.mq5')
         assert values['InpRiskPercent'] == '0.5' and values.get('InpAdaptivePortfolioControls') == 'false', slug
         if slug == 'us100-selective-orb-v3': assert values['InpRewardRisk'] == '0.5'
-        if slug == 'gold-breakout-ql': assert values['InpVirtualStop'] == 'true'   # the guard refuses pending orders
+        if slug == 'gold-breakout-ql': assert values['InpVirtualStop'] == 'false'   # 2026-12-09: real stop orders, admitted by the guard (FTMOAllowStopOrders)
         if slug == '3-way-gold':
             assert values['InpMarketEntries'] == 'true'; values.update(InpEnableMomentum='false', InpEnableBreakout='true', InpEnableTurnOfMonth='false')
         if slug == 'nasdaq-5m-candle-momentum': values['InpRequireDIAgreement'] = 'false'          # tested DI OFF (pool stream); the installer asks
         if slug == 'usdjpy-london-open-momentum': assert values['InpRequireDIAgreement'] == 'true'    # tested DI ON (Core 9 stream)
         values.update(FTMOAllocationMode='1', FTMOAllocationValue='0.5', FTMOPhase='1', **C9.UNARMED); values.update(C9.RULES_1STEP); values['InpCalyxNoOpposite'] = 'false'; values['InpCalyxNewsBlock'] = 'false'; values['FTMOEntryRiskFactor'] = '1.0'; values['FTMOMinLotMaxMultiple'] = '0.0'; values['FTMO1FloorStop'] = 'true'; values['FTMOAcceptWithdrawals'] = 'true'; values['FTMOInitialBalance'] = '0.0'; values['FTMO1HighWaterSeed'] = '0.0'; values['FTMO1BestDaySeed'] = '0.0'
+        if slug == 'gold-breakout-ql': values.update(FTMOAllowStopOrders='true', FTMOStopOrderMagic=values['InpMagic'], FTMOStopOrdersNoChecks='true')   # owner 2026-12-09: "always placed no matter what"
         magic = values.get('InpMagic') or values.get('InpMagicBase'); assert magic and magic not in magics, ('magic clash', slug, magic); magics[magic] = slug
         write(pkg / f'{stem}.set', '\n'.join(f'{k}={v}' for k, v in values.items()) + '\n')
         shutil.copy2(pkg / f'{stem}.ex5', root / 'EAs' / f'{stem}.ex5'); shutil.copy2(pkg / f'{stem}.set', root / 'Sets' / f'{stem}.set')
@@ -657,8 +659,8 @@ def installer():
              "$NasdaqRiskFactor=Read-CalyxNasdaqFactor $NasdaqRiskFactor ([bool]$ValidateOnly)   # asked; Enter = 0.75 (2026-11-19)\n"
              "$MinLot=Read-CalyxMinLot $MinLot ([bool]$ValidateOnly)   # minimum-lot fallback (2026-11-25)\n$FloorStop=Read-CalyxFloorStop $FloorStop ([bool]$ValidateOnly)   # floor buffer ON / OFF (2026-12-04)\n")
     s = sub1(s, "{$NasdaqRiskFactor.ToString('G17',[Globalization.CultureInfo]::InvariantCulture)}else{'1.0'}",
-             "{$NasdaqRiskFactor.ToString('G17',[Globalization.CultureInfo]::InvariantCulture)}else{'1.0'};$inputs['FTMOMinLotMaxMultiple']=if($MinLot -eq 'OFF'){'0.0'}elseif([string]$entry.slug -eq 'gold-breakout-ql' -and [double]::Parse($MinLot,[Globalization.CultureInfo]::InvariantCulture) -lt 2){'2'}else{$MinLot};$inputs['FTMO1FloorStop']=if($FloorStop -eq 'OFF'){'false'}else{'true'}")
-    s = sub1(s, "Nasdaq 5M risk factor: $NasdaqRiskFactor`r`n", "Nasdaq 5M risk factor: $NasdaqRiskFactor`r`nMinimum-lot fallback: $MinLot (Gold Breakout QL at least 2x, 2026-12-09)`r`nFloor buffer: $FloorStop; reward withdrawals accepted (trailing floor re-based)`r`n")
+             "{$NasdaqRiskFactor.ToString('G17',[Globalization.CultureInfo]::InvariantCulture)}else{'1.0'};$inputs['FTMOMinLotMaxMultiple']=if($MinLot -eq 'OFF'){'0.0'}else{$MinLot};$inputs['FTMO1FloorStop']=if($FloorStop -eq 'OFF'){'false'}else{'true'}")
+    s = sub1(s, "Nasdaq 5M risk factor: $NasdaqRiskFactor`r`n", "Nasdaq 5M risk factor: $NasdaqRiskFactor`r`nMinimum-lot fallback: $MinLot`r`nFloor buffer: $FloorStop; reward withdrawals accepted (trailing floor re-based)`r`n")
     # 2026-12-08 (A5): NEW / CONTINUE account state; CONTINUE passes FTMO's account size / highest EOD balance / best day to the guard
     s = sub1(s, "    [ValidateSet('','ON','OFF')][string]$FloorStop='',", "    [ValidateSet('','ON','OFF')][string]$FloorStop='',\n    [ValidateSet('','NEW','CONTINUE')][string]$AccountState='',\n    [double]$FirmAccountSize=0,\n    [double]$FirmHighWater=0,\n    [double]$FirmBestDay=0,")
     s = sub1(s, "Write-Host 'Every run starts a NEW baseline from the current balance (owner 2026-11-03). On a prop account that is already down, the firm still measures its loss limits from the ORIGINAL balance, so the guard floor/buffer can sit below the firm floor.' -ForegroundColor Yellow\n",

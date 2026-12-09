@@ -32,6 +32,9 @@ input double FTMOInitialBalance=0.0;   // 2026-12-08: firm account size when CON
 input double FTMO1HighWaterSeed=0.0;   // 2026-12-08: FTMO highest end-of-day balance before this install (0 = none)
 input double FTMO1BestDaySeed=0.0;     // 2026-12-08: best single-day profit before this install (0 = none)
 double FTMOInitial(){return FTMOInitialBalance>0?FTMOInitialBalance:FTMOReferenceBalance;}
+input bool   FTMOAllowStopOrders=false; // 2026-12-09: true on the Gold Breakout chart only: BUY / SELL STOP orders with an SL pass every entry check at placement and count as open risk
+input long   FTMOStopOrderMagic=0;      // 2026-12-09: that chart deletes its own stop orders (this magic) when latched / at the daily reserve / at the best-day cap
+input bool   FTMOStopOrdersNoChecks=false; // 2026-12-09 owner "always placed no matter what": that chart's stop orders skip EVERY guard check (size = selected risk, else the broker minimum lot) and are never deleted by the guard
 input bool   FTMOAcceptWithdrawals=true;  // 2026-12-04: a balance WITHDRAWAL after deployment (FTMO reward) re-bases the trailing high-water mark instead of failing closed; deposits still fail closed
 
 double FTMORiskCap(){return FTMOReferenceBalance*FTMORiskCapPercent/100.0*MathMax(0.05,MathMin(1.0,FTMOEntryRiskFactor));}
@@ -217,9 +220,21 @@ bool FTMOMarketFilling(const string symbol,ENUM_ORDER_TYPE_FILLING &filling) {
 }
 // Initial stop exposure is never released by a profitable trailing stop. Missing
 // persistent state is reconstructed from the original filled order, never zero.
+long ftmo_exclude_order=0;   // 2026-12-09: dry-run re-check of an existing stop order leaves its own risk out
+bool ftmo_dry=false;
+ENUM_ORDER_TYPE FTMOMarketType(const ENUM_ORDER_TYPE t){return t==ORDER_TYPE_BUY_STOP?ORDER_TYPE_BUY:(t==ORDER_TYPE_SELL_STOP?ORDER_TYPE_SELL:t);}
+bool FTMOFreeStop(const MqlTradeRequest &q){return FTMOAllowStopOrders && FTMOStopOrdersNoChecks && q.action==TRADE_ACTION_PENDING && q.position==0 && (q.type==ORDER_TYPE_BUY_STOP || q.type==ORDER_TYPE_SELL_STOP);}
 bool FTMOExposure(const string symbol,double &total,double &same,double &reserve) {
    total=0;same=0;reserve=0;
-   if(OrdersTotal()>0)return false;
+   for(int k=0;k<OrdersTotal();k++) {   // 2026-12-09: a STOP order with an SL is counted as open risk; any other pending order fails closed (old rule)
+      ulong o=OrderGetTicket(k);if(o==0)return false;
+      if((long)o==ftmo_exclude_order)continue;
+      ENUM_ORDER_TYPE ot=(ENUM_ORDER_TYPE)OrderGetInteger(ORDER_TYPE);
+      if(ot!=ORDER_TYPE_BUY_STOP && ot!=ORDER_TYPE_SELL_STOP)return false;
+      string os=OrderGetString(ORDER_SYMBOL);double ov=OrderGetDouble(ORDER_VOLUME_CURRENT),ou=0;
+      if(ov<=0 || !FTMOUnitRisk(os,FTMOMarketType(ot),OrderGetDouble(ORDER_PRICE_OPEN),OrderGetDouble(ORDER_SL),ou))return false;
+      double ol=ou*ov;total+=ol;if(os==symbol)same+=ol;reserve+=ol*1.25+FTMOReferenceBalance*0.0005;
+   }
    for(int i=0;i<PositionsTotal();i++) {
       ulong ticket=PositionGetTicket(i);if(ticket==0)return false;
       string s=PositionGetString(POSITION_SYMBOL);
@@ -250,14 +265,26 @@ bool FTMOReject(MqlTradeResult &result,const string why) {
    FTMONote(why);return false;
 }
 bool FTMOAdmit(MqlTradeRequest &r,MqlTradeResult &result) {
-   if(r.action!=TRADE_ACTION_DEAL || r.position!=0 ||
-      (r.type!=ORDER_TYPE_BUY && r.type!=ORDER_TYPE_SELL))return FTMOReject(result,"unsupported entry type");
+   bool stop_order=FTMOAllowStopOrders && r.action==TRADE_ACTION_PENDING && r.position==0 && (r.type==ORDER_TYPE_BUY_STOP || r.type==ORDER_TYPE_SELL_STOP);   // 2026-12-09
+   if(!stop_order && (r.action!=TRADE_ACTION_DEAL || r.position!=0 ||
+      (r.type!=ORDER_TYPE_BUY && r.type!=ORDER_TYPE_SELL)))return FTMOReject(result,"unsupported entry type");
+   ENUM_ORDER_TYPE mt=FTMOMarketType(r.type);
+   if(FTMOFreeStop(r)) {   // owner 2026-12-09: no guard checks; size = selected risk (FTMOAllocationBudget), below the broker minimum lot = the minimum lot
+      double fu=0;if(!FTMOUnitRisk(r.symbol,mt,r.price,r.sl,fu))return FTMOReject(result,"missing/invalid SL");
+      double fst=SymbolInfoDouble(r.symbol,SYMBOL_VOLUME_STEP),fmn=SymbolInfoDouble(r.symbol,SYMBOL_VOLUME_MIN),fmx=SymbolInfoDouble(r.symbol,SYMBOL_VOLUME_MAX);
+      double fv=FTMOLotsDown(MathMin(FTMOAllocationBudget()/fu,fmx),fst);if(fv<fmn-1e-9)fv=fmn;
+      r.volume=fv;PrintFormat("FTMO 1-Step: stop order without guard checks, %.2f lots, risk %.2f vs selected %.2f",fv,fu*fv,FTMOAllocationBudget());return true;
+   }
    if(r.symbol!=FTMOExpectedSymbol || !TerminalInfoInteger(TERMINAL_CONNECTED))return FTMOReject(result,"symbol/connection mismatch");
    MqlTick tick={};
    if(!SymbolInfoTick(r.symbol,tick) || tick.bid<=0 || tick.ask<=0 ||
       TimeTradeServer()-tick.time>30)return FTMOReject(result,"stale quote");
-   double price=r.type==ORDER_TYPE_BUY?tick.ask:tick.bid,unit=0;
-   if(!FTMOUnitRisk(r.symbol,r.type,price,r.sl,unit))return FTMOReject(result,"missing/invalid SL");
+   double price=mt==ORDER_TYPE_BUY?tick.ask:tick.bid,unit=0;
+   if(stop_order) {   // the level is the risk price; a level already passed is refused (the EA re-places on its next bar)
+      if(r.price<=0 || (mt==ORDER_TYPE_BUY?r.price<=tick.ask:r.price>=tick.bid))return FTMOReject(result,"stop level already passed");
+      price=r.price;
+   }
+   if(!FTMOUnitRisk(r.symbol,mt,price,r.sl,unit))return FTMOReject(result,"missing/invalid SL");
    double step=SymbolInfoDouble(r.symbol,SYMBOL_VOLUME_STEP);
    double volume=FTMOLotsDown(MathMin(r.volume,MathMin(FTMOAllocationBudget()/unit,
                   SymbolInfoDouble(r.symbol,SYMBOL_VOLUME_MAX))),step);
@@ -290,12 +317,12 @@ bool FTMOAdmit(MqlTradeRequest &r,MqlTradeResult &result) {
    double projected=MathMin(equity,balance-reserve)-risk*1.25-FTMOReferenceBalance*0.0005;
    if((FTMO1FloorStop && projected<FTMOEquityBuffer()) || anchor-projected>FTMODailyReserve())return FTMOReject(result,"floating/reserved loss budget");
    double margin=0;
-   if(!OrderCalcMargin(r.type,r.symbol,volume,price,margin) || !MathIsValidNumber(margin) || margin<0 ||
+   if(!OrderCalcMargin(mt,r.symbol,volume,price,margin) || !MathIsValidNumber(margin) || margin<0 ||
       AccountInfoDouble(ACCOUNT_MARGIN)+margin>projected*.8 || margin>AccountInfoDouble(ACCOUNT_MARGIN_FREE))return FTMOReject(result,"shared margin cap");
    string last=FTMOKey("ENTRY_WAIT");
-   if(GlobalVariableCheck(last) && TimeLocal()<GlobalVariableGet(last))return FTMOReject(result,"entry reconciliation wait");
-   GlobalVariableSet(last,(double)(TimeLocal()+3));
-   r.volume=volume;r.price=price;return true;
+   if(!ftmo_dry && GlobalVariableCheck(last) && TimeLocal()<GlobalVariableGet(last))return FTMOReject(result,"entry reconciliation wait");
+   if(!ftmo_dry)GlobalVariableSet(last,(double)(TimeLocal()+3));
+   r.volume=volume;if(!stop_order)r.price=price;return true;
 }
 bool FTMOOrderSend(const MqlTradeRequest &request,MqlTradeResult &result) {
    if(!FTMOAccountOK())return FTMOReject(result,"account/server/currency/symbol lock");
@@ -320,17 +347,18 @@ bool FTMOOrderSend(const MqlTradeRequest &request,MqlTradeResult &result) {
       bool buy=PositionGetInteger(POSITION_TYPE)==POSITION_TYPE_BUY;
       if(old>0 && ((buy && r.sl<old) || (!buy && r.sl>old))){FileClose(lock);return FTMOReject(result,"cannot widen SL");}
    }
-   if(entry && InpCalyxNewsBlock && CNO_NewsBlocked(r.symbol)){FileClose(lock);return FTMOReject(result,"news window on "+r.symbol);}
-   if(entry && InpCalyxNoOpposite && CNO_OppositeOpen(r.symbol,CNO_Dir(r.type))){FileClose(lock);return FTMOReject(result,"no-opposite rule: opposite position open on "+r.symbol);}
+   if(entry && !FTMOFreeStop(r) && InpCalyxNewsBlock && CNO_NewsBlocked(r.symbol)){FileClose(lock);return FTMOReject(result,"news window on "+r.symbol);}
+   if(entry && !FTMOFreeStop(r) && InpCalyxNoOpposite && CNO_OppositeOpen(r.symbol,CNO_Dir(r.type))){FileClose(lock);return FTMOReject(result,"no-opposite rule: opposite position open on "+r.symbol);}
    if(entry && !FTMOAdmit(r,result)){FileClose(lock);return false;}
    GlobalVariableSet(counter,requests+1);
    bool sent=OrderSend(r,result);
-   bool filled=sent && (result.retcode==TRADE_RETCODE_DONE || result.retcode==TRADE_RETCODE_DONE_PARTIAL);
+   bool filled=sent && (result.retcode==TRADE_RETCODE_DONE || result.retcode==TRADE_RETCODE_DONE_PARTIAL ||
+                        (r.action==TRADE_ACTION_PENDING && result.retcode==TRADE_RETCODE_PLACED));   // 2026-12-09: a placed stop order is a success, not an uncertain execution
    if(entry && filled) {
       long id=(long)result.order;
       if(result.deal>0 && HistoryDealSelect(result.deal))id=HistoryDealGetInteger(result.deal,DEAL_POSITION_ID);
       double unit=0;
-      if(id>0 && FTMOUnitRisk(r.symbol,r.type,result.price>0?result.price:r.price,r.sl,unit))GlobalVariableSet(FTMOKey("R_"+IntegerToString(id)),unit*result.volume);
+      if(id>0 && FTMOUnitRisk(r.symbol,FTMOMarketType(r.type),r.action==TRADE_ACTION_PENDING?r.price:(result.price>0?result.price:r.price),r.sl,unit))GlobalVariableSet(FTMOKey("R_"+IntegerToString(id)),unit*result.volume);
       PrintFormat("FTMO 1-Step fill: %s %.3f lots; planned stop-risk cap %.2f %s. Gaps/costs may exceed it.",r.symbol,r.volume,FTMORiskCap(),FTMOExpectedCurrency);
    }
    if(!entry)GlobalVariableSet(retry,(double)(TimeLocal()+(filled?2:result.retcode==TRADE_RETCODE_MARKET_CLOSED?900:60)));
@@ -343,6 +371,48 @@ bool FTMOOrderSend(const MqlTradeRequest &request,MqlTradeResult &result) {
    }
    FileClose(lock);return sent;
 }
+// 2026-12-09: dry run of every entry check on an existing own stop order (its own risk excluded); false = delete it
+bool FTMOStopStillAdmitted(const ulong ticket) {
+   if(FTMOAllowStopOrders && FTMOStopOrdersNoChecks)return true;   // owner 2026-12-09: never deleted by the guard
+   if(!FTMOAllowStopOrders || !FTMOAccountOK() || !OrderSelect(ticket))return false;
+   MqlTradeRequest q={};MqlTradeResult res={};
+   q.action=TRADE_ACTION_PENDING;q.symbol=OrderGetString(ORDER_SYMBOL);q.type=(ENUM_ORDER_TYPE)OrderGetInteger(ORDER_TYPE);
+   q.volume=OrderGetDouble(ORDER_VOLUME_CURRENT);q.price=OrderGetDouble(ORDER_PRICE_OPEN);q.sl=OrderGetDouble(ORDER_SL);q.tp=OrderGetDouble(ORDER_TP);
+   double held=q.volume;
+   if(InpCalyxNewsBlock && CNO_NewsBlocked(q.symbol))return false;
+   if(InpCalyxNoOpposite && CNO_OppositeOpen(q.symbol,CNO_Dir(q.type)))return false;
+   ftmo_exclude_order=(long)ticket;ftmo_dry=true;
+   bool ok=FTMOAdmit(q,res);
+   ftmo_exclude_order=0;ftmo_dry=false;
+   if(!ok)Print("FTMO 1-Step: stop order #",ticket," no longer admitted (",res.comment,"); deleting it");
+   return ok && q.volume>=held-1e-9;
+}
+datetime ftmo_stop_del_try=0;
+void FTMODeleteOwnStops(const string why) {
+   if(TimeLocal()-ftmo_stop_del_try<5)return;
+   ftmo_stop_del_try=TimeLocal();
+   for(int k=OrdersTotal()-1;k>=0;k--) {
+      ulong o=OrderGetTicket(k);if(o==0)continue;
+      if(OrderGetString(ORDER_SYMBOL)!=_Symbol || OrderGetInteger(ORDER_MAGIC)!=FTMOStopOrderMagic)continue;
+      ENUM_ORDER_TYPE ot=(ENUM_ORDER_TYPE)OrderGetInteger(ORDER_TYPE);if(ot!=ORDER_TYPE_BUY_STOP && ot!=ORDER_TYPE_SELL_STOP)continue;
+      MqlTradeRequest q={};MqlTradeResult res={};q.action=TRADE_ACTION_REMOVE;q.order=o;
+      if(OrderSend(q,res))Print("FTMO 1-Step: deleted stop order #",o," (",why,")");
+      else Print("FTMO 1-Step: could not delete stop order #",o," (",why,"), retcode ",res.retcode);
+   }
+}
+// every tick on the stop-order chart (not throttled by the shared POLL key): latches, daily reserve and best-day cap
+void FTMOStopTickCheck(const datetime utc) {
+   bool own=false;
+   for(int k=0;k<OrdersTotal() && !own;k++){ulong o=OrderGetTicket(k);if(o>0 && OrderGetString(ORDER_SYMBOL)==_Symbol && OrderGetInteger(ORDER_MAGIC)==FTMOStopOrderMagic)own=true;}
+   if(!own)return;
+   int day=FTMODay(utc);string anchorKey=FTMOKey("ANCHOR_"+IntegerToString(day));
+   double equity=AccountInfoDouble(ACCOUNT_EQUITY);
+   if(GlobalVariableCheck(FTMOKey("BREACHED")) || GlobalVariableCheck(FTMOKey("STOP_"+IntegerToString(day))) || GlobalVariableCheck(FTMOKey("UNCERTAIN"))){FTMODeleteOwnStops("latched loss stop / uncertain execution");return;}
+   if(!GlobalVariableCheck(anchorKey))return;   // the throttled pulse has not stored today's anchor yet; the per-bar dry run still applies
+   double anchor=GlobalVariableGet(anchorKey);
+   if(equity<=anchor-FTMODailyReserve()){FTMODeleteOwnStops("daily reserve reached");return;}
+   if(FTMO1BestDayCapPercent>0 && equity-anchor>=FTMOInitial()*FTMO1BestDayCapPercent/100.0)FTMODeleteOwnStops("best-day cap reached today");
+}
 int FTMOInit() {
    if(!FTMOAllocationValid())return INIT_PARAMETERS_INCORRECT;
    if(!FTMOAccountOK()){Print("FTMO 1-Step initialization blocked: account/server/currency/symbol/baseline lock or tester.");return INIT_FAILED;}
@@ -354,6 +424,7 @@ bool FTMOPulse() {
    if(!FTMOAccountOK())return false;
    int offset=0;datetime utc=0;
    if(!FTMOClock(offset,utc))return true;
+   if(FTMOAllowStopOrders && !FTMOStopOrdersNoChecks && FTMOStopOrderMagic>0)FTMOStopTickCheck(utc);   // 2026-12-09
    string poll=FTMOKey("POLL");
    if(GlobalVariableCheck(poll) && TimeLocal()-GlobalVariableGet(poll)<1)return true;
    GlobalVariableSet(poll,(double)TimeLocal());

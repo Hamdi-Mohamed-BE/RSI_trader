@@ -90,7 +90,9 @@ double Lots(ENUM_ORDER_TYPE type, double entry, double stop)
    double raw = AccountInfoDouble(ACCOUNT_BALANCE) * InpRiskPercent / 100.0 / MathAbs(one);
    double mn = SymbolInfoDouble(_Symbol, SYMBOL_VOLUME_MIN), mx = SymbolInfoDouble(_Symbol, SYMBOL_VOLUME_MAX), st = SymbolInfoDouble(_Symbol, SYMBOL_VOLUME_STEP);
    double v = MathFloor((MathMin(raw, mx) + 1e-9) / st) * st;
-   return (v < mn ? 0.0 : v);
+   if(raw <= 0.0) return 0.0;
+   if(v < mn - 1e-12) return mn;   // Best 1-Step FTMO 2026-12-09: ask for the broker minimum lot; the guard trades it only if it risks <= FTMOMinLotMaxMultiple x the cap
+   return v;
   }
 
 int MinutesUtc(datetime t) { MqlDateTime m; TimeToStruct(t, m); return m.hour * 60 + m.min; }
@@ -214,8 +216,9 @@ void OnTick()
       if(OrderSelect(ot) && MathAbs(OrderGetDouble(ORDER_PRICE_OPEN) - level) < _Point)
         {
          bool samesl = MathAbs(OrderGetDouble(ORDER_SL) - sl) < _Point, same = samesl && MathAbs(OrderGetDouble(ORDER_TP) - tp) < _Point;
-         if(samesl && MathAbs(OrderGetDouble(ORDER_VOLUME_CURRENT) - v) < 1e-9) return;            // same price / SL / volume: kept (the v1.20 test, TP not compared)
-         if(InpSameLevel == 2) return;                                                              // v1.21: same level, keep the order as placed
+         bool keep = FTMOStopStillAdmitted(ot);   // Best 1-Step FTMO 2026-12-09: same level -> keep the real stop only while every guard check still admits it
+         if(keep && samesl && MathAbs(OrderGetDouble(ORDER_VOLUME_CURRENT) - v) < 1e-9) return;            // same price / SL / volume: kept (the v1.20 test, TP not compared)
+         if(keep && InpSameLevel == 2) return;                                                              // v1.21: same level, keep the order as placed
          if(InpSameLevel == 1)
            {
             if(same || g_trade.OrderModify(ot, level, sl, tp, ORDER_TIME_GTC, 0)) return;            // v1.21: same level, move SL / TP only

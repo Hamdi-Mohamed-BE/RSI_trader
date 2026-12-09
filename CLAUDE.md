@@ -1457,11 +1457,20 @@ of what is currently attached to a live terminal.
   `Overnight Range Breakout Raw 2026-12-09/` (MatFinOg ueVIjmC9glg: 16-17 NY range, candle close beyond it 18-19 NY, stop other side, 1:1, out 03:00 NY), REJECTED:
   FTMO US100 M1 export native Model 1 2021-06 -> 2026-11: MAIN -41.8% PF 0.84 691 trades (10.5/month) win 49.2%, random-entry p 0.83, random sides -45/-55%;
   LONG -46.3%, M1 -49.6%, Exness USTEC -24.3% (lacks the 16-17 NY hour in 2021-22). Overnight swap -$3,676 vs gross -$509. Nothing installed or pushed.
-- 2026-12-09: Gold Breakout QL on FTMO never traded (account 541529886: no magic 26120301 order / deal since Nov 20). Cause: guard "minimum lot exceeds budget" -
-  5 x ATR M30 (~15) = ~$76 at 0.01 lot vs 1.5 x (0.5% x $9,659) = $72 (missed the Dec 4 19:00 UTC break of 3,777.85). Guarded build uses a virtual stop by design
-  (guard refuses pendings; any pending order blocks every bot's entries, FTMOExposure OrdersTotal()>0). Owner chose A: Best 1-Step guarded installer gives Gold Breakout
-  FTMOMinLotMaxMultiple at least 2 (others keep the -MinLot answer; OFF stays OFF). Installer-only change via build.py (`python build.py installer`; backups build.before-gbqlminlot.py,
-  before-gbqlminlot/), no recompile; all Best 1-Step BATs -ValidateOnly PASS. One GBQL loss can be ~0.8% of a $10k account. VPS needs a re-run while flat. Not pushed.
+- 2026-12-09: Gold Breakout QL on FTMO never traded (account 541529886: no magic 26120301 order / deal since Nov 20; armed long since Dec 4, missed the Dec 4 19:00 UTC
+  break of 3,777.85). Real cause: the guarded GBQL's OWN Lots() returned 0 below 0.01 lot (5 x ATR M30 ~15 = ~$76 at 0.01 vs 0.5% x $9,659 = $48), so the guard's
+  minimum-lot fallback was never reached. A first fix (installer 2x min-lot for GBQL, pushed a1979e1dd) therefore did nothing and was REVERTED (build.py byte-identical again).
+  Backtest `Gold Breakout MinLot 2x 2026-12-09/` (package EX5, Exness XAUUSD Model 4 2021-12-09 -> 2026-12-09, $10k 0.5% guard-sizing replay, GBQL alone): virtual stop 1.5x
+  409 trades (6.8/month) +16.65% PF 1.67 / 2x 418 +16.06% / always min lot 423 +16.42%; real buy stop 425 +21.69% PF 1.73 (market entry at the held level costs ~5.5 points / 5 y;
+  Model 1 exaggerates it). Owner then: "use old version but with buy stops" + "no guard version ... always placed no matter what ... selected risk else min lot".
+  BUILT BEST1STEP-20261209 (`_00 Live profiles/Best 1-Step/gbql_stop.py` patches via build.py; backups build.before-gbqlstop.py, before-gbqlstop/):
+  guard inputs (defaults = old behaviour) FTMOAllowStopOrders / FTMOStopOrderMagic / FTMOStopOrdersNoChecks; GBQL chart sets all three: real BUY / SELL STOP orders,
+  InpVirtualStop=false, InpSameLevel 2 keeps a same-price order (no delete / re-create each 30 min), size = selected risk else the broker minimum lot, NO guard check
+  (news / no-opposite / caps / daily / latches skipped) and never deleted by the guard. Every other chart now counts a STOP order with an SL as open risk (total / symbol /
+  reserve) instead of failing closed; any other pending type still fails closed. Strategy rules unchanged (long only, D1 trend, hours 01-20 UTC, flat 20:45, max 3/day);
+  weekend-flat / news helper EAs still delete EA pendings. Checked-but-unused code path (FTMOStopOrdersNoChecks=false): stop orders through every guard check + per-bar dry run +
+  per-tick deletion. 14 wrappers 0/0, all Best 1-Step BATs -ValidateOnly PASS. NOT natively testable (guard refuses the tester); not installed; VPS re-run while flat needed.
+  No-guard package (Exness) unchanged: it already places real buy stops this way. Not pushed.
 - 2026-11-10 IN PROGRESS: `Portfolio P7 2026-11-10/` (Vault Break, Overnight Bias ORB, Nasdaq 5M REPLACE DI OFF, EMA3, ORB VP, RSI VWAP, Gold Band Wave). Native all years +390.7R PF 1.16
   63.8 trades/month, worst day -7.1R, MC 0/0.3 but clumped 95.7%. FTMO 2-step / 1-Step guard + no guard 0.5/0.75/1% and each EA alone: p7.py runall (48 jobs). USDJPY search resumed after it.
 - 2026-11-05 IN PROGRESS: tester queue `tester_queue_20261105.sh`: `Nasdaq 5M Candle Rule 2026-11-05/` (13 versions, PLAN.md frozen) and `USDJPY London Optimization 2026-11-05/` (PLAN.md frozen, stage 5 + 6, owner approved). Not finished.
