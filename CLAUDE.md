@@ -1448,6 +1448,20 @@ of what is currently attached to a live terminal.
   Guarded FTMO 1-Step 0.5% sims (`Best 1-Step Final 13 2026-12-08/`): 13 EAs MC pass <=60/180 d 55.5/92.4%, lost 6.5%, median 52 d; +RS 56.1/92.5%, 6.3%. Funded MC
   $4,439 vs $4,484/month, 3y total median $87.5k vs $85.0k, lost by end 72 vs 75% (hist 42 vs 32%). Report redesigned (Calyx colours, reviewer text, no file names):
   `Profile Book/out/Best 1-Step Profile Report.pdf`; audit folder `Desktop/audit` = EAs/NN name/{guarded,no guard,original,results} + data/ (make_audit.py). VPS not updated; not pushed.
+- 2026-12-09: `Paper VWAP ORB Raw 2026-12-08/` (plan E2/E3, Zarattini & Aziz papers, rules from the full text, USTEC native Model 4 $10k 2019-07-16 -> 2026-11-28).
+  E2 VWAP Trend (1-min side vs VWAP, reverse on a close across, 1x notional) REJECTED: -94.7% PF 0.73, 147 trades/month, loses before commission (CFD spread);
+  5-min -88.7%; random sides -95%. E3 5-min ORB (first candle direction, stop at its other end, 10R, 1% risk, 4x cap) FAILS the raw gate: +56.3% PF 1.06
+  21.4/month win 23.6% eqDD 40.7%, dev/val/OOS +55.4/+0.8/+18.6R, last 12 m -6.9R, random-entry p 0.065, MC 16.4/74.7% fail; ORBX 20x cap -19.1%;
+  random side ORAND2 +21.6%. REPORT.md. Nothing optimised, installed or pushed.
+- 2026-12-09: plan E5 (Algovibes YefV4cNKrrw, 21 Conti strategies): full list only in his paid lab; the video names 6, 5 already tested by us. The 6th,
+  `Overnight Range Breakout Raw 2026-12-09/` (MatFinOg ueVIjmC9glg: 16-17 NY range, candle close beyond it 18-19 NY, stop other side, 1:1, out 03:00 NY), REJECTED:
+  FTMO US100 M1 export native Model 1 2021-06 -> 2026-11: MAIN -41.8% PF 0.84 691 trades (10.5/month) win 49.2%, random-entry p 0.83, random sides -45/-55%;
+  LONG -46.3%, M1 -49.6%, Exness USTEC -24.3% (lacks the 16-17 NY hour in 2021-22). Overnight swap -$3,676 vs gross -$509. Nothing installed or pushed.
+- 2026-12-09: Gold Breakout QL on FTMO never traded (account 541529886: no magic 26120301 order / deal since Nov 20). Cause: guard "minimum lot exceeds budget" -
+  5 x ATR M30 (~15) = ~$76 at 0.01 lot vs 1.5 x (0.5% x $9,659) = $72 (missed the Dec 4 19:00 UTC break of 3,777.85). Guarded build uses a virtual stop by design
+  (guard refuses pendings; any pending order blocks every bot's entries, FTMOExposure OrdersTotal()>0). Owner chose A: Best 1-Step guarded installer gives Gold Breakout
+  FTMOMinLotMaxMultiple at least 2 (others keep the -MinLot answer; OFF stays OFF). Installer-only change via build.py (`python build.py installer`; backups build.before-gbqlminlot.py,
+  before-gbqlminlot/), no recompile; all Best 1-Step BATs -ValidateOnly PASS. One GBQL loss can be ~0.8% of a $10k account. VPS needs a re-run while flat. Not pushed.
 - 2026-11-10 IN PROGRESS: `Portfolio P7 2026-11-10/` (Vault Break, Overnight Bias ORB, Nasdaq 5M REPLACE DI OFF, EMA3, ORB VP, RSI VWAP, Gold Band Wave). Native all years +390.7R PF 1.16
   63.8 trades/month, worst day -7.1R, MC 0/0.3 but clumped 95.7%. FTMO 2-step / 1-Step guard + no guard 0.5/0.75/1% and each EA alone: p7.py runall (48 jobs). USDJPY search resumed after it.
 - 2026-11-05 IN PROGRESS: tester queue `tester_queue_20261105.sh`: `Nasdaq 5M Candle Rule 2026-11-05/` (13 versions, PLAN.md frozen) and `USDJPY London Optimization 2026-11-05/` (PLAN.md frozen, stage 5 + 6, owner approved). Not finished.
