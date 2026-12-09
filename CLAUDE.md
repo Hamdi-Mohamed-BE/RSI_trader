@@ -1480,7 +1480,16 @@ of what is currently attached to a live terminal.
   gbql_stop.before-limits.py, build.before-openrisk.py): pending orders NEVER block (with an SL any type counts as risk, without an SL ignored until filled);
   manual positions whose SL was added after the fill use the current SL (before: original order SL 0 -> fail closed); new guard input FTMOOpenRiskPercent=2.5
   = total loss if every SL hits <= 2.5% of the reference balance (replaces the 4.5x multiple); exact loss, no 1.25x / 0.05% padding in the cap, daily-loss and
-  floor checks. Still blocking: a POSITION without an SL, symbol cap 3x (1.5%), 7 entries / 3 losses a day, daily reserve 2.5%, latches. 14 wrappers 0/0. Not pushed.
+  floor checks. Still blocking: a POSITION without an SL, symbol cap 3x (1.5%), 7 entries / 3 losses a day, daily reserve 2.5%, latches. 14 wrappers 0/0. Pushed 0069691be.
+- 2026-12-09: Exness demo 474786712 ($103.7k) live sizing (read-only): Nasdaq 5M $75-78 (12-07..09), 3WG BRK 0.03 lot $112, ONB / MOM ~$520 = an older
+  no-guard install in fixed $100 mode. Current package BEST1STEP-20261208D-NOGUARD checked natively at $104k (`Best 1-Step/parity/risk_all.py`, RISK_ALL_104K.json,
+  Model 1 2026-11-01 -> 11-28): every EA $490-616 per trade at the initial stop (Nasdaq median $536, 3WG lots 0.06-0.09, EMA3 $583-616 from 0.01-lot rounding up;
+  Selective V3 0 trades). Fix = pull + re-run `Best 1-Step - no guard.bat` on the Exness VPS. Two MT5 terminals do not affect sizing.
+- 2026-12-09: installers show the risk (owner: "show the users that he can select which risk to use and show the approx value when applying each EA").
+  `Best 1-Step/risk_preview.py` (hooked in build.py; backups *.before-riskpreview.*): no-guard asks "Risk % per trade [0.5]" (% of current balance) and lists
+  every EA with approx $ (balance x % x Nasdaq factor); guarded installer prints an EA table with approx $ (saved starting balance x cap %) + min-lot / 2.5% total
+  lines; Ready for FTMO now asks the risk in BOTH phases (Enter 0.5, 0.1-1.5). No EA / SET changed; no-guard Install-Portfolio.ps1 patched in place +
+  Checksums.json (EX5s = the natively tested ones). All Best 1-Step BATs -ValidateOnly PASS; output tested with sample values.
 - 2026-11-10 IN PROGRESS: `Portfolio P7 2026-11-10/` (Vault Break, Overnight Bias ORB, Nasdaq 5M REPLACE DI OFF, EMA3, ORB VP, RSI VWAP, Gold Band Wave). Native all years +390.7R PF 1.16
   63.8 trades/month, worst day -7.1R, MC 0/0.3 but clumped 95.7%. FTMO 2-step / 1-Step guard + no guard 0.5/0.75/1% and each EA alone: p7.py runall (48 jobs). USDJPY search resumed after it.
 - 2026-11-05 IN PROGRESS: tester queue `tester_queue_20261105.sh`: `Nasdaq 5M Candle Rule 2026-11-05/` (13 versions, PLAN.md frozen) and `USDJPY London Optimization 2026-11-05/` (PLAN.md frozen, stage 5 + 6, owner approved). Not finished.

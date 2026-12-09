@@ -498,7 +498,7 @@ foreach($entry in $selectedEntries){
     if($inputs.Contains('InpExpectedLogin')){$inputs['InpExpectedLogin']=$login;$inputs['InpExpectedServer']=$server}
     $tf=[string]$entry.timeframe
     $minutes=if($tf.StartsWith('H')){60*[int]$tf.Substring(1)}elseif($tf.StartsWith('M')){[int]$tf.Substring(1)}else{throw 'Unsupported timeframe.'}
-    $portfolio+=[pscustomobject]@{Label=$entry.label;Expert=$entry.expert;Period=$minutes;BrokerSymbol=$resolved[$entry.symbol];
+    $portfolio+=[pscustomobject]@{Label=$entry.label;Factor=$(if([string]$entry.slug -eq 'nasdaq-5m-candle-momentum'){[double]$NasdaqRiskFactor}else{1.0});Expert=$entry.expert;Period=$minutes;BrokerSymbol=$resolved[$entry.symbol];
         ExpertFullPath=(Join-Path $Package $entry.expert);EffectiveInputs=$inputs}
 }
 Write-Host "Broker: $($probe.account.company) / login $login / $server / balance $($probe.account.balance) $currency"
@@ -510,7 +510,13 @@ Write-Host 'Admission guard only: it never closes trades. A gap or a run of open
 Write-Host 'Seven entries / three losing positions maximum per Prague day; 80% protected-equity margin cap.'
 Write-Host "Nasdaq DI: $NasdaqDIFilter / USDJPY DI: $UsdJpyDIFilter (ADX20 kept). News and hourly EAs are not included."
 Write-Host 'Historical FTMO replay results do not guarantee any future result or any firm rule compliance.' -ForegroundColor Yellow
-$portfolio | Select-Object Label,BrokerSymbol,Period | Format-Table -AutoSize
+$perEntry=$initial*$capPercent/100   # 2026-12-09 owner: show the approximate risk of every EA before applying
+Write-Host ''
+Write-Host ("RISK PER TRADE (approx. loss if the stop loss is hit) = {0}% of the saved starting balance {1:N2} {2}" -f $capPercent,$initial,$currency) -ForegroundColor Cyan
+$portfolio | ForEach-Object { [pscustomobject]@{EA=$_.Label;Symbol=$_.BrokerSymbol;Minutes=$_.Period;'Approx risk / trade'=('{0:N2} {1}' -f ($perEntry*[double]$_.Factor),$currency)} } | Format-Table -AutoSize
+$mlText=if($MinLot -eq 'OFF'){'skipped'}else{'traded only if it risks at most {0:N2} {1} ({2} x), else skipped' -f ($perEntry*[double]$MinLot),$currency,$MinLot}
+Write-Host ("Lots round DOWN. If even the broker minimum lot risks more: {0}. Gold Breakout always places its order (selected risk, else the minimum lot). Total open risk if every stop is hit: at most {1:N2} {2} (2.5%)." -f $mlText,($initial*0.025),$currency) -ForegroundColor Yellow
+Write-Host 'To use another risk: do NOT type the confirmation below (close this window) and run the BAT again; it asks the risk first.' -ForegroundColor Yellow
 if($PreflightOnly){Write-Host 'Preflight complete. Nothing installed or restarted.';exit 0}
 Write-Host 'Use one terminal/copy for this account. Stop other VPS/manual trading before confirming.'
 $expected="BEST1STEP $login $currency $Phase"

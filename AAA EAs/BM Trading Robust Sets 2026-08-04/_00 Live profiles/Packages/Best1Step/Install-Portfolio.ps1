@@ -726,7 +726,14 @@ function Main {
         return
     }
     if (-not $RiskMode) { $script:RiskMode='PERCENT' }   # owner 2026-12-08: always a percentage of the current balance
-    if ($RiskValue -eq 0) { $script:RiskValue=0.5 }   # owner 2026-12-08: 0.5% per trade on every EA
+    if ($RiskValue -eq 0) {   # owner 2026-12-09: the user chooses the risk (Enter = 0.5%, the tested value)
+        Write-Host ''
+        Write-Host 'RISK PER TRADE - % of the CURRENT balance, the same for every EA (the lots follow the balance on every new trade):' -ForegroundColor Cyan
+        Write-Host '  0.25 = low    0.5 = recommended (tested)    1 = high    any value above 0 and up to 10'
+        $a=(Read-Host 'Risk % per trade [0.5]').Trim().Replace(',','.')
+        $v=0.0; if (-not $a) { $v=0.5 } elseif (-not [double]::TryParse($a,[Globalization.NumberStyles]::Float,[Globalization.CultureInfo]::InvariantCulture,[ref]$v)) { throw 'Type a number, e.g. 0.5' }
+        $script:RiskValue=$v
+    }
     Write-Host ('CALYX - BEST 1-STEP PORTFOLIO (NO GUARD): risk {0} {1} of the CURRENT BALANCE per trade on every EA (Nasdaq 5M factor {2})' -f $RiskValue, $(if ($RiskMode -eq 'PERCENT') {'%'} else {'USD'}), $NasdaqRiskFactor) -ForegroundColor Green
     Assert-Risk $RiskMode $RiskValue
     Write-Host 'PER TRADE / PER EA, not a portfolio cap. Broker minimum/rounding, gaps and costs can exceed the target.' -ForegroundColor Yellow
@@ -757,7 +764,13 @@ function Main {
     $ActiveServer=[string]$probe.account.server
     $InstallNonce=[guid]::NewGuid().ToString('N')
     Write-Host ("Active account: {0} / {1} / {2}" -f $ActiveLogin,$ActiveServer,$probe.account.currency) -ForegroundColor Cyan
-    foreach ($item in $portfolio) { Write-Host ("  {0}: {1}, {2} minutes" -f $item.Label,$item.BrokerSymbol,$item.Period) }
+    $bal=[double]$probe.account.balance   # 2026-12-09 owner: approximate risk of every EA before applying
+    Write-Host ''
+    Write-Host ("RISK PER TRADE (approx. loss if the stop loss is hit) = {0} {1} of the current balance {2:N2} {3}:" -f $RiskValue,$(if ($RiskMode -eq 'PERCENT') {'%'} else {'USD'}),$bal,$probe.account.currency) -ForegroundColor Cyan
+    foreach ($item in $portfolio) { $f=if ($item.Key -eq 'nasdaq-5m-candle-momentum') { [double]$NasdaqRiskFactor } else { 1.0 }; $amt=if ($RiskMode -eq 'PERCENT') { $bal*$RiskValue/100*$f } else { $RiskValue*$f }
+        Write-Host ("  {0,-40} {1,-10} {2,4} min   approx {3,12:N2} {4}" -f $item.Label,$item.BrokerSymbol,$item.Period,$amt,$probe.account.currency) }
+    Write-Host 'Lots round UP to the broker step and the broker minimum lot is always traded, so a trade can risk a little more (native test at 0.5% on 104k: 490-616 USD).' -ForegroundColor Yellow
+    Write-Host 'NO GUARD: every open trade adds its own risk; nothing caps the total. Answer N below and run the BAT again to choose another risk.' -ForegroundColor Yellow
     Write-Host ("Chosen risk: {0} {1} per trade. Nasdaq DI=$NasdaqDIFilter; USDJPY DI=$UsdJpyDIFilter." -f $RiskValue,$RiskMode)
     Write-Host ("A separate 14-chart profile will replace current chart management, not delete it. {0} open position(s) will NOT be closed. EAs excluded from this profile will stop managing their trades." -f $probe.account.open_positions) -ForegroundColor Yellow
     Write-Host 'MT5 will restart once. Algo Trading preferences stay unchanged; profile-change protection may switch it OFF. Check the toolbar afterwards.' -ForegroundColor Yellow

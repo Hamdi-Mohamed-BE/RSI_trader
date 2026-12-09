@@ -38,20 +38,19 @@ if (-not $Phase) {
 $newsMode = if ($Phase -eq 'Funded') { '2' } else { 'OFF' }
 # 2026-11-20 owner: "on funded stage make it ask how much risk we want". Challenge 0.5% (2026-12-04; was 0.75%).
 $risk = 0.5
-if ($Phase -eq 'Funded') {
-    if ($FundedRisk -gt 0) { $risk = $FundedRisk }
-    elseif (-not $ValidateOnly) {
-        Write-Host ''
-        Write-Host 'FUNDED RISK PER TRADE (% of the starting balance, the guard caps every entry to it; same for every EA incl. Nasdaq 5M):' -ForegroundColor Cyan
-        Write-Host '  0.5  = recommended for funded (more room under the 3% daily limit; ~$2.7k/month per $100k in the simulation)'
-        Write-Host '  0.75 = more income, more risk (the worst day of October 2026 came within $242 of the daily limit at 0.75%)'
-        Write-Host '  any value between 0.1 and 1.5'
-        $a = (Read-Host 'Risk % per trade [0.5]').Trim()
-        if (-not $a) { $risk = 0.5 }
-        elseif (-not [double]::TryParse($a, [Globalization.NumberStyles]::Float, [Globalization.CultureInfo]::InvariantCulture, [ref]$risk)) { throw 'Type a number with a decimal point, e.g. 0.5' }
-    } else { $risk = 0.5 }
-    if ($risk -lt 0.1 -or $risk -gt 1.5) { throw 'Funded risk must be between 0.1 and 1.5 %.' }
+# 2026-12-09 owner: "show the users that he can select which risk to use" - asked in BOTH phases (Enter = 0.5, the tested value).
+if ($FundedRisk -gt 0) { $risk = $FundedRisk }
+elseif (-not $ValidateOnly) {
+    Write-Host ''
+    Write-Host ("RISK PER TRADE - {0} (% of the starting balance; the guard caps every entry to it; same for every EA incl. Nasdaq 5M):" -f $Phase) -ForegroundColor Cyan
+    Write-Host '  0.5  = recommended (tested; more room under the 3% daily limit)'
+    Write-Host '  0.75 = more income, more risk (the worst day of October 2026 came within $242 of the daily limit at 0.75%)'
+    Write-Host '  any value between 0.1 and 1.5. The installer then shows the approximate amount per trade for every EA before you confirm.'
+    $a = (Read-Host 'Risk % per trade [0.5]').Trim().Replace(',', '.')
+    if (-not $a) { $risk = 0.5 }
+    elseif (-not [double]::TryParse($a, [Globalization.NumberStyles]::Float, [Globalization.CultureInfo]::InvariantCulture, [ref]$risk)) { throw 'Type a number with a decimal point, e.g. 0.5' }
 }
+if ($risk -lt 0.1 -or $risk -gt 1.5) { throw 'Risk must be between 0.1 and 1.5 %.' }
 $riskText = $risk.ToString('0.###', [Globalization.CultureInfo]::InvariantCulture)
 # 2026-12-08 (research plan A5): a re-install on an account that already traded must use FTMO's numbers, not today's balance.
 $inv = [Globalization.CultureInfo]::InvariantCulture
