@@ -1470,7 +1470,17 @@ of what is currently attached to a live terminal.
   reserve) instead of failing closed; any other pending type still fails closed. Strategy rules unchanged (long only, D1 trend, hours 01-20 UTC, flat 20:45, max 3/day);
   weekend-flat / news helper EAs still delete EA pendings. Checked-but-unused code path (FTMOStopOrdersNoChecks=false): stop orders through every guard check + per-bar dry run +
   per-tick deletion. 14 wrappers 0/0, all Best 1-Step BATs -ValidateOnly PASS. NOT natively testable (guard refuses the tester); not installed; VPS re-run while flat needed.
-  No-guard package (Exness) unchanged: it already places real buy stops this way. Not pushed.
+  No-guard package (Exness) unchanged: it already places real buy stops this way. Pushed e17119134.
+- 2026-12-09 (later): FTMO Nasdaq 5M did not fire 14:35 UTC. Read-only MT5 API (FTMO 541529886): a MANUAL XAUUSD BUY LIMIT (magic 0, SL 3750) was open from
+  13:49 UTC -> guard FTMOExposure fails closed on any non-stop pending order ("unprotected/unknown exposure or pending order") -> every bot refused. Fix (gbql_stop.py,
+  backup gbql_stop.before-limits.py): BUY/SELL LIMIT orders with an SL now count as open risk like stop orders; pending orders without an SL still block. 14 wrappers 0/0,
+  guarded BATs -ValidateOnly PASS. VPS Experts log not seen (EAs run on the VPS, not this PC). Exness no-guard $75 Nasdaq risk = charts from the pre-20261208D install
+  (fixed $100 x 0.75); current package = 0.5% of balance, factor 1 -> needs a re-run of `Best 1-Step - no guard.bat` on the Exness VPS. Not pushed.
+  SUPERSEDED same day (owner: "place the order as long as the open risk does not exceed 2.5% if all stop losses hit"): gbql_stop.open_risk() (backups
+  gbql_stop.before-limits.py, build.before-openrisk.py): pending orders NEVER block (with an SL any type counts as risk, without an SL ignored until filled);
+  manual positions whose SL was added after the fill use the current SL (before: original order SL 0 -> fail closed); new guard input FTMOOpenRiskPercent=2.5
+  = total loss if every SL hits <= 2.5% of the reference balance (replaces the 4.5x multiple); exact loss, no 1.25x / 0.05% padding in the cap, daily-loss and
+  floor checks. Still blocking: a POSITION without an SL, symbol cap 3x (1.5%), 7 entries / 3 losses a day, daily reserve 2.5%, latches. 14 wrappers 0/0. Not pushed.
 - 2026-11-10 IN PROGRESS: `Portfolio P7 2026-11-10/` (Vault Break, Overnight Bias ORB, Nasdaq 5M REPLACE DI OFF, EMA3, ORB VP, RSI VWAP, Gold Band Wave). Native all years +390.7R PF 1.16
   63.8 trades/month, worst day -7.1R, MC 0/0.3 but clumped 95.7%. FTMO 2-step / 1-Step guard + no guard 0.5/0.75/1% and each EA alone: p7.py runall (48 jobs). USDJPY search resumed after it.
 - 2026-11-05 IN PROGRESS: tester queue `tester_queue_20261105.sh`: `Nasdaq 5M Candle Rule 2026-11-05/` (13 versions, PLAN.md frozen) and `USDJPY London Optimization 2026-11-05/` (PLAN.md frozen, stage 5 + 6, owner approved). Not finished.

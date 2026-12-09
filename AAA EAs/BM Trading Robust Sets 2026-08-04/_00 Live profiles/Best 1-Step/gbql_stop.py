@@ -122,6 +122,38 @@ def guard(g):
              '   if(!FTMOClock(offset,utc))return true;\n'
              '   if(FTMOAllowStopOrders && !FTMOStopOrdersNoChecks && FTMOStopOrderMagic>0)FTMOStopTickCheck(utc);   // 2026-12-09\n'
              '   string poll=FTMOKey("POLL");')
+    return open_risk(g)
+
+
+def open_risk(g):
+    """Owner 2026-12-09: "it should place the order as long as the open risk does not exceed the 2.5% if all stop losses hit".
+    Pending orders never block: with an SL they count as risk (any type), without an SL they are not exposure until they fill.
+    Manual positions whose SL was added after the fill use the current SL. Total open risk = exact loss at every SL (no 1.25x /
+    0.05% padding) <= FTMOOpenRiskPercent (2.5) of the reference balance; the daily-loss and floor checks use the same exact sum.
+    A POSITION without an SL still blocks new entries (its loss is unlimited)."""
+    g = sub1(g, 'input double FTMOTotalRiskMultiple=4.5;',
+             'input double FTMOOpenRiskPercent=2.5;   // 2026-12-09 owner: total loss if EVERY stop loss (positions + pending orders) is hit <= this % of the reference balance; 0 = use FTMOTotalRiskMultiple\ninput double FTMOTotalRiskMultiple=4.5;')
+    g = sub1(g, 'double FTMOTotalRiskCap(){return FTMOTotalRiskMultiple<=0?DBL_MAX:',
+             'double FTMOTotalRiskCap(){if(FTMOOpenRiskPercent>0)return FTMOReferenceBalance*FTMOOpenRiskPercent/100.0;return FTMOTotalRiskMultiple<=0?DBL_MAX:')
+    g = sub1(g, 'ENUM_ORDER_TYPE FTMOMarketType(const ENUM_ORDER_TYPE t){return t==ORDER_TYPE_BUY_STOP?ORDER_TYPE_BUY:(t==ORDER_TYPE_SELL_STOP?ORDER_TYPE_SELL:t);}',
+             'ENUM_ORDER_TYPE FTMOMarketType(const ENUM_ORDER_TYPE t){if(t==ORDER_TYPE_BUY_STOP || t==ORDER_TYPE_BUY_LIMIT || t==ORDER_TYPE_BUY_STOP_LIMIT)return ORDER_TYPE_BUY;if(t==ORDER_TYPE_SELL_STOP || t==ORDER_TYPE_SELL_LIMIT || t==ORDER_TYPE_SELL_STOP_LIMIT)return ORDER_TYPE_SELL;return t;}')
+    g = sub1(g, '      if(ot!=ORDER_TYPE_BUY_STOP && ot!=ORDER_TYPE_SELL_STOP)return false;\n',
+             '      ENUM_ORDER_TYPE omt=FTMOMarketType(ot);\n'
+             '      if((omt!=ORDER_TYPE_BUY && omt!=ORDER_TYPE_SELL) || OrderGetDouble(ORDER_SL)<=0)continue;   // 2026-12-09 owner: a pending order never blocks; without an SL it is not exposure until it fills\n')
+    g = sub1(g, '      if(ov<=0 || !FTMOUnitRisk(os,FTMOMarketType(ot),OrderGetDouble(ORDER_PRICE_OPEN),OrderGetDouble(ORDER_SL),ou))return false;\n'
+                '      double ol=ou*ov;total+=ol;if(os==symbol)same+=ol;reserve+=ol*1.25+FTMOReferenceBalance*0.0005;\n',
+             '      double opx=(ot==ORDER_TYPE_BUY_STOP_LIMIT || ot==ORDER_TYPE_SELL_STOP_LIMIT)?OrderGetDouble(ORDER_PRICE_STOPLIMIT):OrderGetDouble(ORDER_PRICE_OPEN);\n'
+             '      if(ov<=0 || !FTMOUnitRisk(os,omt,opx,OrderGetDouble(ORDER_SL),ou))continue;   // SL not on the loss side: no loss at the stop\n'
+             '      double ol=ou*ov;total+=ol;if(os==symbol)same+=ol;reserve+=ol;   // exact loss at the stop\n')
+    g = sub1(g, '         if(!HistoryOrderSelect((ulong)id))return false;\n         double original_sl=HistoryOrderGetDouble((ulong)id,ORDER_SL),unit=0;\n',
+             '         double original_sl=HistoryOrderSelect((ulong)id)?HistoryOrderGetDouble((ulong)id,ORDER_SL):0,unit=0;\n')
+    g = sub1(g, '         if(!FTMOUnitRisk(s,type,PositionGetDouble(POSITION_PRICE_OPEN),original_sl,unit))return false;\n',
+             '         if(!FTMOUnitRisk(s,type,PositionGetDouble(POSITION_PRICE_OPEN),original_sl,unit) &&   // 2026-12-09: manual trade, SL added after the fill\n'
+             '            !FTMOUnitRisk(s,type,PositionGetDouble(POSITION_PRICE_OPEN),PositionGetDouble(POSITION_SL),unit))unit=0;   // SL already in profit: no loss at the stop\n')
+    g = sub1(g, 'reserve+=loss*1.25+MathMax(0,-PositionGetDouble(POSITION_SWAP))+FTMOReferenceBalance*0.0005;',
+             'reserve+=loss+MathMax(0,-PositionGetDouble(POSITION_SWAP));   // 2026-12-09: exact loss at the stop')
+    g = sub1(g, 'double projected=MathMin(equity,balance-reserve)-risk*1.25-FTMOReferenceBalance*0.0005;',
+             'double projected=MathMin(equity,balance-reserve)-risk;   // 2026-12-09 owner: exact loss if every stop is hit')
     return g
 
 
