@@ -18,13 +18,18 @@ def harness():
     b = _h(); b.ROOT = H; b.OUT = H / 'native'; b.STATUS = b.OUT / 'status.json'; b.OUT.mkdir(exist_ok=True); return b
 N.harness = harness
 WIN = {'1y': '2025-12-09', '3y': '2023-12-09', '5y': '2021-12-09', 'all': '2019-01-01'}
-VARS = {'LONG': '1', 'BOTH': '0', 'SHORT': '2'}
+VARS = {'LONG': '1', 'BOTH': '0', 'SHORT': '2', 'TOG': 'T'}
 
 
 def run():
     for w in WIN:   # 1y first for every version
         for v, side in VARS.items():
-            if not (H / f'native/nw-XAUUSD-{v}-{w}/trades.json.gz').exists(): N.go([(v, dict(N.PICK, InpSide=side, InpSameLevel='2'), {w: WIN[w]})])
+            if (H / f'native/nw-XAUUSD-{v}-{w}/trades.json.gz').exists(): continue
+            if side == 'T':   # v1.30 research copy: both stops together (owner 2026-12-10 "try the new together version just backtest for now")
+                N.SRC = H / 'EA/Gold Breakout QL v130 Together Research.mq5'; N.EX5 = N.SRC.with_suffix('.ex5')
+                N.go([(v, dict(N.PICK, InpSide='0', InpD1Trend='false', InpTogether='true', InpSameLevel='2'), {w: WIN[w]})])
+                N.SRC = OPT / 'EA/Gold Breakout QL v121.mq5'; N.EX5 = N.SRC.with_suffix('.ex5')
+            else: N.go([(v, dict(N.PICK, InpSide=side, InpSameLevel='2'), {w: WIN[w]})])
     print('RUN DONE', flush=True)
 
 
@@ -53,4 +58,5 @@ def report():
 
 
 if __name__ == '__main__':
-    {'run': run, 'report': report}[sys.argv[1]]()
+    if sys.argv[1] == 'compile': N.SRC = H / 'EA/Gold Breakout QL v130 Together Research.mq5'; N.EX5 = N.SRC.with_suffix('.ex5'); N.ea()
+    else: {'run': run, 'report': report}[sys.argv[1]]()

@@ -1533,6 +1533,14 @@ of what is currently attached to a live terminal.
   that has GBQL = Best 1-Step (guarded 1-Step + no guard Packages/Best1Step) and Good Health (both). Input-only (same EX5s), `Best 1-Step/gbql_both.py` (backups before-gbqlboth/),
   build.py GB_PICK InpSide '0'. All 6 BATs -ValidateOnly PASS. Year by year (YEARLY.json, $100k 1% compounding): BOTH avg $1,903/month vs LONG $1,301; shorts lost in 2019
   (-$1.9k) and 2023 (-$6.2k). Owner choice, NOT pipeline-qualified (dev picked long only). Earlier prop sims used long only. Research listing / Library copy keep InpSide 1.
+  TOGETHER research (owner "try the new together version just backtest for now"): `EA/Gold Breakout QL v130 Together Research.mq5` InpTogether = buy stop at the 150 h high
+  AND sell stop at the 150 h low at once, no 144 h direction / D1 filter, a fill cancels the other (0 overlapping positions), max 3/day. Native Model 4 $100k 1%: 1y 137 trades
+  +12.2% PF 1.53 eqDD 4.1%; 5y 786 +95.8% PF 1.53 eqDD 9.0%; all 1,203 (12.6/month) +201% PF 1.52 eqDD 9.0% closed DD 15.1%, avg $2,113/month vs BOTH $1,903 / LONG $1,301;
+  every year positive. Lower PF than BOTH;  Cancel-retry rejections while the market is closed only.
+  DEPLOYED to Best 1-Step ONLY (owner "use the Together that made 200%" + "push"): build.py GB_SRC = the v1.30 Together source, GB_PICK InpD1Trend false / InpTogether true;
+  gbql_stop.py also gates each side's kept order with FTMOStopStillAdmitted (always true with NoChecks). Full build.py rebuild (28 wrappers 0/0) + weekend flat re-added to Packages/Best1Step
+  (wire_weekendflat.patch_b); 4 Best 1-Step BATs -ValidateOnly PASS. Good Health NOT rebuilt (owner: "ignore it for now"; stays both-by-trend). Guarded wrapper not natively testable;
+  live charts need pull + reinstall. Backups build.before-together.py, gbql_stop.before-together.py.
 - 2026-11-10 IN PROGRESS: `Portfolio P7 2026-11-10/` (Vault Break, Overnight Bias ORB, Nasdaq 5M REPLACE DI OFF, EMA3, ORB VP, RSI VWAP, Gold Band Wave). Native all years +390.7R PF 1.16
   63.8 trades/month, worst day -7.1R, MC 0/0.3 but clumped 95.7%. FTMO 2-step / 1-Step guard + no guard 0.5/0.75/1% and each EA alone: p7.py runall (48 jobs). USDJPY search resumed after it.
 - 2026-11-05 IN PROGRESS: tester queue `tester_queue_20261105.sh`: `Nasdaq 5M Candle Rule 2026-11-05/` (13 versions, PLAN.md frozen) and `USDJPY London Optimization 2026-11-05/` (PLAN.md frozen, stage 5 + 6, owner approved). Not finished.

@@ -53,9 +53,10 @@ NASDAQ_FACTOR = 0.75
 # 2026-12-03 Gold Breakout QL, version A (Gold Breakout QL Optimization 2026-12-03: frozen pick, native Model 4 2019-26 +94% PF 1.74, stage 6 passed except walk-forward).
 # Source v1.20 = v1.10 + live broker clock (UTC hours / day), D1 trend from UTC-day bars on non-UTC brokers, InpVirtualStop (guarded: market entry at the held level,
 # the guards refuse pending orders; no guard keeps the real buy stop). Native parity: Gold Breakout QL Optimization 2026-12-03/V120_PARITY.json.
-GB_SRC = ROOT / 'Gold Breakout QL Optimization 2026-12-03/EA/Gold Breakout QL v121.mq5'   # 2026-12-04 v1.21: keep a same-price buy stop instead of cancel + re-create every bar (V121_PARITY.json)
+GB_SRC = ROOT / 'Gold Breakout Sides 2026-12-10/EA/Gold Breakout QL v130 Together Research.mq5'   # 2026-12-10 owner: "use the Together that made 200%" (buy + sell stop together)
+# was: ROOT / 'Gold Breakout QL Optimization 2026-12-03/EA/Gold Breakout QL v121.mq5'   # 2026-12-04 v1.21: keep a same-price buy stop instead of cancel + re-create every bar (V121_PARITY.json)
 GB = dict(label='Gold Breakout QL', symbol='XAUUSD', timeframe='M30', period=30)
-GB_PICK = dict(InpChannelBars='300', InpDirBars='288', InpStopATR='5.0', InpTargetATR='12.5', InpTrailATR='2.5', InpTrailMode='1', InpSide='0', InpD1Trend='true', InpMaxPerDay='3')
+GB_PICK = dict(InpChannelBars='300', InpDirBars='288', InpStopATR='5.0', InpTargetATR='12.5', InpTrailATR='2.5', InpTrailMode='1', InpSide='0', InpD1Trend='false', InpMaxPerDay='3', InpTogether='true')   # 2026-12-10 Together
 
 # 2026-12-04 Morning Momentum = Twin Continuation Raw 2026-12-04 MOM (InpSwing=false): M10 oscillator cross +-100, bars ending 08:40-09:30 CT, 75-pt stop, no target, out 14:50 CT.
 MOM_SRC = ROOT / 'Twin Continuation Raw 2026-12-04/EA/Twin Continuation Research EA.mq5'

@@ -2,7 +2,7 @@
 import gzip, json, collections
 from pathlib import Path
 H = Path(__file__).resolve().parent; out = {}
-for v in ('LONG', 'BOTH'):
+for v in ('LONG', 'BOTH', 'TOG'):
     T = sorted(json.loads(gzip.open(H / f'native/nw-XAUUSD-{v}-all/trades.json.gz').read()), key=lambda t: t['close_time'])
     bal = 100000.0; y = collections.OrderedDict()
     for t in T:

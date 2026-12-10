@@ -167,4 +167,7 @@ def gbql(t):
              '         bool keep = FTMOStopStillAdmitted(ot);   // Best 1-Step FTMO 2026-12-09: same level -> keep the real stop only while every guard check still admits it\n'
              '         if(keep && samesl && MathAbs(OrderGetDouble(ORDER_VOLUME_CURRENT) - v) < 1e-9) return;')
     t = sub1(t, '         if(InpSameLevel == 2) return;', '         if(keep && InpSameLevel == 2) return;')
+    if 'void Together(' in t:   # 2026-12-10 Together: each side's same-level order is kept only while the guard still admits it
+        t = sub1(t, '      if(OrderSelect(ot) && MathAbs(OrderGetDouble(ORDER_PRICE_OPEN) - level) < _Point && InpSameLevel == 2) return;',
+                 '      if(OrderSelect(ot) && MathAbs(OrderGetDouble(ORDER_PRICE_OPEN) - level) < _Point && InpSameLevel == 2 && FTMOStopStillAdmitted(ot)) return;')
     return t

@@ -1,6 +1,7 @@
 // Calyx: quant_launch "Gold Breakout" rules (RULES.md, frozen 2026-12-03). v1.20 = live build for Best 1-Step (owner 2026-12-03: "add A to the best 1-step profile").
 // 72-bar direction filter, stop order at the 210-bar extreme, SL 3.9 ATR / TP 4.2 ATR, 2.5 ATR trail, flat before the end of the day.
-#property version "1.21"   // v1.10 (2026-12-03 optimisation): InpSide, InpD1Trend, InpMaxPerDay; defaults = v1.00
+#property version "1.30"   // RESEARCH 2026-12-10: InpTogether (buy stop at the channel high AND sell stop at the channel low at the same time)
+//   // v1.10 (2026-12-03 optimisation): InpSide, InpD1Trend, InpMaxPerDay; defaults = v1.00
 // v1.20 (2026-12-03 live): (1) broker clock: hours / flat / day count in UTC (tester = InpServerUtcOffsetHours, Exness tester 0; live = TimeTradeServer - TimeGMT);
 //   (2) D1 trend from UTC days built from chart bars when the broker is not on UTC (or InpD1FromBars); (3) InpVirtualStop: hold the stop level in the EA
 //   and enter at market when price reaches it (prop guards refuse pending orders). Defaults on a UTC server = v1.10.
@@ -36,6 +37,7 @@ input bool   InpVirtualStop = false;    // v1.20: true = no pending order; marke
 input bool   InpD1FromBars = false;     // v1.20: true = D1 trend from UTC days of chart bars even on a UTC server (test switch)
 input int    InpServerUtcOffsetHours = 0;   // v1.20: tester only (Exness tester = UTC); live uses the broker clock
 input int    InpSameLevel = 2;           // v1.21: same price pending order: 0 re-create (v1.20), 1 keep + move SL/TP, 2 keep unchanged
+input bool   InpTogether = false;        // v1.30 research: both stop orders together, no direction / D1 filter; a fill cancels the other order
 input bool   InpAdaptivePortfolioControls = false;   // v1.20: unused, kept for the installers' preset checks
 
 CTrade g_trade;
@@ -68,6 +70,16 @@ ulong OwnPending(int &type)
      {
       ulong t = OrderGetTicket(i);
       if(t > 0 && OrderGetString(ORDER_SYMBOL) == _Symbol && OrderGetInteger(ORDER_MAGIC) == InpMagic) { type = (int)OrderGetInteger(ORDER_TYPE); return t; }
+     }
+   return 0;
+  }
+
+ulong OwnPendingType(int want)
+  {
+   for(int i = OrdersTotal() - 1; i >= 0; i--)
+     {
+      ulong t = OrderGetTicket(i);
+      if(t > 0 && OrderGetString(ORDER_SYMBOL) == _Symbol && OrderGetInteger(ORDER_MAGIC) == InpMagic && (int)OrderGetInteger(ORDER_TYPE) == want) return t;
      }
    return 0;
   }
@@ -155,11 +167,41 @@ int EntriesToday()
    return n;
   }
 
+void PlaceSide(int dir, double atr, int hi, int lo, int dg, MqlTick &k, double lvl)
+  {
+   int want = (dir > 0 ? ORDER_TYPE_BUY_STOP : ORDER_TYPE_SELL_STOP); ulong ot = OwnPendingType(want);
+   double level = NormalizeDouble(dir > 0 ? iHigh(_Symbol, _Period, hi) : iLow(_Symbol, _Period, lo), dg);
+   double sl = NormalizeDouble(level - dir * InpStopATR * atr, dg), tp = (InpTargetATR > 0 ? NormalizeDouble(level + dir * InpTargetATR * atr, dg) : 0.0);
+   bool valid = (dir > 0 ? level > k.ask + lvl : level < k.bid - lvl);
+   double v = (valid ? Lots(dir > 0 ? ORDER_TYPE_BUY : ORDER_TYPE_SELL, level, sl) : 0.0);
+   if(!valid || v <= 0) { if(ot > 0) g_trade.OrderDelete(ot); return; }
+   if(ot > 0)
+     {
+      if(OrderSelect(ot) && MathAbs(OrderGetDouble(ORDER_PRICE_OPEN) - level) < _Point && InpSameLevel == 2) return;
+      g_trade.OrderDelete(ot);
+     }
+   bool ok = (dir > 0 ? g_trade.BuyStop(v, level, _Symbol, sl, tp, ORDER_TIME_GTC, 0, "GBQL") : g_trade.SellStop(v, level, _Symbol, sl, tp, ORDER_TIME_GTC, 0, "GBQL"));
+   if(!ok) Print("GBQL order rejected: ", g_trade.ResultRetcodeDescription());
+  }
+
+void Together(int mins)
+  {
+   bool hours = mins >= InpFirstEntryHour * 60 && mins < InpLastEntryHour * 60;
+   if(!hours || (InpMaxPerDay > 0 && EntriesToday() >= InpMaxPerDay)) { DeletePendings(); return; }
+   double atr = Atr(); if(atr <= 0) return;
+   int hi = iHighest(_Symbol, _Period, MODE_HIGH, InpChannelBars, 1), lo = iLowest(_Symbol, _Period, MODE_LOW, InpChannelBars, 1);
+   if(hi < 0 || lo < 0) return;
+   MqlTick k; if(!SymbolInfoTick(_Symbol, k)) return;
+   int dg = (int)SymbolInfoInteger(_Symbol, SYMBOL_DIGITS); double lvl = SymbolInfoInteger(_Symbol, SYMBOL_TRADE_STOPS_LEVEL) * _Point;
+   PlaceSide(1, atr, hi, lo, dg, k, lvl); PlaceSide(-1, atr, hi, lo, dg, k, lvl);
+  }
+
 void OnTick()
   {
    datetime now = TimeCurrent(); int off = SrvOff(); int mins = MinutesUtc(now - off);   // v1.20: UTC minutes on any broker
    if(InpDailyFlat && mins >= InpFlatHour * 60 + InpFlatMinute) { CloseAll(); return; }
    Trail();
+   if(InpTogether) { ulong tt; int td; if(OwnPosition(tt, td) && OrdersTotal() > 0) DeletePendings(); }   // a fill cancels the other order at once
    if(InpVirtualStop && g_vdir != 0)   // v1.20: the held stop level; one fill per armed bar, like the pending order
      {
       ulong vt; int vd; MqlTick q;
@@ -189,6 +231,7 @@ void OnTick()
      }
    ulong pt; int pd;
    if(OwnPosition(pt, pd)) { DeletePendings(); return; }
+   if(InpTogether) { Together(mins); return; }
    bool hours = mins >= InpFirstEntryHour * 60 && mins < InpLastEntryHour * 60;
    if(dir != 0 && InpMaxPerDay > 0 && EntriesToday() >= InpMaxPerDay) dir = 0;
    if(dir == 0 || !hours) { DeletePendings(); return; }
