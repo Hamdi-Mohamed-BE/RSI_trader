@@ -3,7 +3,7 @@
 {% block content %}
 <section class="page-hero">
   <div class="mx-auto max-w-7xl px-5 py-16 lg:px-8 lg:py-20">
-    <p class="eyebrow-simple">Prop challenge simulator</p>
+    <p class="eyebrow-simple"><a href="/strategy-health" class="hover:text-mint">Strategy health</a> · step 3 · size for your account</p>
     <h1 class="page-title">How would these EAs handle a prop challenge?</h1>
     <p class="page-lead">Pick a prop-firm programme, choose EAs and their risk per trade, and replay thousands of paths built from the EAs' own native MT5 trade history. You get simulated pass rates for each phase, breach causes, time to funding, expected payouts and the full statistics of your combination.</p>
     <p class="mt-4 max-w-3xl text-xs leading-6 text-amber-100/80">Simulated scenario frequencies from historical backtests — not a prediction, guarantee or financial advice. Rules come from each firm's published terms on the date shown; the firm's current terms always apply. Calyx is not affiliated with or endorsed by any prop firm.</p>
@@ -98,4 +98,4 @@
   </div>
 </section>
 {% endblock %}
-{% block scripts %}<script src="{{ url_for('static', path='prop-simulator.js') }}?v=20261004-sync-1" defer></script>{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', path='prop-simulator.js') }}?v=20261209-health-1" defer></script>{% endblock %}

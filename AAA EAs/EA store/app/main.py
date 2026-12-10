@@ -55,6 +55,7 @@ from .risk_metrics import SHARPE_DEFINITION, SHARPE_LABEL, portfolio_sharpe, pro
 from .risk_visuals import risk_series, sharpe_sparkline_svg, streak_bars_svg
 from .prop_sim.service import SimRequest, catalog_payload, run_simulation
 from .prop_sim.ratelimit import SlidingWindowLimiter
+from .strategy_health import load_board as load_health_board, load_detail as load_health_detail
 from .store import integration as store_integration
 from .store.config import store_enabled
 from .store.pricing import package_sale_cents, sale_cents
@@ -997,6 +998,27 @@ async def api_evidence_cache_manifest() -> JSONResponse:
     if manifest is None:
         raise HTTPException(status_code=503, detail="Evidence cache generation has not completed.")
     return JSONResponse(manifest, headers={"Cache-Control": "public, max-age=300", "X-Evidence-Cache": "HIT"})
+
+
+@app.get("/strategy-health", response_class=HTMLResponse)
+async def strategy_health_page(request: Request) -> HTMLResponse:
+    return templates.TemplateResponse(request=request, name="strategy_health.html", context=_base_context(request, "health"))
+
+
+@app.get("/api/strategy-health", name="strategy_health_board")
+async def strategy_health_board() -> JSONResponse:
+    board = load_health_board()
+    if board is None:
+        raise HTTPException(status_code=503, detail="The strategy health board has not been built yet.")
+    return JSONResponse(board, headers={"Cache-Control": "public, max-age=300"})
+
+
+@app.get("/api/strategy-health/{slug}", name="strategy_health_detail")
+async def strategy_health_detail(slug: str) -> JSONResponse:
+    detail = load_health_detail(slug)
+    if detail is None:
+        raise HTTPException(status_code=404, detail="Unknown strategy.")
+    return JSONResponse(detail, headers={"Cache-Control": "public, max-age=300"})
 
 
 _prop_limiter = SlidingWindowLimiter(limit=20, window_seconds=60)

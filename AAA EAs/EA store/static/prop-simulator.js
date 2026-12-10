@@ -489,6 +489,14 @@
     const suggestion = state.catalog.suggestions?.programmes?.[programme().id]?.objectives?.expected_value;
     if (ftmo) applyPreset(ftmo);
     else if (suggestion) applyPreset({ ...suggestion, programme_id: programme().id, label: `Suggested (${suggestion.objective_label})`, note: suggestion.summary });
+    // Strategy Health step 3 (2026-12-09): /prop-simulator?healthy=slug,slug&risk=0.5 preselects the strategies in good health.
+    const params = new URLSearchParams(window.location.search);
+    const healthy = (params.get('healthy') || '').split(',').map((x) => x.trim()).filter((x) => state.catalog.eas.some((ea) => ea.slug === x && (ea.supported_periods || []).length));
+    if (healthy.length) {
+      const risk = Math.min(3, Math.max(0.05, Number(params.get('risk')) || 0.5));
+      applyPreset({ label: 'Strategies in good health', note: `${healthy.length} strategies from Strategy Health at ${risk}% of the initial balance each.`,
+        sizing: 'pct_initial', guards: {}, eas: healthy.map((slug) => ({ slug, risk_pct: risk })) });
+    }
   }
   init();
 })();

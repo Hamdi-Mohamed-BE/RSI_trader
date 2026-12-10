@@ -120,7 +120,7 @@ def test_hourly_risk_reference_fails_closed_on_changed_bound_ledger(tmp_path, mo
 def test_page_and_client_use_versioned_catalog_defaults_and_reference_disclosure():
     page = client.get('/prop-simulator').text
     script = client.get('/static/prop-simulator.js').text
-    assert '20261004-sync-1' in page
+    assert '20261209-health-1' in page
     assert 'data-selection-info' in page and 'data-result-notice' in page
     assert 'default_preset_id' in script and "p.id === 'ftmo13-controls'" not in script
     assert 'NO-STOP EXPERIMENT' in script and 'real answer lies between' not in page

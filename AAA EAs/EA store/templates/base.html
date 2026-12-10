@@ -67,7 +67,7 @@
         <a href="/eas" class="nav-link {% if active == 'catalogue' %}nav-active{% endif %}">EAs</a>
         <a href="/ea-review" class="nav-link {% if active == 'review' %}nav-active{% endif %}">Review</a>
         <a href="/portfolios" class="nav-link {% if active == 'portfolios' %}nav-active{% endif %}">Portfolios</a>
-        <a href="/prop-simulator" class="nav-link {% if active == 'prop' %}nav-active{% endif %}">Prop Simulator</a>
+        <a href="/strategy-health" class="nav-link {% if active in ('health', 'prop') %}nav-active{% endif %}">Strategy Health</a>
         <a href="/" class="nav-link {% if active == 'live' %}nav-active{% endif %}">Live</a>
 {% if store_enabled %}        <a href="/how-it-works" class="nav-link {% if active == 'how' %}nav-active{% endif %}">How it works</a>
 {% else %}{% endif %}
@@ -90,7 +90,7 @@
         <a href="/eas" class="mobile-nav">EA catalogue</a>
         <a href="/ea-review" class="mobile-nav">Reviewed EA decisions</a>
         <a href="/portfolios" class="mobile-nav">Portfolios</a>
-        <a href="/prop-simulator" class="mobile-nav">Prop challenge simulator</a>
+        <a href="/strategy-health" class="mobile-nav">Strategy health</a>
         <a href="/" class="mobile-nav">Live MT5 account</a>
 {% if store_enabled %}        <a href="/how-it-works" class="mobile-nav">How it works</a>
         <a href="/cart" class="mobile-nav">Cart{% if store_cart_count(request) %} ({{ store_cart_count(request) }}){% endif %}</a>

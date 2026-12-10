@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block title %}Strategy Health — Calyx{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', path='strategy-health.css') }}?v=20261209-2">{% endblock %}
+{% block content %}
+<section class="page-hero">
+  <div class="mx-auto max-w-7xl px-5 py-16 lg:px-8 lg:py-20">
+    <p class="eyebrow-simple">Strategy health</p>
+    <h1 class="page-title">Which strategies are still behaving like their history?</h1>
+    <p class="page-lead">Every strategy's last 100 trades are compared with 10,000 Monte Carlo paths built from its own earlier trades. A strategy whose recent drawdown or return falls outside the normal range is flagged before it can hurt an account. The process: check health, keep only the strategies in good health, then size them for the account you trade.</p>
+    <p class="mt-4 max-w-3xl text-xs leading-6 text-amber-100/80">Backtest ledgers from native MT5 runs, not live fills. Most recent trades fall in years already seen during research. A monitoring screen, not a forecast, guarantee or financial advice.</p>
+  </div>
+</section>
+
+<section class="mx-auto max-w-7xl px-5 py-12 lg:px-8" data-health>
+  <ol class="health-steps">
+    <li class="is-active"><span>1</span>Check health</li>
+    <li><span>2</span>Keep the good ones</li>
+    <li><span>3</span>Size for your account</li>
+  </ol>
+
+  <div class="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-5" data-counts></div>
+  <p class="mt-3 font-mono text-[10px] uppercase tracking-[.13em] text-muted" data-generated></p>
+
+  <div class="mt-8 flex flex-wrap items-center gap-2" role="toolbar" aria-label="Filter strategies">
+    <div class="health-chips" data-filter-status>
+      <button type="button" data-v="all" class="is-on">All</button>
+      <button type="button" data-v="good">Good</button>
+      <button type="button" data-v="warning">Warning</button>
+      <button type="button" data-v="critical">Critical</button>
+      <button type="button" data-v="other">Not scored</button>
+    </div>
+    <div class="health-chips" data-filter-asset>
+      <button type="button" data-v="all" class="is-on">All markets</button>
+      <button type="button" data-v="nasdaq">Nasdaq / US indices</button>
+      <button type="button" data-v="gold">Gold &amp; silver</button>
+      <button type="button" data-v="fx">FX</button>
+      <button type="button" data-v="crypto">Crypto</button>
+    </div>
+    <label class="ml-auto flex items-center gap-2 text-xs text-muted"><input type="checkbox" data-filter-b1s> Best 1-Step profile only</label>
+  </div>
+
+  <div class="mt-4 overflow-x-auto rounded-3xl border border-white/10 bg-white/[.025]">
+    <table class="health-table w-full min-w-[980px] text-left text-sm">
+      <thead><tr>
+        <th>Health</th><th>Strategy</th><th>Market</th><th class="num">Trades<br><span>/ month</span></th>
+        <th class="num">Last 100<br><span>R</span></th><th>Return vs simulations<br><span>percentile · last 100</span></th>
+        <th>Drawdown vs simulations<br><span>percentile · worst window</span></th><th class="num">Current DD<br><span>R</span></th><th>Last trade</th>
+      </tr></thead>
+      <tbody data-rows></tbody>
+    </table>
+  </div>
+  <p class="mt-2 text-[11px] leading-5 text-muted">Percentiles: share of 10,000 simulated paths that did worse (return) or had a smaller drawdown (drawdown). A drawdown at the 99th percentile happened in fewer than 1% of simulations. Click a row for the full check.</p>
+
+  <div class="mt-10 hidden rounded-3xl border border-white/10 bg-white/[.025] p-6" data-detail>
+    <div class="flex flex-wrap items-start justify-between gap-4">
+      <div><p class="eyebrow-simple" data-d-family></p><h2 class="mt-2 text-2xl font-bold" data-d-title></h2><p class="mt-1 text-xs text-muted" data-d-source></p></div>
+      <div data-d-status></div>
+    </div>
+    <ul class="mt-4 space-y-1 text-sm" data-d-reasons></ul>
+    <div class="mt-6 grid gap-6 lg:grid-cols-[1.35fr_1fr]">
+      <div class="chart-panel health-panel">
+        <p class="font-mono text-[10px] uppercase tracking-[.14em] text-muted">Last 100 trades vs 10,000 simulated paths · cumulative R</p>
+        <div class="relative"><canvas data-fan height="300" class="mt-3 w-full"></canvas><div class="health-tip hidden" data-fan-tip></div></div>
+        <p class="mt-2 flex flex-wrap gap-4 text-[11px] text-muted" data-fan-legend></p>
+      </div>
+      <div class="overflow-x-auto rounded-3xl border border-white/10 bg-ink/30 p-5">
+        <p class="font-mono text-[10px] uppercase tracking-[.14em] text-muted">Windows (status uses 20-100 trades)</p>
+        <table class="mt-3 w-full text-left text-xs" data-d-windows></table>
+      </div>
+    </div>
+    <div class="mt-6 grid gap-6 lg:grid-cols-[1.35fr_1fr]">
+      <div class="chart-panel health-panel">
+        <p class="font-mono text-[10px] uppercase tracking-[.14em] text-muted">Whole ledger · cumulative R (shaded: last 100 trades)</p>
+        <canvas data-equity height="180" class="mt-3 w-full"></canvas>
+      </div>
+      <div class="health-stats" data-d-stats></div>
+    </div>
+  </div>
+
+  <div class="mt-12 rounded-3xl border border-mint/20 bg-mint/[.03] p-6" data-size>
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <div><p class="eyebrow-simple">Step 2 · 3</p><h2 class="mt-2 text-xl font-bold">Good candidates today</h2>
+        <p class="mt-1 max-w-3xl text-xs leading-6 text-muted">Strategies in good health. Tick the ones you want to run, then size them for a prop account with the simulator (it replays their native trade history under the firm's rules). Strategies that are research-only have no simulator history yet.</p></div>
+      <div class="flex items-end gap-3">
+        <label class="text-xs text-muted">Risk per trade (%)<br><input data-size-risk type="number" min="0.1" max="3" step="0.05" value="0.5" class="mt-1 w-24 rounded-lg border border-white/10 bg-[#0b1715] px-2 py-1.5 text-sm text-white"></label>
+        <a class="button-primary" href="/prop-simulator" data-size-go>Size for an account →</a>
+      </div>
+    </div>
+    <div class="mt-4 flex flex-wrap gap-2" data-candidates></div>
+    <p class="mt-3 text-xs text-muted" data-size-note></p>
+  </div>
+
+  <details class="mt-10 rounded-3xl border border-white/10 bg-white/[.02] p-6 text-xs leading-6 text-muted">
+    <summary class="cursor-pointer font-mono text-[10px] uppercase tracking-[.14em]">Method and rules</summary>
+    <ul class="mt-3 list-disc space-y-1 pl-4">
+      <li>Ledger: closed trades in R (net result after commission and swap ÷ planned risk), oldest first, from the strategy's native MT5 evidence; newer trades from a fresh native run are appended only when that run reproduces the overlapping older trades (≥ 90% matched).</li>
+      <li>Baseline: every trade before the last 100 (whole ledger if fewer than 100 remain — flagged). 10,000 bootstrap paths per window of 10, 20, 30, 50 and 100 trades; seed 20261209.</li>
+      <li><b>Critical</b>: drawdown at or above the 99th percentile, or return at or below the 1st, in any 20-100-trade window, or the 100-trade return at or below the 2.5th. <b>Warning</b>: drawdown at or above the 90th percentile or return at or below the 10th. <b>Good</b>: otherwise. Fewer than 60 trades: not scored.</li>
+      <li>Bootstrap treats trades as independent; real losing streaks cluster, so real drawdowns are likely somewhat worse than the bands show.</li>
+      <li>Rules frozen before the first board: <span class="font-mono">data/health/HEALTH_RULES.md</span>.</li>
+    </ul>
+  </details>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', path='strategy-health.js') }}?v=20261209-3" defer></script>{% endblock %}
