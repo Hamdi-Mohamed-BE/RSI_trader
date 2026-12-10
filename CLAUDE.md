@@ -1490,6 +1490,49 @@ of what is currently attached to a live terminal.
   every EA with approx $ (balance x % x Nasdaq factor); guarded installer prints an EA table with approx $ (saved starting balance x cap %) + min-lot / 2.5% total
   lines; Ready for FTMO now asks the risk in BOTH phases (Enter 0.5, 0.1-1.5). No EA / SET changed; no-guard Install-Portfolio.ps1 patched in place +
   Checksums.json (EX5s = the natively tested ones). All Best 1-Step BATs -ValidateOnly PASS; output tested with sample values.
+- 2026-12-09: `XAU News Rebuild Raw 2026-12-09/` (owner: rebuild the gold news bots, NFP / CPI / FOMC only, more realistic; stop after raw). Dukascopy real ticks
+  (download approved) release -2 h .. +3 h for 347 official releases 2016-01 -> 2026-12-04 + 347 non-event control days (275 MB, Common\Files\CalyxDukaXAU); Python tick
+  replay: real bid / ask, 1 s latency, stop fills 0.25 s after the trigger never better than the level, $3 / lot / side; one rule set per style, distances in A = pre-release M1 ATR.
+  S1 straddle -60 s -541R PF 0.24 (502 trades, 3.8/month); S2 first-candle breakout -61R; S3 5-min pullback -37R: all FAIL. S1 with fills AT the level +344R (the tester illusion:
+  entry slippage 1.3R / trade, release spreads $1-11). S4 FOMC press conference (14:50 NY, move since 14:30 >= 3A, stop at the 14:30-14:50 extreme, 2R, out 16:00) PASSES every
+  raw gate: 68 trades (0.52/month) +16.4R PF 1.94, dev / val / OOS +4.7 / +4.0 / +7.7R, random entry p 0.005, MC 1.5%, 2x cost +11.9R; but 2016-23 weak, 6 trades a year.
+  Addendum 1 (owner: straddle 10 s before + aggressive ATR trail): -373R PF 0.49; best case (fill at the triggering quote) -166R; at-level fills +544R. REJECTED.
+  Engine bug (TP gap fill) found and fixed; invalid run kept. Dukascopy 14:50 spread 4-6x Exness 2026. REPORT.md. Nothing built, installed or pushed; S4 stage 5 awaits owner.
+  Addendum 2 (owner: "on futures, Ava MT5"): Ava GCEc1 real ticks (isolated copy, read-only) only from 2024-03; 56 releases with trading (delivery-month continuous
+  = expiring contract, excluded). Ava = LAST-trade triggers, exchange execution, MGC $2 RT. Same releases: S5 futures -67R (-0.88R / trade, zero / crossed Ava quotes forward-filled) vs CFD -99R (-1.04R); futures S5
+  positive only at 0 ms fills (+44R PF 1.68, but +1.1R without the 5 best releases; 25 ms -33R). S4 same on futures (+9.3R / 15). Rejected; a live demo fill measurement would be needed.
+- 2026-12-09: `NQ Two Timeframe Breakout Raw 2026-12-09/` (plan E9, Algovibes 0ZM_NRyNvgQ, rules from the transcript: H1 SMA100 +/- 1.5 ATR band, signal 0.5 M5 close
+  + 0.5 H1 EMA3, fresh cross, stop-and-reverse at 1.5 ATR, trail on H1 SMA14 after +1 ATR; ATR14 / fresh cross / repeated flips ASSUMED). Native MODEL 1 (4.2 GB disk free),
+  $10k 1%: USTEC 2,131 trades (24/month) +52.5R PF 1.04 eqDD 52.8%, dev / val / OOS +86.4 / +9.9 / -43.8R, random sides +49 / +7R; US500 -105R, US30 -146R. REJECTED.
+  Futures-style 1 MNQ 2021-25 +$17.3k (his +$32.8k), 2026 -$11.6k. Nothing installed.
+- 2026-12-09/10: website C4 (LOCAL only, not pushed / not on VPS). `/strategy-health` replaces the Prop Simulator nav link (Conti-style health check:
+  last 10/20/30/50/100 trades vs 10,000 bootstrap paths of earlier trades, seed 20261209; CRITICAL DD pct >= 99 or return pct <= 1 (100-trade <= 2.5),
+  WARNING DD >= 90 or return <= 10, < 60 trades insufficient). `app/strategy_health.py`, `tools/build_health.py`, `tools/health_sync.py` (fresh native runs
+  from 2026-08-01; sync only if >= 90% old trades match open minute + side AND matched R scale 0.75-1.33; overlay R / r_scale), `static/strategy-health.*`,
+  `tests/test_strategy_health.py`. Board: good 32 / warning 6 / critical 5 (News Pulse XAU/BTC/EURUSD, XAU Trend Progression, Vault Break) / insufficient 2 /
+  no ledger 3. Prop simulator step 3 preselects the healthy EAs (`?healthy=`). 8 research listings added (Gotobi, GBQL A, MOM, Relative Strength, Nasdaq
+  Efficiency Breakout, Noise Band WIDE, Noise Area, UK100 Monday dip; `app/research_products.py`, `tools/research_listing_runs.py` + `build_research_listings.py`,
+  32 caches, native Model 4 runs to 2026-12-09, research only). Disk: 3 owner-named tester cache folders freed (7.2 GB).
+- 2026-12-09: `FTMO Good Health 2026-12-09/` (README): FTMO sims of all 31 Good EAs (health ledgers, closed balance, no guard, optimistic). 10,479 trades
+  175.7/month, +1,616R, worst day -16.9R. FTMO 1-Step: 0.25% first try 93.6% / 43 d / $5,236 per month / 1.8 funded lost; 0.4% 80.7%; 0.5% 50.7%;
+  Best 1-Step roster 0.5% 90.4% / 39 d / $6,162. Best 1-Step stays the recommended profile.
+- 2026-12-10 BUILT `_00 Live profiles/Good Health/` (GOODHEALTH-20261210; owner: no guard + FTMO 1-Step guard, "let me control the risk", include Sell Nasdaq,
+  Noise Area, XAU Weakness). build.py drives Best 1-Step/build.py with the 31-EA roster. No guard (`No guard/`): risk % of current balance asked (Enter 0.25),
+  per-EA questions, CNO shim. Guarded (`1-Step/`, key GHO): risk asked (Enter 0.25%). New wrappers: BTC POC Fib, BTC FVG, XAU Weakness (guarded: real stop orders
+  through the CHECKED guard stop path, untested live), Sell Nasdaq (guarded virtual stop), ORB VP, Elliott, Regime Switch, DMC Fresh XAU (preset 21), Noise Band,
+  Noise Area (ADDED protective stop at the opposite band, risk-sized, capped 1x notional = rule change). 62 wrappers 0/0, both BATs -ValidateOnly PASS. Native
+  no-guard parity `Good Health/parity/PARITY.json`: 10 new wrappers identical to production; Noise Area same 48 entries, ~0.5x size at 1%. Not installed, not pushed; guarded not natively testable.
+- 2026-12-10: `Good Health Pick 2026-12-10/` (owner: "the best in your pov?"; README, pick.py rule frozen first: R>0, PF>=1.15, >=10 trades in dev / val / OOS).
+  12 of 31 kept (BTC POC Fib, EMA3, GBQL A, MOM, Nasdaq 5M, NEB, Noise Band, ORB VP, ONB, Relative Strength, Month End Flow, Elliott): 5,230 trades 87.7/month +952R worst day -8.4R.
+  FTMO 1-Step 0.4% first try 84.5% / 51 d / $4,661; 0.5% 68.8% vs Best 1-Step roster 98.6% / $5,389 and 90.4% / $6,162. Worse everywhere -> NOT built; Best 1-Step stays.
+- 2026-12-10: `Gold Breakout Sides 2026-12-10/` (owner: buy stops only vs buy + sell stops; study.py, RESULTS.json). Production v1.21 EX5, PICK inputs, InpSameLevel 2, only InpSide
+  changes; native Model 4 $100k 1%, end 2026-12-09. 1y LONG 52 trades +6.1% PF 1.73 DD 3.6% / BOTH 121 +14.1% PF 1.73 DD 3.7% (shorts 69, +$7.9k); 3y +31.7% vs +50.4%;
+  5y +68.0% PF 1.79 eqDD 3.6% vs +94.2% PF 1.63 eqDD 8.5%; all 2019 -> +124% vs +181%, closed DD 6.6% vs 13.4%. SHORT alone all +25.5% PF 1.34 DD 11%: losing 2019 / 2023,
+  2025-26 good (+$14.6k). Optimisation chose long only on dev 2019-23 (shorts weak there). Rejections in the logs = cancel retries while the market is closed. 
+  DEPLOYED same day (owner "apply both sided on the breakout now and push it to all profiles"): InpSide 0 (buy + sell stops, D1 SMA20 filter per side) in every profile
+  that has GBQL = Best 1-Step (guarded 1-Step + no guard Packages/Best1Step) and Good Health (both). Input-only (same EX5s), `Best 1-Step/gbql_both.py` (backups before-gbqlboth/),
+  build.py GB_PICK InpSide '0'. All 6 BATs -ValidateOnly PASS. Year by year (YEARLY.json, $100k 1% compounding): BOTH avg $1,903/month vs LONG $1,301; shorts lost in 2019
+  (-$1.9k) and 2023 (-$6.2k). Owner choice, NOT pipeline-qualified (dev picked long only). Earlier prop sims used long only. Research listing / Library copy keep InpSide 1.
 - 2026-11-10 IN PROGRESS: `Portfolio P7 2026-11-10/` (Vault Break, Overnight Bias ORB, Nasdaq 5M REPLACE DI OFF, EMA3, ORB VP, RSI VWAP, Gold Band Wave). Native all years +390.7R PF 1.16
   63.8 trades/month, worst day -7.1R, MC 0/0.3 but clumped 95.7%. FTMO 2-step / 1-Step guard + no guard 0.5/0.75/1% and each EA alone: p7.py runall (48 jobs). USDJPY search resumed after it.
 - 2026-11-05 IN PROGRESS: tester queue `tester_queue_20261105.sh`: `Nasdaq 5M Candle Rule 2026-11-05/` (13 versions, PLAN.md frozen) and `USDJPY London Optimization 2026-11-05/` (PLAN.md frozen, stage 5 + 6, owner approved). Not finished.

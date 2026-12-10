@@ -48,7 +48,8 @@ Created 2026-12-07. Owner: "update plan and be aware ... mark the plan when I as
 - [x] C1. Twin Continuation (sheet page 4/7): Morning Momentum is in Best 1-Step; Swing Breakout rejected.
 - [x] C2. Relative Strength (page 6/7): raw PASS, optimisation no improvement, not added (library).
 - [x] C3. Noise Band 15M (page 7/7): rejected. Noise Area paper version passed (library).
-- [ ] C4. **Strategy health-tracking process** from that video (owner 2026-12-07: "there was a health track process, add it to plan").
+- [x] C4. **Strategy health-tracking process** from that video (owner 2026-12-07: "there was a health track process, add it to plan").
+  DONE 2026-12-09/10 (local website only): `/strategy-health` page + API, synced ledgers, 8 research listings, FTMO Good Health sim, Good Health profile built (`_00 Live profiles/Good Health/`).
   - Steps: extract his process from the video (transcript / frames), then compare with our `_Ops Monitor` (`kill_switch.py`, `go_live.py`, weekly debrief).
   - Proposal: a live-vs-backtest health monitor per EA (rolling R, drawdown vs historical, trade-frequency drift, kill / pause rules).
 - [ ] C5. Sheet pages 1, 2, 3 and 5 have not been read. Needs the PDF or clearer frames.
@@ -60,6 +61,14 @@ Created 2026-12-07. Owner: "update plan and be aware ... mark the plan when I as
   - Per crisis window: Feb 2018 -0.7%; late 2018 +7%; 2019 +2% (weakest year, deepest DD); Mar 2020 +2.5%; 2022 +11.5%; Aug 2024 +3%; Apr 2025 flat; autumn 2026 +1.6%.
 - [x] D2. (frozen as ASSUMPTIONS in RULES.md 2026-12-08; real PLB v4 rules still unknown) Rules to pin down before freezing RULES.md: range hours / time zone, the 22:00 time zone, stop / target, both sides or OCO, risk per trade, version-4 details.
 - [x] D3. DONE 2026-12-08: PLB MAIN daily corr 0.34 with London Open Momentum (75% same direction); Gotobi corr 0.005. Compare with our USDJPY London Open Momentum (same pair, similar idea): overlap, daily correlation, added value to Best 1-Step.
+
+## F. XAUUSD news bots rebuild (owner 2026-12-09: NFP / CPI / FOMC only, less over-fitted, more realistic)
+- [x] F1. DONE 2026-12-09 raw (`XAU News Rebuild Raw 2026-12-09/REPORT.md`): Dukascopy real ticks, 347 releases 2016-26. Straddle / first-candle breakout / 5-min pullback all FAIL
+  (straddle -541R; +344R only if filled at the order price = the tester illusion). S4 FOMC press conference PASSES (68 trades, +16.4R, PF 1.94; ~6 trades a year).
+- [x] F2. DONE 2026-12-09 (Addendum 1): straddle 10 s before + aggressive ATR trail -373R; best-case fills -166R. REJECTED.
+- [x] F3. DONE 2026-12-09 (Addendum 2): same on Ava CME gold futures (56 releases 2024-26): -67R (CFD -99R); positive only with 0 ms fills (+44R, +1.1R without the 5 best). REJECTED.
+- [ ] F4. Owner decision: S4 FOMC press conference -> full pipeline (stage 5), then native MT5 version?
+- [ ] F5. Optional (needs owner OK to place DEMO orders): measure real Ava stop-order fills at an NFP release (next listed 2027-01-09).
 
 ## E. Algovibes channel (youtube.com/@Algovibes, 382 videos; list read 2026-12-07)
 He rebuilds other people's strategies on futures 1-minute data with random "twin" controls, costs and multiple-testing corrections.
@@ -77,14 +86,14 @@ Rules are in the video / his paid lab, so step 1 for each item is extracting the
 - [ ] E6. 8wJQrfn_otM (2026-10-03) 1,000 day-trading strategies on 10 futures markets: "one strategy, on one market, survived; not AI, not an indicator". Find which one.
 - [ ] E7. lJXSgvtUa8I (2026-09-20) 10 viral strategies: one survived barely. EruGJ-YIBWA (2026-09-25) "$267,715 strategy" frozen and retested. Find the rules.
 - [ ] E8. 3l5YrQl9mnk (2026-11-18) ex-market maker's OVERNIGHT strategy "survives every test" (stocks). Check whether an index version applies (our Nasdaq Overnight was PF 0.95).
-- [ ] E9. 0ZM_NRyNvgQ (2026-10-10) member's two-timeframe breakout for index futures: NQ $32,754 with 1 micro 2021-25; then 2020 / 2026 unseen + coin flip.
+- [x] E9. (DONE 2026-12-09 REJECTED: USTEC +52.5R PF 1.04, 24 trades/month, OOS -43.8R, random sides as good; US500 / US30 lose; `NQ Two Timeframe Breakout Raw 2026-12-09/REPORT.md`) 0ZM_NRyNvgQ (2026-10-10) member's two-timeframe breakout for index futures: NQ $32,754 with 1 micro 2021-25; then 2020 / 2026 unseen + coin flip.
 
 **E-2. Medium priority**
 - [ ] E10. qj89F72wY1g JJ Simon "fair price theory" (prop futures; tested with Tradeify rules).
 - [ ] E11. i_mNexA_9TU Tori Trades trendline breaks, 10 futures, 4-hour chart.
 - [ ] E12. haHLNEa-r_Y market structure (8,700 versions, 72% win, +957%; Dukascopy data).
 - [ ] E13. Kztnv63U6AE AI-found conditional morning setup on Nasdaq (holdout tested).
-- [ ] E14. LteukeidgbQ 8:30 news releases (210 events, 10 futures): relevant to the news engines.
+- [ ] E14. LteukeidgbQ 8:30 news releases (210 events, 10 futures): relevant to the news engines (see F: gold straddles fail on real fills).
 - [ ] E15. PbHtktrW3rU TTrades fractal model (ICT, NQ 1-minute, daily bias + SMT).
 - [ ] E16. MZLT8K6FrV4 Candle Range Theory, 167k versions (we rejected 2 CRT versions already; compare).
 - [ ] E17. Prop-firm simulators, for our method: kDFD_5CGT0U (1.4M Topstep 50K accounts); Y8Y_fjHFJoM (Topstep / Apex / MFFU / TPT, 63 strategies).
