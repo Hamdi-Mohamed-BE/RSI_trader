@@ -522,6 +522,8 @@ def build_guarded(anyb, edge):
     cno_check(); shutil.copy2(CNO / 'CalyxNoOpposite.mqh', root / 'CalyxNoOpposite.mqh'); shutil.copy2(CNO / 'CalyxNoOpposite.mqh', pkg / 'CalyxNoOpposite.mqh')
     for f in (ANY / 'package').iterdir():
         if f.suffix == '.mqh' and f.name != 'CalyxFTMOGuard.mqh': shutil.copy2(f, pkg / f.name)
+    # 2026-12-11 C1 (CoTrader audit): the any-broker copy sized every account as $10k (10000/equity); the guard now cuts the real request to the cap
+    c1 = pkg / 'src_75fa4ea168c0.mqh'; write(c1, sub1(read(c1), '   return equity>0 ? 10000.0/equity : 0.0;', '   return equity>0 ? 1.0 : 0.0;   // C1 2026-12-11: size on the real account (was 10000.0/equity = always $10k)'))
     entries = []; magics = {}; cache = {}
     for slug in SLUGS:
         stem = f'{TAG}-{slug}'

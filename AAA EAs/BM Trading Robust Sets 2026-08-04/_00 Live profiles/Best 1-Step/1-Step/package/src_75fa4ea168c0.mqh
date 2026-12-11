@@ -193,7 +193,7 @@ void CalyxLogAdaptiveDecision(const double multiplier,const double daily_pl,
 double CalyxAdaptiveRiskMultiplier(const bool enabled,const long magic)
 {
    double equity=AccountInfoDouble(ACCOUNT_EQUITY);
-   return equity>0 ? 10000.0/equity : 0.0;
+   return equity>0 ? 1.0 : 0.0;   // C1 2026-12-11: size on the real account (was 10000.0/equity = always $10k)
 }
 
 #endif
