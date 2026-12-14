@@ -31,18 +31,22 @@ RP = load('risk_preview', HERE / 'risk_preview.py')   # 2026-12-09 owner: risk q
 AF = load('audit_fixes', HERE / 'audit_fixes.py')   # 2026-12-11 CoTrader audit fixes (H1-H12; owner: "do his changes as he says")
 BL = C9.BL; read, write, sub1, sha, compile_ea, set_values = C9.read, C9.write, C9.sub1, C9.sha, C9.compile_ea, C9.set_values
 ANY, F1S, EDGE = C9.ANY, C9.F1S, C9.EDGE; NOGUARD = LIVE / 'Packages/Best1Step'; CORE9_NG = LIVE / 'Packages/Core9'; P4_NG = LIVE / 'Packages/P4'
-VERSION = 'BEST1STEP-20261209'; TAG = 'B1O'; SCRIPT = 'Install-Best1Step-1Step.ps1'
-RESEARCH = ['overnight-bias-orb']   # 2026-12-08 owner: "remove uk dip from profile" (UK100 Monday dip removed; code kept below, unused while not in SLUGS)
+VERSION = 'BEST1STEP-20261215'; TAG = 'B1O'; SCRIPT = 'Install-Best1Step-1Step.ps1'
+RESEARCH = ['overnight-bias-orb', 'uk100-monday-dip']   # 2026-12-15 all 8: UK100 Monday dip back. Was ['overnight-bias-orb']   # 2026-12-08 owner: "remove uk dip from profile" (UK100 Monday dip removed; code kept below, unused while not in SLUGS)
 AAA_NEW = []   # 2026-12-11 C2 (CoTrader audit): Asia Breakout REMOVED - on the documented UTC session (InpTesterServerClockMode=0) 5y -9.8% PF 0.91 (was +46.2% PF 1.33 on the 2-3 h late tester session). Was ['asia-breakout']   # 2026-11-18 owner: Asia Breakout added (Best 1-Step Add Gold 2026-11-18)
-DROPPED = ['xau-squeeze-momentum-standard', 'gold-band-wave']   # owner 2026-11-17: "keep EMA3 and RSI VWAP, remove Gold Band Wave and XAU Squeeze Momentum"
+DROPPED = ['gold-band-wave', 'us100-selective-orb-v3']   # 2026-12-15 all 8: XAU Squeeze back, US100 Selective ORB V3 removed (Best 1-Step Roster Cut 2026-12-14: no change without it). Was ['xau-squeeze-momentum-standard', 'gold-band-wave']   # owner 2026-11-17: "keep EMA3 and RSI VWAP, remove Gold Band Wave and XAU Squeeze Momentum"
 GB_NEW = ['gold-breakout-ql']   # 2026-12-03 owner: "add A to the best 1-step profile" (Best 1-Step Add Gold Breakout 2026-12-03)
 MOM_NEW = ['morning-momentum']   # 2026-12-04 owner: "add morning mom EA too" (Best 1-Step Add Morning Momentum 2026-12-04)
 GT_NEW = ['usdjpy-gotobi']   # 2026-12-08 owner: "add the best version to profile" + "push the new changes and apply everything" (Best 1-Step Add Gotobi 2026-12-08)
 RS_NEW = ['relative-strength']   # 2026-12-08 owner: "add relative strength to profile and pdf" (Best 1-Step Final 13 2026-12-08: F14 = F13 + RS)
 NEB_NEW = ['nasdaq-efficiency-breakout']   # 2026-12-08 owner: "add this new nasdaq EA to the profile (give it a real name) ... with 5m nasdaq at the same time" (Best 1-Step Add Viewer Nasdaq 2026-12-08, NX lane)
-SLUGS = [x for x in C9.SLUGS if x not in DROPPED] + RESEARCH + AAA_NEW + GB_NEW + MOM_NEW + GT_NEW + NEB_NEW + RS_NEW
-assert len(SLUGS) == 13 and len(set(SLUGS)) == 13 and 'asia-breakout' not in SLUGS and 'uk100-monday-dip' not in SLUGS   # 2026-11-11: Sell Nasdaq removed, UK100 Monday dip added; 2026-11-17: Gold Band Wave + XAU Squeeze removed (owner)
-WORD = 'thirteen'
+# 2026-12-15 all 8 (owner: build the all 8 version): FTMO-AnyBroker wrappers (guarded) / Current14 wrappers (no guard) for three US100 EAs, the Edge 10 ORB Volume Profile, a new FOMC gold EA
+ANY8 = ['us100-month-end-flow', 'us100-orb-new-york-m30', 'dmc-fresh-reaction-us100']
+EDGE8 = {'orb-volume-profile': ('ORB Volume Profile', 'XAUUSD', 'M5')}
+FOMC_NEW = ['fomc-gold']
+SLUGS = [x for x in C9.SLUGS if x not in DROPPED] + RESEARCH + AAA_NEW + GB_NEW + MOM_NEW + GT_NEW + NEB_NEW + RS_NEW + ANY8 + list(EDGE8) + FOMC_NEW
+assert len(SLUGS) == 19 and len(set(SLUGS)) == 19 and 'asia-breakout' not in SLUGS and 'us100-selective-orb-v3' not in SLUGS   # 2026-11-11: Sell Nasdaq removed, UK100 Monday dip added; 2026-11-17: Gold Band Wave + XAU Squeeze removed (owner)
+WORD = 'nineteen'
 # 2026-11-18 owner: "update the best profile to respect this and respect all the trading rules" (Best 1-Step Add Gold 2026-11-18/FINAL_PICK.json):
 #   - Asia Breakout (AAA Final engine, XAUUSD H1, market entries), installer effective inputs from the Full EA portfolio (FULL_ITEMS.json);
 #   - Nasdaq 5M at 0.75x the chosen risk (guarded: FTMOEntryRiskFactor on its chart only, total / symbol caps unchanged; no guard: InpPortfolioPercent / fixed USD x0.75);
@@ -126,6 +130,23 @@ def gt_text(noguard):
         t = sub1(t, '   double v=MathFloor(money/(-loss)/step)*step; if(v<mn-1e-12) return 0.0; return MathMin(v,mx);',
                  '   if(money<=0.0) return 0.0;\n   double v=MathFloor(money/(-loss)/step)*step; if(v<mn-1e-12){ PrintFormat("USDJPY Gotobi: budget %.2f fits %.4f lots < broker minimum %.2f; trading the minimum lot (risk %.2f)",money,money/(-loss),mn,-loss*mn); return mn; }   // Best 1-Step no guard 2026-12-08\n   return MathMin(v,mx);')
     return t
+
+
+FOMC_SRC = ROOT / 'FOMC Gold Presser EA 2026-12-15/EA/FOMC Gold Presser EA.mq5'   # MT5 port of XAU News Rebuild Raw 2026-12-09 S4; native = Python ledger 44/44 days + sides (NATIVE.json)
+FOMC = dict(label='FOMC Gold Presser', symbol='XAUUSD', timeframe='M1', period=1)
+SQZ_TESTED = dict(InpUseMarkovRegimeFilter='true', InpTradeComment='Safe SQZ-H1-STD')   # 2026-12-15: the Full EA preset the add-one screen tested (packages had false)
+
+
+def fomc_text(noguard):
+    t = read(FOMC_SRC)
+    if noguard: t = sub1(t, 'double FomcRiskMoney(){ return AccountInfoDouble(ACCOUNT_BALANCE)*InpRiskPercent/100.0; }', 'double FomcRiskMoney(){ return UR_RiskBudget(); }   // Best 1-Step no guard: installer budget')
+    return t
+
+
+def fomc_inputs():
+    v = {m[1]: m[2].strip().strip('"') for m in re.finditer(r'^input\s+\w+\s+(\w+)\s*=\s*([^;]+);', read(FOMC_SRC), re.M)}
+    assert v['InpMagic'] == '26121501' and v['InpThresholdA'] == '3.0' and v['InpMinStopA'] == '2.0' and v['InpTargetR'] == '2.0' and v['InpDecisionMinute'] == '50' and v['InpExitMinute'] == '120'
+    v.update(InpRiskPercent='0.5', InpServerUtcOffsetHours='0', InpAdaptivePortfolioControls='false'); return v
 
 
 def gt_inputs():
@@ -400,7 +421,9 @@ CNO_PS = (
     "# <<< Calyx No Opposite <<<\n")
 NG_WRAP = {'nasdaq-5m-candle-momentum': 'current14', '3-way-gold': 'edge10',   # Nasdaq: Current14 source = the verified REPLACE build (Packages/Edge10 Sources reverted to pre-REPLACE, found 2026-11-17)
            'orb-volume-profile-volume-confirmed': 'edge10',
-           'usdjpy-london-open-momentum': 'current14', 'ema3': 'current14', 'us100-selective-orb-v3': 'current14', 'xau-rsi-vwap': 'current14'}
+           'usdjpy-london-open-momentum': 'current14', 'ema3': 'current14', 'us100-selective-orb-v3': 'current14', 'xau-rsi-vwap': 'current14',
+           'xau-squeeze-momentum-standard': 'current14', 'us100-month-end-flow': 'current14', 'us100-orb-new-york-m30': 'current14', 'dmc-fresh-reaction-us100': 'current14',
+           'orb-volume-profile': 'edge10'}   # 2026-12-15 all 8
 NG_SRC = {'edge10': (LIVE / 'Packages/Edge10/Sources', 'Calyx Edge10 - '), 'current14': (BL.CURRENT / 'Sources', 'Calyx Current14 ORB05 - ')}
 DIRECT_SEND = r'(?<![.\w:])OrderSend\('
 
@@ -528,11 +551,11 @@ def build_guarded(anyb, edge):
     entries = []; magics = {}; cache = {}
     for slug in SLUGS:
         stem = f'{TAG}-{slug}'
-        if slug in C9.FROM_ANY:
+        if slug in C9.FROM_ANY or slug in ANY8:
             e = next(x for x in anyb['entries'] if x['slug'] == slug); label, symbol, timeframe = e['label'], e['symbol'], e['timeframe']
             write(pkg / f'{stem}.mq5', read(ANY / 'package' / (Path(e['expert']).stem + '.mq5'))); values = set_values(ANY / 'package' / e['settings']); source = ('FTMO-AnyBroker', e['expert'], e['settings'])
-        elif slug in C9.FROM_EDGE:
-            e = next(x for x in edge['entries'] if x['key'] == slug); label, symbol, timeframe = C9.FROM_EDGE[slug]; assert e['canonical'] == symbol
+        elif slug in C9.FROM_EDGE or slug in EDGE8:
+            e = next(x for x in edge['entries'] if x['key'] == slug); label, symbol, timeframe = {**C9.FROM_EDGE, **EDGE8}[slug]; assert e['canonical'] == symbol
             include = C9.graph_copy(Path(e['production_source']), pkg, cache, True, C9.virtual_stop if slug == 'sell-nasdaq-15min' else None)
             code = ('#property strict\n#include "CalyxFTMOGuard.mqh"\n#define OnInit FTMO_StrategyInit\n#define OnTick FTMO_StrategyTick\n#define OnTimer FTMO_StrategyTimer\n#include "' + include + '"\n#undef OnInit\n#undef OnTick\n#undef OnTimer\n'
                     'int OnInit(){ if(FTMOInit()!=INIT_SUCCEEDED)return INIT_FAILED; return FTMO_StrategyInit(); }\nvoid OnTick(){ if(FTMOPulse())FTMO_StrategyTick(); }\n')
@@ -571,6 +594,14 @@ def build_guarded(anyb, edge):
                     'int OnInit(){ if(FTMOInit()!=INIT_SUCCEEDED)return INIT_FAILED; return FTMO_StrategyInit(); }\nvoid OnTick(){ if(FTMOPulse())FTMO_StrategyTick(); }\n')
             assert not re.search(r'void\s+OnTimer\s*\(', t)
             write(pkg / f'{stem}.mq5', code); values = gt_inputs(); source = ('USDJPY Gotobi MAIN (Best 1-Step edits)', str(GT_SRC), 'raw MAIN: InpStrategy=1')
+        elif slug == 'fomc-gold':
+            label, symbol, timeframe = FOMC['label'], FOMC['symbol'], FOMC['timeframe']; t = fomc_text(False)
+            t = sub1(t, '#include <Trade/Trade.mqh>', '#include "FTMO_Trade.mqh"'); t = re.sub(r'\bOrderSend\(', 'FTMOOrderSend(', t); include = 'src_b1_fomc-gold.mqh'; write(pkg / include, t)
+            shutil.copy2(FOMC_SRC.parent / 'FomcDates.mqh', pkg / 'FomcDates.mqh')
+            code = ('#property strict\n#include "CalyxFTMOGuard.mqh"\n#define OnInit FTMO_StrategyInit\n#define OnTick FTMO_StrategyTick\n#include "' + include + '"\n#undef OnInit\n#undef OnTick\n'
+                    'int OnInit(){ if(FTMOInit()!=INIT_SUCCEEDED)return INIT_FAILED; return FTMO_StrategyInit(); }\nvoid OnTick(){ if(FTMOPulse())FTMO_StrategyTick(); }\n')
+            assert not re.search(r'void\s+OnTimer\s*\(', t)
+            write(pkg / f'{stem}.mq5', code); values = fomc_inputs(); source = ('FOMC Gold Presser (S4 port, 2026-12-15)', str(FOMC_SRC), 'XAU News Rebuild S4 rules')
         elif slug == 'relative-strength':
             label, symbol, timeframe = RS['label'], RS['symbol'], RS['timeframe']; t = rs_text(False)
             t = sub1(t, '#include <Trade/Trade.mqh>', '#include "FTMO_Trade.mqh"'); t = re.sub(r'\bOrderSend\(', 'FTMOOrderSend(', t); include = 'src_b1_relative-strength.mqh'; write(pkg / include, t)
@@ -595,8 +626,9 @@ def build_guarded(anyb, edge):
         if slug == 'us100-selective-orb-v3': assert values['InpRewardRisk'] == '0.5'
         if slug == 'gold-breakout-ql': assert values['InpVirtualStop'] == 'false'   # 2026-12-09: real stop orders, admitted by the guard (FTMOAllowStopOrders)
         if slug == '3-way-gold':
-            assert values['InpMarketEntries'] == 'true'; values.update(InpEnableMomentum='false', InpEnableBreakout='true', InpEnableTurnOfMonth='false')
-        if slug == 'nasdaq-5m-candle-momentum': values['InpRequireDIAgreement'] = 'false'          # tested DI OFF (pool stream); the installer asks
+            assert values['InpMarketEntries'] == 'true'; values.update(InpEnableMomentum='true', InpEnableBreakout='true', InpEnableTurnOfMonth='false')   # 2026-12-15 all 8: + momentum module (930930100)
+        if slug == 'nasdaq-5m-candle-momentum': values['InpRequireDIAgreement'] = 'true'          # 2026-12-15: DI ON (Best 1-Step Nasdaq DI ON 2026-12-14); the installer asks
+        if slug == 'xau-squeeze-momentum-standard': values.update(SQZ_TESTED)
         if slug == 'usdjpy-london-open-momentum': assert values['InpRequireDIAgreement'] == 'true'    # tested DI ON (Core 9 stream)
         values.update(FTMOAllocationMode='1', FTMOAllocationValue='0.5', FTMOPhase='1', **C9.UNARMED); values.update(C9.RULES_1STEP); values['InpCalyxNoOpposite'] = 'false'; values['InpCalyxNewsBlock'] = 'false'; values['FTMOEntryRiskFactor'] = '1.0'; values['FTMOMinLotMaxMultiple'] = '0.0'; values['FTMO1FloorStop'] = 'true'; values['FTMOAcceptWithdrawals'] = 'true'; values['FTMOInitialBalance'] = '0.0'; values['FTMO1HighWaterSeed'] = '0.0'; values['FTMO1BestDaySeed'] = '0.0'
         if slug == 'gold-breakout-ql': values.update(FTMOAllowStopOrders='true', FTMOStopOrderMagic=values['InpMagic'], FTMOStopOrdersNoChecks='true')   # owner 2026-12-09: "always placed no matter what"
@@ -606,8 +638,8 @@ def build_guarded(anyb, edge):
         entries.append(dict(slug=slug, label=label, symbol=symbol, timeframe=timeframe, expert=f'{stem}.ex5', settings=f'{stem}.set', magic=magic, source_package=source[0], source_expert=source[1], source_settings=source[2], expert_sha=sha(pkg / f'{stem}.ex5'), settings_sha=sha(pkg / f'{stem}.set')))
     files = {p.name: sha(p) for p in pkg.iterdir() if p.is_file() and p.suffix != '.log'}
     out = dict(version=f'{VERSION}-1-Step', ruleset='FTMO_1STEP', entries=entries, news_enabled=False, currency_mode='ACCOUNT_CURRENCY', hedging_required=True, reference_mode='FRESH_BASELINE_EVERY_RUN', default_phase='Challenge',
-               risk_cap_fraction=0.005, total_risk_fraction=0.0225, symbol_risk_fraction=0.015, strategy_risk_percent='0.5 (installer: 1.5x the chosen risk, max 5)', nasdaq_di_default='OFF', usdjpy_di_default='ON',
-               sell_nasdaq='stop held in the EA, sold at market (these guards refuse pending orders)', research_eas='overnight-bias-orb: research source with the asserted P4 edits (../P4/build.py); uk100-monday-dip: FTSE S2 raw EA with the asserted edits in this build.py',
+               risk_cap_fraction=0.005, total_risk_fraction=0.0225, symbol_risk_fraction=0.015, strategy_risk_percent='0.5 (installer: 1.5x the chosen risk, max 5)', nasdaq_di_default='ON', usdjpy_di_default='ON',
+               sell_nasdaq='not in the roster', three_way_gold='breakout + momentum modules, market entries (tested Full EA lane used pending entries)', fomc_gold='new EA 2026-12-15 (FOMC Gold Presser EA 2026-12-15/NATIVE.json)', research_eas='overnight-bias-orb: research source with the asserted P4 edits (../P4/build.py); uk100-monday-dip: FTSE S2 raw EA with the asserted edits in this build.py',
                guard_sha=sha(root / 'CalyxFTMOGuard.mqh'), guard_state_prefix=TAG, source_package=dict(name=ANY.name, version=anyb['version'], guard_sha=anyb['guard_sha']), files=files)
     write(root / 'PACKAGE.json', json.dumps(out, indent=2) + '\n'); print('Built 1-Step', len(entries), 'EAs', flush=True)
 
@@ -624,14 +656,14 @@ def installer():
                  ("if($manifest.entries.Count -ne 9 -or", f"if($manifest.entries.Count -ne {len(SLUGS)} -or"),
                  ("        $answer=(Read-Host 'Nasdaq 5M DI filter ON or OFF [ON]').Trim().ToUpperInvariant()\n        if(-not $answer){$answer='ON'}\n",
                   "        $answer=(Read-Host 'Nasdaq 5M DI filter ON or OFF (recommended ON) [ON]').Trim().ToUpperInvariant()\n        if(-not $answer){$answer='ON'}\n"),
-                 ("3 Way Gold breakout only", "3 Way Gold breakout only / Overnight Bias ORB + Gold Breakout QL + Morning Momentum + USDJPY Gotobi + Nasdaq Efficiency Breakout + Relative Strength / Nasdaq 5M risk factor asked"),
+                 ("3 Way Gold breakout only", "3 Way Gold breakout + momentum / + Overnight Bias ORB, Gold Breakout QL, Morning Momentum, USDJPY Gotobi, Nasdaq Efficiency Breakout, Relative Strength, XAU Squeeze, Month-End Flow, FOMC gold, US100 ORB NY M30, UK100 Monday dip, DMC Fresh US100, ORB Volume Profile / Nasdaq 5M risk factor asked"),   # 2026-12-15 all 8
                  ("USDJPY=@('USDJPY')}", "USDJPY=@('USDJPY');UK100=@(" + ','.join("'" + a + "'" for a in UK_ALIASES) + ")}"),
                  ("Nasdaq DI default ON.", "Nasdaq DI default ON.")]:
         s = sub1(s, a, b)
     for a, b in [('Calyx-Core9-1Step-', 'Calyx-Best1Step-'), ('CORE9 1STEP', 'BEST1STEP'), ('.core9-1step-backup-', '.best1step-backup-'), ('CORE 9', 'BEST 1-STEP'), ('Core 9', 'Best 1-Step'),
                  ('nine guarded EAs', WORD + ' guarded EAs'), ('nine EAs', WORD + ' EAs'), ('all nine charts', 'all ' + WORD + ' charts'), ('PASS: 9 integrity', f'PASS: {len(SLUGS)} integrity')]:
         assert a in s, a; s = s.replace(a, b)
-    for bad in ('Core9', 'CORE9', 'core9') + (('nine',) if WORD != 'nine' else ()): assert bad not in s, bad
+    for bad in ('Core9', 'CORE9', 'core9') + (('nine',) if WORD != 'nine' else ()): assert not re.search(r'\b' + bad + r'\b', s), bad   # 2026-12-15: whole word ('nineteen' contains 'nine')
     # 2026-11-11 owner: ask for each EA (Select-CalyxEntries in Calyx-InstallChoices.ps1 / Calyx-SelectEAs.ps1)
     s = sub1(s, "[ValidateSet('','ON','OFF')][string]$WeekendFlat='',", "[string[]]$SkipEAs=@(),\n    [ValidateSet('','ON','OFF')][string]$WeekendFlat='',")
     s = sub1(s, "$WeekendFlat=Read-CalyxWeekendFlat $WeekendFlat ([bool]$ValidateOnly)   # Calyx Weekend Flat (2026-11-11)\n",
@@ -732,6 +764,8 @@ def build_noguard():
     if NOGUARD.exists(): shutil.rmtree(NOGUARD)          # generated package only
     (NOGUARD / 'Experts').mkdir(parents=True); (NOGUARD / 'Sets').mkdir(); entries = []
     pick = [(CORE9_NG, e) for e in c9['entries'] if e['key'] != 'nasdaq-5m-candle-momentum' and e['key'] not in DROPPED] + [(P4_NG, e) for e in p4['entries'] if e['key'] in ('nasdaq-5m-candle-momentum', 'overnight-bias-orb')]
+    cur = json.loads(read(BL.CURRENT / 'Package.json')); e10 = json.loads(read(LIVE / 'Packages/Edge10/Package.json'))   # 2026-12-15 all 8
+    pick += [(BL.CURRENT, e) for e in cur['entries'] if e['key'] in ANY8] + [(LIVE / 'Packages/Edge10', e) for e in e10['entries'] if e['key'] in EDGE8]
     cno_check(); caches = {}; ng_risksupport()   # the wrappers include ../../RiskSupport.mqh
     flat = ('#property strict\n#include "../RiskSupport.mqh"\n#define OnInit UR_StrategyInit\n#define OnTick UR_StrategyTick\n#include "{inc}"\n#undef OnInit\n#undef OnTick\n'
             'int OnInit(){{if(!UR_InputsValid(InpRiskPercent))return INIT_PARAMETERS_INCORRECT;int r=UR_StrategyInit();if(r==INIT_SUCCEEDED)UR_Heartbeat(InpMagic,true);return r;}}\n'
@@ -758,8 +792,11 @@ def build_noguard():
         else:   # overnight-bias-orb: the P4 research source with its asserted edits
             folder = NOGUARD / 'Sources' / 'p4'; folder.mkdir(parents=True, exist_ok=True); inc = P4.flat_include(slug, folder, False, True)
             write(folder / inc, cno_text(read(folder / inc))); expert = compile_wrapper(slug, 'p4', flat.format(inc=inc)); source = 'P4 research source (P4/build.py flat_include)'
-        inputs = dict(e['inputs'], InpCalyxNoOpposite='false', InpCalyxNewsBlock='false')
-        BL.write(NOGUARD / e['settings'], read(root / e['settings']).rstrip('\r\n') + '\nInpCalyxNoOpposite=false\nInpCalyxNewsBlock=false\n')
+        inputs = dict(e['inputs'], InpCalyxNoOpposite='false', InpCalyxNewsBlock='false'); extra = '\nInpCalyxNoOpposite=false\nInpCalyxNewsBlock=false\n'; base = read(root / e['settings']).rstrip('\r\n')
+        over = dict(SQZ_TESTED) if slug == 'xau-squeeze-momentum-standard' else dict(InpEnableMomentum='true') if slug == '3-way-gold' else dict(InpRequireDIAgreement='true') if slug == 'nasdaq-5m-candle-momentum' else {}   # 2026-12-15 all 8
+        for k, v in over.items():
+            assert re.search(r'(?m)^' + k + '=', base), (slug, k); base = re.sub(r'(?m)^' + k + '=.*$', k + '=' + v, base); inputs[k] = v
+        BL.write(NOGUARD / e['settings'], base + extra)
         entries.append(dict(e, expert=expert, inputs=inputs, from_package=root.name, wrapper_source=source, tested_expert=e['expert'], tested_expert_sha256=BL.sha(root / e['expert'])))
     if 'asia-breakout' in SLUGS:   # 2026-12-11 C2: removed from the roster
         # 2026-11-18 Asia Breakout: AAA Final engine graph (risk multiplier -> RiskSupport) + the CNO shim, Edge 10 wrapper template
@@ -814,6 +851,15 @@ def build_noguard():
     BL.write(NOGUARD / 'Sets' / 'nasdaq-efficiency-breakout.set', '\n'.join(k + '=' + v for k, v in nbin.items()) + '\n')
     entries.append(dict(key='nasdaq-efficiency-breakout', label=NEB['label'], canonical='USTEC', period=5, magic=int(nbin['InpMagic']), hourly=False, expert=nexp, settings='Sets/nasdaq-efficiency-breakout.set',
                         inputs=nbin, di_input=None, research_source=str(NEB_SRC), research_sha256=BL.sha(NEB_SRC)))
+    # 2026-12-15 FOMC Gold Presser: new EA (S4 port), RiskSupport budget + CNO shim
+    folder = NOGUARD / 'Sources' / 'fomc'; folder.mkdir(parents=True, exist_ok=True); fname = 'src_b1_fomc-gold.mqh'; write(folder / fname, cno_text(fomc_text(True)))
+    shutil.copy2(FOMC_SRC.parent / 'FomcDates.mqh', folder / 'FomcDates.mqh')
+    fexp = compile_wrapper('fomc-gold', 'fomc', flat.format(inc=fname))
+    fmin = dict(fomc_inputs(), InpPortfolioRiskMode='0', InpPortfolioPercent='0.5', InpPortfolioFixedUSD='50.0', InpPortfolioExpectedLogin='0', InpPortfolioExpectedServer='',
+                InpPortfolioExpectedSymbol='', InpPortfolioInstallNonce='', InpCalyxNoOpposite='false', InpCalyxNewsBlock='false')
+    BL.write(NOGUARD / 'Sets' / 'fomc-gold.set', '\n'.join(k + '=' + v for k, v in fmin.items()) + '\n')
+    entries.append(dict(key='fomc-gold', label=FOMC['label'], canonical='XAUUSD', period=1, magic=int(fmin['InpMagic']), hourly=False, expert=fexp, settings='Sets/fomc-gold.set',
+                        inputs=fmin, di_input=None, research_source=str(FOMC_SRC), research_sha256=BL.sha(FOMC_SRC)))
     # 2026-12-08 Relative Strength: research source with the asserted live edits, RiskSupport budget + CNO shim
     folder = NOGUARD / 'Sources' / 'rs'; folder.mkdir(parents=True, exist_ok=True); rname = 'src_b1_relative-strength.mqh'; write(folder / rname, cno_text(rs_text(True)))
     rexp = compile_wrapper('relative-strength', 'rs', flat.format(inc=rname))
@@ -824,7 +870,7 @@ def build_noguard():
                         inputs=rsin, di_input=None, research_source=str(RS_SRC), research_sha256=BL.sha(RS_SRC)))
     entries.sort(key=lambda e: SLUGS.index(e['key']))
     assert [e['key'] for e in entries] == SLUGS and len({e['magic'] for e in entries}) == len(SLUGS)
-    assert next(e for e in entries if e['key'] == 'nasdaq-5m-candle-momentum')['inputs']['InpRequireDIAgreement'] == 'false'
+    assert next(e for e in entries if e['key'] == 'nasdaq-5m-candle-momentum')['inputs']['InpRequireDIAgreement'] == 'true'   # 2026-12-15 DI ON
     assert next(e for e in entries if e['key'] == 'usdjpy-london-open-momentum')['inputs']['InpRequireDIAgreement'] == 'true'
     for name in ('Installer-Helpers.ps1', 'Probe-MT5.py'): shutil.copy2(BL.CURRENT / name, NOGUARD / name)
     ng_risksupport()
@@ -834,7 +880,7 @@ def build_noguard():
     text = BL.read(BL.CURRENT / 'Install-Portfolio.ps1')
     for old, new, count in [('.Count -ne 17', f'.Count -ne {len(SLUGS)}', 3), ('return $ready -eq 17', f'return $ready -eq {len(SLUGS)}', 1), ('17-chart', f'{len(SLUGS)}-chart', 1), ("'CALYX - CURRENT14 + ORB05 PORTFOLIO'", "'CALYX - BEST 1-STEP PORTFOLIO (NO GUARD)'", 1),
                             ('No FTMO restrictions, no shared $400/$450 daily stop. This is NOT the previously simulated guarded portfolio. Three-Way Gold risk applies to each module.',
-                             'NO GUARD: no FTMO / prop limits, no shared daily stop, no adaptive governor. Risk is per trade per EA and stacks across open trades. 3 Way Gold runs its breakout module only.', 1),
+                             'NO GUARD: no FTMO / prop limits, no shared daily stop, no adaptive governor. Risk is per trade per EA and stacks across open trades. 3 Way Gold runs its breakout and momentum modules.', 1),
                             ("$answer=(Read-Host \"$label DI filter ON or OFF [ON]\").Trim().ToUpperInvariant(); if (-not $answer) { $answer='ON' }",
                              "$tested='ON'; $answer=(Read-Host \"$label DI filter ON or OFF (recommended $tested) [$tested]\").Trim().ToUpperInvariant(); if (-not $answer) { $answer=$tested }", 1),
                             ('DI OFF changes the tested preset. USDJPY ADX20 remains enabled.', 'Best 1-Step default: Nasdaq DI ON and USDJPY DI ON (ADX20 kept).', 1),
@@ -881,8 +927,8 @@ def build_noguard():
                        "    Write-Host ('CALYX - BEST 1-STEP PORTFOLIO (NO GUARD): risk {0} {1} of the CURRENT BALANCE per trade on every EA (Nasdaq 5M factor {2})' -f $RiskValue, $(if ($RiskMode -eq 'PERCENT') {'%'} else {'USD'}), $NasdaqRiskFactor) -ForegroundColor Green\n") + text[j:]
     text = RP.noguard(text)
     BL.write(NOGUARD / 'Install-Portfolio.ps1', text)
-    BL.save(NOGUARD / 'Package.json', dict(version=f'{VERSION}-NOGUARD', profile='Calyx BEST1STEP NOGUARD', entries=entries, orb_keys=['us100-selective-orb-v3'], default_percent=0.5, required_margin_mode=2, news=False, ftmo_guard=False,
-                                           shared_daily_stop=False, adaptive_governor=False, selection='Owner 2026-11-11: Core 9 + P4 (Best 1-Step Search 2026-11-11, in-sample, selection-biased); Sell Nasdaq removed; UK100 Monday dip added (Best 1-Step UK100 Monday 2026-11-11). Owner 2026-11-17: Gold Band Wave and XAU Squeeze removed (last-year review, Multi Firm Funded 2026-11-17). Owner 2026-11-18: Asia Breakout added, Nasdaq 5M 0.75x risk, news guard (Best 1-Step Add Gold 2026-11-18). Owner 2026-12-03: Gold Breakout QL (version A) added (Best 1-Step Add Gold Breakout 2026-12-03). Owner 2026-12-04: Morning Momentum added (Best 1-Step Add Morning Momentum 2026-12-04). Owner 2026-12-08: USDJPY Gotobi added (Best 1-Step Add Gotobi 2026-12-08). Owner 2026-12-08: Nasdaq Efficiency Breakout (Viewer Nasdaq EXIT) added next to Nasdaq 5M (Best 1-Step Add Viewer Nasdaq 2026-12-08); UK100 Monday dip removed (Best 1-Step Final 13 2026-12-08). Owner 2026-12-08: Relative Strength added (F14).', compatibility=c9['compatibility'],
+    BL.save(NOGUARD / 'Package.json', dict(version=f'{VERSION}-NOGUARD', profile='Calyx BEST1STEP NOGUARD', entries=entries, orb_keys=['us100-orb-new-york-m30'], default_percent=0.5, required_margin_mode=2, news=False, ftmo_guard=False,
+                                           shared_daily_stop=False, adaptive_governor=False, selection='Owner 2026-11-11: Core 9 + P4 (Best 1-Step Search 2026-11-11, in-sample, selection-biased); Sell Nasdaq removed; UK100 Monday dip added (Best 1-Step UK100 Monday 2026-11-11). Owner 2026-11-17: Gold Band Wave and XAU Squeeze removed (last-year review, Multi Firm Funded 2026-11-17). Owner 2026-11-18: Asia Breakout added, Nasdaq 5M 0.75x risk, news guard (Best 1-Step Add Gold 2026-11-18). Owner 2026-12-03: Gold Breakout QL (version A) added (Best 1-Step Add Gold Breakout 2026-12-03). Owner 2026-12-04: Morning Momentum added (Best 1-Step Add Morning Momentum 2026-12-04). Owner 2026-12-08: USDJPY Gotobi added (Best 1-Step Add Gotobi 2026-12-08). Owner 2026-12-08: Nasdaq Efficiency Breakout (Viewer Nasdaq EXIT) added next to Nasdaq 5M (Best 1-Step Add Viewer Nasdaq 2026-12-08); UK100 Monday dip removed (Best 1-Step Final 13 2026-12-08). Owner 2026-12-08: Relative Strength added (F14). Owner 2026-12-15: all 8 (Best 1-Step Add Candidates 2026-12-14 N8): Selective ORB removed; 3WG momentum, XAU Squeeze, Month-End Flow, FOMC gold, US100 ORB NY M30, UK100 Monday dip, DMC Fresh US100, ORB Volume Profile added; Nasdaq DI ON.', compatibility=c9['compatibility'],
                                            no_live_installation=True, sources=dict(core9=c9['version'], p4=p4['version'])))
     paths = [NOGUARD / n for n in ('Package.json', 'Install-Portfolio.ps1', 'Installer-Helpers.ps1', 'Probe-MT5.py')] + sorted((NOGUARD / 'Experts').glob('*.ex5')) + sorted((NOGUARD / 'Sets').glob('*.set'))
     BL.save(NOGUARD / 'Checksums.json', {str(p.relative_to(NOGUARD)).replace(chr(92), '/'): BL.sha(p) for p in paths}); print('Built no guard,', len(entries), 'EAs (all wrappers recompiled with the Calyx No Opposite shim)', flush=True)
@@ -891,7 +937,7 @@ def build_noguard():
 def main():
     anyb = json.loads(read(ANY / 'PACKAGE.json')); edge = json.loads(read(EDGE / 'Package.json'))
     for name, digest in anyb['files'].items(): assert sha(ANY / 'package' / name) == digest, ('package altered', name)
-    sources = (ANY, F1S, EDGE, BL.CURRENT, CORE9_NG, P4_NG, LIVE / 'Core 9', LIVE / 'P4', P4.VIDEO_SRC.parent, P4.GBW_SRC.parent, FTSE_SRC.parent, GB_SRC.parent, MOM_SRC.parent, GT_SRC.parent, NEB_SRC.parent, RS_SRC.parent)
+    sources = (ANY, F1S, EDGE, BL.CURRENT, CORE9_NG, P4_NG, LIVE / 'Core 9', LIVE / 'P4', P4.VIDEO_SRC.parent, P4.GBW_SRC.parent, FTSE_SRC.parent, FOMC_SRC.parent, GB_SRC.parent, MOM_SRC.parent, GT_SRC.parent, NEB_SRC.parent, RS_SRC.parent)
     before = {str(p): sha(p) for src in sources for p in src.rglob('*') if p.is_file()}
     build_noguard(); build_guarded(anyb, edge); write_installers()
     assert {str(p): sha(p) for src in sources for p in src.rglob('*') if p.is_file()} == before, 'source packages must stay unchanged'

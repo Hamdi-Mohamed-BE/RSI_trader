@@ -1571,6 +1571,13 @@ of what is currently attached to a live terminal.
   +8 +$339.6k; no guard $4.79M -> $9.71M. Correlation current 0.057 daily (Nasdaq NY-open cluster 0.3-0.56). Candidate sets NOT built (3WG momentum failed 2019-21 holdout,
   XAU Squeeze 47 trades, FOMC gold has no EA). Profile Book report: new "Update" section (pages 14-17); audit pack `Desktop/audit/audit 2` (+ data/update 2026-12-15 results).
   INPUTS-*.json streams of these 3 folders are gitignored (rebuild with study.py / combo.py build).
+- 2026-12-15 BUILT Best 1-Step BEST1STEP-20261215 "all 8" (owner: "build the all 8 version and add it to the profile bats and push all"). 19 EAs (challenge 18, RS funded only):
+  minus US100 Selective ORB V3; + 3WG momentum module (930930100), XAU Squeeze (Full EA preset, Markov ON), US100 Month-End Flow, FOMC Gold Presser (NEW EA), US100 ORB NY M30,
+  UK100 Monday dip, DMC Fresh US100, ORB Volume Profile; Nasdaq DI ON in SETs + installer default. `_00 Live profiles/Best 1-Step/all8_patch.py` (backup build.before-all8.py).
+  FOMC EA `FOMC Gold Presser EA 2026-12-15/` (S4 port; dates 2016-2027, 2027 tentative Fed schedule): native Exness 2021-26 matched all 44 replay days + sides, +7.8% PF 2.73.
+  38 wrappers 0/0, weekend flat re-added, 4 BATs -ValidateOnly PASS; no-guard parity `Best 1-Step/parity/PARITY_ALL8.json`. Expected (in-sample, guarded 1-Step $100k 0.5%):
+  MC pass <=30/60/90/180 d 26.2/62.2/82.3/96.5%, failed 2.1%, median 47 d (no guard 94.8% / 3.4%); funded $5,101/month, 3 y median $168.7k, lost by 36 m 39.1%.
+  Profile Book PDF rewritten for the new roster (7 new rules pages; old-roster sections labelled). Not installed on any terminal.
 - 2026-11-10 IN PROGRESS: `Portfolio P7 2026-11-10/` (Vault Break, Overnight Bias ORB, Nasdaq 5M REPLACE DI OFF, EMA3, ORB VP, RSI VWAP, Gold Band Wave). Native all years +390.7R PF 1.16
   63.8 trades/month, worst day -7.1R, MC 0/0.3 but clumped 95.7%. FTMO 2-step / 1-Step guard + no guard 0.5/0.75/1% and each EA alone: p7.py runall (48 jobs). USDJPY search resumed after it.
 - 2026-11-05 IN PROGRESS: tester queue `tester_queue_20261105.sh`: `Nasdaq 5M Candle Rule 2026-11-05/` (13 versions, PLAN.md frozen) and `USDJPY London Optimization 2026-11-05/` (PLAN.md frozen, stage 5 + 6, owner approved). Not finished.

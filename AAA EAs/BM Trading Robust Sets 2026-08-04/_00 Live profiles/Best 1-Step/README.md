@@ -214,3 +214,17 @@ Code: `audit_fixes.py` (asserted, idempotent patches loaded by build.py), backup
   lost by 36 m 68.0% -> 58.8%. `../../Best 1-Step Nasdaq DI ON 2026-12-14/`.
 - Roster screen (`../../Best 1-Step Add Candidates 2026-12-14/RESULTS.md`): Selective ORB V3 adds nothing; best candidate set = DI ON + 3WG momentum, XAU Squeeze,
   Month-End Flow, FOMC gold (+ ORB VP). NOT built. Live charts keep their old DI setting until the installer is re-run.
+
+## 2026-12-15: BEST1STEP-20261215 "all 8" (owner: "build the all 8 version and add it to the profile bats")
+- Roster 19 EAs (challenge 18; Relative Strength funded only): current minus US100 Selective ORB V3, plus 3 Way Gold momentum module (magic 930930100, same chart as the
+  breakout module), XAU Squeeze Momentum (Full EA preset, Markov gate ON), US100 Month-End Flow, FOMC Gold Presser (NEW EA), US100 ORB New York M30 (0.5R),
+  UK100 Monday dip, DMC Fresh Reaction US100, ORB Volume Profile. Nasdaq DI ON in the SETs and as installer default.
+- Sources: guarded = FTMO-AnyBroker wrappers (Squeeze, Month-End, ORB NY M30, DMC Fresh US100), Edge 10 generic graph (ORB VP), FTSE S2 (UK100), FOMC research source;
+  no guard = Current14 wrappers, Edge 10 ORB VP, FTSE S2, FOMC + RiskSupport/CNO. Patch script `all8_patch.py`, backup `build.before-all8.py`.
+- FOMC Gold Presser: `../../FOMC Gold Presser EA 2026-12-15/` (S4 rules of XAU News Rebuild Raw 2026-12-09; date table 2016-2027, 2027 = Fed schedule read 2026-12-15, tentative).
+  Native Exness XAUUSD Model 4 2021-01 -> 2026-12-13: 45 trades, the 44 research-replay days all matched (day + side) + 2026-12-09; +7.8% PF 2.73 (`NATIVE.json`).
+- Checks: 38 wrappers 0 errors / 0 warnings; weekend flat re-added; all 4 BATs -ValidateOnly PASS; no-guard parity of the new wrappers `parity/PARITY_ALL8.json`.
+- Expected (in-sample, guarded FTMO 1-Step $100k 0.5%, `../../Best 1-Step Add Candidates 2026-12-14/`): MC pass <= 30/60/90/180 d 26.2/62.2/82.3/96.5%, failed 2.1%, median 47 d;
+  without guard 24.7/60.1/80.0/94.8%, failed 3.4%. Funded MC $5,101/month while alive, 3-year median $168.7k, lost by 36 m 39.1%.
+- Known: DMC Fresh US100 session window uses a fixed +3 h clock shift (as tested on Exness); 3WG momentum enters at market (tested with limits); the guard replay uses the
+  2026-11 frozen guard model. Not installed on any terminal; live charts change only after re-running an installer on a flat account.

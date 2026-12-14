@@ -4,8 +4,8 @@
  "profile_folder": "_00 Live profiles/Best 1-Step",
  "package_json": "_00 Live profiles/Best 1-Step/1-Step/PACKAGE.json",
  "package_dir": "_00 Live profiles/Best 1-Step/1-Step/package",
- "stream": "Best 1-Step Audit Fixes 2026-12-11/INPUTS_PROFILE_A13.json",
- "stream_note": "Trades = the native MT5 strategy-tester ledgers of every EA (Exness prices, every tick, 2021-10-07 to 2026-10-06), with the profile's weekend / holiday flat applied, combined into one time-ordered stream. 1R = the planned loss to the initial stop. Nasdaq 5M at the same 0.5% as every other EA. Corrected 2026-12-11 (CoTrader audit C3): the earlier report stream showed every Nasdaq 5M result x4/3; Asia Breakout removed (C2: fails on its documented UTC session).",
+ "stream": "Best 1-Step Add Candidates 2026-12-14/INPUTS-FN8.json",
+ "stream_note": "Trades = the native MT5 strategy-tester ledgers of every EA (Exness prices, every tick, 2021-10-07 to 2026-10-06), with the profile's weekend / holiday flat applied, at 1R per trade. Nasdaq 5M with the DI filter ON. The eight EAs added 2026-12-15 come from the Full EA portfolio ledgers (installer settings, 5-minute marks); 3 Way Gold momentum there used limit entries (the profile uses market entries). FOMC Gold Presser trades come from the research replay on Dukascopy real ticks (1 s latency, measured spreads, $3/lot/side), not from MT5; the MT5 port reproduced the same 44 trades 2021-2026.",
  "split": {
   "start": "2021-10-07",
   "dev_end": "2023-10-06",
@@ -35,23 +35,18 @@
   },
   {
    "slug": "3-way-gold",
-   "stream_key": "3-way-gold#930930101",
+   "stream_key": "3-way-gold",
    "rules": "rules/3-way-gold.md",
    "evidence": [
     "QuantLab Gold Trio Pipeline 2026-09-30/REPORT.md",
     "3 Way Gold Deployment 2026-09-30/README.md"
-   ]
+   ],
+   "single_key": "3-way-gold#930930101"
   },
   {
    "slug": "ema3",
    "stream_key": "ema3",
    "rules": "rules/ema3.md",
-   "evidence": []
-  },
-  {
-   "slug": "us100-selective-orb-v3",
-   "stream_key": "us100-selective-orb-v3",
-   "rules": "rules/us100-selective-orb-v3.md",
    "evidence": []
   },
   {
@@ -114,6 +109,69 @@
    ]
   },
   {
+   "slug": "xau-squeeze-momentum-standard",
+   "stream_key": "xau-squeeze-momentum-standard",
+   "rules": "rules/xau-squeeze-momentum-standard.md",
+   "evidence": [
+    "XAU Squeeze Momentum Research 2026-09-10",
+    "Best 1-Step Add Candidates 2026-12-14/RESULTS.md"
+   ]
+  },
+  {
+   "slug": "us100-month-end-flow",
+   "stream_key": "us100-month-end-flow",
+   "rules": "rules/us100-month-end-flow.md",
+   "evidence": [
+    "Month End Institutional Flow Research 2026-09-06",
+    "Best 1-Step Add Candidates 2026-12-14/RESULTS.md"
+   ]
+  },
+  {
+   "slug": "fomc-gold",
+   "stream_key": "fomc-gold",
+   "rules": "rules/fomc-gold.md",
+   "evidence": [
+    "XAU News Rebuild Raw 2026-12-09/REPORT.md",
+    "FOMC Gold Presser EA 2026-12-15/NATIVE.json",
+    "Best 1-Step Add Candidates 2026-12-14/RESULTS.md"
+   ],
+   "stream_type": "research replay on Dukascopy real ticks, not MT5"
+  },
+  {
+   "slug": "us100-orb-new-york-m30",
+   "stream_key": "us100-orb-new-york-m30",
+   "rules": "rules/us100-orb-new-york-m30.md",
+   "evidence": [
+    "Best 1-Step Add Candidates 2026-12-14/RESULTS.md"
+   ]
+  },
+  {
+   "slug": "uk100-monday-dip",
+   "stream_key": "uk100-monday-dip",
+   "rules": "rules/uk100-monday-dip.md",
+   "evidence": [
+    "FTSE Three Setup Raw 2026-10-27/REPORT.md",
+    "UK100 Monday Dip QuantLab Check 2026-11-11",
+    "Best 1-Step Add Candidates 2026-12-14/RESULTS.md"
+   ]
+  },
+  {
+   "slug": "dmc-fresh-reaction-us100",
+   "stream_key": "dmc-fresh-reaction-us100",
+   "rules": "rules/dmc-fresh-reaction-us100.md",
+   "evidence": [
+    "Best 1-Step Add Candidates 2026-12-14/RESULTS.md"
+   ]
+  },
+  {
+   "slug": "orb-volume-profile",
+   "stream_key": "orb-volume-profile",
+   "rules": "rules/orb-volume-profile.md",
+   "evidence": [
+    "Best 1-Step Add Candidates 2026-12-14/RESULTS.md"
+   ]
+  },
+  {
    "slug": "relative-strength",
    "stream_key": "rel-strength",
    "rules": "rules/relative-strength.md",
@@ -139,20 +197,20 @@
   "News guard": "challenge OFF, funded +-2 min",
   "No opposite trades": "OFF",
   "Nasdaq DI / USDJPY DI": "OFF / ON",
-  "Account state": "asked: NEW or CONTINUE (size, highest end-of-day balance, best day)"
+  "Account state": "asked: NEW or CONTINUE (size, highest end-of-day balance, best day)",
+  "Nasdaq 5M DI filter": "ON (default since 2026-12-15)"
  },
  "single_results": "Profile vs Single EA 2026-12-08/RESULTS.json",
  "single_note": "Each EA ALONE on its own FTMO 1-Step $100k account, no guard, fixed % risk, buy a new account after a breach, withdraw every 14 days, Monte Carlo 1,000 x 36 months. Nasdaq Efficiency Breakout and Relative Strength were not part of that comparison (no single-account row).",
  "guarded": {
-  "challenge": "Best 1-Step Audit Fixes 2026-12-11/F1P-A12-0.50.json",
-  "funded": "Best 1-Step Audit Fixes 2026-12-11/F1F-A12-0.50-REINSTALL.json",
-  "note": "Python replay of the FTMO 1-Step guard with the FTMO install settings (0.5% every EA, floor stop OFF, withdrawals accepted), FTMO 1-Step rules, $100k. Challenge: every weekday start in history + 2,000 Monte Carlo paths built from 28-day blocks. Funded: FTMO 1-Step funded rules, reward requested every 14 days, guard re-based after each reward. The guard itself cannot run in the MT5 strategy tester, so these numbers come from a replay of its rules. News closes are not simulated. Challenge roster = 12 EAs (Relative Strength excluded; Asia Breakout removed 2026-12-11).",
-  "challenge_rs": "Best 1-Step Audit Fixes 2026-12-11/F1P-A13-0.50.json",
-  "funded_rs": "Best 1-Step Audit Fixes 2026-12-11/F1F-A13-0.50-REINSTALL.json"
+  "challenge": "Best 1-Step Add Candidates 2026-12-14/F1P-CN8-0.50.json",
+  "funded": "Best 1-Step Add Candidates 2026-12-14/F1F-FN8-0.50-REINSTALL.json",
+  "note": "Python replay of the FTMO 1-Step guard with the FTMO install settings (0.5% every EA, floor stop OFF, withdrawals accepted), FTMO 1-Step rules, $100k. Challenge: every weekday start in history + 2,000 Monte Carlo paths built from 28-day blocks. Funded: FTMO 1-Step funded rules, reward requested every 14 days, guard re-based after each reward. The guard cannot run in the MT5 strategy tester, so these numbers come from a replay of its rules (guard model frozen 2026-11). News closes are not simulated. Challenge roster = 18 EAs (Relative Strength excluded); funded = 19 EAs.",
+  "challenge_noguard": "Best 1-Step Add Candidates 2026-12-14/F1P-CN8NG-0.50.json"
  },
  "noguard_profile": "Profile vs Single EA 2026-12-08/RESULTS.json",
  "live_replay": "Best 1-Step FTMO Two Months 2026-12-04/REPLAY_2M.json",
- "live_replay_note": "Native MT5 runs on FTMO's own prices (read-only export of the FTMO terminal, real ticks 2026-09-22 to 2026-11-20), then the guard replayed on a $10k account at 0.5%. Roster at the time: 12 EAs, including UK100 Monday Dip (since removed) and without USDJPY Gotobi, Nasdaq Efficiency Breakout and Relative Strength. One period only.",
+ "live_replay_note": "Previous 13-EA roster (before 2026-12-15), not re-run for the new roster. Native MT5 runs on FTMO's own prices (read-only export of the FTMO terminal, real ticks 2026-09-22 to 2026-11-20), then the guard replayed on a $10k account at 0.5%. Roster at the time: 12 EAs, including UK100 Monday Dip (since removed) and without USDJPY Gotobi, Nasdaq Efficiency Breakout and Relative Strength. One period only.",
  "out_dir": "Profile Book/out",
  "pdf_name": "Best 1-Step Profile Report.pdf",
  "audit_dir": "C:/Users/hama101/Desktop/audit/audit 2",
@@ -171,16 +229,25 @@
   "Best 1-Step Audit Fixes 2026-12-11/audit2.py",
   "Best 1-Step Audit Fixes 2026-12-11/CURVES.json",
   "Best 1-Step Audit Fixes 2026-12-11/AUDIT2_RESULTS.json",
-  "_00 Live profiles/Best 1-Step/parity/step-checks"
+  "_00 Live profiles/Best 1-Step/parity/step-checks",
+  "_00 Live profiles/Best 1-Step/parity/PARITY_ALL8.json",
+  "_00 Live profiles/Best 1-Step/parity/parity_all8.py",
+  "FOMC Gold Presser EA 2026-12-15/EA/FOMC Gold Presser EA.mq5",
+  "FOMC Gold Presser EA 2026-12-15/EA/FomcDates.mqh",
+  "FOMC Gold Presser EA 2026-12-15/native.py",
+  "Best 1-Step Add Candidates 2026-12-14/RESULTS.md"
  ],
  "_help_audit": "make_audit.py copies the profile package, Profile Book, every 'evidence' path, 'audit_extra' and the engines they load into audit_dir.",
- "rs_note": "Same engine and starts for both versions; only the Relative Strength trades are added. On this final roster the difference is small in both phases (challenge pass and lost accounts within about 1 point; funded income about the same, slightly more accounts lost by the end in Monte Carlo, fewer in history). Keeping it for the funded phase only is an owner decision, not a result of these tables. In-sample: Relative Strength was found on public material and tested on the same years.",
+ "rs_note": "Relative Strength stays funded-only (owner decision 2026-12-08). On the previous 13-EA roster adding it changed the guarded challenge very little (Monte Carlo pass <= 180 d 92.9% with it vs 92.6% without, accounts lost 5.7% vs 6.1%). That comparison was not re-run for the new roster; the funded results above include it.",
  "verification": [
   "Every EA was compiled from source with 0 errors and 0 warnings, for both the guarded and the no-guard version.",
   "Parity: each profile build was run in the MT5 strategy tester against the tested research version and produced the same trades (e.g. Nasdaq Efficiency Breakout 128 of 128 trades, identical profit; Relative Strength checked the same way).",
   "No-guard sizing check (native tester, Nasdaq 5M, $104,000 account): budget $520 per trade = 0.5% of the current balance, recalculated after every closed trade.",
   "The installers were validated offline (integrity of every compiled EA and setting checked); no account was touched while building.",
-  "Statistical gates per EA (pipeline): profit factor, development / validation split, random-entry control, cost stress, three-way Monte Carlo (reshuffle, resample, randomize)."
+  "Statistical gates per EA (pipeline): profit factor, development / validation split, random-entry control, cost stress, three-way Monte Carlo (reshuffle, resample, randomize).",
+  "All-8 build (2026-12-15): 38 wrappers (19 guarded + 19 no guard) compiled with 0 errors and 0 warnings; all four Best 1-Step installers pass their validation run.",
+  "FOMC Gold Presser (new EA): native MT5 on Exness gold 2021-2026 took a trade on the same 44 FOMC days, in the same direction, as the research replay (+7.8%, PF 2.73), plus 2026-12-09.",
+  "All-8 parity (native MT5, Model 4, $10k, 0.5%): each new no-guard EA next to its tested original, 2026-06-13 to 2026-12-13 (real ticks): trade-for-trade identical for 3 Way Gold breakout + momentum (58 trades), Month-End Flow (18), ORB Volume Profile (38), UK100 Monday dip (11), US100 ORB NY M30 (7), FOMC gold (5) and DMC Fresh US100 (4). XAU Squeeze took no trade in those 6 months, so it was run 2021-10-07 to 2026-12-13: 48 trades, identical. The guarded builds cannot run in the tester."
  ],
  "limitations": [
   "Several EAs were chosen after the 'out-of-sample' years had been seen. Treat every result here as in-sample evidence, not a forecast.",
@@ -188,7 +255,11 @@
   "The guard is enforced inside MT5 but cannot run in the tester; guarded results are a Python replay of the same rules.",
   "News closes, slippage beyond the tester's 150 ms delay, and broker outages are not simulated.",
   "Nasdaq exposure is concentrated: five of the twelve challenge EAs (six once funded) trade the Nasdaq.",
-  "Risk stacks: 0.5% is per trade per EA. On the no-guard version there is no shared daily stop."
+  "Risk stacks: 0.5% is per trade per EA. On the no-guard version there is no shared daily stop.",
+  "The all-8 set was picked on the same 2021-2026 data it is tested on: every number for it is in-sample.",
+  "3 Way Gold momentum, ORB Volume Profile, Month-End Flow, ORB NY M30, DMC Fresh US100 and XAU Squeeze were tested in the Full EA portfolio; the profile builds use the same settings, but 3 Way Gold enters at market instead of with limit orders.",
+  "DMC Fresh Reaction US100's session window uses a fixed 3-hour clock shift (as tested on Exness, a UTC server); on FTMO's UTC+2/+3 server it covers a different part of the day.",
+  "The guard replay uses the guard model frozen in 2026-11 (2.25% total open risk on the saved balance); the installed guard allows 2.5% of the current balance."
  ],
  "questions": [
   "Do the rules pages match the source code of each EA? (Every value in [brackets] is checked automatically against the installed settings.)",
@@ -203,13 +274,13 @@
   "f14": "Multi Firm Funded 2026-11-17/TYPES_B1A13.json",
   "f13_cost": "Multi Firm Funded 2026-11-17/TYPES_B1A12_cost0.05.json",
   "f14_cost": "Multi Firm Funded 2026-11-17/TYPES_B1A13_cost0.05.json",
-  "note": "Python replay of FTMO 1-Step rules on the no-guard version: every EA at the same fixed % of the balance (Nasdaq 5M too), no prop limits, $100k. A new challenge is bought after a breach, rewards withdrawn every 14 days, Monte Carlo 1,000 runs x 36 months. Fees are included in the net. Cost stress = an extra 0.05R cost on every trade. In-sample."
+  "note": "Previous 13-EA roster (before 2026-12-15); the new roster has the no-guard challenge sim only (pass-rate table). Python replay of FTMO 1-Step rules on the no-guard version: every EA at the same fixed % of the balance (Nasdaq 5M too), no prop limits, $100k. A new challenge is bought after a breach, rewards withdrawn every 14 days, Monte Carlo 1,000 runs x 36 months. Fees are included in the net. Cost stress = an extra 0.05R cost on every trade. In-sample."
  },
  "stopout_cost_exceptions": {
   "usdjpy-gotobi": "gross stop-out exactly -1.00R; the extra ~-0.06R is the measured FTMO commission ($2.5/lot/side) on a 12-pip stop"
  },
  "audit2_results": "Best 1-Step Audit Fixes 2026-12-11/AUDIT2_RESULTS.json",
- "audit2_note": "Added 2026-12-14. One 5-year path (2021-10-07 to 2026-10-06) of the native MT5 trade ledgers, replayed with every guard rule as installed. BOTH versions risk 0.5% of the CURRENT balance on every trade (owner decision 2026-12-14); FTMO's own limits (3% daily, 10% trailing) stay a % of the $100k account size. With guard = an FTMO 1-Step funded $100k account: rewards withdrawn every 14 days when FTMO allows it (then the account is back near $100k), guard floor stop OFF as in Ready for FTMO. No guard = an ordinary $100k account (e.g. Exness), all profit left in the account, so risk per trade grows with the balance (shown on a log scale). In-sample replay, not a forecast; no slippage beyond the tester, no news closes simulated.",
+ "audit2_note": "Previous 13-EA roster (before 2026-12-15); the same 5-year path for the new roster is in the update section (\"DI ON + 8\"). Added 2026-12-14. One 5-year path (2021-10-07 to 2026-10-06) of the native MT5 trade ledgers, replayed with every guard rule as installed. BOTH versions risk 0.5% of the CURRENT balance on every trade (owner decision 2026-12-14); FTMO's own limits (3% daily, 10% trailing) stay a % of the $100k account size. With guard = an FTMO 1-Step funded $100k account: rewards withdrawn every 14 days when FTMO allows it (then the account is back near $100k), guard floor stop OFF as in Ready for FTMO. No guard = an ordinary $100k account (e.g. Exness), all profit left in the account, so risk per trade grows with the balance (shown on a log scale). In-sample replay, not a forecast; no slippage beyond the tester, no news closes simulated.",
  "audit2_touch_note": "FTMO 10% trailing limit: the dates are the first day the equity reached the limit. A real FTMO account would be LOST that day; the replay keeps trading only to show the rest of the path, so the profit after that date would not have been earned on the same account. No guard: FTMO limits do not apply on a normal account; 'days at -3%' only shows how often an FTMO account would have failed its daily limit with this sizing.",
  "audit2_checks_note": "Test-only harness EA (parity/step-checks/GuardHarness.mq5) that includes the rebuilt guard, runs scripted cases on XAUUSD M1 2026-11-02 to 11-06 in the isolated tester and prints PASS / FAIL. The guard refuses the tester, so the harness copy only relaxes the account / connection checks; every rule tested is the installed code. Times are the tester's guard clock (Sleep moves simulated time). Two harness scenarios failed on the first run because of test design (Tuesday already used the 3-losses cap; elapsed time measured with the PC clock); one real bug was found and fixed: after a reward the trailing high-water mark stayed at the pre-withdrawal balance (H3).",
  "update_results": "Best 1-Step Add Candidates 2026-12-14/UPDATE_RESULTS.json",
@@ -217,5 +288,9 @@
  "update_plus_note": "Base + 4 = 3 Way Gold momentum module (magic 930930100), XAU Squeeze, US100 Month-End Flow, FOMC gold. Base + 5 adds ORB Volume Profile; + all 8 adds also US100 ORB NY M30, UK100 Monday dip and DMC Fresh Reaction US100. Caveats: the 3 Way Gold momentum module failed its untouched 2019-21 holdout; XAU Squeeze has only 47 trades in 5 years; FOMC gold is a Python real-tick study with no MT5 EA yet (its intratrade low is estimated). None of these sets is built or installed. Funded runs include Relative Strength (funded only).",
  "update_curves_note": "One 5-year path per version, replayed with the guard rules as installed (with guard = FTMO funded account, rewards withdrawn every 14 days, totals include rewards) or margin only (no guard = one compounding account). The account keeps trading after an FTMO limit touch only to show the rest of the path: a real FTMO account would be LOST at the first touch, so these totals are not FTMO income. Use the Monte Carlo tables above to compare versions. Best / worst day here = change of total equity from the previous day (with guard: % of $100k), so the current profile shows +7.59% / -2.21% instead of the +7.94% / -2.01% (closed P&L basis) in the earlier section; trades and totals are identical.",
  "update_screen_note": "Base = current challenge roster minus US100 Selective ORB V3, Nasdaq DI OFF. Rule (fixed before the runs): a candidate may lower Monte Carlo pass <= 180 d by at most 1.0 point, raise accounts lost by at most 1.0 point, and must not lower pass <= 60 d. Lanes: Full EA portfolio members (website settings), Turnaround Tuesday and Noise Band (research), Noise Area and UK100 Monday dip, FOMC gold (XAU News Rebuild S4). All with the profile's weekend / holiday flat applied. Selection bias: 26 EAs screened on the same years.",
- "update_corr_note": "Correlation of daily and monthly R per EA (each trade counted on its close day), native ledgers 2021-10 to 2026-10. The profile is well diversified on average; the Nasdaq New York open EAs (Nasdaq 5M, Nasdaq Efficiency Breakout, Morning Momentum, Overnight Bias ORB, Relative Strength) form one cluster and cause the worst days. Correlations usually rise in market stress."
+ "update_corr_note": "Correlation of daily and monthly R per EA (each trade counted on its close day), native ledgers 2021-10 to 2026-10. The profile is well diversified on average; the Nasdaq New York open EAs (Nasdaq 5M, Nasdaq Efficiency Breakout, Morning Momentum, Overnight Bias ORB, Relative Strength) form one cluster and cause the worst days. Correlations usually rise in market stress.",
+ "stream_merge": {
+  "3-way-gold#930930100": "3-way-gold",
+  "3-way-gold#930930101": "3-way-gold"
+ }
 }

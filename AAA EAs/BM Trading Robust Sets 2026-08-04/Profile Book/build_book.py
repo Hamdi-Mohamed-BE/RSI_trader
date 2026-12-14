@@ -249,7 +249,7 @@ def audit2_section():
     path = BASE / CFG.get('audit2_results', '')
     if not CFG.get('audit2_results') or not path.exists(): return []
     R = json.loads(path.read_text(encoding='utf-8')); g, n, g12 = R['A13-guard'], R['A13-noguard'], R['A12-guard']
-    out = [P('Profile results with and without the guard', 'h1'), P(CFG['audit2_note'], 'sub')]
+    out = [P('Previous 13-EA roster: results with and without the guard', 'h1'), P(CFG['audit2_note'], 'sub')]
     m = lambda v: usd(v)  # noqa: E731
     rows = [['', 'With guard (FTMO funded, 13 EAs)', 'No guard (normal account, 13 EAs)', 'With guard, challenge roster (12 EAs)'],
             ['Period', f"{g['start']} to {g['end']} ({g['months']} months)", f"{n['start']} to {n['end']}", f"{g12['start']} to {g12['end']}"],
@@ -298,7 +298,7 @@ def update_section():
     path = BASE / CFG.get('update_results', '')
     if not CFG.get('update_results') or not path.exists(): return []
     U = json.loads(path.read_text(encoding='utf-8')); pc = lambda v: '-' if v is None else f(100 * v, 1, True)   # noqa: E731
-    out = [P('Update: Nasdaq DI ON default, roster cuts and EAs worth adding', 'h1'), P(CFG['update_note'], 'sub')]
+    out = [P('How this version was chosen: Nasdaq DI ON, roster cuts and the 8 added EAs', 'h1'), P(CFG['update_note'], 'sub')]
     out.append(P('Guarded FTMO 1-Step challenge, $100k, 0.5% per trade', 'h2'))
     rows = [['Version', 'EAs', 'Trades', '/month', '/day', 'R 5 y', 'Pass <= 30 / 60 / 90 / 180 d (MC)', 'Lost (MC)', 'Median d', 'History <= 180 d: all / dev / val / OOS']]
     for v in U['versions']:
@@ -394,7 +394,7 @@ def load_stream():
     stopout_check(d['candidates'])   # C3 (CoTrader audit 2026-12-11): fail the build if any EA's R scale is off
     out = []
     for c in d['candidates']:
-        out.append(dict(ea=c['ea'], op=c['op'], cl=c['cl'] or c['op'], R=r_of(c), symbol=c['symbol'], side=c['side'],
+        out.append(dict(ea=CFG.get('stream_merge', {}).get(c['ea'], c['ea']), op=c['op'], cl=c['cl'] or c['op'], R=r_of(c), symbol=c['symbol'], side=c['side'],
                         day=utc(c['op']).strftime('%Y-%m-%d')))
     return out
 
@@ -434,7 +434,7 @@ def main():
     story.append(table(stats_rows(stream), [30 * mm] + [14.5 * mm] * 10))
     story.append(P(CFG['stream_note'], 'small')); story.append(P(SPL['note'], 'small'))
     story.append(P('Contents', 'h2'))
-    roster = [P('1. How the profile works together, and the guard', 'li'), P('2. Profile results: combined trades, Monte Carlo, guarded FTMO challenge and funded, Relative Strength with and without, FTMO-price replay', 'li'),
+    roster = [P('1. How the profile works together, and the guard', 'li'), P('2. Profile results: combined trades, Monte Carlo, how this version was chosen, guarded FTMO challenge and funded, pass rate with and without the guard, Relative Strength, earlier-roster evidence', 'li'),
               P('3. One chapter per EA (rules as coded, installed inputs, results, Monte Carlo, alone on FTMO):', 'li')]
     for i, e in enumerate(pkg['entries'], 1):
         roster.append(P(f"   3.{i} {e['label']} · {e['symbol']} {e['timeframe']}" + (' · funded only' if eacfg.get(e['slug'], {}).get('funded_only') else ''), 'li'))
@@ -490,6 +490,7 @@ def main():
                     f(100 * m['ended_by_12m'], 1, True) + ' / ' + f(100 * m['ends_breach'], 1, True), f(m['trades_per_month_alive_median'], 1)])
     story.append(table(rws, [22 * mm, 12 * mm, 17 * mm, 22 * mm, 20 * mm, 26 * mm, 24 * mm, 24 * mm, 15 * mm]))
     story.append(P('With floor stop OFF the guard keeps trading down to FTMO\'s floor, so a funded account can be lost (the "lost" column). With floor stop ON the challenge sims showed 0% breaches but more accounts stuck near the floor.', 'small'))
+    story += pass_section(g)
 
     story.append(PageBreak())
     story += noguard_section()
@@ -497,7 +498,7 @@ def main():
 
     # live replay
     lr = json.loads((BASE / CFG['live_replay']).read_text())
-    story.append(P('FTMO prices, last two months (guard replay, $10k, 0.5%)', 'h1')); story.append(P(CFG['live_replay_note'], 'small'))
+    story.append(P('Previous 13-EA roster: FTMO prices, last two months (guard replay, $10k, 0.5%)', 'h1')); story.append(P(CFG['live_replay_note'], 'small'))
     rws = [['Mode', 'Trades', '/month', '/day', 'Win %', 'RR', 'R', 'Net $', 'PF', 'Max equity DD $', 'Result']]
     for mode, m in lr['modes'].items():
         t = m['total']
@@ -548,7 +549,7 @@ def main():
         if cno: story.append(P('Profile helper switches (set at install): ' + ', '.join(f'{k}={v}' for k, v in cno.items()), 'small'))
 
         t = [x for x in full if x['ea'] == c['stream_key']]
-        story.append(P('Results, 5 years (native MT5 ledger, 1R per trade, weekend flat applied)', 'h2'))
+        story.append(P('Results, 5 years (' + c.get('stream_type', 'native MT5 ledger') + ', 1R per trade, weekend flat applied)', 'h2'))
         if not t:
             story.append(P(f"No trades for stream key {c['stream_key']} in the profile stream.", 'warn'))
         else:
@@ -557,7 +558,7 @@ def main():
             rows, verdict = mc_rows(t)
             if rows:
                 story.append(KeepTogether([P('Three-way Monte Carlo', 'h2'), table(rows, [95 * mm, 40 * mm, 40 * mm]), P('Verdict: ' + verdict, 'small')]))
-        sr = single_rows(c['stream_key'], single)
+        sr = single_rows(c.get('single_key', c['stream_key']), single)
         if sr:
             story.append(KeepTogether([P('Alone on its own FTMO 1-Step $100k account (no guard)', 'h2'), table(sr, [30 * mm] + [24 * mm] * 6), P(CFG['single_note'], 'small')]))
         story.append(PageBreak())
@@ -613,7 +614,7 @@ def main():
 
 
 def noguard_section():
-    ng = CFG['noguard']; out = [P('No guard on FTMO 1-Step: 12 EAs and 13 EAs', 'h1'), P(ng['note'], 'sub')]
+    ng = CFG['noguard']; out = [P('Previous 13-EA roster: no guard on FTMO 1-Step (12 and 13 EAs)', 'h1'), P(ng['note'], 'sub')]
     hdr = ['Risk per trade', 'Funded <= 30 d', '<= 60 d', '<= 90 d', '<= 180 d', 'Median days', 'Funded on 1st challenge', 'Challenges bought (36 m)', 'Net $/month median', '3 y total p10 / p90', 'Lose money 36 m']
     W = [17 * mm, 14 * mm, 13 * mm, 13 * mm, 14 * mm, 14 * mm, 17 * mm, 17 * mm, 18 * mm, 25 * mm, 15 * mm]
 
@@ -641,16 +642,34 @@ def noguard_section():
     return out
 
 
+def pass_section(g):
+    """Owner 2026-12-15: challenge pass rate of this profile with and without the guard (Monte Carlo, $100k, 0.5%)."""
+    if not g.get('challenge_noguard'): return []
+    out = [P('Challenge pass rate: with and without the guard', 'h2'),
+           P('FTMO 1-Step $100k challenge, 0.5% per trade, Monte Carlo 2,000 paths; the challenge roster (Relative Strength off). Without the guard = FTMO rules only, same trades.', 'small')]
+    rows = [['Version', 'Pass within 30 / 60 / 90 / 180 days', 'Challenge failed', 'Median days to pass', 'History, all starts: pass <= 180 d / failed']]
+    for lab, k in (('With guard', 'challenge'), ('Without guard', 'challenge_noguard')):
+        ch = json.loads((BASE / g[k]).read_text()); m = ch['mc']; h = ch['hist']['all']
+        rows.append([lab, ' / '.join(f(100 * m[x], 1) for x in ('pass_30', 'pass_60', 'pass_90')) + ' / <b>' + f(100 * m['pass_180'], 1, True) + '</b>',
+                     '<b>' + f(100 * m['breach'], 1, True) + '</b>', f(m['median_days'], 0), f(100 * h['pass_180'], 1, True) + ' / ' + f(100 * h['breach'], 1, True)])
+    rows = [rows[0]] + [[Paragraph(inline(c) if '<b>' not in c else c, S['cell']) for c in row] for row in rows[1:]]
+    out.append(table(rows, [30 * mm, 50 * mm, 28 * mm, 30 * mm, 42 * mm], bold_first_col=True))
+    return out
+
+
 def rs_section(full, g):
     """Funded-only EA(s): stream and guarded FTMO 1-Step results with and without."""
     out = [P('Relative Strength: with and without', 'h1'),
            P('Owner decision: Relative Strength is left out of the challenge and switched on once the account is funded. Both versions below use the same guard settings (0.5%).', 'sub')]
     base = [x for x in full if x['ea'] not in FUNDED_ONLY]
     rows = [['Trades (native, 1R each)', 'Trades', '/month', '/day', 'R 5 y', 'PF', 'Win %', 'Closed DD R', 'Worst day R', 'R OOS', 'R last 12 m']]
-    for lab, t in (('12 EAs (challenge roster)', base), ('13 EAs (+ Relative Strength)', full)):
+    nb = len({x['ea'] for x in base}); nf = len({x['ea'] for x in full})
+    for lab, t in ((f'Challenge roster ({nb} trade streams)', base), (f'Funded roster (+ Relative Strength, {nf} streams)', full)):
         a = stats(t, WIN[0][1], WIN[0][2]); o = stats(t, WIN[3][1], WIN[3][2]); l = stats(t, WIN[4][1], WIN[4][2])
         rows.append([lab, f(a['n'], 0), f(a['pm']), f(a['pd'], 2), f(a['R'], 1, sign=True), f(a['PF'], 2), f(a['win']), f(a['dd']), f(a['wd'], 2), f(o['R'], 1, sign=True), f(l['R'], 1, sign=True)])
     out.append(table(rows, [38 * mm] + [13.7 * mm] * 10))
+    if not g.get('challenge_rs'):
+        out.append(P(CFG['rs_note'], 'small')); out.append(PageBreak()); return out
     ch0, ch1 = (json.loads((BASE / g[k]).read_text()) for k in ('challenge', 'challenge_rs'))
     out.append(P('Guarded FTMO 1-Step challenge, $100k, 0.5% (Python replay of the guard)', 'h2'))
     rows = [['Version', 'Starts', 'Pass <= 30 d', '<= 60 d', '<= 90 d', '<= 180 d', 'Account lost', 'Median days']]
