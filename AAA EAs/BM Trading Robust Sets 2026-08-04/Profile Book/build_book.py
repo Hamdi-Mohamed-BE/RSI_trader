@@ -259,8 +259,25 @@ def single_rows(res_key, res):
 FUNDED_ONLY = {e['stream_key'] for e in CFG['eas'] if e.get('funded_only')}
 
 
+def stopout_check(cands):
+    """C3 2026-12-11: each EA's median full stop-out (close at the SL) must sit in [-1.05R, -0.98R]. An EA listed in book.json
+    'stopout_cost_exceptions' passes only if its GROSS stop-out (before commission / swap) is inside that range."""
+    import statistics as _st
+    by, gross = {}, {}
+    for c in cands:
+        if c.get('cl') and c.get('sl') and c.get('close_price') is not None and abs(c['close_price'] - c['sl']) <= 1e-5 * abs(c['sl']):
+            by.setdefault(c['ea'], []).append(r_of(c)); gross.setdefault(c['ea'], []).append(c['unit_gross'] / c['unit_risk'])
+    exc = CFG.get('stopout_cost_exceptions', {}); bad = []
+    for ea, v in sorted(by.items()):
+        m = _st.median(v); g = _st.median(gross[ea]); ok = -1.05 <= m <= -0.98 or (ea in exc and -1.05 <= g <= -0.98)
+        print(f'stop-out check {ea}: median {m:+.3f}R (gross {g:+.3f}R, n={len(v)}) {"OK" if ok else "FAIL"}', flush=True)
+        if not ok: bad.append(ea)
+    if bad: raise SystemExit(f'C3 stop-out check FAILED for {bad}: R scale of the stream is wrong; report not built')
+
+
 def load_stream():
     d = json.loads((BASE / CFG['stream']).read_text())
+    stopout_check(d['candidates'])   # C3 (CoTrader audit 2026-12-11): fail the build if any EA's R scale is off
     out = []
     for c in d['candidates']:
         out.append(dict(ea=c['ea'], op=c['op'], cl=c['cl'] or c['op'], R=r_of(c), symbol=c['symbol'], side=c['side'],
@@ -480,7 +497,7 @@ def main():
 
 
 def noguard_section():
-    ng = CFG['noguard']; out = [P('No guard on FTMO 1-Step: 13 EAs and 14 EAs', 'h1'), P(ng['note'], 'sub')]
+    ng = CFG['noguard']; out = [P('No guard on FTMO 1-Step: 12 EAs and 13 EAs', 'h1'), P(ng['note'], 'sub')]
     hdr = ['Risk per trade', 'Funded <= 30 d', '<= 60 d', '<= 90 d', '<= 180 d', 'Median days', 'Funded on 1st challenge', 'Challenges bought (36 m)', 'Net $/month median', '3 y total p10 / p90', 'Lose money 36 m']
     W = [17 * mm, 14 * mm, 13 * mm, 13 * mm, 14 * mm, 14 * mm, 17 * mm, 17 * mm, 18 * mm, 25 * mm, 15 * mm]
 
@@ -494,11 +511,11 @@ def noguard_section():
             r.append([rk + '%'] + [f(fw[x], 1, True) for x in ('30', '60', '90', '180')] + [f(m['first_funded_day_median'], 0), f(m['one_attempt_share'], 1, True), f(m['buys_mean'], 1),
                      usd(m['monthly_median']), usd(m['total_p10']) + ' / ' + usd(m['total_p90']), f(m['loss_36m'], 1, True)])
         return r
-    for lab, k in (('13 EAs (challenge roster, without Relative Strength)', 'f13'), ('14 EAs (with Relative Strength)', 'f14')):
+    for lab, k in (('12 EAs (challenge roster, without Relative Strength)', 'f13'), ('13 EAs (with Relative Strength)', 'f14')):
         out += [P(lab, 'h2'), table(rows(ng[k]), W)]
     out.append(P('Cost stress: + 0.05R cost on every trade', 'h2'))
     r = [['Version'] + hdr]
-    for lab, k in (('13 EAs', 'f13_cost'), ('14 EAs', 'f14_cost')):
+    for lab, k in (('12 EAs', 'f13_cost'), ('13 EAs', 'f14_cost')):
         for x in rows(ng[k], ('0.5', '0.75'))[1:]: r.append([lab] + x)
     out.append(table(r, [14 * mm] + [w * 0.92 for w in W]))
     out.append(P('Reading: 0.5% is the best no-guard risk (highest income, no run loses money over 36 months). From 0.75% up, breaches and new challenge fees eat the profit. '
@@ -514,21 +531,21 @@ def rs_section(full, g):
            P('Owner decision: Relative Strength is left out of the challenge and switched on once the account is funded. Both versions below use the same guard settings (0.5%).', 'sub')]
     base = [x for x in full if x['ea'] not in FUNDED_ONLY]
     rows = [['Trades (native, 1R each)', 'Trades', '/month', '/day', 'R 5 y', 'PF', 'Win %', 'Closed DD R', 'Worst day R', 'R OOS', 'R last 12 m']]
-    for lab, t in (('13 EAs (challenge roster)', base), ('14 EAs (+ Relative Strength)', full)):
+    for lab, t in (('12 EAs (challenge roster)', base), ('13 EAs (+ Relative Strength)', full)):
         a = stats(t, WIN[0][1], WIN[0][2]); o = stats(t, WIN[3][1], WIN[3][2]); l = stats(t, WIN[4][1], WIN[4][2])
         rows.append([lab, f(a['n'], 0), f(a['pm']), f(a['pd'], 2), f(a['R'], 1, sign=True), f(a['PF'], 2), f(a['win']), f(a['dd']), f(a['wd'], 2), f(o['R'], 1, sign=True), f(l['R'], 1, sign=True)])
     out.append(table(rows, [38 * mm] + [13.7 * mm] * 10))
     ch0, ch1 = (json.loads((BASE / g[k]).read_text()) for k in ('challenge', 'challenge_rs'))
     out.append(P('Guarded FTMO 1-Step challenge, $100k, 0.5% (Python replay of the guard)', 'h2'))
     rows = [['Version', 'Starts', 'Pass <= 30 d', '<= 60 d', '<= 90 d', '<= 180 d', 'Account lost', 'Median days']]
-    for lab, ch in (('13 EAs', ch0), ('14 EAs (+ RS)', ch1)):
+    for lab, ch in (('12 EAs', ch0), ('13 EAs (+ RS)', ch1)):
         for sl, m in (('Monte Carlo', ch['mc']), ('History, all starts', ch['hist']['all'])):
             rows.append([lab, sl] + [f(100 * m[x], 1, True) for x in ('pass_30', 'pass_60', 'pass_90', 'pass_180', 'breach')] + [f(m['median_days'], 0)])
     out.append(table(rows, [30 * mm, 30 * mm] + [19 * mm] * 6))
     fu0, fu1 = (json.loads((BASE / g[k]).read_text()) for k in ('funded', 'funded_rs'))
     out.append(P('Guarded FTMO 1-Step funded, $100k, 0.5% (reward every 14 days, guard re-based after each reward)', 'h2'))
     rows = [['Version', 'Starts', '$/month while alive (median)', 'Total median', 'Total p25 / p75', 'First reward day / $', 'Lost by 12 m / end', 'Trades / month']]
-    for lab, fu in (('13 EAs', fu0), ('14 EAs (+ RS)', fu1)):
+    for lab, fu in (('12 EAs', fu0), ('13 EAs (+ RS)', fu1)):
         for sl in ('mc', 'hist'):
             m = fu[sl]
             rows.append([lab, 'Monte Carlo' if sl == 'mc' else 'History', '$' + f(m['monthly_income_while_alive_median'], 0), '$' + f(m['income_total_median'], 0),

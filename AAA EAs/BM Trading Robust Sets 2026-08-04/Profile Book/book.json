@@ -4,8 +4,8 @@
   "profile_folder": "_00 Live profiles/Best 1-Step",
   "package_json": "_00 Live profiles/Best 1-Step/1-Step/PACKAGE.json",
   "package_dir": "_00 Live profiles/Best 1-Step/1-Step/package",
-  "stream": "Best 1-Step Final 13 2026-12-08/INPUTS_PROFILE_F14.json",
-  "stream_note": "Trades = the native MT5 strategy-tester ledgers of every EA (Exness prices, every tick, 2021-10-07 to 2026-10-06), with the profile's weekend / holiday flat applied, combined into one time-ordered stream. 1R = the planned loss to the initial stop. Nasdaq 5M at the same 0.5% as every other EA.",
+  "stream": "Best 1-Step Audit Fixes 2026-12-11/INPUTS_PROFILE_A13.json",
+  "stream_note": "Trades = the native MT5 strategy-tester ledgers of every EA (Exness prices, every tick, 2021-10-07 to 2026-10-06), with the profile's weekend / holiday flat applied, combined into one time-ordered stream. 1R = the planned loss to the initial stop. Nasdaq 5M at the same 0.5% as every other EA. Corrected 2026-12-11 (CoTrader audit C3): the earlier report stream showed every Nasdaq 5M result x4/3; Asia Breakout removed (C2: fails on its documented UTC session).",
   "split": {
     "start": "2021-10-07",
     "dev_end": "2023-10-06",
@@ -78,14 +78,6 @@
       ]
     },
     {
-      "slug": "asia-breakout",
-      "stream_key": "asia-breakout",
-      "rules": "rules/asia-breakout.md",
-      "evidence": [
-        "Best 1-Step Add Gold 2026-11-18"
-      ]
-    },
-    {
       "slug": "gold-breakout-ql",
       "stream_key": "gold-breakout-ql-a",
       "rules": "rules/gold-breakout-ql.md",
@@ -152,11 +144,11 @@
   "single_results": "Profile vs Single EA 2026-12-08/RESULTS.json",
   "single_note": "Each EA ALONE on its own FTMO 1-Step $100k account, no guard, fixed % risk, buy a new account after a breach, withdraw every 14 days, Monte Carlo 1,000 x 36 months. Nasdaq Efficiency Breakout and Relative Strength were not part of that comparison (no single-account row).",
   "guarded": {
-    "challenge": "Best 1-Step Final 13 2026-12-08/F1P-F13-0.50.json",
-    "funded": "Best 1-Step Final 13 2026-12-08/F1F-F13-0.50-REINSTALL.json",
-    "note": "Python replay of the FTMO 1-Step guard with the FTMO install settings (0.5% every EA, floor stop OFF, withdrawals accepted), FTMO 1-Step rules, $100k. Challenge: every weekday start in history + 2,000 Monte Carlo paths built from 28-day blocks. Funded: FTMO 1-Step funded rules, reward requested every 14 days, guard re-based after each reward. The guard itself cannot run in the MT5 strategy tester, so these numbers come from a replay of its rules. News closes are not simulated. Challenge roster = 13 EAs (Relative Strength excluded).",
-    "challenge_rs": "Best 1-Step Final 13 2026-12-08/F1P-F14-0.50.json",
-    "funded_rs": "Best 1-Step Final 13 2026-12-08/F1F-F14-0.50-REINSTALL.json"
+    "challenge": "Best 1-Step Audit Fixes 2026-12-11/F1P-A12-0.50.json",
+    "funded": "Best 1-Step Audit Fixes 2026-12-11/F1F-A12-0.50-REINSTALL.json",
+    "note": "Python replay of the FTMO 1-Step guard with the FTMO install settings (0.5% every EA, floor stop OFF, withdrawals accepted), FTMO 1-Step rules, $100k. Challenge: every weekday start in history + 2,000 Monte Carlo paths built from 28-day blocks. Funded: FTMO 1-Step funded rules, reward requested every 14 days, guard re-based after each reward. The guard itself cannot run in the MT5 strategy tester, so these numbers come from a replay of its rules. News closes are not simulated. Challenge roster = 12 EAs (Relative Strength excluded; Asia Breakout removed 2026-12-11).",
+    "challenge_rs": "Best 1-Step Audit Fixes 2026-12-11/F1P-A13-0.50.json",
+    "funded_rs": "Best 1-Step Audit Fixes 2026-12-11/F1F-A13-0.50-REINSTALL.json"
   },
   "noguard_profile": "Profile vs Single EA 2026-12-08/RESULTS.json",
   "live_replay": "Best 1-Step FTMO Two Months 2026-12-04/REPLAY_2M.json",
@@ -190,7 +182,7 @@
     "Prices: Exness CFDs; tester ticks before 2026 are generated from one-minute bars. FTMO prices give somewhat different fills (checked over two months).",
     "The guard is enforced inside MT5 but cannot run in the tester; guarded results are a Python replay of the same rules.",
     "News closes, slippage beyond the tester's 150 ms delay, and broker outages are not simulated.",
-    "Nasdaq exposure is concentrated: five of the thirteen challenge EAs (six once funded) trade the Nasdaq.",
+    "Nasdaq exposure is concentrated: five of the twelve challenge EAs (six once funded) trade the Nasdaq.",
     "Risk stacks: 0.5% is per trade per EA. On the no-guard version there is no shared daily stop."
   ],
   "questions": [
@@ -202,10 +194,13 @@
     "Anything missing that would change the decision to trade this profile?"
   ],
   "noguard": {
-    "f13": "Multi Firm Funded 2026-11-17/TYPES_B1F13.json",
-    "f14": "Multi Firm Funded 2026-11-17/TYPES_B1F14.json",
-    "f13_cost": "Multi Firm Funded 2026-11-17/TYPES_B1F13_cost0.05.json",
-    "f14_cost": "Multi Firm Funded 2026-11-17/TYPES_B1F14_cost0.05.json",
+    "f13": "Multi Firm Funded 2026-11-17/TYPES_B1A12.json",
+    "f14": "Multi Firm Funded 2026-11-17/TYPES_B1A13.json",
+    "f13_cost": "Multi Firm Funded 2026-11-17/TYPES_B1A12_cost0.05.json",
+    "f14_cost": "Multi Firm Funded 2026-11-17/TYPES_B1A13_cost0.05.json",
     "note": "Python replay of FTMO 1-Step rules on the no-guard version: every EA at the same fixed % of the balance (Nasdaq 5M too), no prop limits, $100k. A new challenge is bought after a breach, rewards withdrawn every 14 days, Monte Carlo 1,000 runs x 36 months. Fees are included in the net. Cost stress = an extra 0.05R cost on every trade. In-sample."
+  },
+  "stopout_cost_exceptions": {
+    "usdjpy-gotobi": "gross stop-out exactly -1.00R; the extra ~-0.06R is the measured FTMO commission ($2.5/lot/side) on a 12-pip stop"
   }
 }
