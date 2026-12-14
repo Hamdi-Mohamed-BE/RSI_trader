@@ -28,11 +28,12 @@ def load(name, path):
 C9 = load('core9_build', LIVE / 'Core 9/build.py'); P4 = load('p4_build', LIVE / 'P4/build.py')
 GS = load('gbql_stop', HERE / 'gbql_stop.py')   # 2026-12-09 owner: "use old version but with buy stops" (guarded Gold Breakout: real stop orders through the guard)
 RP = load('risk_preview', HERE / 'risk_preview.py')   # 2026-12-09 owner: risk question + approximate risk per EA in the installers
+AF = load('audit_fixes', HERE / 'audit_fixes.py')   # 2026-12-11 CoTrader audit fixes (H1-H12; owner: "do his changes as he says")
 BL = C9.BL; read, write, sub1, sha, compile_ea, set_values = C9.read, C9.write, C9.sub1, C9.sha, C9.compile_ea, C9.set_values
 ANY, F1S, EDGE = C9.ANY, C9.F1S, C9.EDGE; NOGUARD = LIVE / 'Packages/Best1Step'; CORE9_NG = LIVE / 'Packages/Core9'; P4_NG = LIVE / 'Packages/P4'
 VERSION = 'BEST1STEP-20261209'; TAG = 'B1O'; SCRIPT = 'Install-Best1Step-1Step.ps1'
 RESEARCH = ['overnight-bias-orb']   # 2026-12-08 owner: "remove uk dip from profile" (UK100 Monday dip removed; code kept below, unused while not in SLUGS)
-AAA_NEW = ['asia-breakout']   # 2026-11-18 owner: Asia Breakout added (Best 1-Step Add Gold 2026-11-18)
+AAA_NEW = []   # 2026-12-11 C2 (CoTrader audit): Asia Breakout REMOVED - on the documented UTC session (InpTesterServerClockMode=0) 5y -9.8% PF 0.91 (was +46.2% PF 1.33 on the 2-3 h late tester session). Was ['asia-breakout']   # 2026-11-18 owner: Asia Breakout added (Best 1-Step Add Gold 2026-11-18)
 DROPPED = ['xau-squeeze-momentum-standard', 'gold-band-wave']   # owner 2026-11-17: "keep EMA3 and RSI VWAP, remove Gold Band Wave and XAU Squeeze Momentum"
 GB_NEW = ['gold-breakout-ql']   # 2026-12-03 owner: "add A to the best 1-step profile" (Best 1-Step Add Gold Breakout 2026-12-03)
 MOM_NEW = ['morning-momentum']   # 2026-12-04 owner: "add morning mom EA too" (Best 1-Step Add Morning Momentum 2026-12-04)
@@ -40,8 +41,8 @@ GT_NEW = ['usdjpy-gotobi']   # 2026-12-08 owner: "add the best version to profil
 RS_NEW = ['relative-strength']   # 2026-12-08 owner: "add relative strength to profile and pdf" (Best 1-Step Final 13 2026-12-08: F14 = F13 + RS)
 NEB_NEW = ['nasdaq-efficiency-breakout']   # 2026-12-08 owner: "add this new nasdaq EA to the profile (give it a real name) ... with 5m nasdaq at the same time" (Best 1-Step Add Viewer Nasdaq 2026-12-08, NX lane)
 SLUGS = [x for x in C9.SLUGS if x not in DROPPED] + RESEARCH + AAA_NEW + GB_NEW + MOM_NEW + GT_NEW + NEB_NEW + RS_NEW
-assert len(SLUGS) == 14 and len(set(SLUGS)) == 14 and 'uk100-monday-dip' not in SLUGS   # 2026-11-11: Sell Nasdaq removed, UK100 Monday dip added; 2026-11-17: Gold Band Wave + XAU Squeeze removed (owner)
-WORD = 'fourteen'
+assert len(SLUGS) == 13 and len(set(SLUGS)) == 13 and 'asia-breakout' not in SLUGS and 'uk100-monday-dip' not in SLUGS   # 2026-11-11: Sell Nasdaq removed, UK100 Monday dip added; 2026-11-17: Gold Band Wave + XAU Squeeze removed (owner)
+WORD = 'thirteen'
 # 2026-11-18 owner: "update the best profile to respect this and respect all the trading rules" (Best 1-Step Add Gold 2026-11-18/FINAL_PICK.json):
 #   - Asia Breakout (AAA Final engine, XAUUSD H1, market entries), installer effective inputs from the Full EA portfolio (FULL_ITEMS.json);
 #   - Nasdaq 5M at 0.75x the chosen risk (guarded: FTMOEntryRiskFactor on its chart only, total / symbol caps unchanged; no guard: InpPortfolioPercent / fixed USD x0.75);
@@ -507,10 +508,10 @@ def guard_text():
     g = sub1(g, 'equity-anchor>=FTMOReferenceBalance*FTMO1BestDayCapPercent/100.0', 'equity-anchor>=FTMOInitial()*FTMO1BestDayCapPercent/100.0')
     g = sub1(g, 'initial balance %.2f; Prague daily reset; news OFF. Gaps/broker failures remain possible.",FTMORiskCap(),FTMOExpectedCurrency,FTMOReferenceBalance);',
              'initial balance %.2f (firm size %.2f, floor %.2f); Prague daily reset; news OFF. Gaps/broker failures remain possible.",FTMORiskCap(),FTMOExpectedCurrency,FTMOReferenceBalance,FTMOInitial(),FTMOHardFloor());')
-    return GS.guard(sub1(g, '   if(entry && !FTMOAdmit(r,result)){FileClose(lock);return false;}',
+    return AF.guard(GS.guard(sub1(g, '   if(entry && !FTMOAdmit(r,result)){FileClose(lock);return false;}',
                 '   if(entry && InpCalyxNewsBlock && CNO_NewsBlocked(r.symbol)){FileClose(lock);return FTMOReject(result,"news window on "+r.symbol);}\n'
                 '   if(entry && InpCalyxNoOpposite && CNO_OppositeOpen(r.symbol,CNO_Dir(r.type))){FileClose(lock);return FTMOReject(result,"no-opposite rule: opposite position open on "+r.symbol);}\n'
-                '   if(entry && !FTMOAdmit(r,result)){FileClose(lock);return false;}'))
+                '   if(entry && !FTMOAdmit(r,result)){FileClose(lock);return false;}')))
 
 
 def build_guarded(anyb, edge):
@@ -589,7 +590,7 @@ def build_guarded(anyb, edge):
             code = ('#property strict\n#include "CalyxFTMOGuard.mqh"\n#define OnInit FTMO_StrategyInit\n#define OnTick FTMO_StrategyTick\n#include "' + include + '"\n#undef OnInit\n#undef OnTick\n'
                     'int OnInit(){ if(FTMOInit()!=INIT_SUCCEEDED)return INIT_FAILED; return FTMO_StrategyInit(); }\nvoid OnTick(){ if(FTMOPulse())FTMO_StrategyTick(); }\n')
             write(pkg / f'{stem}.mq5', code); values = dict(r['inputs'], InpAdaptivePortfolioControls='false'); source = ('research (P4 edits)', str(r['source']), 'p7.py NEW inputs')
-        compile_ea(pkg / f'{stem}.mq5')
+        AF.sources(pkg); compile_ea(pkg / f'{stem}.mq5')   # 2026-12-11 audit fixes H9 / H10 / H12 in the strategy sources
         assert values['InpRiskPercent'] == '0.5' and values.get('InpAdaptivePortfolioControls') == 'false', slug
         if slug == 'us100-selective-orb-v3': assert values['InpRewardRisk'] == '0.5'
         if slug == 'gold-breakout-ql': assert values['InpVirtualStop'] == 'false'   # 2026-12-09: real stop orders, admitted by the guard (FTMOAllowStopOrders)
@@ -668,7 +669,7 @@ def installer():
     # 2026-12-08 (A5): NEW / CONTINUE account state; CONTINUE passes FTMO's account size / highest EOD balance / best day to the guard
     s = sub1(s, "    [ValidateSet('','ON','OFF')][string]$FloorStop='',", "    [ValidateSet('','ON','OFF')][string]$FloorStop='',\n    [ValidateSet('','NEW','CONTINUE')][string]$AccountState='',\n    [double]$FirmAccountSize=0,\n    [double]$FirmHighWater=0,\n    [double]$FirmBestDay=0,")
     s = sub1(s, "Write-Host 'Every run starts a NEW baseline from the current balance (owner 2026-11-03). On a prop account that is already down, the firm still measures its loss limits from the ORIGINAL balance, so the guard floor/buffer can sit below the firm floor.' -ForegroundColor Yellow\n",
-             FIRM_PS + "$firm=Read-CalyxFirmState $AccountState $FirmAccountSize $FirmHighWater $FirmBestDay ([double]$probe.account.balance) ([bool]($ValidateOnly -or -not $Interactive))   # 2026-12-08 (A5)\n"
+             AF.firm_ps(FIRM_PS) + "$firm=Read-CalyxFirmState $AccountState $FirmAccountSize $FirmHighWater $FirmBestDay ([double]$probe.account.balance) ([bool]($ValidateOnly -or -not $Interactive)) $probe.history   # 2026-12-08 (A5); 2026-12-11 H2 history\n"
              "if($firm.Mode -eq 'NEW'){Write-Host 'Account state NEW: the guard measures the FTMO limits from the current balance. If this account has ALREADY traded, re-run and answer CONTINUE.' -ForegroundColor Yellow}\n")
     s = sub1(s, "    $inputs['FTMO1BestDayCapPercent']='4.5'\n",
              "    $inputs['FTMO1BestDayCapPercent']='4.5'\n"
@@ -686,14 +687,14 @@ def installer():
 
 def write_installers():
     root = HERE / '1-Step'; root.mkdir(exist_ok=True)
-    (root / SCRIPT).write_bytes(RP.guarded(installer()).encode('utf-8'))
+    (root / SCRIPT).write_bytes(AF.installer(RP.guarded(installer())).encode('utf-8'))
     h = sub1(read(F1S / 'Account-Helpers.ps1'), "throw 'FTMO 1-Step requires a hedging MT5 account", "throw 'Best 1-Step requires a hedging MT5 account")
     # 2026-11-25 owner: "make it apply no matter what is open or not". Open positions / pending orders are allowed: nothing is closed, they keep
     # their server-side SL/TP, the reinstalled EAs (same magics) manage them again, and the guard counts their original stop risk.
     h = sub1(h, "    if($Probe.positions -ne 0 -or $Probe.orders -ne 0){throw 'Account must be flat with no pending orders; nothing will be closed automatically.'}\n",
              "    if($Probe.positions -ne 0 -or $Probe.orders -ne 0){Write-Host (\"Open trades: {0} position(s), {1} pending order(s). They are NOT closed or changed; the EAs manage them again after the restart and the guard counts their stop risk. While a pending order exists the guard opens no NEW trades.\" -f $Probe.positions,$Probe.orders) -ForegroundColor Yellow}   # 2026-11-25: no longer requires a flat account\n")
     h = sub1(h, "foreach($field in @('login','server','currency','margin_mode','balance','equity')){", "foreach($field in @('login','server','currency','margin_mode','balance')){   # equity moves with open trades (2026-11-25)")
-    (root / 'Account-Helpers.ps1').write_bytes(h.replace('\n', '\r\n').encode('utf-8')); shutil.copy2(F1S / 'probe_account.py', root / 'probe_account.py')
+    (root / 'Account-Helpers.ps1').write_bytes(h.replace('\n', '\r\n').encode('utf-8')); write(root / 'probe_account.py', AF.probe(read(F1S / 'probe_account.py')))   # 2026-12-11 H2: + read-only deal-history summary
     print('installer + helpers written', flush=True)
 
 
@@ -743,7 +744,7 @@ def build_noguard():
         closure = C9.expansion(folder, name + '.mq5')   # wrapper + strategy files (src_*), without the shim files
         assert '<Trade/Trade.mqh>' not in closure and '#include "CNO_Trade.mqh"' in closure and 'CNO_Tick();UR_StrategyTick();' in closure, slug
         assert not re.search(DIRECT_SEND, closure), slug   # every direct OrderSend of the strategy goes through the rule
-        BL.compile_ea(folder / (name + '.mq5')); shutil.copy2(folder / (name + '.ex5'), NOGUARD / 'Experts' / (name + '.ex5')); return 'Experts/' + name + '.ex5'
+        AF.sources(folder); BL.compile_ea(folder / (name + '.mq5')); shutil.copy2(folder / (name + '.ex5'), NOGUARD / 'Experts' / (name + '.ex5')); return 'Experts/' + name + '.ex5'
 
     for root, e in pick:
         slug = e['key']
@@ -760,22 +761,23 @@ def build_noguard():
         inputs = dict(e['inputs'], InpCalyxNoOpposite='false', InpCalyxNewsBlock='false')
         BL.write(NOGUARD / e['settings'], read(root / e['settings']).rstrip('\r\n') + '\nInpCalyxNoOpposite=false\nInpCalyxNewsBlock=false\n')
         entries.append(dict(e, expert=expert, inputs=inputs, from_package=root.name, wrapper_source=source, tested_expert=e['expert'], tested_expert_sha256=BL.sha(root / e['expert'])))
-    # 2026-11-18 Asia Breakout: AAA Final engine graph (risk multiplier -> RiskSupport) + the CNO shim, Edge 10 wrapper template
-    folder = NOGUARD / 'Sources' / 'aaa'; folder.mkdir(parents=True, exist_ok=True); inc = aaa_graph(ASIA_SRC, folder, {})
-    body = ('#property strict\n#include "../RiskSupport.mqh"\n#define OnInit UR_StrategyInit\n#define OnTick UR_StrategyTick\n#define OnTimer UR_StrategyTimer\n#include "' + inc + '"\n#undef OnInit\n#undef OnTick\n#undef OnTimer\n'
-            'int OnInit(){if(!UR_InputsValid(InpRiskPercent))return INIT_PARAMETERS_INCORRECT;int r=UR_StrategyInit();if(r==INIT_SUCCEEDED)UR_Heartbeat(InpMagic,true);return r;}\n'
-            'void OnTick(){if(!UR_BindingOK())return;UR_Heartbeat(InpMagic);UR_StrategyTick();}\n')
-    exp = C9.expansion(folder, inc); assert 'return UR_RiskMultiplier();' in exp
-    if re.search(r'void\s+OnTimer\s*\(', exp): body += 'void OnTimer(){if(!UR_BindingOK())return;UR_Heartbeat(InpMagic);UR_StrategyTimer();}\n'
-    for n in ('CalyxNoOpposite.mqh', 'CNO_Trade.mqh'): shutil.copy2(CNO / n, folder / n)
-    asin = asia_inputs()
-    if 'InpRiskMode' in asin: asin['InpRiskMode'] = '0'
-    asin.update(InpPortfolioRiskMode='0', InpPortfolioPercent='0.5', InpPortfolioFixedUSD='50.0', InpPortfolioExpectedLogin='0', InpPortfolioExpectedServer='', InpPortfolioExpectedSymbol='',
-                InpPortfolioInstallNonce='', InpCalyxNoOpposite='false', InpCalyxNewsBlock='false')
-    expert = compile_wrapper('asia-breakout', 'aaa', body)
-    BL.write(NOGUARD / 'Sets' / 'asia-breakout.set', '\n'.join(k + '=' + v for k, v in asin.items()) + '\n')
-    entries.append(dict(key='asia-breakout', label=ASIA['label'], canonical='XAUUSD', period=60, magic=int(asin['InpMagic']), hourly=False, expert=expert, settings='Sets/asia-breakout.set',
-                        inputs=asin, di_input=None, production_source=str(ASIA_SRC), production_sha256=BL.sha(ASIA_SRC), production_ex5=str(ASIA_SRC.with_suffix('.ex5'))))
+    if 'asia-breakout' in SLUGS:   # 2026-12-11 C2: removed from the roster
+        # 2026-11-18 Asia Breakout: AAA Final engine graph (risk multiplier -> RiskSupport) + the CNO shim, Edge 10 wrapper template
+        folder = NOGUARD / 'Sources' / 'aaa'; folder.mkdir(parents=True, exist_ok=True); inc = aaa_graph(ASIA_SRC, folder, {})
+        body = ('#property strict\n#include "../RiskSupport.mqh"\n#define OnInit UR_StrategyInit\n#define OnTick UR_StrategyTick\n#define OnTimer UR_StrategyTimer\n#include "' + inc + '"\n#undef OnInit\n#undef OnTick\n#undef OnTimer\n'
+                'int OnInit(){if(!UR_InputsValid(InpRiskPercent))return INIT_PARAMETERS_INCORRECT;int r=UR_StrategyInit();if(r==INIT_SUCCEEDED)UR_Heartbeat(InpMagic,true);return r;}\n'
+                'void OnTick(){if(!UR_BindingOK())return;UR_Heartbeat(InpMagic);UR_StrategyTick();}\n')
+        exp = C9.expansion(folder, inc); assert 'return UR_RiskMultiplier();' in exp
+        if re.search(r'void\s+OnTimer\s*\(', exp): body += 'void OnTimer(){if(!UR_BindingOK())return;UR_Heartbeat(InpMagic);UR_StrategyTimer();}\n'
+        for n in ('CalyxNoOpposite.mqh', 'CNO_Trade.mqh'): shutil.copy2(CNO / n, folder / n)
+        asin = asia_inputs()
+        if 'InpRiskMode' in asin: asin['InpRiskMode'] = '0'
+        asin.update(InpPortfolioRiskMode='0', InpPortfolioPercent='0.5', InpPortfolioFixedUSD='50.0', InpPortfolioExpectedLogin='0', InpPortfolioExpectedServer='', InpPortfolioExpectedSymbol='',
+                    InpPortfolioInstallNonce='', InpCalyxNoOpposite='false', InpCalyxNewsBlock='false')
+        expert = compile_wrapper('asia-breakout', 'aaa', body)
+        BL.write(NOGUARD / 'Sets' / 'asia-breakout.set', '\n'.join(k + '=' + v for k, v in asin.items()) + '\n')
+        entries.append(dict(key='asia-breakout', label=ASIA['label'], canonical='XAUUSD', period=60, magic=int(asin['InpMagic']), hourly=False, expert=expert, settings='Sets/asia-breakout.set',
+                            inputs=asin, di_input=None, production_source=str(ASIA_SRC), production_sha256=BL.sha(ASIA_SRC), production_ex5=str(ASIA_SRC.with_suffix('.ex5'))))
     # UK100 Monday dip: no-guard wrapper (RiskSupport sizing), the FTSE S2 inputs (2026-12-08: removed from the profile -> skipped)
     if 'uk100-monday-dip' in SLUGS: build_uk_noguard(entries, compile_wrapper, flat)
     # 2026-12-03 Gold Breakout QL A; folder.mkdir(parents=True, exist_ok=True); include = ftse_include(folder, False, True)

@@ -170,7 +170,7 @@ int AAA_ServerOffsetSeconds()
    // broker's EET/EEST offset so UTC and New York session rules remain testable.
    if((bool)MQLInfoInteger(MQL_TESTER) && AAA_TesterServerOffsetMode==1)
       return AAA_TesterEETOffsetSeconds(server);
-   return (int)(server-TimeGMT());
+   return (int)MathRound((server-TimeGMT())/900.0)*900;   // H12 CoTrader audit 2026-12-11: rounded live offset (a 1 s jitter shifted the session)
 }
 
 datetime AAA_ToUTC(const datetime server_time)

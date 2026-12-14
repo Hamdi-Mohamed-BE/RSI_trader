@@ -128,7 +128,7 @@ bool BuildRsiVwap(double &rsi_closed_1,double &rsi_closed_2,double &vwap_closed_
      {
       const int series_index=copied-1-chrono;
       MqlDateTime stamp;
-      TimeToStruct(rates[series_index].time,stamp);
+      TimeToStruct(rates[series_index].time-RV_UtcOffset(),stamp);   // H10 CoTrader audit 2026-12-11: VWAP resets on the UTC day (tested on Exness UTC server time)
       const int key=stamp.year*1000+stamp.day_of_year;
       if(key!=day_key)
         {
@@ -198,6 +198,12 @@ bool SessionAllowed(const datetime signal_time)
    if(InpSession==RV_SESSION_NEW_YORK) return hour>=12 && hour<21;
    if(InpSession==RV_SESSION_OVERLAP) return hour>=12 && hour<16;
    return true;
+  }
+
+int RV_UtcOffset()   // H10 2026-12-11: live broker offset rounded to 15 min; 0 in the tester (the tested Exness data is UTC)
+  {
+   if(MQLInfoInteger(MQL_TESTER)) return 0;
+   return (int)MathRound((double)(TimeTradeServer()-TimeGMT())/900.0)*900;
   }
 
 bool SpreadAllowed()
@@ -328,6 +334,7 @@ void ProcessNewBar()
    const double stop=BuildStop(entry,atr,vwap_1);
    const double volume=RiskVolume(entry,stop);
    if(volume<=0.0) return;
+   if(SymbolInfoDouble(_Symbol,SYMBOL_ASK)-SymbolInfoDouble(_Symbol,SYMBOL_BID)>0.10*MathAbs(entry-stop)) return;   // H10 2026-12-11: spread cap 10% of the stop distance (rollover)
    double take_profit=0.0;
    if(InpExitMode!=RV_EXIT_SIGNAL)
       take_profit=NormalizeDouble(entry+InpRewardRisk*(entry-stop),(int)SymbolInfoInteger(_Symbol,SYMBOL_DIGITS));

@@ -67,10 +67,9 @@ if (-not $AccountState) {
     }
 }
 if ($AccountState -eq 'CONTINUE' -and -not $ValidateOnly) {
-    if ($FirmAccountSize -le 0) { $FirmAccountSize = Read-Number 'FTMO account size, e.g. 10000' }
-    if ($FirmAccountSize -le 0) { throw 'Account size must be above 0.' }
-    if ($FirmHighWater -le 0) { $FirmHighWater = Read-Number 'Highest END-OF-DAY balance so far (MetriX; Enter = the larger of account size and current balance)' }
-    if ($FirmBestDay -le 0) { $FirmBestDay = Read-Number 'Best single-day PROFIT so far (Enter = 0)' }
+    if ($FirmAccountSize -le 0) { $FirmAccountSize = Read-Number 'FTMO account size (Enter = the first deposit in the deal history)' }
+    if ($FirmHighWater -le 0) { $FirmHighWater = Read-Number 'Highest END-OF-DAY balance so far (MetriX; Enter = rebuilt from the deal history)' }
+    if ($FirmBestDay -le 0) { $FirmBestDay = Read-Number 'Best single-day PROFIT so far (Enter = rebuilt from the deal history)' }
 }
 Write-Host ("Phase {0}: risk {1}% per trade on every EA (Nasdaq 5M too), Nasdaq DI OFF, weekend flat ON, news guard {2}, no-opposite OFF, floor buffer OFF, minimum lot used when it risks <= 1.5x your risk ({3}%)." -f $Phase, $riskText,
     $(if ($newsMode -eq 'OFF') { 'OFF (challenge is exempt)' } else { '+-2 min' }), ($risk * 1.5).ToString('0.####', [Globalization.CultureInfo]::InvariantCulture)) -ForegroundColor Cyan

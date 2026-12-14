@@ -52,14 +52,14 @@ function Get-BestPropHash([string]$Path){
     finally{$hash.Dispose();$stream.Dispose()}
 }
 function Assert-BestPropPackage {
-    if($manifest.entries.Count -ne 14 -or $manifest.news_enabled -or $manifest.currency_mode -ne 'ACCOUNT_CURRENCY' -or
+    if($manifest.entries.Count -ne 13 -or $manifest.news_enabled -or $manifest.currency_mode -ne 'ACCOUNT_CURRENCY' -or
        $manifest.risk_cap_fraction -ne 0.005 -or $manifest.total_risk_fraction -ne 0.0225 -or $manifest.symbol_risk_fraction -ne 0.015 -or
        $manifest.ruleset -ne 'FTMO_1STEP' -or
        -not $manifest.hedging_required){throw 'Unexpected Best Prop package policy.'}
     $expected=@('nasdaq-5m-candle-momentum', 'usdjpy-london-open-momentum', '3-way-gold', 'ema3',
         'us100-selective-orb-v3', 'xau-rsi-vwap', 'orb-volume-profile-volume-confirmed', 'overnight-bias-orb',
-        'asia-breakout', 'gold-breakout-ql', 'morning-momentum', 'usdjpy-gotobi',
-        'nasdaq-efficiency-breakout', 'relative-strength')
+        'gold-breakout-ql', 'morning-momentum', 'usdjpy-gotobi', 'nasdaq-efficiency-breakout',
+        'relative-strength')
     if(@($manifest.entries | Group-Object slug | Where-Object Count -ne 1).Count -or
        @($manifest.entries | Where-Object slug -notin $expected).Count){throw 'Best 1-Step roster changed.'}
     if((Get-BestPropHash (Join-Path $PSScriptRoot 'CalyxFTMOGuard.mqh')) -ine $manifest.guard_sha){throw 'Guard changed; rebuild the package first (python build.py).'}
@@ -81,7 +81,7 @@ Assert-BestPropPackage
 
 if($Interactive -and -not $ValidateOnly){
     Write-Host ''
-    Write-Host 'BEST 1-STEP, FTMO 1-STEP - fourteen guarded EAs; FTMO 1-Step rules: +10% target, 3% daily loss, 10% max loss trailing the highest end-of-day balance, best day <= 50%.' -ForegroundColor Cyan
+    Write-Host 'BEST 1-STEP, FTMO 1-STEP - thirteen guarded EAs; FTMO 1-Step rules: +10% target, 3% daily loss, 10% max loss trailing the highest end-of-day balance, best day <= 50%.' -ForegroundColor Cyan
     if(-not $PSBoundParameters.ContainsKey('Phase')){
         $answer=(Read-Host 'Phase: 1 = 1-Step Challenge (stops at +10% once the best-day rule is met), 2 = Funded / continuous (no target) [1]').Trim()
         if(-not $answer){$answer='1'}
@@ -368,16 +368,18 @@ $NasdaqRiskFactor=Read-CalyxNasdaqFactor $NasdaqRiskFactor ([bool]$ValidateOnly)
 $MinLot=Read-CalyxMinLot $MinLot ([bool]$ValidateOnly)   # minimum-lot fallback (2026-11-25)
 $FloorStop=Read-CalyxFloorStop $FloorStop ([bool]$ValidateOnly)   # floor buffer ON / OFF (2026-12-04)
 $selectedEntries=@(Select-CalyxEntries @($manifest.entries) $SkipEAs ([bool]($ValidateOnly -or -not $Interactive)) 'slug' 'label' 'symbol')   # owner 2026-11-11: one by one
+if($Phase -eq 'Challenge' -and @($selectedEntries | Where-Object {[string]$_.slug -eq 'relative-strength'}).Count){$selectedEntries=@($selectedEntries | Where-Object {[string]$_.slug -ne 'relative-strength'});Write-Host 'Relative Strength skipped: funded only (it is not in the simulated challenge roster).' -ForegroundColor Yellow}   # H8 CoTrader audit 2026-12-11
+Write-Host ("Final roster ({0} EAs, phase {1}): {2}" -f $selectedEntries.Count,$Phase,((@($selectedEntries | ForEach-Object {[string]$_.label})) -join ', ')) -ForegroundColor Cyan   # H8
 Write-Host ('Nasdaq 5M: '+(Get-CalyxNasdaqVersionText $NasdaqStopVersion))
 $TotalRiskCap=Read-CalyxTotalRiskCap $TotalRiskCap ([bool]$ValidateOnly)
 $SymbolRiskCap=Read-CalyxSymbolRiskCap $SymbolRiskCap ([bool]$ValidateOnly)
 Write-Host ("Open-risk caps: total "+$(if($TotalRiskCap -eq 'NONE'){'no cap'}else{"$TotalRiskCap R"})+"; per symbol "+$(if($SymbolRiskCap -eq 'NONE'){'no cap'}else{"$SymbolRiskCap R"}))
 if([double]::IsNaN($RiskValue) -or [double]::IsInfinity($RiskValue) -or $RiskValue -le 0 -or ($RiskMode -eq 'PERCENT' -and $RiskValue -gt 10)){throw 'Invalid risk selection.'}
-Write-Host 'BEST 1-STEP, FTMO 1-STEP: fourteen EAs / 3 Way Gold breakout only / Overnight Bias ORB + Asia Breakout + Gold Breakout QL + Morning Momentum + USDJPY Gotobi + Nasdaq Efficiency Breakout + Relative Strength / Nasdaq 5M risk factor asked / any MT5 hedging account (built for FTMO 1-Step).' -ForegroundColor Cyan
+Write-Host 'BEST 1-STEP, FTMO 1-STEP: thirteen EAs / 3 Way Gold breakout only / Overnight Bias ORB + Asia Breakout + Gold Breakout QL + Morning Momentum + USDJPY Gotobi + Nasdaq Efficiency Breakout + Relative Strength / Nasdaq 5M risk factor asked / any MT5 hedging account (built for FTMO 1-Step).' -ForegroundColor Cyan
 Write-Host 'Each trade risks the amount you chose (at most 2% of the saved starting balance) and never more than the strategy request; lots round DOWN.' -ForegroundColor Yellow
 if($ValidateOnly){
     foreach($entry in $manifest.entries){$null=Get-PropReadyPresetInputs $entry}
-    Write-Host 'PASS: 14 integrity-checked guarded EAs (FTMO 1-Step rules; default 0.5% risk, 4.5x total, 3x per symbol); Nasdaq DI default OFF. No account accessed.';exit 0
+    Write-Host 'PASS: 13 integrity-checked guarded EAs (FTMO 1-Step rules; default 0.5% risk, 4.5x total, 3x per symbol); Nasdaq DI default OFF. No account accessed.';exit 0
 }
 
 $candidates=@(Get-Mt5Candidates | Where-Object {
@@ -433,9 +435,11 @@ $capText=$capPercent.ToString('G17',[Globalization.CultureInfo]::InvariantCultur
 if([double]$probe.account.equity -lt $initial*0.92){throw 'Equity is below 92% of the starting balance; stop for review.'}
 if([double]$probe.account.equity -lt [double]$probe.account.balance-0.005){Write-Host ('Floating loss on open trades: {0:N2}. The guard baseline uses the closed balance {1:N2}.' -f ([double]$probe.account.equity-[double]$probe.account.balance),[double]$probe.account.balance) -ForegroundColor Yellow}
 # >>> Calyx firm account state (owner 2026-12-08, research plan A5) >>>
-function Read-CalyxFirmState([string]$Mode, [double]$Size, [double]$HighWater, [double]$BestDay, [double]$Balance, [bool]$NoPrompt) {
+function Read-CalyxFirmState([string]$Mode, [double]$Size, [double]$HighWater, [double]$BestDay, [double]$Balance, [bool]$NoPrompt, $Hist=$null) {
+    # H2 CoTrader audit 2026-12-11: NEW is refused when the account has already traded; CONTINUE defaults are rebuilt from the deal history (read-only probe)
+    $traded = if ($Hist) { [int]$Hist.trade_deals } else { 0 }
     if (-not $Mode) {
-        if ($NoPrompt) { $Mode = if ($Size -gt 0) { 'CONTINUE' } else { 'NEW' } }
+        if ($NoPrompt) { $Mode = if ($Size -gt 0 -or $traded -gt 0) { 'CONTINUE' } else { 'NEW' } }
         else {
             Write-Host ''
             Write-Host 'ACCOUNT STATE - FTMO measures its limits from the ACCOUNT SIZE and its highest END-OF-DAY balance, not from today''s balance.' -ForegroundColor Cyan
@@ -447,14 +451,17 @@ function Read-CalyxFirmState([string]$Mode, [double]$Size, [double]$HighWater, [
             $Mode = $answer
         }
     }
+    if ($Mode -eq 'NEW' -and $traded -gt 0) { throw ("This account already has {0} trade deals in its history. NEW would move every FTMO limit to today's balance: run again and answer CONTINUE." -f $traded) }
     if ($Mode -eq 'NEW') { Write-Host 'Account state: NEW (limits from the current balance)'; return [pscustomobject]@{Mode='NEW';Size=0.0;HighWater=0.0;BestDay=0.0} }
     $inv = [Globalization.CultureInfo]::InvariantCulture
     function Read-Num([string]$q, [double]$def) { $a = (Read-Host $q).Trim(); if (-not $a) { return $def }; $v = 0.0; if (-not [double]::TryParse($a.Replace(',',''), [Globalization.NumberStyles]::Float, $inv, [ref]$v)) { throw "Not a number: $a" }; return $v }
-    if ($Size -le 0) { if ($NoPrompt) { throw 'CONTINUE needs -FirmAccountSize.' }; $Size = Read-Num 'FTMO account size, e.g. 10000' 0 }
+    $hSize = if ($Hist) { [double]$Hist.first_deposit } else { 0.0 }; $hHigh = if ($Hist) { [double]$Hist.high_water_eod } else { 0.0 }; $hBest = if ($Hist) { [double]$Hist.best_day } else { 0.0 }
+    if ($Hist) { Write-Host ("Deal history (read-only): {0} trade deals; first deposit {1:N2}; highest end-of-day balance {2:N2}; best day {3:N2} (Prague days, today's server offset)" -f $traded, $hSize, $hHigh, $hBest) }
+    if ($Size -le 0) { if ($NoPrompt) { if ($hSize -gt 0) { $Size = $hSize } else { throw 'CONTINUE needs -FirmAccountSize.' } } else { $Size = Read-Num ("FTMO account size (Enter = first deposit {0:N2})" -f $hSize) $hSize } }
     if ($Size -le 0) { throw 'Account size must be above 0.' }
-    if ($HighWater -le 0) { $def = [Math]::Max($Size, $Balance); if ($NoPrompt) { $HighWater = $def } else { $HighWater = Read-Num ("Highest END-OF-DAY balance so far (MetriX; Enter = {0:N2})" -f $def) $def } }
+    if ($HighWater -le 0) { $def = [Math]::Max($Size, $hHigh); if ($NoPrompt) { $HighWater = $def } else { $HighWater = Read-Num ("Highest END-OF-DAY balance so far (MetriX; Enter = {0:N2} rebuilt from the history)" -f $def) $def } }
     if ($BestDay -lt 0) { throw 'Best day cannot be negative.' }
-    if (-not $NoPrompt -and $BestDay -eq 0) { $BestDay = Read-Num 'Best single-day PROFIT so far (Enter = 0)' 0 }
+    if ($BestDay -eq 0) { if ($NoPrompt) { $BestDay = [Math]::Max(0.0, $hBest) } else { $BestDay = Read-Num ("Best single-day PROFIT so far (Enter = {0:N2} rebuilt from the history)" -f [Math]::Max(0.0, $hBest)) ([Math]::Max(0.0, $hBest)) } }
     if ($HighWater -lt $Size) { throw 'The highest end-of-day balance cannot be below the account size (FTMO never trails below it).' }
     $floor = $HighWater - 0.10 * $Size
     if ($Balance -le $floor) { throw ("Balance {0:N2} is at or below the FTMO floor {1:N2}: the account is already lost." -f $Balance, $floor) }
@@ -462,7 +469,7 @@ function Read-CalyxFirmState([string]$Mode, [double]$Size, [double]$HighWater, [
     return [pscustomobject]@{Mode='CONTINUE';Size=$Size;HighWater=$HighWater;BestDay=$BestDay}
 }
 # <<< Calyx firm account state <<<
-$firm=Read-CalyxFirmState $AccountState $FirmAccountSize $FirmHighWater $FirmBestDay ([double]$probe.account.balance) ([bool]($ValidateOnly -or -not $Interactive))   # 2026-12-08 (A5)
+$firm=Read-CalyxFirmState $AccountState $FirmAccountSize $FirmHighWater $FirmBestDay ([double]$probe.account.balance) ([bool]($ValidateOnly -or -not $Interactive)) $probe.history   # 2026-12-08 (A5); 2026-12-11 H2 history
 if($firm.Mode -eq 'NEW'){Write-Host 'Account state NEW: the guard measures the FTMO limits from the current balance. If this account has ALREADY traded, re-run and answer CONTINUE.' -ForegroundColor Yellow}
 $phaseNumber=@{Challenge=1;Funded=3}[$Phase]
 $aliasMap=@{XAUUSD=@('XAUUSD','GOLD');USTEC=@('USTEC','US100','NAS100','NDX100','UT100','NASDAQ100','NASUSD','USTECH','USNDX');USDJPY=@('USDJPY');UK100=@('UK100','UK100CASH','FTSE100','FTSE','UKX','UK100CFD','GBR100')}
@@ -559,7 +566,7 @@ Set-IniValue $commonIni 'Experts' 'Enabled' '0'
 Set-IniValue $commonIni 'Experts' 'Account' '1'
 Set-IniValue $commonIni 'Charts' 'ProfileLast' $ProfileName
 [IO.File]::WriteAllText((Join-Path $profile 'DEPLOYMENT.txt'),
-    "Portfolio: Best 1-Step (fourteen EAs, FTMO 1-Step guard)`r`nAccount: $login / $server / $currency`r`nPhase: $Phase`r`nReference: $initial; start UTC: $($reference.start_utc)`r`nRequested allocation: $RiskMode $RiskValue (per-entry cap $capPercent% of reference); open-risk caps total $TotalRiskCap R / symbol $SymbolRiskCap R`r`nNasdaq DI: $NasdaqDIFilter; USDJPY DI: $UsdJpyDIFilter`r`nNo-opposite rule: $NoOpposite`r`nNews guard: $NewsGuard; Nasdaq 5M risk factor: $NasdaqRiskFactor`r`nMinimum-lot fallback: $MinLot`r`nFloor buffer: $FloorStop; reward withdrawals accepted (trailing floor re-based)`r`nAccount state: $($firm.Mode); firm size $($firm.Size); highest EOD balance $($firm.HighWater); best day $($firm.BestDay)`r`nNews: OFF; five ORBs: 0.5R; Algo Trading: OFF`r`n",[Text.UTF8Encoding]::new($false))
+    "Portfolio: Best 1-Step (thirteen EAs, FTMO 1-Step guard)`r`nAccount: $login / $server / $currency`r`nPhase: $Phase`r`nReference: $initial; start UTC: $($reference.start_utc)`r`nRequested allocation: $RiskMode $RiskValue (per-entry cap $capPercent% of reference); open-risk caps total $TotalRiskCap R / symbol $SymbolRiskCap R`r`nNasdaq DI: $NasdaqDIFilter; USDJPY DI: $UsdJpyDIFilter`r`nNo-opposite rule: $NoOpposite`r`nNews guard: $NewsGuard; Nasdaq 5M risk factor: $NasdaqRiskFactor`r`nMinimum-lot fallback: $MinLot`r`nFloor buffer: $FloorStop; reward withdrawals accepted (trailing floor re-based)`r`nAccount state: $($firm.Mode); firm size $($firm.Size); highest EOD balance $($firm.HighWater); best day $($firm.BestDay)`r`nNews: OFF; five ORBs: 0.5R; Algo Trading: OFF`r`n",[Text.UTF8Encoding]::new($false))
 Start-Process -FilePath $terminalPath -ArgumentList ('/profile:"'+$ProfileName+'"') -WindowStyle Hidden
-Write-Host "Installed $ProfileName. Review all fourteen charts and inputs; Algo Trading remains OFF."
+Write-Host "Installed $ProfileName. Review all thirteen charts and inputs; Algo Trading remains OFF."
 Write-Host 'Turn Algo Trading ON yourself when satisfied. No orders were placed by this installer.'

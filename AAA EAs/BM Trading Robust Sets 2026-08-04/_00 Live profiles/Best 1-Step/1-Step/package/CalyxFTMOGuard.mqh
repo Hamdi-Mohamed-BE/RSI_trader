@@ -1,5 +1,6 @@
 #ifndef CALYX_PROP_READY_GUARD
 #define CALYX_PROP_READY_GUARD
+// CoTrader audit 2026-12-11: H1 H3 H4 H5 H6 H7 applied by Best 1-Step/audit_fixes.py
 #include "CalyxNoOpposite.mqh"   // Best 1-Step 2026-11-17: no-opposite rule (InpCalyxNoOpposite), checked inside the guard lock
 // ftmo 1_step 2026-11-04: derived from the broker-neutral Prop Ready guard for the FTMO 1-Step rules: 10% max loss trailing
 // the highest end-of-day balance, 3% max daily loss from the midnight balance, best day <= 50% of total profit.
@@ -83,6 +84,26 @@ void FTMONote(const string why) {
       Print("FTMO 1-Step: ",why);ftmo_last_log=TimeLocal();
    }
 }
+
+// ---- CoTrader audit 2026-12-11 (H3 / H6 / H7): alerts. Print + terminal Alert + MT5 push (push only if set up in Tools > Options > Notifications).
+input string FTMORewardComment="";   // H3 2026-12-11: optional text a reward withdrawal's deal comment must contain ("" = any negative balance deal that leaves the balance >= the account size, funded phase only)
+uint FTMOHash(const string s){uint h=2166136261;for(int i=0;i<StringLen(s);i++)h=(h^(uint)StringGetCharacter(s,i))*16777619;return h;}
+void FTMOAlertOnce(const string id,const string msg) {
+   string k=FTMOKey("AL_"+id);if(GlobalVariableCheck(k))return;
+   GlobalVariableSet(k,(double)TimeLocal());
+   string m="Calyx guard "+IntegerToString(FTMOExpectedLogin)+" "+_Symbol+": "+msg;Print(m);
+   if(!MQLInfoInteger(MQL_TESTER)){Alert(m);SendNotification(StringSubstr(m,0,255));}
+}
+void FTMOLatch(const string key,const string why) {   // H7: every latch raises an alert once
+   if(GlobalVariableCheck(key))return;
+   GlobalVariableSet(key,1);FTMOAlertOnce(StringFormat("LT%08X",FTMOHash(key)),"LATCH SET ("+why+"): NEW entries stopped; open trades keep their stops and are still managed.");
+}
+bool FTMOBlockWorthAlert(const string why) {   // H6: routine, self-clearing reasons are not pushed
+   string quiet[]={"wait","busy","stale quote","already passed","news window","no-opposite","cooldown","unsupported","missing/invalid SL","risk rounding"};
+   for(int i=0;i<ArraySize(quiet);i++)if(StringFind(why,quiet[i])>=0)return false;
+   return true;
+}
+void FTMOUnlock(const int h){if(h!=INVALID_HANDLE)FileClose(h);}
 bool FTMOAccountOK() {
    return !MQLInfoInteger(MQL_TESTER) && FTMOExpectedLogin>0 &&
       StringLen(FTMOExpectedServer)>0 && StringLen(FTMOExpectedCurrency)>0 &&
@@ -136,7 +157,6 @@ bool FTMOLedger(double &anchor,int &ftmo_entries,int &losses,int &ftmo_days,cons
    if(today<start_day)return false;
    long opened[],closed[],trading_days[];
    double delta=0,cum=0,day_net=0,best=MathMax(0.0,FTMO1BestDaySeed),hwm=MathMax(FTMOReferenceBalance,FTMO1HighWaterSeed);int cur=-1;
-   bool install_day=today==start_day;
    for(int i=0;i<HistoryDealsTotal();i++) {
       ulong d=HistoryDealGetTicket(i);if(d==0)return false;
       int type=(int)HistoryDealGetInteger(d,DEAL_TYPE);
@@ -149,12 +169,14 @@ bool FTMOLedger(double &anchor,int &ftmo_entries,int &losses,int &ftmo_days,cons
          // Any funding/withdrawal/adjustment after deployment invalidates the
          // frozen capital baseline. Fail closed across ALL dates, not just today.
          if(deployed && MathAbs(net)>0.001) {
-            if(!(FTMOAcceptWithdrawals && type==DEAL_TYPE_BALANCE && net<0))return false;
+            bool reward=FTMOAcceptWithdrawals && FTMOPhase==3 && type==DEAL_TYPE_BALANCE && net<0 && FTMOReferenceBalance+cum+net>=FTMOInitial()-0.01 &&
+                        (StringLen(FTMORewardComment)==0 || StringFind(HistoryDealGetString(d,DEAL_COMMENT),FTMORewardComment)>=0);
+            if(!reward){FTMOAlertOnce("FD"+IntegerToString((long)d),StringFormat("non-trade deal #%I64u %.2f (type %d, comment '%s') after the install is not a recognised reward withdrawal: NEW entries stopped. Check it, then reinstall with CONTINUE.",d,net,type,HistoryDealGetString(d,DEAL_COMMENT)));return false;}   // H3 2026-12-11
             if(cur>=0 && FTMODay(when)!=cur){hwm=MathMax(hwm,FTMOReferenceBalance+cum);best=MathMax(best,day_net);cur=FTMODay(when);day_net=0;}
             cum+=net;hwm=FTMOReferenceBalance+cum;   // reward paid out: FTMO resets the trailing max loss to the balance after the payout (not part of the daily P&L)
             continue;
          }
-         if(!install_day && is_today)delta+=net;
+         // H1 2026-12-11: balance deals before the install (e.g. the account funding) are not trading P&L: not part of today's delta
          continue;
       }
       if(is_today)delta+=net;
@@ -175,7 +197,7 @@ bool FTMOLedger(double &anchor,int &ftmo_entries,int &losses,int &ftmo_days,cons
    // broker's historic deposit. Later days reconstruct the full day-start cash.
    if(cur>=0){best=MathMax(best,day_net);if(cur<today)hwm=MathMax(hwm,FTMOReferenceBalance+cum);}
    GlobalVariableSet(FTMOKey("HWM_"+IntegerToString(FTMOStartUtcTime)),hwm);ftmo1_best_day=best;
-   anchor=install_day?FTMOReferenceBalance:AccountInfoDouble(ACCOUNT_BALANCE)-delta;
+   anchor=AccountInfoDouble(ACCOUNT_BALANCE)-delta;   // H1 2026-12-11: balance now minus today's trading P&L = the Prague-midnight balance, also on the install day
    ftmo_entries=ArraySize(opened);ftmo_days=ArraySize(trading_days);losses=0;
    for(int j=0;j<ArraySize(closed);j++) {
       if(FTMOLiveID(closed[j]))continue;
@@ -265,7 +287,9 @@ bool FTMOExposure(const string symbol,double &total,double &same,double &reserve
 }
 bool FTMOReject(MqlTradeResult &result,const string why) {
    ZeroMemory(result);result.retcode=TRADE_RETCODE_REJECT;result.comment="FTMO 1-Step: "+why;
-   FTMONote(why);return false;
+   FTMONote(why);
+   if(!ftmo_dry && FTMOBlockWorthAlert(why))FTMOAlertOnce(StringFormat("B%d_%08X",FTMODay(TimeGMT()),FTMOHash(why)),"entries blocked: "+why);   // H6 2026-12-11
+   return false;
 }
 bool FTMOAdmit(MqlTradeRequest &r,MqlTradeResult &result) {
    bool stop_order=FTMOAllowStopOrders && r.action==TRADE_ACTION_PENDING && r.position==0 && (r.type==ORDER_TYPE_BUY_STOP || r.type==ORDER_TYPE_SELL_STOP);   // 2026-12-09
@@ -303,11 +327,11 @@ bool FTMOAdmit(MqlTradeRequest &r,MqlTradeResult &result) {
    int offset=0,ftmo_entries=0,losses=0,ftmo_days=0;datetime utc=0;double anchor=0;
    if(!FTMOClock(offset,utc) || !FTMOLedger(anchor,ftmo_entries,losses,ftmo_days,offset,utc))return FTMOReject(result,"clock/history/capital baseline unavailable");
    int day=FTMODay(utc);
-   string breach=FTMOKey("BREACHED"),daystop=FTMOKey("STOP_"+IntegerToString(day));
+   string breach=FTMOKey("BREACHED_"+IntegerToString(FTMOStartUtcTime)),daystop=FTMOKey("STOP_"+IntegerToString(day));
    double equity=AccountInfoDouble(ACCOUNT_EQUITY),balance=AccountInfoDouble(ACCOUNT_BALANCE);
    if(!MathIsValidNumber(equity) || !MathIsValidNumber(balance))return FTMOReject(result,"invalid account capital");
-   if(equity<=FTMOHardFloor() || equity<=anchor-FTMODailyHardLoss())GlobalVariableSet(breach,1);
-   if(equity<=anchor-FTMODailyReserve())GlobalVariableSet(daystop,1);
+   if(equity<=FTMOHardFloor() || equity<=anchor-FTMODailyHardLoss())FTMOLatch(breach,"FTMO floor or daily hard loss touched");
+   if(equity<=anchor-FTMODailyReserve())FTMOLatch(daystop,"daily loss reserve reached");
    if(GlobalVariableCheck(breach) || GlobalVariableCheck(daystop) || GlobalVariableCheck(FTMOKey("UNCERTAIN")))return FTMOReject(result,"latched loss stop: review required");
    if(ftmo_entries>=7 || losses>=3)return FTMOReject(result,"daily entries/losses cap");
    double target=FTMOInitial()*(1.0+FTMO1TargetPercent/100.0);
@@ -324,37 +348,51 @@ bool FTMOAdmit(MqlTradeRequest &r,MqlTradeResult &result) {
       AccountInfoDouble(ACCOUNT_MARGIN)+margin>projected*.8 || margin>AccountInfoDouble(ACCOUNT_MARGIN_FREE))return FTMOReject(result,"shared margin cap");
    string last=FTMOKey("ENTRY_WAIT");
    if(!ftmo_dry && GlobalVariableCheck(last) && TimeLocal()<GlobalVariableGet(last))return FTMOReject(result,"entry reconciliation wait");
+   string ewk=FTMOKey("EW_"+IntegerToString((long)r.magic));
+   if(!ftmo_dry && GlobalVariableCheck(ewk) && TimeLocal()<GlobalVariableGet(ewk))return FTMOReject(result,"entry retry wait (this EA)");   // H5 2026-12-11
    if(!ftmo_dry)GlobalVariableSet(last,(double)(TimeLocal()+3));
    r.volume=volume;if(!stop_order)r.price=price;return true;
 }
 bool FTMOOrderSend(const MqlTradeRequest &request,MqlTradeResult &result) {
-   if(!FTMOAccountOK())return FTMOReject(result,"account/server/currency/symbol lock");
    MqlTradeRequest r=request;
    bool closing=(r.action==TRADE_ACTION_DEAL && r.position>0);
    bool protection=r.action==TRADE_ACTION_SLTP;
    bool removing=r.action==TRADE_ACTION_REMOVE;
    bool entry=!closing && !protection && !removing;
+   if(entry && !FTMOAccountOK())return FTMOReject(result,"account/server/currency/symbol lock");   // H4 2026-12-11: closes / SL moves / removals are never blocked by the account check
    if(r.action==TRADE_ACTION_DEAL && !FTMOMarketFilling(r.symbol,r.type_filling))return FTMOReject(result,"unsupported broker filling policy");
-   int lock=FileOpen(FTMOIdentity()+".lock",FILE_READ|FILE_WRITE|FILE_BIN|FILE_COMMON);
-   if(lock==INVALID_HANDLE)return FTMOReject(result,"portfolio busy");
+   // H4 / H5 2026-12-11: retry the shared lock (entries up to 12 s, management 1.5 s); management goes ahead without it
+   int lock=INVALID_HANDLE;uint lock_t0=GetTickCount();
+   while(true){lock=FileOpen(FTMOIdentity()+".lock",FILE_READ|FILE_WRITE|FILE_BIN|FILE_COMMON);if(lock!=INVALID_HANDLE || GetTickCount()-lock_t0>(uint)(entry?12000:1500))break;Sleep(25);}
+   if(lock==INVALID_HANDLE && entry)return FTMOReject(result,"portfolio busy");
+   if(entry && !FTMOFreeStop(r)){string ew0=FTMOKey("ENTRY_WAIT");while(GlobalVariableCheck(ew0) && TimeLocal()<GlobalVariableGet(ew0) && GetTickCount()-lock_t0<12000)Sleep(100);}   // H5: wait out the 3 s reconciliation instead of dropping the entry
    int offset=0;datetime utc=0;
-   if(!FTMOClock(offset,utc) && entry){FileClose(lock);return FTMOReject(result,"clock unavailable");}
+   if(!FTMOClock(offset,utc) && entry){FTMOUnlock(lock);return FTMOReject(result,"clock unavailable");}
    string counter=FTMOKey("REQ_"+IntegerToString(FTMODay(utc)));
    double requests=GlobalVariableCheck(counter)?GlobalVariableGet(counter):0;
    string retry=FTMOKey("W_"+IntegerToString((long)(r.position>0?r.position:r.order)));
-   if(!entry && GlobalVariableCheck(retry) && TimeLocal()<GlobalVariableGet(retry)){FileClose(lock);return FTMOReject(result,"management retry cooldown");}
-   if(requests>=1900 || (entry && requests>=1400) || (protection && requests>=1700)){FileClose(lock);return FTMOReject(result,"daily request budget");}
+   if(!entry && GlobalVariableCheck(retry) && TimeLocal()<GlobalVariableGet(retry)){FTMOUnlock(lock);return FTMOReject(result,"management retry cooldown");}
+   if((entry && requests>=1400) || (protection && requests>=1700)){   // H4 2026-12-11: closes / removals never refused for the request budget
+   FTMOUnlock(lock);return FTMOReject(result,"daily request budget");}
    if(protection) {
-      if(!PositionSelectByTicket(r.position) || r.sl<=0){FileClose(lock);return FTMOReject(result,"cannot remove SL");}
+      if(!PositionSelectByTicket(r.position) || r.sl<=0){FTMOUnlock(lock);return FTMOReject(result,"cannot remove SL");}
       double old=PositionGetDouble(POSITION_SL);
       bool buy=PositionGetInteger(POSITION_TYPE)==POSITION_TYPE_BUY;
-      if(old>0 && ((buy && r.sl<old) || (!buy && r.sl>old))){FileClose(lock);return FTMOReject(result,"cannot widen SL");}
+      if(old>0 && ((buy && r.sl<old) || (!buy && r.sl>old))){FTMOUnlock(lock);return FTMOReject(result,"cannot widen SL");}
    }
-   if(entry && !FTMOFreeStop(r) && InpCalyxNewsBlock && CNO_NewsBlocked(r.symbol)){FileClose(lock);return FTMOReject(result,"news window on "+r.symbol);}
-   if(entry && !FTMOFreeStop(r) && InpCalyxNoOpposite && CNO_OppositeOpen(r.symbol,CNO_Dir(r.type))){FileClose(lock);return FTMOReject(result,"no-opposite rule: opposite position open on "+r.symbol);}
-   if(entry && !FTMOAdmit(r,result)){FileClose(lock);return false;}
+   if(entry && !FTMOFreeStop(r) && InpCalyxNewsBlock && CNO_NewsBlocked(r.symbol)){FTMOUnlock(lock);return FTMOReject(result,"news window on "+r.symbol);}
+   if(entry && !FTMOFreeStop(r) && InpCalyxNoOpposite && CNO_OppositeOpen(r.symbol,CNO_Dir(r.type))){FTMOUnlock(lock);return FTMOReject(result,"no-opposite rule: opposite position open on "+r.symbol);}
+   if(entry && !FTMOAdmit(r,result)){FTMOUnlock(lock);return false;}
    GlobalVariableSet(counter,requests+1);
    bool sent=OrderSend(r,result);
+   if(entry && r.action==TRADE_ACTION_DEAL) {   // H5 2026-12-11: requote / price change: re-send up to 3 times within 10% of the stop distance
+      double p0=r.price,band=0.10*MathAbs(r.price-r.sl);
+      for(int a=0;a<3 && (result.retcode==TRADE_RETCODE_REQUOTE || result.retcode==TRADE_RETCODE_PRICE_CHANGED || result.retcode==TRADE_RETCODE_PRICE_OFF);a++) {
+         Sleep(200);MqlTick t2={};if(!SymbolInfoTick(r.symbol,t2))break;
+         double p2=FTMOMarketType(r.type)==ORDER_TYPE_BUY?t2.ask:t2.bid;if(MathAbs(p2-p0)>band)break;
+         r.price=p2;ZeroMemory(result);sent=OrderSend(r,result);
+      }
+   }
    bool filled=sent && (result.retcode==TRADE_RETCODE_DONE || result.retcode==TRADE_RETCODE_DONE_PARTIAL ||
                         (r.action==TRADE_ACTION_PENDING && result.retcode==TRADE_RETCODE_PLACED));   // 2026-12-09: a placed stop order is a success, not an uncertain execution
    if(entry && filled) {
@@ -364,15 +402,16 @@ bool FTMOOrderSend(const MqlTradeRequest &request,MqlTradeResult &result) {
       if(id>0 && FTMOUnitRisk(r.symbol,FTMOMarketType(r.type),r.action==TRADE_ACTION_PENDING?r.price:(result.price>0?result.price:r.price),r.sl,unit))GlobalVariableSet(FTMOKey("R_"+IntegerToString(id)),unit*result.volume);
       PrintFormat("FTMO 1-Step fill: %s %.3f lots; planned stop-risk cap %.2f %s. Gaps/costs may exceed it.",r.symbol,r.volume,FTMORiskCap(),FTMOExpectedCurrency);
    }
-   if(!entry)GlobalVariableSet(retry,(double)(TimeLocal()+(filled?2:result.retcode==TRADE_RETCODE_MARKET_CLOSED?900:60)));
+   if(!entry)GlobalVariableSet(retry,(double)(TimeLocal()+(filled?2:result.retcode==TRADE_RETCODE_MARKET_CLOSED?((closing||removing)?60:900):((closing||removing)?1:5))));   // H4 2026-12-11: was 60 s (900 s market closed) for every failure
    if(entry && !filled) {
-      GlobalVariableSet(FTMOKey("ENTRY_WAIT"),(double)(TimeLocal()+60));
+      GlobalVariableSet(FTMOKey("EW_"+IntegerToString((long)r.magic)),(double)(TimeLocal()+5));GlobalVariableSet(FTMOKey("ENTRY_WAIT"),(double)TimeLocal());   // H5 2026-12-11: per EA, 5 s
       if(result.retcode==TRADE_RETCODE_TIMEOUT || result.retcode==TRADE_RETCODE_CONNECTION || (sent && result.retcode==TRADE_RETCODE_PLACED)) {
-         GlobalVariableSet(FTMOKey("UNCERTAIN"),1);
+         GlobalVariableSet(FTMOKey("UNCERTAIN_AT"),(double)TimeLocal());GlobalVariableSet(FTMOKey("UNCERTAIN_MAGIC"),(double)r.magic);
+         FTMOLatch(FTMOKey("UNCERTAIN"),"uncertain execution on "+r.symbol+"; resolved automatically from positions / history after 30 s");   // H7 2026-12-11
          Print("FTMO 1-Step: uncertain execution; NEW entries latched off. Reconcile orders/history before review.");
       }
    }
-   FileClose(lock);return sent;
+   FTMOUnlock(lock);return sent;
 }
 // 2026-12-09: dry run of every entry check on an existing own stop order (its own risk excluded); false = delete it
 bool FTMOStopStillAdmitted(const ulong ticket) {
@@ -410,7 +449,7 @@ void FTMOStopTickCheck(const datetime utc) {
    if(!own)return;
    int day=FTMODay(utc);string anchorKey=FTMOKey("ANCHOR_"+IntegerToString(day));
    double equity=AccountInfoDouble(ACCOUNT_EQUITY);
-   if(GlobalVariableCheck(FTMOKey("BREACHED")) || GlobalVariableCheck(FTMOKey("STOP_"+IntegerToString(day))) || GlobalVariableCheck(FTMOKey("UNCERTAIN"))){FTMODeleteOwnStops("latched loss stop / uncertain execution");return;}
+   if(GlobalVariableCheck(FTMOKey("BREACHED_"+IntegerToString(FTMOStartUtcTime))) || GlobalVariableCheck(FTMOKey("STOP_"+IntegerToString(day))) || GlobalVariableCheck(FTMOKey("UNCERTAIN"))){FTMODeleteOwnStops("latched loss stop / uncertain execution");return;}
    if(!GlobalVariableCheck(anchorKey))return;   // the throttled pulse has not stored today's anchor yet; the per-bar dry run still applies
    double anchor=GlobalVariableGet(anchorKey);
    if(equity<=anchor-FTMODailyReserve()){FTMODeleteOwnStops("daily reserve reached");return;}
@@ -424,7 +463,7 @@ int FTMOInit() {
 }
 // Observation never suppresses strategy management after the account is verified.
 bool FTMOPulse() {
-   if(!FTMOAccountOK())return false;
+   if(!FTMOAccountOK())return true;   // H4 2026-12-11: trailing / break-even / time exits always run; entries are still refused in FTMOOrderSend
    int offset=0;datetime utc=0;
    if(!FTMOClock(offset,utc))return true;
    if(FTMOAllowStopOrders && !FTMOStopOrdersNoChecks && FTMOStopOrderMagic>0)FTMOStopTickCheck(utc);   // 2026-12-09
@@ -440,8 +479,20 @@ bool FTMOPulse() {
       GlobalVariableSet(anchorKey,anchor);GlobalVariableSet(FTMOKey("BALANCE"),balance);
    }
    double anchor=GlobalVariableGet(anchorKey),equity=AccountInfoDouble(ACCOUNT_EQUITY);
-   if(equity<=FTMOHardFloor() || equity<=anchor-FTMODailyHardLoss())GlobalVariableSet(FTMOKey("BREACHED"),1);
-   if(equity<=anchor-FTMODailyReserve())GlobalVariableSet(FTMOKey("STOP_"+IntegerToString(day)),1);
+   if(equity<=FTMOHardFloor() || equity<=anchor-FTMODailyHardLoss())FTMOLatch(FTMOKey("BREACHED_"+IntegerToString(FTMOStartUtcTime)),"FTMO floor or daily hard loss touched");
+   if(equity<=anchor-FTMODailyReserve())FTMOLatch(FTMOKey("STOP_"+IntegerToString(day)),"daily loss reserve reached");
+   // H7 2026-12-11: an UNCERTAIN execution is resolved from positions / orders / history after 30 s with the terminal connected.
+   // Whatever happened, the result is now visible: a filled position or a placed order is counted as open risk at its stop.
+   if(GlobalVariableCheck(FTMOKey("UNCERTAIN")) && TerminalInfoInteger(TERMINAL_CONNECTED)) {
+      if(!GlobalVariableCheck(FTMOKey("UNCERTAIN_AT")))GlobalVariableSet(FTMOKey("UNCERTAIN_AT"),(double)TimeLocal());
+      if(TimeLocal()-GlobalVariableGet(FTMOKey("UNCERTAIN_AT"))>=30) {
+         long um=GlobalVariableCheck(FTMOKey("UNCERTAIN_MAGIC"))?(long)GlobalVariableGet(FTMOKey("UNCERTAIN_MAGIC")):0;int found=0;
+         for(int i=0;i<PositionsTotal();i++)if(PositionGetTicket(i)>0 && PositionGetInteger(POSITION_MAGIC)==um)found++;
+         for(int k=0;k<OrdersTotal();k++)if(OrderGetTicket(k)>0 && OrderGetInteger(ORDER_MAGIC)==um)found++;
+         GlobalVariableDel(FTMOKey("UNCERTAIN"));GlobalVariableDel(FTMOKey("UNCERTAIN_AT"));
+         FTMOAlertOnce(StringFormat("UR%d",(int)(TimeLocal()%100000000)),StringFormat("uncertain execution resolved: %d open position(s)/order(s) of magic %I64d found and counted at their stops; NEW entries allowed again.",found,um));
+      }
+   }
    return true;
 }
 #endif

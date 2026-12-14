@@ -187,3 +187,22 @@ Owner: "no guard should run the trade no matter what".
   - Gotobi $100: 65 trades, all 0.01 lot (old build: 0).
   - GBQL $100 2026-08-28 -> 11-28: 0.01-lot buy stops placed on 7 days, 1 filled (gold fell; GBQL A is long only).
 - Not installed; not pushed.
+
+## 2026-12-11 CoTrader audit fixes (owner: "do his changes as he says" + "finish everything in one go")
+Audit: `../../Best 1-Step Audit Response 2026-12-11/` (PDF + annexes + fix plan). Evidence of the fixes: `../../Best 1-Step Audit Fixes 2026-12-11/` (RESULTS.md).
+Code: `audit_fixes.py` (asserted, idempotent patches loaded by build.py), backups `*.before-audit.*`, `before-audit-1-Step/`, `before-audit-Packages-Best1Step/`.
+- C1 guarded sizing: `src_75fa4ea168c0.mqh` returned 10000/equity (every account sized as $10k). Fixed; native check `parity/C1_CHECK.json` ($100k: $457-499 per trade, was $76-114).
+- C2 Asia Breakout REMOVED: on its documented UTC session (tester clock mode 0) 5y -9.8% PF 0.91, 171 trades (was +46.2% PF 1.33 on the 2-3 h late session). EMA3 re-run on mode 0: 208 trades, +64.6% (unchanged). 13 EAs.
+- C3 report stream: Nasdaq 5M results were x4/3. Report now uses the simulation stream; `Profile Book/build_book.py` fails if any EA's median stop-out is outside -1.05..-0.98R
+  (Gotobi passes on its gross -1.00R; the extra -0.06R is the FTMO commission on a 12-pip stop).
+- Guard: H1 daily anchor = Prague-midnight balance from deal history (also on the install day); H3 only a funded-phase withdrawal that leaves balance >= account size re-bases the floor
+  (optional `FTMORewardComment`), anything else alerts + stops entries; H4 closes / SL moves / removals skip the account check, lock (retried 1.5 s, then go anyway),
+  request budget; failed-close retry 1 s (was 60 s); strategy management runs even when the account check fails; H5 entries retry the lock up to 12 s and wait out the 3 s
+  reconciliation instead of being dropped, failed entry waits 5 s for that EA only (was 60 s account-wide), requote re-sent within 10% of the stop distance;
+  H6 blocked entries push an alert (once per reason per day); H7 every latch alerts, UNCERTAIN resolves automatically after 30 s connected, the breach latch is per install.
+- Installer: H2 NEW refused when the deal history has trades; CONTINUE defaults (size, highest EOD balance, best day) rebuilt read-only from the history (`probe_account.py`);
+  H8 Relative Strength skipped in the challenge phase, final roster printed.
+- EAs: H9 3 Way Gold rebuilds the initial stop from the entry order and the partial flag from the deal history after a restart; H10 XAU RSI VWAP resets on the UTC day
+  (live offset; 0 in the tester) + spread cap 10% of the stop; H12 live server offset rounded to 15 min in the AAA engine copies. H11 (GBQL virtual stop) already replaced by real stop orders 2026-12-09.
+- Checks: 26 wrappers 0 errors / 0 warnings; all Best 1-Step BATs -ValidateOnly PASS; no-guard EMA3 / RSI VWAP / 3WG old vs new 5y native identical (`parity/AUDIT_PARITY.json`);
+  guard test copies in the tester (`parity/AUDIT_GUARD_CHECK.json`); H2 function + history rebuild tested on fixtures. The guard still cannot run in the tester unmodified; restart / live-only paths untested natively.

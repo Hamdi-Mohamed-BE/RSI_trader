@@ -128,7 +128,13 @@ void Record(int s,ulong id,double budget,double atr){
  initial[k].volume=PositionGetDouble(POSITION_VOLUME);initial[k].fill=PositionGetDouble(POSITION_PRICE_OPEN);initial[k].sl=PositionGetDouble(POSITION_SL);initial[k].tp=PositionGetDouble(POSITION_TP);
  initial[k].requestedRisk=budget;initial[k].atr=atr;double p=0;
  if(OrderCalcProfit(initial[k].side>0?ORDER_TYPE_BUY:ORDER_TYPE_SELL,_Symbol,initial[k].volume,initial[k].fill,initial[k].sl,p))initial[k].risk=-p;
- S[s].trailDist=MathAbs(initial[k].fill-initial[k].sl);S[s].best=initial[k].fill;S[s].posId=id;S[s].partialDone=false;S[s].pendSL=0;
+ // H9 CoTrader audit 2026-12-11: after a restart rebuild the INITIAL stop from the entry order and the partial flag from the deal history
+ bool hadOut=false;double osl=0,ovol=0;
+ if(HistorySelectByPosition(id)){for(int j=0;j<HistoryDealsTotal();j++){ulong dl=HistoryDealGetTicket(j);long en=HistoryDealGetInteger(dl,DEAL_ENTRY);if(en==DEAL_ENTRY_OUT||en==DEAL_ENTRY_OUT_BY)hadOut=true;if(en==DEAL_ENTRY_IN)ovol+=HistoryDealGetDouble(dl,DEAL_VOLUME);}
+   if(HistoryOrderSelect(id))osl=HistoryOrderGetDouble(id,ORDER_SL);}
+ if(osl>0 && initial[k].side*(initial[k].fill-osl)>0){initial[k].sl=osl;double p2=0;if(OrderCalcProfit(initial[k].side>0?ORDER_TYPE_BUY:ORDER_TYPE_SELL,_Symbol,ovol>0?ovol:initial[k].volume,initial[k].fill,osl,p2))initial[k].risk=-p2;}
+ if(ovol>0)initial[k].volume=ovol;
+ S[s].trailDist=MathAbs(initial[k].fill-initial[k].sl);S[s].best=initial[k].fill;S[s].posId=id;S[s].partialDone=hadOut;S[s].pendSL=0;
 }
 // Re-attaching to a chart with an open position: recover trail state from the position itself.
 void Capture(int s){ulong t;if(!Own(s,t))return;ulong id=(ulong)PositionGetInteger(POSITION_IDENTIFIER);if(id==S[s].posId)return;
