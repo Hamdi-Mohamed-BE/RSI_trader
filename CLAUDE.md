@@ -1541,6 +1541,16 @@ of what is currently attached to a live terminal.
   gbql_stop.py also gates each side's kept order with FTMOStopStillAdmitted (always true with NoChecks). Full build.py rebuild (28 wrappers 0/0) + weekend flat re-added to Packages/Best1Step
   (wire_weekendflat.patch_b); 4 Best 1-Step BATs -ValidateOnly PASS. Good Health NOT rebuilt (owner: "ignore it for now"; stays both-by-trend). Guarded wrapper not natively testable;
   live charts need pull + reinstall. Backups build.before-together.py, gbql_stop.before-together.py.
+- 2026-12-11/14: CoTrader (Prince) AUDIT of Best 1-Step, fix plan steps 1-8 DONE, local commits only (8edd8616b C1, d420bf17e C2+C3, 471f6ccd2 H fixes,
+  3d93614b9 step 8); NOT pushed, NOT installed. Audit: `Best 1-Step Audit Response 2026-12-11/`; evidence `Best 1-Step Audit Fixes 2026-12-11/RESULTS.md`.
+  C1 guarded sizing used 10000/equity (every account sized as $10k) -> fixed ($100k: $457-499 per trade). C2 Asia Breakout FAILS on its documented UTC
+  session (tester clock mode 0: 5y -9.8% PF 0.91 vs +46.2% on the 2-3 h late session) -> REMOVED; 13 EAs (challenge 12, RS funded only). EMA3 unchanged.
+  C3 report stream had Nasdaq 5M x4/3 -> corrected; build_book.py fails unless every EA's stop-out median is -1.05..-0.98R (Gotobi passes on gross).
+  Guard/installer/EA fixes in `_00 Live profiles/Best 1-Step/audit_fixes.py` (H1 deal-history daily anchor, H2 NEW refused on traded account + CONTINUE
+  rebuilt from history, H3 withdrawals re-base only in funded phase, H4/H5 closes never blocked + entry retries, H6/H7 alerts, H8 RS skipped in challenge,
+  H9 3WG restart state, H10 RSI VWAP UTC day + spread cap, H12 offset rounding). 26 wrappers 0/0, BATs -ValidateOnly PASS, no-guard parity identical.
+  New sims (guarded 1-Step 0.5% MC): pass <=60/180 d 53.2/92.6% (was 55.5/92.4), lost 6.1%; funded $4,393/month, 3 y median $98k. Sims use GBQL long-only
+  v1.20 ledgers (installed = Together). Guard live paths and 3WG restart not natively testable. Step 9 (demo forward test) needs owner approval + weeks.
 - 2026-11-10 IN PROGRESS: `Portfolio P7 2026-11-10/` (Vault Break, Overnight Bias ORB, Nasdaq 5M REPLACE DI OFF, EMA3, ORB VP, RSI VWAP, Gold Band Wave). Native all years +390.7R PF 1.16
   63.8 trades/month, worst day -7.1R, MC 0/0.3 but clumped 95.7%. FTMO 2-step / 1-Step guard + no guard 0.5/0.75/1% and each EA alone: p7.py runall (48 jobs). USDJPY search resumed after it.
 - 2026-11-05 IN PROGRESS: tester queue `tester_queue_20261105.sh`: `Nasdaq 5M Candle Rule 2026-11-05/` (13 versions, PLAN.md frozen) and `USDJPY London Optimization 2026-11-05/` (PLAN.md frozen, stage 5 + 6, owner approved). Not finished.
