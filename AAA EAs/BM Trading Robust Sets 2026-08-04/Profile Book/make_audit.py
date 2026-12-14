@@ -133,10 +133,14 @@ def main():
     fin = BASE / 'Best 1-Step Final 13 2026-12-08'
     for k in ('f13', 'f14', 'f13_cost', 'f14_cost'): put(BASE / CFG['noguard'][k], D / 'simulation results' / ('no guard ' + Path(CFG['noguard'][k]).name))
     for f in ('INPUTS-F13.json', 'INPUTS-F14.json', 'FREEZE_DISCLOSURE.json'): put(fin / f, D / 'simulation results' / f)
+    # 2026-12-11 CoTrader audit step 8: corrected streams + the scripts that rebuild them
+    fix = BASE / 'Best 1-Step Audit Fixes 2026-12-11'
+    for f in ('INPUTS-A12.json', 'INPUTS-A13.json', 'CHECK.json', 'RESULTS.md', 'streams.py', 'guard_a.py', 'native.py', 'NATIVE_PLAN.json', 'RUN_STATUS.json'): put(fix / f, D / 'simulation results' / 'audit fixes' / f)
     # parity / sizing checks
     for f in sorted((LP / 'Best 1-Step' / 'parity').glob('*.json')): put(f, D / 'parity checks' / f.name)
     # simulation engines (scripts that produced the numbers)
-    for f in engines(fin / 'guard_f13.py'): put(f, D / 'simulation engines' / f.name)
+    # the guard replay engine guard_f13.py / guard_a.py load (MOMD / 'guard.py') and the no-guard engine (CoTrader audit step 8: they were missing)
+    for f in engines(fin / 'guard_f13.py') + engines(BASE / 'Best 1-Step Add Morning Momentum 2026-12-04' / 'guard.py') + engines(BASE / 'Multi Firm Funded 2026-11-17' / 'sim_crb.py'): put(f, D / 'simulation engines' / f.name)
     put(BASE.parent / 'Calyx Research Pipeline' / 'robustness.py', D / 'simulation engines' / 'robustness.py')
     for f in ('build_book.py', 'book.json'): put(HERE / f, D / 'report generator' / f)
     for f in sorted((HERE / 'rules').glob('*.md')): put(f, D / 'report generator' / 'rules' / f.name)
