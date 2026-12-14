@@ -140,6 +140,13 @@ def main():
     a2 = D / 'audit 2 results'
     for f in ('curves.py', 'audit2.py', 'CURVES.json', 'AUDIT2_RESULTS.json', 'compare.py', 'guard_a.py'): put(fix / f, a2 / f)
     for f in sorted((BASE / CFG['out_dir'] / 'charts').glob('audit2_*.png')): put(f, a2 / 'charts' / f.name)
+    up = D / 'update 2026-12-15 results'; cand = BASE / 'Best 1-Step Add Candidates 2026-12-14'   # DI ON default, roster cuts, add-on screen
+    for f in ('UPDATE_RESULTS.json', 'TABLE.json', 'TABLE.md', 'LANES.json', 'RESULTS.md', 'study.py', 'table.py', 'combo.py', 'nog.py', 'curves_all.py', 'update.py'): put(cand / f, up / f)
+    for f in sorted(cand.glob('F1[PF]-*.json')) + sorted(cand.glob('CURVES-*.json')): put(f, up / 'sims' / f.name)
+    for sub in ('Best 1-Step Nasdaq DI ON 2026-12-14', 'Best 1-Step Roster Cut 2026-12-14'):
+        for f in sorted((BASE / sub).glob('*')):
+            if f.is_file() and not f.name.startswith('INPUTS-'): put(f, up / sub / f.name)
+    for f in sorted((BASE / CFG['out_dir'] / 'charts').glob('update_*.png')): put(f, up / 'charts' / f.name)
     sc = LP / 'Best 1-Step' / 'parity' / 'step-checks'
     for f in ('GuardHarness.mq5', 'step_checks.py', 'STEP_CHECKS.json', 'STEP_CHECKS_GUARD2.json', 'STEP_CHECKS_RUN1.json', 'step_checks.log', 'step_checks_run1.log'):
         if (sc / f).exists(): put(sc / f, a2 / 'tester checks' / f)
@@ -159,6 +166,7 @@ Start with **{CFG['pdf_name']}** (the report). Everything it shows comes from th
 ## New in audit 2 (2026-12-14)
 - All CoTrader fixes (steps 1-8) built into both packages, plus the Gold Breakout QL rejected-entry retry (step 7) and one guard bug found by the tester checks (H3: trailing high-water mark after a reward).
 - Risk is now 0.5% of the CURRENT balance per trade in BOTH builds (guarded: per-trade, 2.5% open-risk and per-symbol caps scale with the balance; FTMO limits stay % of the account size).
+- `data/update 2026-12-15 results/`: Nasdaq DI ON default, roster cuts (11 / 9 EAs), every website / research EA added alone, sets of the 8 that passed (FTMO 1-Step with and without the guard, funded), 5-year backtests of every version, correlation (UPDATE_RESULTS.json; replay streams are not included, rebuild them with study.py / combo.py `build`).
 - `data/audit 2 results/`: the with / without guard replay (CURVES.json, AUDIT2_RESULTS.json, scripts, charts) and `tester checks/` (harness EA, script, logs; 21/21 PASS on the final run, first run kept).
 - Report section "Profile results with and without the guard" (best / worst days, equity charts, equity of every EA, tester checks).
 

@@ -4,7 +4,7 @@ param(
     [ValidateSet('PERCENT','FIXED_USD')][string]$RiskMode='PERCENT',
     [double]$RiskValue=0.5,
     [ValidateSet('ON','OFF')][string]$UsdJpyDIFilter='ON',
-    [ValidateSet('ON','OFF')][string]$NasdaqDIFilter='OFF',
+    [ValidateSet('ON','OFF')][string]$NasdaqDIFilter='ON',
     [string[]]$SkipEAs=@(),
     [ValidateSet('','ON','OFF')][string]$WeekendFlat='',
     [ValidateSet('','ON','OFF')][string]$NoOpposite='',
@@ -101,8 +101,8 @@ if($Interactive -and -not $ValidateOnly){
     }
     $NasdaqStopVersion=Read-CalyxNasdaqVersion $NasdaqStopVersion $false
     if(-not $PSBoundParameters.ContainsKey('NasdaqDIFilter')){
-        $answer=(Read-Host 'Nasdaq 5M DI filter ON or OFF (tested OFF) [OFF]').Trim().ToUpperInvariant()
-        if(-not $answer){$answer='OFF'}
+        $answer=(Read-Host 'Nasdaq 5M DI filter ON or OFF (recommended ON) [ON]').Trim().ToUpperInvariant()
+        if(-not $answer){$answer='ON'}
         if($answer -notin @('ON','OFF')){throw 'DI choice must be ON or OFF.'}
         $NasdaqDIFilter=$answer
     }
@@ -375,11 +375,11 @@ $TotalRiskCap=Read-CalyxTotalRiskCap $TotalRiskCap ([bool]$ValidateOnly)
 $SymbolRiskCap=Read-CalyxSymbolRiskCap $SymbolRiskCap ([bool]$ValidateOnly)
 Write-Host ("Open-risk caps: total "+$(if($TotalRiskCap -eq 'NONE'){'no cap'}else{"$TotalRiskCap R"})+"; per symbol "+$(if($SymbolRiskCap -eq 'NONE'){'no cap'}else{"$SymbolRiskCap R"}))
 if([double]::IsNaN($RiskValue) -or [double]::IsInfinity($RiskValue) -or $RiskValue -le 0 -or ($RiskMode -eq 'PERCENT' -and $RiskValue -gt 10)){throw 'Invalid risk selection.'}
-Write-Host 'BEST 1-STEP, FTMO 1-STEP: thirteen EAs / 3 Way Gold breakout only / Overnight Bias ORB + Asia Breakout + Gold Breakout QL + Morning Momentum + USDJPY Gotobi + Nasdaq Efficiency Breakout + Relative Strength / Nasdaq 5M risk factor asked / any MT5 hedging account (built for FTMO 1-Step).' -ForegroundColor Cyan
+Write-Host 'BEST 1-STEP, FTMO 1-STEP: thirteen EAs / 3 Way Gold breakout only / Overnight Bias ORB + Gold Breakout QL + Morning Momentum + USDJPY Gotobi + Nasdaq Efficiency Breakout + Relative Strength / Nasdaq 5M risk factor asked / any MT5 hedging account (built for FTMO 1-Step).' -ForegroundColor Cyan
 Write-Host 'Each trade risks the amount you chose (at most 2% of the saved starting balance) and never more than the strategy request; lots round DOWN.' -ForegroundColor Yellow
 if($ValidateOnly){
     foreach($entry in $manifest.entries){$null=Get-PropReadyPresetInputs $entry}
-    Write-Host 'PASS: 13 integrity-checked guarded EAs (FTMO 1-Step rules; default 0.5% risk, 4.5x total, 3x per symbol); Nasdaq DI default OFF. No account accessed.';exit 0
+    Write-Host 'PASS: 13 integrity-checked guarded EAs (FTMO 1-Step rules; default 0.5% risk, 4.5x total, 3x per symbol); Nasdaq DI default ON. No account accessed.';exit 0
 }
 
 $candidates=@(Get-Mt5Candidates | Where-Object {

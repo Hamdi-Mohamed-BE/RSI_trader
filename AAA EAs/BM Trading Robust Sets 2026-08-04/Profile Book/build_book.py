@@ -293,6 +293,70 @@ def audit2_section():
         out.append(table([['Version', 'Trades', 'Net', 'Note']] + [[k, str(v.get('trades')), usd(v.get('net', 0)), v.get('note', '')] for k, v in gb.items() if isinstance(v, dict)], [30 * mm, 16 * mm, 22 * mm, 112 * mm]))
     out.append(PageBreak()); return out
 
+# ----------------------------------------------------------------------------------------------- 2026-12-14/15 versions, Nasdaq DI ON, add-on screen
+def update_section():
+    path = BASE / CFG.get('update_results', '')
+    if not CFG.get('update_results') or not path.exists(): return []
+    U = json.loads(path.read_text(encoding='utf-8')); pc = lambda v: '-' if v is None else f(100 * v, 1, True)   # noqa: E731
+    out = [P('Update: Nasdaq DI ON default, roster cuts and EAs worth adding', 'h1'), P(CFG['update_note'], 'sub')]
+    out.append(P('Guarded FTMO 1-Step challenge, $100k, 0.5% per trade', 'h2'))
+    rows = [['Version', 'EAs', 'Trades', '/month', '/day', 'R 5 y', 'Pass <= 30 / 60 / 90 / 180 d (MC)', 'Lost (MC)', 'Median d', 'History <= 180 d: all / dev / val / OOS']]
+    for v in U['versions']:
+        c = v['challenge']; m, h = c['mc'], c['hist']
+        rows.append([v['label'], str(v['eas']), f"{v['trades']:,}", f(v['trades'] / 60), f(v['trades'] / 1260, 2), f(v['r'], 0, sign=True),
+                     ' / '.join(pc(m[k]) for k in ('pass_30', 'pass_60', 'pass_90', 'pass_180')), pc(m['breach']), f(m['median_days'], 0),
+                     ' / '.join(pc(h[w]['pass_180']) for w in ('all', 'dev', 'val', 'oos'))])
+    out.append(table(rows, [46 * mm, 9 * mm, 12 * mm, 11 * mm, 9 * mm, 11 * mm, 34 * mm, 12 * mm, 11 * mm, 35 * mm], font=6.3, bold_first_col=True))
+    ng = [v for v in U['versions'] if v.get('challenge_noguard')]
+    if ng:
+        out.append(P('Same challenge WITHOUT the guard (FTMO rules only, 0.5% per trade)', 'h2'))
+        rows = [['Version', 'Pass <= 30 / 60 / 90 / 180 d (MC)', 'Lost (MC)', 'Median d', 'History <= 180 d / lost', 'With guard: <= 180 d / lost (MC)']]
+        for v in ng:
+            m, h, gm = v['challenge_noguard']['mc'], v['challenge_noguard']['hist'], v['challenge']['mc']
+            rows.append([v['label'], ' / '.join(pc(m[k]) for k in ('pass_30', 'pass_60', 'pass_90', 'pass_180')), pc(m['breach']), f(m['median_days'], 0),
+                         pc(h['all']['pass_180']) + ' / ' + pc(h['all']['breach']), pc(gm['pass_180']) + ' / ' + pc(gm['breach'])])
+        out.append(table(rows, [52 * mm, 40 * mm, 15 * mm, 15 * mm, 28 * mm, 30 * mm], font=6.5, bold_first_col=True))
+    out.append(P('Guarded FTMO 1-Step funded (Ready for FTMO re-run after every reward), Monte Carlo 36 months', 'h2'))
+    rows = [['Version', '$/month while alive', '3-year total median / mean', 'Lost by 12 m / 36 m', 'Median life (d)', 'History: lost by 12 m']]
+    for v in U['versions']:
+        x = v['funded']
+        if not x: continue
+        m = x['mc']; rows.append([v['label'], usd(m['per_month']), usd(m['total_median']) + ' / ' + usd(m['total_mean']), pc(m['lost_12']) + ' / ' + pc(m['lost_36']),
+                                  f(m['median_life'], 0) if m['median_life'] else '> 36 m', pc(x['hist']['lost_12'])])
+    out.append(table(rows, [56 * mm, 24 * mm, 36 * mm, 26 * mm, 20 * mm, 22 * mm], font=6.6, bold_first_col=True))
+    out.append(P(CFG['update_plus_note'], 'small')); out.append(PageBreak())
+    out.append(P('Same 5-year backtest for every version (2021-10-07 to 2026-10-06, $100k, 0.5% of the current balance)', 'h2'))
+    out.append(Image(str(CH / 'update_versions_equity.png'), width=180 * mm, height=70 * mm))
+    rows = [['Version', 'Guard', 'Trades', '/month', '/day', 'Total made', 'PF', 'Win %', 'Closed / floating DD', 'Best / worst day', 'Days <= -3%', 'First FTMO limit touch']]
+    for k, nm in (('CURRENT', 'Current'), ('DION', 'DI ON'), ('N4', 'DI ON + 4'), ('N5V', 'DI ON + 5'), ('N8', 'DI ON + 8')):
+        for gk, gl in (('guard', 'yes'), ('noguard', 'no')):
+            s = U['curves'][f'{k}-{gk}']; ft = s['first_touch']
+            rows.append([nm, gl, f"{s['trades']:,}", f(s['per_month']), f(s['per_day'], 2), usd(s['total']) + (' (incl. rewards)' if gk == 'guard' else ''), f(s['pf'], 2), f(100 * s['win']),
+                         f(s['closed_dd'], 1) + '% / ' + f(s['float_dd'], 1) + '%', f(s['best'][0], 2, sign=True) + '% / ' + f(s['worst'][0], 2, sign=True) + '%', str(s['days_3']),
+                         (ft[0] + ' (' + ft[1] + ')') if (ft and gk == 'guard') else ('-' if gk == 'guard' else 'n/a')])
+    out.append(table(rows, [20 * mm, 9 * mm, 12 * mm, 11 * mm, 9 * mm, 30 * mm, 9 * mm, 10 * mm, 21 * mm, 21 * mm, 11 * mm, 22 * mm], font=6.1, bold_first_col=True))
+    out.append(P(CFG['update_curves_note'], 'small')); out.append(PageBreak())
+    out.append(P('Every website / research EA added alone to "current minus Selective ORB" (guarded challenge, 0.5%)', 'h2'))
+    out.append(P(CFG['update_screen_note'], 'small'))
+    rows = [['Version', 'Trades / month (EA)', 'R 5 y (EA)', 'PF (EA)', 'Pass <= 30 / 60 / 90 / 180 d', 'Lost', 'History <= 180 d', 'Change vs base 60 / 180 / lost', 'Passes']]
+    srt = sorted(U['screen']['rows'].items(), key=lambda kv: (not kv[0].startswith(('CUR', 'BASE')), -kv[1].get('d180', 99), -kv[1].get('d60', 0)))
+    for k, r_ in srt:
+        rows.append([k, str(r_.get('per_month', '')), f(r_['r'], 1, sign=True) if 'r' in r_ else '', f(r_['pf'], 2) if 'pf' in r_ else '',
+                     ' / '.join(pc(r_[x]) for x in ('p30', 'p60', 'p90', 'p180')), pc(r_['lost']), pc(r_['h180']),
+                     (f"{r_['d60']:+.1f} / {r_['d180']:+.1f} / {r_['dlost']:+.1f}") if 'd60' in r_ else '', 'YES' if r_.get('candidate') else ''])
+    out.append(table(rows, [44 * mm, 13 * mm, 11 * mm, 10 * mm, 44 * mm, 10 * mm, 13 * mm, 26 * mm, 9 * mm], font=5.7, bold_first_col=True))
+    out.append(PageBreak()); c, c8 = U['corr_current'], U['corr_n8']
+    out.append(P('Correlation', 'h2')); out.append(P(CFG['update_corr_note'], 'small'))
+    rows = [['', 'Current (13 EAs)', 'DI ON + 8 (20 EAs, funded roster)'],
+            ['Average correlation between two EAs, daily / monthly', f(c['daily'], 3) + ' / ' + f(c['monthly'], 3), f(c8['daily'], 3) + ' / ' + f(c8['monthly'], 3)],
+            ['Losing months', pc(c['losing_months']), pc(c8['losing_months'])],
+            ['EAs losing together on the 10 worst days (average)', f(c['worst10_losing_eas'], 1) + ' of ' + str(c['eas']), f(c8['worst10_losing_eas'], 1) + ' of ' + str(c8['eas'])]]
+    out.append(table(rows, [80 * mm, 45 * mm, 55 * mm], bold_first_col=True))
+    rows = [['EA (current profile)', 'Correlation with the rest: daily', 'monthly']] + [[k, f(v[0], 2), f(v[1], 2)] for k, v in sorted(c['vs_rest'].items(), key=lambda kv: -kv[1][1])]
+    out.append(table(rows, [80 * mm, 45 * mm, 30 * mm], font=6.8))
+    out.append(PageBreak()); return out
+
+
 # ----------------------------------------------------------------------------------------------- FTMO tables
 def single_rows(res_key, res):
     r = res.get(res_key)
@@ -406,6 +470,7 @@ def main():
     story.append(P('Share of R is measured against the challenge roster total; the funded-only EA is shown for comparison.', 'small'))
     story.append(corr_chart(pkg, eacfg, full)); story.append(PageBreak())
     story += audit2_section()
+    story += update_section()
 
     # guarded
     g = CFG['guarded']; story.append(P('Guarded FTMO 1-Step: challenge', 'h1')); story.append(P(g['note'], 'small'))

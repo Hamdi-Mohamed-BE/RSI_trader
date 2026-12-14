@@ -1,0 +1,9 @@
+A member of my community sent me his trading strategy, a two-timeframe breakout system for index futures, and told me not to trade it. So I built it exactly to his spec and tested it on six years of 1-minute futures data. On the Nasdaq it made $32,754 with one micro contract from 2021 to 2025, after costs. Then I ran it on 2020 and 2026, years it had never seen, plus a coin-flip luck test with 200 runs, 240 parameter combinations, and bonds, currencies, gold and oil.
+
+🔬 Support my work and get access to all code and infrastructure plus 50+ hours of educational video material, including this full analysis and the backtester, so you can plug in your own strategy: https://lab.wisequant.app
+
+📋 Method: CME futures 1-minute data (Nasdaq-100, S&P 500, Dow, Russell 2000, plus 10Y/30Y Treasuries, crude oil, gold, euro, yen), January 2020 to October 5, 2026, continuous front month, back-adjusted at every contract roll. 5-minute signal bars, hourly indicators from completed hours only. One micro contract (MNQ, MES, MYM, M2K; full-size contracts for the other markets), $1.50 commission per round trip and one tick of slippage on entry and exit. In-sample 2021–2025 (his optimization period), out-of-sample 2020 and January–October 2026. Luck test: same exits, entries replaced by coin flips, 200 runs. Sharpe ratios from daily P&L.
+
+Not financial advice. Past performance, especially optimized past performance, says nothing to little about the future.
+
+#trading #algotrading #futures #backtesting #nasdaq #tradingstrategy

@@ -1,0 +1,11 @@
+Algovibes 0ZM_NRyNvgQ, transcript 1:14-3:16 (rules part only, read 2026-12-09 in the built-in browser; YouTube caption download returned HTTP 429)
+1:17 breakout: waits for price to leave its normal range, then trades in that direction
+1:25 normal range = average price of the last 100 hours with a band around it; band width = 1.5 x the average size of an hourly candle
+1:32 above the band -> buy; below -> short
+1:40 not the raw price: half the current price + half a very fast 3-hour average
+1:56 two exits: against him by 1.5 hourly candles -> flips to the other side
+2:03 in his favour by at least 1 hourly candle -> trailing exit on a 14-hour average; out when price falls back through it
+2:19 calculated on hourly candles, checked every 5 minutes, only finished hours
+2:48 tested on MNQ / MES / MYM / M2K, $1.50 commission per trade, 1 tick slippage in and out, Jan 2020 - Oct 2026, back-adjusted rolls
+3:21 Nasdaq 2021-2025 +$32,754 with 1 micro, ~228 trades a year, in the market about half the time, Sharpe 1.2 (buy & hold 0.5)
+4:15 wins 45% of trades

@@ -77,11 +77,11 @@ if (-not $t) {
     if ((Read-Host 'Custom: 1 = FTMO 1-Step guard installer, 2 = no-guard installer [2]').Trim() -eq '1') { $script = $guarded; $args2 = @('-Interactive') }
 } elseif ($t.Guard) {
     $script = $guarded
-    $args2 = @('-Interactive', '-Phase', $t.Phase, '-RiskMode', 'PERCENT', '-RiskValue', $risk.ToString($inv), '-NasdaqDIFilter', 'OFF', '-UsdJpyDIFilter', 'ON',
+    $args2 = @('-Interactive', '-Phase', $t.Phase, '-RiskMode', 'PERCENT', '-RiskValue', $risk.ToString($inv), '-NasdaqDIFilter', 'ON', '-UsdJpyDIFilter', 'ON',
                '-NasdaqStopVersion', 'NEW', '-TotalRiskCap', '4.5', '-SymbolRiskCap', '3', '-WeekendFlat', $t.Weekend, '-NoOpposite', $t.NoOpp, '-NewsGuard', $t.News)
 } else {
     $script = $noguard
-    $args2 = @('-RiskMode', 'PERCENT', '-RiskValue', $risk.ToString($inv), '-NasdaqDIFilter', 'OFF', '-UsdJpyDIFilter', 'ON', '-NasdaqStopVersion', 'NEW',
+    $args2 = @('-RiskMode', 'PERCENT', '-RiskValue', $risk.ToString($inv), '-NasdaqDIFilter', 'ON', '-UsdJpyDIFilter', 'ON', '-NasdaqStopVersion', 'NEW',
                '-WeekendFlat', $t.Weekend, '-NoOpposite', $t.NoOpp, '-NewsGuard', $t.News)
 }
 if ($ValidateOnly) { $args2 += '-ValidateOnly' }

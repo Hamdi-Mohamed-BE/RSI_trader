@@ -1560,6 +1560,17 @@ of what is currently attached to a live terminal.
   With / without guard replay (`Best 1-Step Audit Fixes 2026-12-11/curves.py`, audit2.py, AUDIT2_RESULTS.json; current-balance sizing): guard FTMO funded 13 EAs 4,359 trades
   72.7/month, +$295.7k incl. $284.8k rewards, PF 1.35, closed DD $11.3k, worst day -2.01%, best +7.94%, 10% trailing touched 2024-02-28 (account lost there; FloorStop OFF);
   no guard 5,632 trades, $100k -> $4.79M compounding, PF 1.41, DD 14.0% / floating 14.5%, worst day -3.38%, 6 days at -3%. Report section + `Desktop/audit/audit 2` (417 files).
+- 2026-12-14/15: Best 1-Step Nasdaq 5M DI filter DEFAULT = ON (owner) in all 4 Best 1-Step installers (build.py installer replacements, no-guard Install-Portfolio.ps1
+  + Checksums.json, Ready-For-FTMO.ps1, Setup-Best1Step.ps1; backups *.before-dion.*); no EA / roster change; BATs -ValidateOnly PASS. Live charts keep DI OFF until reinstalled.
+  Evidence `Best 1-Step Nasdaq DI ON 2026-12-14/` (Nasdaq lane = Carry Fix REPLACE_DION ledger x1.0; DI OFF rebuild control +77.7R vs +74.8R installed): guarded 1-Step 0.5% MC
+  pass <=60/180 d 53.1/92.6 -> 54.4/93.5%, lost 6.0 -> 4.7%; funded 3 y median $98.0k -> $122.2k, lost by 36 m 68.0 -> 58.8%.
+  `Best 1-Step Roster Cut 2026-12-14/`: minus Selective ORB = no change; 9 EAs (also minus RSI VWAP, 3WG) worse. `Best 1-Step Add Candidates 2026-12-14/` (RESULTS.md):
+  26 website / research EAs added alone (rule fixed first) -> 8 pass (3WG 930930100, XAU Squeeze, Month-End Flow, FOMC gold, US100 ORB NY M30, UK100 Monday, DMC Fresh US100,
+  ORB VP); DI ON base (no Selective) + 4 / +5 (ORB VP) / +8: MC pass <=180 d 95.7 / 95.4 / 96.5%, lost 3.0 / 2.9 / 2.1%; funded 3 y $143.6k / $146.9k / $168.7k, lost 36 m
+  52 / 52 / 39% (history 12 m: 23 / 5 / 28%). No guard (CN8NG) 94.8% / 3.4% vs current 92.0% / 6.2%. Same 5-year path (CURVES-*.json): guard current +$295.7k, DI ON +$289.7k,
+  +8 +$339.6k; no guard $4.79M -> $9.71M. Correlation current 0.057 daily (Nasdaq NY-open cluster 0.3-0.56). Candidate sets NOT built (3WG momentum failed 2019-21 holdout,
+  XAU Squeeze 47 trades, FOMC gold has no EA). Profile Book report: new "Update" section (pages 14-17); audit pack `Desktop/audit/audit 2` (+ data/update 2026-12-15 results).
+  INPUTS-*.json streams of these 3 folders are gitignored (rebuild with study.py / combo.py build).
 - 2026-11-10 IN PROGRESS: `Portfolio P7 2026-11-10/` (Vault Break, Overnight Bias ORB, Nasdaq 5M REPLACE DI OFF, EMA3, ORB VP, RSI VWAP, Gold Band Wave). Native all years +390.7R PF 1.16
   63.8 trades/month, worst day -7.1R, MC 0/0.3 but clumped 95.7%. FTMO 2-step / 1-Step guard + no guard 0.5/0.75/1% and each EA alone: p7.py runall (48 jobs). USDJPY search resumed after it.
 - 2026-11-05 IN PROGRESS: tester queue `tester_queue_20261105.sh`: `Nasdaq 5M Candle Rule 2026-11-05/` (13 versions, PLAN.md frozen) and `USDJPY London Optimization 2026-11-05/` (PLAN.md frozen, stage 5 + 6, owner approved). Not finished.

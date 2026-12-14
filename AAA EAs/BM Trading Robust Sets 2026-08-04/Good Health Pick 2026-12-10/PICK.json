@@ -1,0 +1,577 @@
+{
+ "rule": "(frozen before any result was looked at, same idea as Core 8 on 2026-11-05):\n  periods from data_split logic, study end 2026-11-28 (exclusive):  dev 2021-12-09 -> 2023-11-28, val 2023-11-28 -> 2024-11-28, OOS 2024-11-28 -> 2026-11-28\n  keep an EA if in EACH period: total R > 0, PF >= 1.15 and >= 10 trades.\n  Then FTMO sims (frozen sim.py copy = FTMO Good Health 2026-12-09 engine, closed trades, no guard) at 0.25 / 0.4 / 0.5 / 0.75 / 1% vs GOOD (all 31) and B1S.",
+ "keep": [
+  "morning-momentum",
+  "xau-elliott-wave-1-2-3",
+  "ema3",
+  "nasdaq-efficiency-breakout",
+  "us100-month-end-flow",
+  "btc-poc-fibonacci",
+  "overnight-bias-orb",
+  "nasdaq-5m-candle-momentum",
+  "orb-volume-profile",
+  "gold-breakout-ql-a",
+  "relative-strength",
+  "noise-band-wide"
+ ],
+ "per_ea": {
+  "xau-regime-switch": {
+   "dev": {
+    "n": 90,
+    "r": 5.21,
+    "pf": 1.08
+   },
+   "val": {
+    "n": 38,
+    "r": 26.19,
+    "pf": 2.21
+   },
+   "oos": {
+    "n": 62,
+    "r": 45.59,
+    "pf": 2.23
+   },
+   "keep": false
+  },
+  "xau-weakness": {
+   "dev": {
+    "n": 65,
+    "r": 8.8,
+    "pf": 1.2
+   },
+   "val": {
+    "n": 64,
+    "r": 4.06,
+    "pf": 1.1
+   },
+   "oos": {
+    "n": 112,
+    "r": 72.57,
+    "pf": 2.24
+   },
+   "keep": false
+  },
+  "morning-momentum": {
+   "dev": {
+    "n": 75,
+    "r": 49.54,
+    "pf": 2.5
+   },
+   "val": {
+    "n": 34,
+    "r": 3.04,
+    "pf": 1.18
+   },
+   "oos": {
+    "n": 76,
+    "r": 53.42,
+    "pf": 2.51
+   },
+   "keep": true
+  },
+  "xau-elliott-wave-1-2-3": {
+   "dev": {
+    "n": 42,
+    "r": 10.66,
+    "pf": 1.39
+   },
+   "val": {
+    "n": 19,
+    "r": 15.85,
+    "pf": 2.68
+   },
+   "oos": {
+    "n": 47,
+    "r": 29.96,
+    "pf": 2.22
+   },
+   "keep": true
+  },
+  "sell-nasdaq-15min": {
+   "dev": {
+    "n": 110,
+    "r": 6.62,
+    "pf": 1.09
+   },
+   "val": {
+    "n": 58,
+    "r": 28.66,
+    "pf": 1.93
+   },
+   "oos": {
+    "n": 98,
+    "r": 36.19,
+    "pf": 1.7
+   },
+   "keep": false
+  },
+  "ema3": {
+   "dev": {
+    "n": 74,
+    "r": 12.72,
+    "pf": 1.38
+   },
+   "val": {
+    "n": 44,
+    "r": 10.4,
+    "pf": 1.44
+   },
+   "oos": {
+    "n": 97,
+    "r": 39.93,
+    "pf": 1.8
+   },
+   "keep": true
+  },
+  "nasdaq-efficiency-breakout": {
+   "dev": {
+    "n": 318,
+    "r": 107.39,
+    "pf": 1.58
+   },
+   "val": {
+    "n": 163,
+    "r": 20.82,
+    "pf": 1.2
+   },
+   "oos": {
+    "n": 278,
+    "r": 74.73,
+    "pf": 1.47
+   },
+   "keep": true
+  },
+  "us100-orb-new-york-m30": {
+   "dev": {
+    "n": 36,
+    "r": 2.32,
+    "pf": 1.13
+   },
+   "val": {
+    "n": 17,
+    "r": 9.7,
+    "pf": 2.28
+   },
+   "oos": {
+    "n": 42,
+    "r": 22.61,
+    "pf": 2.3
+   },
+   "keep": false
+  },
+  "orb-volume-profile-volume-confirmed": {
+   "dev": {
+    "n": 48,
+    "r": 10.55,
+    "pf": 1.54
+   },
+   "val": {
+    "n": 25,
+    "r": 1.21,
+    "pf": 1.1
+   },
+   "oos": {
+    "n": 49,
+    "r": 23.14,
+    "pf": 2.82
+   },
+   "keep": false
+  },
+  "dmc-fresh-reaction-xau": {
+   "dev": {
+    "n": 28,
+    "r": -7.34,
+    "pf": 0.58
+   },
+   "val": {
+    "n": 22,
+    "r": 13.18,
+    "pf": 2.97
+   },
+   "oos": {
+    "n": 35,
+    "r": 18.21,
+    "pf": 2.11
+   },
+   "keep": false
+  },
+  "asia-breakout": {
+   "dev": {
+    "n": 58,
+    "r": 1.51,
+    "pf": 1.04
+   },
+   "val": {
+    "n": 39,
+    "r": 11.62,
+    "pf": 1.53
+   },
+   "oos": {
+    "n": 102,
+    "r": 30.49,
+    "pf": 1.46
+   },
+   "keep": false
+  },
+  "us100-month-end-flow": {
+   "dev": {
+    "n": 68,
+    "r": 6.61,
+    "pf": 1.17
+   },
+   "val": {
+    "n": 35,
+    "r": 8.76,
+    "pf": 1.44
+   },
+   "oos": {
+    "n": 69,
+    "r": 20.64,
+    "pf": 1.68
+   },
+   "keep": true
+  },
+  "btc-poc-fibonacci": {
+   "dev": {
+    "n": 42,
+    "r": 11.13,
+    "pf": 1.38
+   },
+   "val": {
+    "n": 25,
+    "r": 3.13,
+    "pf": 1.19
+   },
+   "oos": {
+    "n": 50,
+    "r": 18.44,
+    "pf": 1.51
+   },
+   "keep": true
+  },
+  "xau-orb-london-ny-overlap-m30": {
+   "dev": {
+    "n": 53,
+    "r": -1.61,
+    "pf": 0.92
+   },
+   "val": {
+    "n": 28,
+    "r": 11.35,
+    "pf": 2.83
+   },
+   "oos": {
+    "n": 49,
+    "r": 13.57,
+    "pf": 2.61
+   },
+   "keep": false
+  },
+  "overnight-bias-orb": {
+   "dev": {
+    "n": 219,
+    "r": 36.34,
+    "pf": 1.36
+   },
+   "val": {
+    "n": 111,
+    "r": 27.63,
+    "pf": 1.59
+   },
+   "oos": {
+    "n": 210,
+    "r": 42.05,
+    "pf": 1.54
+   },
+   "keep": true
+  },
+  "us100-h1-orb-13utc": {
+   "dev": {
+    "n": 105,
+    "r": -3.73,
+    "pf": 0.94
+   },
+   "val": {
+    "n": 48,
+    "r": 31.86,
+    "pf": 2.93
+   },
+   "oos": {
+    "n": 143,
+    "r": 39.12,
+    "pf": 1.69
+   },
+   "keep": false
+  },
+  "gold-band-wave": {
+   "dev": {
+    "n": 120,
+    "r": -2.41,
+    "pf": 0.96
+   },
+   "val": {
+    "n": 56,
+    "r": 18.25,
+    "pf": 1.88
+   },
+   "oos": {
+    "n": 108,
+    "r": 22.74,
+    "pf": 1.44
+   },
+   "keep": false
+  },
+  "uk100-monday-dip": {
+   "dev": {
+    "n": 46,
+    "r": -8.85,
+    "pf": 0.65
+   },
+   "val": {
+    "n": 32,
+    "r": -1.02,
+    "pf": 0.94
+   },
+   "oos": {
+    "n": 49,
+    "r": 25.21,
+    "pf": 2.89
+   },
+   "keep": false
+  },
+  "nasdaq-5m-candle-momentum": {
+   "dev": {
+    "n": 338,
+    "r": 33.78,
+    "pf": 1.2
+   },
+   "val": {
+    "n": 178,
+    "r": 14.76,
+    "pf": 1.16
+   },
+   "oos": {
+    "n": 363,
+    "r": 52.58,
+    "pf": 1.29
+   },
+   "keep": true
+  },
+  "orb-volume-profile": {
+   "dev": {
+    "n": 131,
+    "r": 14.78,
+    "pf": 1.27
+   },
+   "val": {
+    "n": 62,
+    "r": 7.22,
+    "pf": 1.28
+   },
+   "oos": {
+    "n": 113,
+    "r": 27.0,
+    "pf": 1.72
+   },
+   "keep": true
+  },
+  "dmc-fresh-reaction-us100": {
+   "dev": {
+    "n": 34,
+    "r": -3.42,
+    "pf": 0.82
+   },
+   "val": {
+    "n": 18,
+    "r": 6.01,
+    "pf": 1.96
+   },
+   "oos": {
+    "n": 24,
+    "r": 9.22,
+    "pf": 2.02
+   },
+   "keep": false
+  },
+  "btc-top-down-fvg-liquidity": {
+   "dev": {
+    "n": 29,
+    "r": -1.21,
+    "pf": 0.94
+   },
+   "val": {
+    "n": 24,
+    "r": -0.35,
+    "pf": 0.98
+   },
+   "oos": {
+    "n": 74,
+    "r": 12.31,
+    "pf": 1.28
+   },
+   "keep": false
+  },
+  "xau-orb-new-york-m30": {
+   "dev": {
+    "n": 31,
+    "r": -0.13,
+    "pf": 0.98
+   },
+   "val": {
+    "n": 20,
+    "r": 2.82,
+    "pf": 1.59
+   },
+   "oos": {
+    "n": 28,
+    "r": 8.62,
+    "pf": 3.08
+   },
+   "keep": false
+  },
+  "xau-rsi-vwap": {
+   "dev": {
+    "n": 120,
+    "r": 1.05,
+    "pf": 1.03
+   },
+   "val": {
+    "n": 39,
+    "r": 12.14,
+    "pf": 3.28
+   },
+   "oos": {
+    "n": 104,
+    "r": 14.08,
+    "pf": 1.45
+   },
+   "keep": false
+  },
+  "gold-breakout-ql-a": {
+   "dev": {
+    "n": 131,
+    "r": 15.97,
+    "pf": 1.93
+   },
+   "val": {
+    "n": 113,
+    "r": 9.55,
+    "pf": 1.61
+   },
+   "oos": {
+    "n": 177,
+    "r": 16.69,
+    "pf": 1.65
+   },
+   "keep": true
+  },
+  "relative-strength": {
+   "dev": {
+    "n": 276,
+    "r": 18.01,
+    "pf": 1.19
+   },
+   "val": {
+    "n": 143,
+    "r": 18.07,
+    "pf": 1.38
+   },
+   "oos": {
+    "n": 306,
+    "r": 33.14,
+    "pf": 1.35
+   },
+   "keep": true
+  },
+  "dmc-current-xau": {
+   "dev": {
+    "n": 91,
+    "r": -18.62,
+    "pf": 0.65
+   },
+   "val": {
+    "n": 58,
+    "r": 6.9,
+    "pf": 1.24
+   },
+   "oos": {
+    "n": 220,
+    "r": 26.98,
+    "pf": 1.22
+   },
+   "keep": false
+  },
+  "nasdaq-overnight": {
+   "dev": {
+    "n": 39,
+    "r": -1.22,
+    "pf": 0.78
+   },
+   "val": {
+    "n": 42,
+    "r": 3.35,
+    "pf": 1.69
+   },
+   "oos": {
+    "n": 149,
+    "r": 7.82,
+    "pf": 1.31
+   },
+   "keep": false
+  },
+  "gold-overnight-value-area": {
+   "dev": {
+    "n": 422,
+    "r": -11.22,
+    "pf": 0.89
+   },
+   "val": {
+    "n": 198,
+    "r": -0.72,
+    "pf": 0.98
+   },
+   "oos": {
+    "n": 363,
+    "r": 19.36,
+    "pf": 1.31
+   },
+   "keep": false
+  },
+  "noise-area-paper": {
+   "dev": {
+    "n": 452,
+    "r": 29.59,
+    "pf": 1.33
+   },
+   "val": {
+    "n": 211,
+    "r": 2.35,
+    "pf": 1.08
+   },
+   "oos": {
+    "n": 424,
+    "r": 23.37,
+    "pf": 1.35
+   },
+   "keep": false
+  },
+  "noise-band-wide": {
+   "dev": {
+    "n": 327,
+    "r": 23.43,
+    "pf": 1.15
+   },
+   "val": {
+    "n": 158,
+    "r": 25.08,
+    "pf": 1.39
+   },
+   "oos": {
+    "n": 318,
+    "r": 38.31,
+    "pf": 1.31
+   },
+   "keep": true
+  }
+ }
+}

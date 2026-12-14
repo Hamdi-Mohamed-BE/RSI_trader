@@ -5,7 +5,7 @@
 #   * FTMO 1-Step guard (3% daily, 10% trailing max loss, +10% target with best day <= 50%), all 14 EAs, risk 0.5% per trade on EVERY EA (Nasdaq 5M factor 1)
 #   * floor buffer OFF (entries continue down to the FTMO floor; the 2.5% daily stop stays); FTMO reward withdrawals accepted (trailing floor re-based)
 #   * minimum lot used when it risks <= 1.5x the budget (0.5% -> at most 0.75%), otherwise the trade is skipped
-#   * Nasdaq 5M DI OFF (tested default); USDJPY London DI stays ON (its tested setting); Nasdaq 5M stop = ATR x6 (current)
+#   * Nasdaq 5M DI ON (default since 2026-12-14); USDJPY London DI stays ON (its tested setting); Nasdaq 5M stop = ATR x6 (current)
 #   * open-risk caps 4.5x total / 3x per symbol (defaults)
 #   * Weekend / holiday flat ON (FTMO funded: no weekend holds or breaks > 2 h)
 #   * News guard: Funded = +-2 min (FTMO funded Standard rule), Challenge = OFF (evaluations are exempt)
@@ -71,7 +71,7 @@ if ($AccountState -eq 'CONTINUE' -and -not $ValidateOnly) {
     if ($FirmHighWater -le 0) { $FirmHighWater = Read-Number 'Highest END-OF-DAY balance so far (MetriX; Enter = rebuilt from the deal history)' }
     if ($FirmBestDay -le 0) { $FirmBestDay = Read-Number 'Best single-day PROFIT so far (Enter = rebuilt from the deal history)' }
 }
-Write-Host ("Phase {0}: risk {1}% per trade on every EA (Nasdaq 5M too), Nasdaq DI OFF, weekend flat ON, news guard {2}, no-opposite OFF, floor buffer OFF, minimum lot used when it risks <= 1.5x your risk ({3}%)." -f $Phase, $riskText,
+Write-Host ("Phase {0}: risk {1}% per trade on every EA (Nasdaq 5M too), Nasdaq DI ON, weekend flat ON, news guard {2}, no-opposite OFF, floor buffer OFF, minimum lot used when it risks <= 1.5x your risk ({3}%)." -f $Phase, $riskText,
     $(if ($newsMode -eq 'OFF') { 'OFF (challenge is exempt)' } else { '+-2 min' }), ($risk * 1.5).ToString('0.####', [Globalization.CultureInfo]::InvariantCulture)) -ForegroundColor Cyan
 
 # 1. news calendar now (needed on the funded account) + daily task
@@ -88,7 +88,7 @@ if (-not $ValidateOnly) {
 
 # 2. installer with every answer filled in (non-interactive: all 14 EAs, no per-EA questions)
 Write-Host ''; Write-Host 'STEP 3/3 - install' -ForegroundColor Cyan
-$args2 = @('-Phase', $Phase, '-RiskMode', 'PERCENT', '-RiskValue', $riskText, '-NasdaqDIFilter', 'OFF', '-UsdJpyDIFilter', 'ON', '-NasdaqStopVersion', 'NEW',
+$args2 = @('-Phase', $Phase, '-RiskMode', 'PERCENT', '-RiskValue', $riskText, '-NasdaqDIFilter', 'ON', '-UsdJpyDIFilter', 'ON', '-NasdaqStopVersion', 'NEW',
            '-TotalRiskCap', '4.5', '-SymbolRiskCap', '3', '-WeekendFlat', 'ON', '-NoOpposite', 'OFF', '-NewsGuard', $newsMode, '-NasdaqRiskFactor', '1', '-MinLot', '1.5', '-FloorStop', 'OFF',
            '-AccountState', $AccountState, '-FirmAccountSize', $FirmAccountSize.ToString('G17', $inv), '-FirmHighWater', $FirmHighWater.ToString('G17', $inv), '-FirmBestDay', $FirmBestDay.ToString('G17', $inv))   # 2026-12-04 owner: all EAs 0.5%, min lot up to 1.5x (0.75%), keep trading near the floor
 if ($ValidateOnly) { $args2 += '-ValidateOnly' }

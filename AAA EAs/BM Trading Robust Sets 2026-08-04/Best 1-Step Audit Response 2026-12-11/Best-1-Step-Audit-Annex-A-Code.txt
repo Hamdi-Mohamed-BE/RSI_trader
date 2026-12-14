@@ -1,0 +1,410 @@
+COTRADER  ANNEX A · CODE AUDIT · 09 DECEMBER 2026
+
+Annex A. Best 1-Step package: code audit
+
+Scope: drive/ (all 14 EA folders, the shared guard, helpers and installers). The audit was read-only. No .ex5, .ps1,
+.bat or .py file was compiled or run, and none was sent anywhere.
+
+Conventions: - Paths are relative to drive/ . - Line numbers are from the shipped files. - "Not verified" means the
+claim depends on something this audit could not check: broker server clock, FTMO contract specs, or whether the
+.ex5 binaries match the source. - Per-EA strategy files were read by three reviewers in parallel. The highest-severity
+claims were re-checked by hand (marked "spot-checked").
+
+The shared headers (CalyxFTMOGuard.mqh, FTMO_Trade.mqh, CNO_Trade.mqh, CalyxNoOpposite.mqh,
+RiskSupport.mqh) are byte-identical in every EA folder and in data/guard and sizing/ (md5 checked). Guard line
+numbers below refer to data/guard and sizing/CalyxFTMOGuard.mqh .
+
+Critical
+
+C1. Five guarded EAs size a fixed $100 x risk-input instead of a % of the account (01, 02, 03, 04, 06)
+    Where: EAs/01.../guarded/src_75fa4ea168c0.mqh:193-197 (the same file is shipped in 02, 03, 04 and 06):
+
+      double CalyxAdaptiveRiskMultiplier(const bool enabled,const long magic) { double
+
+    equity=AccountInfoDouble(ACCOUNT_EQUITY); return equity>0 ? 10000.0/equity : 0.0; } Each EA
+    multiplies this by EQUITY x InpRiskPercent / 100, so the cash at risk is 100 x InpRiskPercent, whatever the
+    account size. Call sites:
+    01 src_0bc9b9d98dc3.mqh:110-122
+    02 src_aceab273e284.mqh:224-233
+    03 src_352f595c0b2f.mqh:138-141
+    04 src_9f16b8553c15.mqh:~28-40
+    06 src_ddd694eb2e4d.mqh:~239-250
+    The guarded installer sets InpRiskPercent = 1.5 x cap = 0.75 ( data/installers/guarded/Install-Best1Step-
+    1Step.ps1:494-497 ). These five EAs therefore request about $75 per trade.
+    The guard only cuts lots down ( FTMOAdmit , L252-299), so on a $100k account they trade about 0.075%, not
+    0.5%. That is roughly 1/7 of the risk the sims assume. Where the minimum lot risks more than that, the trade is
+    skipped (.set FTMOMinLotMaxMultiple=0.0) or min-lot-traded (Ready-For-FTMO passes 1.5).
+    The no-guard copy returns UR_RiskMultiplier() . EAs 05, 07 and 09 ship a different version that returns 1.0.
+    All of the sims and the report assume 0.5% on every EA.
+    Why it matters live: 5 of the 13 challenge EAs contribute about 1/7 of their modelled P&L and drawdown. The
+    guarded pass odds, days-to-target and the Monte Carlo figures do not describe what will run.
+    Fix: in the guarded src_75fa4ea168c0.mqh , return 1.0; . Rebuild the .ex5. Confirm on a practice account
+    from the "FTMO 1-Step fill" journal lots that a $100k account requests about $500 at 0.5%.
+    Note: the shipped .ex5 was not checked against this source (not verified).
+
+C2. Asia Breakout (09): the published backtest traded a different session from the live EA
+    Where:
+     EAs/09 Asia Breakout/guarded/B1O-asia-breakout.set:22 and no guard/asia-breakout.set:22 set
+     InpTesterServerClockMode=1 .
+     no guard/src_aaa_bde7f3e46610.mqh:165-173 then treats the tester's server clock as EET/EEST:
+
+      if(MQL_TESTER && mode==1) return AAA_TesterEETOffsetSeconds(server); return (int)(server-
+
+    TimeGMT()); .
+    The data was Exness, whose server clock is UTC ( data/installers/build.py:67-70 ; stats.json note). In the
+    tester, the EA therefore placed "00:00-07:59 UTC" and "08:00-13:59 UTC" 2-3 hours late.
+    Spot-checked: every trade in EAs/09.../results/trades.csv opens between 11:00 and 16:00 UTC. The rules
+    page ( rules/asia-breakout.md:7-8 ) says entries are checked 08:00-13:59 UTC.
+    Live, TimeTradeServer()-TimeGMT() gives the documented 00:00-07:59 range and 08:00-13:59 entries. That
+    session was never tested.
+    Why it matters live: none of the Asia Breakout numbers (189 trades, +33.7R, PF 1.34), nor its share of the
+    portfolio sims, describe the EA that will run.
+    Fix: re-run the native test with InpTesterServerClockMode=0 on the Exness UTC data and re-validate before
+    including it. If the shifted session is the one wanted, move the live hours instead and rewrite the rules page.
+
+High
+
+H1. Guard daily-loss anchor is wrong on the install day (fails open)
+    Where: CalyxFTMOGuard.mqh:174 , anchor = install_day ? FTMOReferenceBalance : balance-delta .
+    On the install day the anchor is the balance at install, not the balance at Prague midnight. After a mid-day
+    CONTINUE or re-install, following losses earlier that day, the guard allows the full 2.5% / 3% again from the
+    lower balance. FTMO's 3% is measured from midnight, so the account can breach.
+    Fix: always derive the anchor from deal history (the balance at the last Prague midnight). Use the reference only
+    when the account start is after midnight.
+
+H2. Every installer run re-bases the account; CONTINUE defaults are unsafe
+    Where:
+     data/installers/guarded/Account-Helpers.ps1:46-49 : Select-PropReadyReference always returns a fresh
+    reference (the current balance) and a new start_utc . The code after its return is dead.
+     Install-Best1Step-1Step.ps1:427-463 : NEW vs CONTINUE.
+    With -NoPrompt , HighWater defaults to max(Size, Balance) (L436-463).
+    The 92% check at L433 compares against the current balance, so it can never fail.
+    Why it matters: re-running "NEW" on a traded account moves every limit (daily anchor, trailing high-water mark,
+    target, best day) to the current balance. A wrong or defaulted CONTINUE high-water mark moves the 10% floor.
+    Both fail open against FTMO's real numbers.
+    Fix: refuse NEW when the deal history has trades. In CONTINUE, require the high-water mark and best day
+    explicitly, or rebuild them from history.
+
+H3. Non-trade balance deals: negative ones lower the floor, positive ones stop trading for good
+    Where: CalyxFTMOGuard.mqh:129-187 (FTMOLedger), and L150 hwm=FTMOReferenceBalance+cum .
+    With FTMOAcceptWithdrawals=true (L35), any negative DEAL_TYPE_BALANCE re-bases the high-water mark
+    downward. That includes broker corrections and fees as well as reward withdrawals, so the guard's floor falls
+    below FTMO's (fail open).
+    Any other non-trade deal makes FTMOLedger return false, so every entry is refused permanently and silently
+    (fail closed). That covers deposits, credit, corrections, dividends on index CFDs and charges.
+    Fix: accept only deals whose comment or type matches a reward withdrawal. Log and alert on anything else
+    instead of silently latching.
+
+H4. Closes, stop moves and time exits can be blocked or delayed by the guard
+    Where: CalyxFTMOGuard.mqh:300-345 .
+    The account check runs before everything (L300+), so a failed check also blocks closes.
+    The lock is FileOpen(...".lock", FILE_READ|FILE_WRITE|FILE_BIN|FILE_COMMON) with no retry. "Portfolio
+    busy" rejects entries and also closes and SL moves.
+    After any failed non-entry request, W_<pos> imposes a 60 s cooldown, or 900 s on MARKET_CLOSED.
+     FTMOPulse (L353-372): when false, the wrapper skips the whole strategy tick ( OnTick(){
+    if(FTMOPulse())FTMO_StrategyTick(); } ), so no trailing, break-even or time exit runs at all.
+    Why it matters live: with 13-14 EAs on one terminal, bar-boundary collisions on the lock are routine. A 15:55 NY
+    flat, a Friday close or a trailing step can miss its window. The positions keep only their hard SL/TP. Several EAs'
+    flat rules have no day guard (05 :487 , 08 :282 , 02 :490-493 , 07 flat_minutes , 11 :104 ), so a missed
+    close is held to the next session. None of this appears in a backtest, because the guard refuses the tester
+    (L346-351).
+    Fix:
+    Never route close, reduce or SL-tighten requests through the lock or the account check.
+    Retry the lock for 1-2 s.
+    Cut the close cooldown to 1-2 s.
+    Let strategy management run even when entries are latched.
+
+H5. One-shot entries plus the guard's portfolio-wide waits drop entries the sims counted
+    Where:
+     CalyxFTMOGuard.mqh:295-297 : a 3 s ENTRY_WAIT after any entry.
+     :338 : a 60 s wait after any unfilled entry.
+    The lock as in H4.
+    Most EAs mark the bar or day as done before sending and never retry:
+    02 :372-378 / :495-499
+    05 :457-460
+    08 :259-260 (spot-checked: g_done=true before Enter )
+    09 db273a082d11.mqh:140
+    10 :167 (spot-checked: g_vdir=0 before the market order)
+    11 :125
+    12 :124-127
+    14 :119
+    03 and 04 consume the bar; 06 :337 does not check the result.
+    Entries cluster at :00/:30 and at 09:30-10:00 NY. One EA's reject therefore blanks the whole portfolio for 60 s.
+    The guarded numbers come from a Python replay, not the native guard ( rules/_guard.md , "What is NOT
+    modelled"), so this loss is not in any table.
+    Fix:
+    Keep the setup while the reason is busy or wait, and retry for N seconds within a price tolerance.
+    Make the 60 s wait per-EA, not per-account.
+H6. Any pending order on the account blocks every guarded entry; the report says otherwise
+    Where: CalyxFTMOGuard.mqh:220-247 , if(OrdersTotal()>0) return false .
+     report.txt (~L95-160) and rules/_guard.md item 2 say "Pending orders are counted as open risk". In fact
+    one pending order from anyone (a manual order, a no-guard EA, EA12 in PLB mode InpStrategy=2 ) stops all
+    13-14 EAs with no alert.
+     Account-Helpers.ps1 ( Assert-PropReadyAccount ) allows existing orders at install.
+    Fix: count foreign pending orders as risk at their SL, or refuse install while any exist. Alert when entries are
+    blocked for this reason.
+
+H7. UNCERTAIN and BREACHED latches are permanent, silent and survive reinstall
+    Where: CalyxFTMOGuard.mqh:67-76 (keys = login + server hash, without the start time) and L300-345
+    (TIMEOUT, CONNECTION or PLACED set UNCERTAIN).
+    One network timeout on an entry stops all entries for good until someone deletes the global variable by hand. A
+    reinstall does not clear it.
+    Fix: resolve UNCERTAIN by checking positions and deal history for the request, then clear it automatically. Push
+    an alert (MT5 push or email) whenever any latch is set.
+
+H8. Challenge install includes Relative Strength (14), described as funded-only
+    Where:
+     rules/relative-strength.md:2,17 and rules/_profile.md ("13 EAs in the challenge, 14 once funded").
+     Install-Best1Step-1Step.ps1:59-62,370 accepts all 14 slugs for any $Phase .
+     Calyx-SelectEAs.ps1:14-18 defaults to Y.
+     Ready-For-FTMO.ps1 runs non-interactive with no skip.
+    No code anywhere excludes relative-strength (grep).
+    Why it matters: the challenge runs an EA outside the simulated roster.
+    Fix: skip relative-strength when Phase=Challenge, and print the final roster before restart.
+
+H9. 3 Way Gold (03): trade management is rebuilt wrongly after a restart
+    Where: EAs/03.../guarded/src_352f595c0b2f.mqh:124-136 (spot-checked). Capture and Record rebuild
+     trailDist from the current SL and reset partialDone=false .
+    After an MT5 or VPS restart:
+    a second 50% partial can fire;
+    once the SL is at break-even, trailDist=0 , which disables trailing and partials ( :207 ).
+    Fix: keep the initial R and partialDone in global variables keyed by position id, or rebuild them from the entry
+    order's ORDER_SL and any DEAL_ENTRY_OUT for the position.
+
+H10. XAU RSI VWAP (06): VWAP resets on the broker's day, not the tested UTC day
+    Where: EAs/06.../guarded/src_ddd694eb2e4d.mqh:128-134 (spot-checked): the key is
+     year*1000+day_of_year of server time.
+    About 97 of 259 ledger trades open at 01:00-02:59 UTC, just after the Exness UTC reset. On an FTMO-style
+    UTC+2/+3 server the reset moves to 21:00-22:00 UTC, into rollover, and there is no spread filter
+    ( InpMaximumSpreadPoints=0 ) on a 0.5R target. The FTMO clock is not verified.
+    Fix: reset VWAP on the UTC day (convert with the server offset), and add a spread cap of about 10% of the stop
+    distance.
+
+H11. Gold Breakout QL (10): breakouts are lost in the guarded "virtual stop"
+    Where: EAs/10.../guarded/src_core9_46108f442059.mqh:158-171 (spot-checked) and :204-210 .
+    The level is cleared before the market order. A guard or broker reject is not re-armed, and at the next M30 bar
+    the price is past the level, so the setup is dropped. The tested buy-stop would have filled.
+    On a gap, the fill is beyond the level while SL/TP stay anchored to it.
+    Fix: clear g_vdir only on a fill, retry while price is within 0.5 ATR of the level, and recompute SL/TP from the fill.
+
+H12. Asia Breakout (09): the live server offset is not rounded
+    Where: no guard/src_aaa_bde7f3e46610.mqh:173 (the same line is in guarded): return (int)(server-
+    TimeGMT()); .
+    Unlike the other EAs and the guard (rounded to 900 s or 1800 s), a 1 s jitter shifts the range: the 00:00 M15 bar
+    can drop out and the 08:00 bar can enter ( :233-246 ). How large the jitter is on a live terminal is not verified.
+    Fix: MathRound((server-TimeGMT())/900.0)*900 . Also require at least 30 of the 32 range bars.
+
+Medium
+
+Guard
+    M1. Old deals are dated with today's DST offset. FTMOLedger (L129-187) converts all historical deals with
+    the current Prague offset. Deals near midnight in the weeks around an EU DST change fall on the wrong Prague
+    day, which skews the high-water mark and the best day. Fix: compute the Prague offset per deal time
+    (FTMOLastSunday already exists at L94-105).
+    M2. Guard state lives in global variables that are never flushed. These include the day latch, the R_ initial
+    risk and the latches. GlobalVariablesFlush is never called, so a terminal or VPS crash can lose the day stop
+    and per-position risk. Fix: call GlobalVariablesFlush() after every write, or mirror the state to a Common file.
+    M3. Commission is left out of risk. FTMOUnitRisk (L188-194) uses OrderCalcProfit , which excludes
+    commission. Daily projections run low by the round-turn commission on every open position. Fix: add the per-lot
+    commission from the symbol or the last deal.
+    M4. Min-lot comment does not match the .set files. The L15 comment says "Every package SET sets 2.0" for
+    FTMOMinLotMaxMultiple; every .set has 0.0, and the rules page says 1.5. The behaviour therefore depends on
+    which installer path ran. Fix: one value (1.5) in .set, installer and page.
+    M5. Clock check misses a wrong VPS time zone. FTMOClock (L106-111) only checks the residual after
+    rounding to 15 min. Every EA derives UTC from TimeGMT() , so a VPS with the wrong Windows time zone but
+    the right local clock shifts every session by whole hours undetected. Fix: refuse entries unless the offset equals
+    the expected broker offset (for example the EU DST rule for an EET server), set at install.
+    M6. Allocation formula. The budget is min(equity x 0.5%, ref x 0.5%) in mode 1 (L252-299). In drawdown,
+    sizing shrinks with equity, which differs from the "0.5% of the saved reference" in _guard.md item 1. Fix: align
+    the code or the text.
+
+Strategies: timing and history (backtest cannot show)
+    M7. Past sessions use today's broker offset. History windows are converted with the current offset:
+    02: :165-171 , :183-189 , :318-326
+    05: :99-122 , :249-330
+    07: :188-199 , :319-338
+    13: :52-58
+    14: :63-79
+    10: D1FromBars :99-112
+On a DST-observing server, 14-20 sessions after each switch use windows 1 h off (volume medians, noise bands,
+beta/sigma, ATR baselines). The tester runs on UTC with offset 0, so this never shows there. Fix: convert each bar
+with the offset for its own date. - M8. Broker-defined H4 and D1 bars. These differ between the Exness UTC tester
+and an EET live server: - 04 (H4 OHLC, pivots and stops) - 08 DailyAverage :153-165 (stop, target and size) -
+09 Markov D1 db273a082d11.mqh:90-97
+
+Magnitude not verified. Fix: build bars on UTC or NY sessions from H1/M15 data, or re-test on FTMO data. - M9.
+Restart and data-sync loss. A whole day can be lost silently by a restart or late history sync: - 01 :603 (restart
+inside the 09:35 bar) - 05 :547-551 (range attempted once) - 13 :105 (one BuildDay attempt) - 14 :119
+( g_doneDay set before CopyRates of the reference symbol)
+
+Fix: retry until success or the entry cutoff. - M10. State held only in memory. - 08: g_done / g_setup ( :29 , :172-
+176 ); after a stop-out and a restart a second trade can fire on the same day. Fix: check DEAL_ENTRY_IN by NY
+date. - 11: g_momDay ( :23 , :93-98 ); after a restart a later cross can trade, which breaks "first cross only". - 04
+common :81-87 , 09 :60 / :81-87 , 13 :32 : last_bar=0 at init, so a restart enters the current setup up to one bar
+late at a worse price. - M11. EA12 entry window. The window is 00:55-01:29 UTC ( no guard/src_b1_usdjpy-
+gotobi.mqh:121 ), so a late first tick sells after the fix move. Fix: skip if more than 2 min late. - M12. Holiday early
+closes. 07 (gold) and 01/08/13/14 (USTEC) have no early-close or full-holiday handling. A 15:55 flat cannot run
+after an early halt, and only the external Weekend Flat (12:00 NY) covers it. Fix: flat at SYMBOL_SESSION end minus
+N, or skip known half-days. - M13. EA06 stop is measured from ASK. The minimum stop distance is taken from
+ASK ( :235 ), and a CopyLow failure falls back to entry minus 2 ATR ( :215 ). Longs can get stops inside the bid
+spread. Fix: measure from bid ± max(stopsLevel, k x spread), and skip on a copy failure. - M14. EA10 trail request
+rate. The trail sends PositionModify every 0.05 ATR ( :114-128 ). Under the guard each failed modify costs a 60
+s cooldown, and FTMO request limits are not verified. Fix: trail per bar or per 0.25 ATR. - M15. EA03 partial at
+minimum lot. The 1R partial is silently skipped when vol - part < minLot ( :208-210 ), so small accounts never take
+the partial the backtest assumed. - M16. EA03 entry type. The rules page says the tested EA used "a limit 0.5 ATR
+back", but InpMarketEntries=true ( :146 ). Fix the page. - M17. EA06 exit logic differs from the page. A cross
+down from RSI  80 closes 100% whatever InpExitMode is ( :313-317 ). The page says Overbought is unused. -
+M18. EA09 trailing differs from the page. R is computed from the current stop ( bde7f3e46610.mqh:346-353 ),
+and the dynamic lock ( dc2ea66fd9bf.mqh:152-153 ) makes "after +2R trail 0.5R" behave differently from the page.
+- M19. EA10 builds diverge. The guarded virtual level re-arms every M30 bar with fresh SL/TP/volume ( :207-
+210 ). The no-guard InpSameLevel=2 keeps the order as placed ( :218 ). Which one produced the ledger is not
+verified.
+
+No-guard build (question 5)
+    M20. Sizing basis: "0.5% of current balance" holds only for some EAs.
+
+    08, 11, 13 and 14 size on balance ( UR_RiskBudget , RiskSupport.mqh:47-51 ).
+    01, 02, 03, 04, 05, 06, 07 and 09 size on EQUITY x InpRiskPercent x UR_RiskMultiplier
+    ( RiskSupport.mqh:57-63 ). That is 0.5% of equity, so it drifts with floating P/L.
+    12 floors instead of rounding up.
+
+Fix: one sizing function based on UR_RiskBudget() . - M21. Lots are rounded UP with no cap. Examples: 03
+:153 , 04 AAA_Volume :16-27 , 06 :69-85 , 07 :238-249 (it even prints "actual risk exceeds the selected target"),
+09 :22,38 . On small accounts or wide stops, one trade can risk several times 0.5%. The risk stacks with no
+shared daily stop. 13 has InpMaxPerDay=0 (unlimited re-entries).
+
+Fix: floor to the lot step, and trade the minimum lot only when minLot x loss  k x budget. Add an optional account-
+wide daily stop. - M22. EA01 1% cap does nothing in no-guard. The cap is on InpRiskPercent ( :113 ), but
+scaling goes through the multiplier. - M23. EA01 no-guard .set ships DI ON. no guard/nasdaq-5m-candle-
+momentum.set:15 has InpRequireDIAgreement=true ; the page and the guarded .set say OFF. The installer
+overrides it ( Install-Portfolio.ps1:663 ), but loading the .set by hand runs DI ON.
+
+Helpers (question 6)
+    M24. News Guard fails open on a stale or missing calendar. It only prints a warning ( helpers/Calyx News
+    Guard/Calyx News Guard.mq5:134-137 ), and entries are not blocked. Fix: block entries on the guarded symbols
+    (or alert by push) when the calendar is stale on a funded account.
+    M25. Helpers close every magic0 position. Weekend Flat ( Calyx Weekend Flat.mq5:144 , :151 ) and
+    News Guard ( :104 , :112 ) close or delete positions and orders of any EA, including third-party EAs on the
+    same terminal. Fix: restrict to the package's magic list.
+
+Low
+
+Gotobi date table
+    L1. The Gotobi table ends on 2027-12-30 ( GotobiDates.mqh ). Every listed date from 2021 to 2027 was
+    checked against Japanese holidays, and none are wrong. After the last date the EA stops silently. The warning
+    is printed only in OnInit ( :93 ). Fix: alert from OnTick and regenerate the table before December 2027.
+
+Installers (question 6)
+    L2. Installer files: missing dependencies. The installer dot-sources _Auto Deploy\Install-
+    BMTradingPortfolio.ps1 ( Install-Best1Step-1Step.ps1:37-47 ) and runs probe_account.py ( :415 ).
+    Neither is in the package, so code that runs at install could not be reviewed.
+    L3. Installer files: missing include. The no-guard wrappers include ../../RiskSupport.mqh , a path that is
+    not in the package. The compile log shows they were built against Packages\Best1Step\RiskSupport.mqh . It is
+    not verified that this matches the shipped copy.
+    L4. What the installers do to the PC:
+    Kill and hidden-restart the terminal ( Install-Best1Step-1Step.ps1:522 , :557 ; no-guard Install-
+    Portfolio.ps1:683-698 ).
+    Edit config\common.ini , with a backup: Experts Enabled=0, Experts Account=1, ProfileLast ( :551-554 ).
+    Write Experts, Profiles and Tester sets ( :527-541 ), a state JSON in MQL5\Files ( :425 ) and Receipt.json .
+    Run Python with import MetaTrader5 after clearing PYTHONHOME and PYTHONPATH ( :391-414 ).
+    All the .bat files and the scheduled task use -ExecutionPolicy Bypass .
+    Register the scheduled task "Calyx News Calendar" ( Register-NewsCalendarTask.ps1:11-14 ). It runs as the
+    current user at 06:00 and 18:00, hidden, with no stored password.
+    Network: Update-NewsCalendar.ps1:40-41 calls the FTMO public calendar API, and :13 / :67 calls the
+    faireconomy ForexFactory feed. These send no credentials.
+    No credential handling was found ("password" appears only in a comment).
+    Algo Trading is left OFF after install, so the user must enable it.
+    L5. Defaults that differ by path:
+    NasdaqRiskFactor: 0 then a prompt with 0.75 on Enter (guarded, :12,136,367 ), 1 in Ready-For-FTMO and no-
+    guard.
+    MinLot: OFF with NoPrompt ( :332 ), 1.5 in Ready-For-FTMO.
+    FloorStop: ON with NoPrompt ( :351 ), OFF in Ready-For-FTMO.
+
+The rules pages describe only the Ready-For-FTMO values. - L6. The guarded .bat says the account must be
+"FLAT", but Assert-PropReadyAccount allows open trades and orders.
+EA housekeeping
+    L7. Execution deviation. Large slippage tolerances on instant-execution brokers:
+    03: 1000 pts
+    12: 50 pts, about 5 pips against a 1.3-2.6 pip effect
+    10: 100 pts
+    04 and 02: 20 pts, with no requote retry
+    L8. Unsafe source defaults. Without the .set the defaults are wrong: 02 (trading off, 30-min formation, stop 10
+    ATR) and 11 (fixed 1.0 lot, 1%). Old "RESEARCH ONLY / never attach to a live chart" headers remain in 08 :1-
+    4 , 12 :1 and 14 :3 .
+    L9. Leftover pages and inputs. rules/uk100-monday-dip.md is still shipped for an EA that has been
+    removed. The 04 .set carries many unused inputs (Asia/AMD/Grid, InpUseEconomicCalendar=true ).
+    L10. Relative Strength reference symbol. The reference anchor ( src_b1_relative-strength.mqh:91 ) takes
+    the latest reference bar at or before 09:29 with no maximum gap. The auto-picked reference symbol ( :106-
+    111 ) may be a different instrument at some brokers. Fix: require an exact timestamp match, and log the chosen
+    symbol and its description.
+    L11. Weekend flat claim vs README. The Weekend Flat README says the backtests ran without it, while
+     results/stats.json says the weekend flat was applied. Reconcile before quoting stats.
+
+Checked and fine
+    Every EA sends a hard SL with the market order.
+    No trail or break-even code widens a stop. The guard also refuses removing or widening a stop (L300-345),
+    except when the old SL was 0.
+    Positions are selected by symbol+magic in loops, never by PositionSelect(symbol) .
+    Magics are unique: 862020, 980908901, 930930100 (+1 for the 03 breakout module), 3082026, 86260823,
+    926400006, 86080709, 91109001, 290729, 26120301, 26120401 (+1), 26120801, 26120811, 26120510. No
+    USTEC or XAUUSD collisions.
+    No entry reads the forming bar.
+    NY, London and Prague DST formulas are correct.
+    Guarded and no-guard sources differ only in the OrderSend shim and the sizing line, plus the C1 multiplier.
+Question 1: rules page vs code vs .set, per EA
+
+EA                    VERDICT          MAIN DIFFERENCES
+
+01 Nasdaq 5M Candle Minor mismatch     The no-guard .set has DI ON (page and guarded say OFF). Retries last about 150
+Momentum                               s, not "300 s". The 1% cap is ineffective in no-guard. The risk-factor default differs
+                                       by installer. Guarded sizing is C1.
+
+02 USDJPY London      Minor mismatch   All listed rules match the .set. The page omits "no spread filter" and the 20-pt
+Open Momentum                          deviation. The source defaults are unsafe without the .set. No-guard sizes on
+                                       equity. Guarded sizing is C1.
+
+03 3 Way Gold         Minor mismatch   The page says limit entry 0.5 ATR back; the code uses market entries. "ATR" is a
+                                       simple TR mean. Guarded sizing is C1.
+
+04 EMA3               Match (logic)    Min-lot wording depends on the installer (the .set has 0.0). Many unused inputs in
+                                       the .set. Guarded sizing is C1.
+
+05 US100 Selective    Minor mismatch "Daily ATR" is the median of 20 RTH true ranges from M5 bars.
+ORB V3
+
+06 XAU RSI VWAP       Minor mismatch   An RSI  80 cross-down closes 100% whatever InpExitMode is. The page says
+                                       Overbought is unused. Guarded sizing is C1.
+
+07 ORB Volume         Match            None of substance.
+Profile Volume
+Confirmed
+
+08 Overnight Bias     Minor mismatch The page says % of equity; the code uses balance. A stale research-only header.
+ORB
+
+09 Asia Breakout      Major mismatch   The published backtest traded a +2/+3 h shifted session (C2). The trailing rule text
+                                       does not match the code (M18).
+
+10 Gold Breakout QL   Minor mismatch   The page says equity; the code uses balance. The guarded virtual level and no-
+                                       guard pending-order behaviour differ (M19).
+
+11 Morning            Match            Source defaults are unsafe without the .set.
+Momentum
+
+12 USDJPY Gotobi      Match            The table expires 2027-12-30.
+
+13 Nasdaq Efficiency  Match            None of substance.
+Breakout
+
+14 Relative Strength  Match (code) /   "Funded only" is not enforced by the installers (H8).
+                      Major (install)
+
+uk100-monday-dip.md Stale              The page exists but the EA was removed.
+
+Guard page ( rules/_guard.md ) vs CalyxFTMOGuard.mqh : - Item 1: the minimum-lot rule depends on the installer,
+and the budget is min(equity, ref). - Item 2: pending orders block all entries; they are not "counted as risk" (H6). -
+Item 3: install-day anchor issue (H1). - Item 8: any negative balance deal re-bases, and any other non-trade deal
+fails closed (H3). - Items 4-7 and 9-10 match the code.
+
+Prince, CoTrader. Review of files as shared. Backtests and simulations of past data, not a forecast and not investment advice.
+

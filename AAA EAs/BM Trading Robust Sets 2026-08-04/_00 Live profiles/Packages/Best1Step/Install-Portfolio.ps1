@@ -747,11 +747,11 @@ function Main {
     foreach ($parameter in @('NasdaqDIFilter','UsdJpyDIFilter')) {
         if (-not (Get-Variable -Name $parameter -ValueOnly)) {
             $label=if ($parameter -eq 'NasdaqDIFilter') {'Nasdaq 5M'} else {'USDJPY London'}
-            $tested=if ($parameter -eq 'NasdaqDIFilter') {'OFF'} else {'ON'}; $answer=(Read-Host "$label DI filter ON or OFF (tested $tested) [$tested]").Trim().ToUpperInvariant(); if (-not $answer) { $answer=$tested }
+            $tested='ON'; $answer=(Read-Host "$label DI filter ON or OFF (recommended $tested) [$tested]").Trim().ToUpperInvariant(); if (-not $answer) { $answer=$tested }
             if ($answer -notin @('ON','OFF')) { throw 'Choose ON or OFF.' }; Set-Variable -Scope Script -Name $parameter -Value $answer
         }
     }
-    Write-Host 'Best 1-Step was tested with Nasdaq DI OFF and USDJPY DI ON (ADX20 kept).' -ForegroundColor Yellow
+    Write-Host 'Best 1-Step default: Nasdaq DI ON and USDJPY DI ON (ADX20 kept).' -ForegroundColor Yellow
     $candidates=@(Get-Mt5Candidates | Where-Object { $_.Running })
     if ($candidates.Count -eq 0) { throw 'Open your normal MT5 terminal and log into the target account first.' }
     if ($TargetTerminal -and -not @($candidates | Where-Object { [IO.Path]::GetFullPath($_.Path) -ieq [IO.Path]::GetFullPath($TargetTerminal) }).Count) { throw 'The requested target terminal is not running.' }

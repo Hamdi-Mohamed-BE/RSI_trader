@@ -206,3 +206,11 @@ Code: `audit_fixes.py` (asserted, idempotent patches loaded by build.py), backup
   (live offset; 0 in the tester) + spread cap 10% of the stop; H12 live server offset rounded to 15 min in the AAA engine copies. H11 (GBQL virtual stop) already replaced by real stop orders 2026-12-09.
 - Checks: 26 wrappers 0 errors / 0 warnings; all Best 1-Step BATs -ValidateOnly PASS; no-guard EMA3 / RSI VWAP / 3WG old vs new 5y native identical (`parity/AUDIT_PARITY.json`);
   guard test copies in the tester (`parity/AUDIT_GUARD_CHECK.json`); H2 function + history rebuild tested on fixtures. The guard still cannot run in the tester unmodified; restart / live-only paths untested natively.
+
+## 2026-12-15: Nasdaq DI ON default + add-on screen
+- Nasdaq 5M DI filter now defaults to ON in every installer (guarded prompt "[ON]", no-guard prompt "[ON]", Ready for FTMO and Setup pass ON). Only the default
+  changed: no EA, SET content or roster change; the DI question is still asked. Backups `*.before-dion.*`. All 4 BATs -ValidateOnly PASS.
+- Evidence (in-sample replay, FTMO 1-Step $100k 0.5%): guarded challenge pass <= 180 d 92.6% -> 93.5%, lost 6.0% -> 4.7%; funded 3-year median $98.0k -> $122.2k,
+  lost by 36 m 68.0% -> 58.8%. `../../Best 1-Step Nasdaq DI ON 2026-12-14/`.
+- Roster screen (`../../Best 1-Step Add Candidates 2026-12-14/RESULTS.md`): Selective ORB V3 adds nothing; best candidate set = DI ON + 3WG momentum, XAU Squeeze,
+  Month-End Flow, FOMC gold (+ ORB VP). NOT built. Live charts keep their old DI setting until the installer is re-run.

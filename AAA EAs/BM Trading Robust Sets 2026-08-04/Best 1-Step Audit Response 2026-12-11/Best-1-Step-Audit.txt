@@ -1,0 +1,270 @@
+COTRADER                              INDEPENDENT AUDIT · 09 DECEMBER 2026
+
+Best 1-Step Profile: Independent Audit
+
+Review of the Calyx package BEST1STEP-20261208D-1-Step as shared on 8 December 2026: 14 MT5 expert
+advisors, the FTMO 1-Step guard, helpers, installers, trade ledgers and simulations. Read-only review. Nothing was
+compiled, installed or run on any account.
+
+   Not ready for a paid challenge yet. The research is careful and the report matches its
+   own data, but what would run on a $100k account is not what was simulated. Four fixes
+   come first; after them, a forward test on FTMO prices is the missing piece of evidence.
+
+410 / 411        0                    4                  +792R
+
+FILES MATCH THE  TABLE MISMATCHES VS  CRITICAL FINDINGS  5-YEAR TOTAL,
+                                                         CORRECTED (REPORT
+MANIFEST         LEDGERS                                 +817R)
+
+01 How it was reviewed
+
+Three independent passes, then every critical claim was re-checked against the source by hand.
+
+    Code: all 14 strategy sources (guarded and no-guard), the guard, the order layer, both helpers and
+    every installer script, read line by line.
+    Numbers: every report table rebuilt from the 14 trades.csv files and the simulation inputs, plus our
+    own FTMO 1-Step replay and day-block Monte Carlo.
+    Lead review: integrity check of the package (SHA-256), a separate recompute, FTMO's current 1-Step
+    rules checked on ftmo.com, and the merge of both reports.
+
+Two annexes carry the detail: Annex A (code, with file and line for every finding) and Annex B (data, with the scripts used).
+
+02 What holds up
+
+    Every table in the report reproduces from the ledgers: combined windows, years, per-EA rows and the
+    14-EA row. Zero mismatches.
+    Our own transparent FTMO 1-Step replay lands close to the report's guarded challenge: pass within 180
+    days 89.5% (report 91.8%), account lost 10.5% (8.1%), median 40 days (47).
+    The guard's rule numbers are right for FTMO 1-Step: 3% daily loss, 10% maximum loss trailing the
+    highest end-of-day balance, Best Day at most 50% of profit.
+    Every EA sends a hard stop with the order, and no code path widens a stop. Magic numbers are unique.
+    No entry reads the forming bar. The New York, London and Prague daylight-saving formulas are correct.
+    The installers handle no passwords or credentials.
+The report is candid about its limits (in-sample selection, generated ticks, the guard not running in the
+tester). That made this audit faster.
+
+03 Critical: fix before any challenge
+
+ C1 Five guarded EAs risk a fixed dollar amount, not 0.5%
+EAs 01, 02, 03, 04 and 06 share guarded/src_75fa4ea168c0.mqh . Lines 193-197 return 10000.0/equity
+as the risk multiplier, so the cash at risk is 100 x InpRiskPercent whatever the account size. The installer
+sets that input to 0.75, so each of these EAs asks for about $75 a trade. The guard only cuts lots down,
+never up.
+
+On a $10k account this happens to work as intended. On a $100k account these five trade about 0.075%
+instead of 0.5%, roughly one seventh of the size every simulation assumes. Together they are about 29% of
+the modelled total R. Where the minimum lot costs more than that request, the trade is skipped.
+
+Fix: in the guarded copy, return 1.0; (the no-guard copy already differs). Rebuild, then confirm on a
+practice account that a $100k account requests about $500 at 0.5%. We could not check whether the
+shipped .ex5 files were built from this source.
+
+ C2 Asia Breakout was tested on a different session from the one it trades live
+Both .set files have InpTesterServerClockMode=1 (EET), but the test data was Exness, whose server
+clock is UTC. In the tester the EA therefore ran its whole day 2 to 3 hours late. All 189 trades in its ledger
+open between 11:00 and 16:00 UTC; the rules page says entries are checked 08:00 to 13:59 UTC. Live,
+the EA trades the documented session, which was never tested.
+
+Fix: re-run the native test with mode 0 on the UTC data and re-qualify it, or move the live hours to match
+what was tested and rewrite the rules page. Leave it out of the roster until then.
+
+ C3 Nasdaq 5M results are scaled up by 4/3 in the report
+In its trades.csv and in INPUTS_PROFILE_F14.json (the stream the report is built from), every Nasdaq
+5M result is 1.3333 times its price-based R. A clean stop-out shows as -1.34R instead of -1.00R. The old
+0.75 factor was divided out of the result but not out of the risk.
+
+13 EAS, 5 YEARS                      REPORT          CORRECTED
+
+Total R / profit factor              +817.0 / 1.36   +792.1 / 1.38
+
+Closed drawdown / worst day          35.6R / -6.02R  31.2R / -5.69R
+
+Nasdaq 5M alone: total R / drawdown  +99.7 / 38.2R   +74.8 / 28.6R
+
+The guarded challenge and funded replays read INPUTS-F13/F14.json , which are on the correct scale, so
+those pass rates are not affected. The "Nasdaq 5M alone on FTMO" rows are: they really ran at 1.33 times
+the stated risk.
+
+Fix: rebuild the report stream without the 1/0.75 factor and add an automatic check that each EA's median
+full stop sits between -0.98R and -1.05R.
+ C4 The no-guard version at 0.5% can break FTMO's 3% daily limit
+Risk is per trade and stacks. History shows up to 9 trades open at once (10 with Relative Strength), which
+is 4.5% to 5.0% of open risk with no shared daily stop. The worst day in the ledgers is -2.90% closed and at
+least -3.16% intraday (27 June 2024). In our replay of the no-guard version under FTMO rules, 20.6% of
+challenge starts fail and 52% of funded accounts are lost within 12 months.
+
+Fix: never run the no-guard version on an account with a daily loss rule. On an own account, add a shared
+daily stop and an open-risk cap, or size at 0.30% to 0.35%.
+
+04 High: the guard and the installers
+
+#  FINDING                                                       FIX
+
+H1 On the install day the daily-loss anchor is the balance Always derive the anchor from deal history.
+        at install, not the Prague-midnight balance
+        ( CalyxFTMOGuard.mqh:174 ). After a mid-day
+        reinstall the account can pass FTMO's real 3%.
+
+H2 Every installer run creates a fresh reference                 Refuse NEW when the history has trades. Require or
+        ( Account-Helpers.ps1:46-49 ). "NEW" on a                rebuild the high-water mark and best day.
+        traded account moves every limit to the current
+        balance; CONTINUE without a prompt guesses the
+        high-water mark.
+
+H3 Any negative balance deal lowers the 10% floor, not Accept only recognised withdrawals; alert on anything
+
+   only a reward withdrawal. Any other non-trade deal            else.
+
+   (deposit, correction, dividend) silently stops all entries
+
+   for good (lines 129-187).
+
+H4 Closes, stop moves and time exits go through the              Never route closes or stop-tightening through the lock.
+
+   same lock and account check as entries, with no retry. Retry the lock for 1 to 2 s.
+
+   A failed close waits 60 s (900 s if the market is
+
+   closed). A missed 15:55 flat can be held into the next
+
+   session.
+
+H5 Most EAs try an entry once. The guard blocks all              Keep the setup and retry for a few seconds; make the
+        entries for 3 s after any entry and 60 s after a failed  60 s wait per EA.
+        one, account-wide. Entries that cluster on the same
+        bar are dropped. The Python replay does not model
+        this.
+
+H6 One pending order anywhere on the account blocks              Count them as risk, or refuse to install while any exist.
+        every guarded entry (lines 220-247). The report says     Alert when blocked.
+        pending orders are "counted as open risk".
+
+H7 A single network timeout sets a permanent "uncertain" Resolve it from positions and deal history; send a push
+        latch with no alert. It survives a reinstall and needs a alert on any latch.
+        global variable deleted by hand.
+
+H8 Relative Strength is documented as funded-only, but           Skip it when the phase is Challenge; print the final
+        no installer excludes it. "Ready for FTMO" installs all  roster.
+        14 in the challenge.
+EA-specific defects that a backtest cannot show
+    03 3 Way Gold: after a terminal restart the partial-close and trailing state is rebuilt wrongly ( :124-136 );
+    a second 50% partial can fire.
+    06 XAU RSI VWAP: VWAP resets on the broker's day. On a UTC+2/+3 server the reset moves into
+    rollover, with no spread filter on a 0.5R target.
+    10 Gold Breakout QL: the guarded "virtual stop" clears the breakout level before sending the order, so
+    a rejected entry loses the setup the tested buy-stop would have filled.
+    09 Asia Breakout: the live server offset is not rounded; a one-second jitter can shift the Asian range by
+    a bar.
+
+05 High: the research
+
+    The guarded results cannot be reproduced from the package. guard_f13.py loads its engine from
+    a folder that was not shared. The no-guard engine and FREEZE_DISCLOSURE.json are missing too.
+    No data was untouched. Every EA was chosen or tuned after the data window ended on 6 October
+    2026, and the four EAs added in December carry 49% of the total R. The "out-of-sample" window beats
+    development (profit factor 1.50 against 1.32), the opposite of normal decay. With a 25% / 50% cut to the
+    average result per trade, the guarded pass rate within 180 days falls to 85.3% / 77.6% and funded
+    accounts lost within 12 months rise to 61% / 81%.
+    Funded accounts are lost often, by the report's own numbers: 41.8% within 12 months on history
+    and 72% by 36 months in Monte Carlo. The cause is structural: each 14-day reward resets the high-
+    water mark, so the floor is always about 20R away while the profile's own drawdown is 31R. Floor stop
+    ON loses no accounts but leaves 57% of them stuck near the floor.
+    Nasdaq risk is more linked than the 0.058 average correlation suggests. That average is diluted by
+    days when EAs do not trade. On days when two Nasdaq EAs both trade, they correlate at 0.50 on
+    average and up to 0.71. Days with four Nasdaq losers: 15 in history against 3 expected if independent.
+    Nasdaq is 56.5% of the total R.
+    The trade-shuffle Monte Carlo understates drawdown. Shuffling whole days instead of single trades
+    gives a 5-year 95th-percentile drawdown of 44.7R, against the 39.5R in the report.
+
+06 Medium and low
+
+    Thin results per trade. With an extra 0.10R of cost per trade, Nasdaq 5M, XAU RSI VWAP, EMA3, 3
+    Way Gold, Gold Breakout QL and Relative Strength all turn negative. XAU RSI VWAP breaks even at
+    about $0.74 an ounce of extra cost.
+    Gotobi: its own chapter says FTMO prices roughly halve its result (about 15R over 5 years). That
+    correction is not applied in the tables.
+    Five EAs were kept against the pipeline's own gates (EMA3, Nasdaq 5M, XAU RSI VWAP, Gold
+    Breakout QL, Selective ORB V3 with 34 trades). Together they are 20.8% of the total.
+    Gold Breakout QL never loses more than 0.52R, so at "0.5%" it really risks about 0.25%, while the
+    guard counts the full 0.5% against the gold cap.
+    Live timing differs from the tester: past sessions are converted with today's broker offset (02, 05, 07,
+    13, 14), and EAs 04, 08 and 09 depend on broker-defined H4/D1 bars that differ between a UTC tester
+    and an EET server.
+Restarts: a restart or late history load can lose a day (01, 05, 13, 14); EA08's one-trade-a-day rule is
+not restart-safe.
+Helpers: News Guard only warns when its calendar is stale or missing; both helpers close positions of
+any EA with a magic number, including third-party ones.
+No-guard sizing is not uniform: only 08, 11, 13 and 14 size on balance; the rest use equity; lots round
+up with no cap.
+Regime: 71% of the gold R comes from 2024-26.
+Gotobi date table ends 30 December 2027; after that the EA stops silently.
+Installers: they edit common.ini , restart the terminal hidden, use -ExecutionPolicy Bypass and
+register a twice-daily task that calls the FTMO calendar and the ForexFactory feed. Two files they
+depend on ( Install-BMTradingPortfolio.ps1 , probe_account.py ) are not in the package, so that
+code was not reviewed.
+
+07 Your six questions                    ANSWER
+
+ QUESTION
+
+1. Do the rules pages match the          Five match (04, 07, 11, 12, 13). Seven have minor differences (01, 02, 03,
+source?                                  05, 06, 08, 10). One is a major mismatch: 09 Asia Breakout (C2). Relative
+                                         Strength matches in code, but its installer breaks "funded only". The UK100
+                                         page is still shipped for a removed EA. Annex A has the table.
+
+2. Any result an artefact of ticks, CFD  Yes for Asia Breakout (wrong session). At risk: XAU RSI VWAP (VWAP day
+pricing or time zones?                   reset, tiny target), Gotobi (price-sensitive, generated ticks at a one-minute
+                                         entry), and the three EAs built on broker H4/D1 bars. The thin EAs in section
+                                         06 are the most exposed to pricing.
+
+3. Is the guard replay a fair model of   Fair on the rules: our independent replay agrees within a few points. Not fair
+the live guard?                          on five things the replay cannot see: the sizing of five EAs (C1), entries lost
+                                         to the account-wide waits (H5), delayed closes (H4), the install-day anchor
+                                         (H1) and news closes. And the engine itself is not in the package.
+
+4. Relative Strength for the funded      The data does not support adding it at all. Under the guard its effect is within
+phase only?                              noise, with slightly more funded accounts lost in our replay (48.1% against
+                                         44.6% within 12 months). Without the guard it is clearly harmful (78.7%
+                                         against 52.0%). It is a sixth Nasdaq-open EA. Today it is installed in the
+                                         challenge anyway (H8).
+
+5. Is 0.5% of balance sensible with no   Not on any account with a 3% daily rule (C4). On an own account it means a
+guard?                                   historical closed drawdown of about 15.6% and a 95th-percentile 5-year
+                                         drawdown near 22%, before any cut for selection.
+
+6. Anything missing that would change    A forward test of the frozen roster on FTMO prices from October 2026, which
+the decision?                            is the only untouched evidence available. A decision on reward withdrawals
+                                         given the 20R cushion. One risk budget for the Nasdaq group. Alerts on
+                                         every guard latch.
+
+08 Fix order
+
+1. C1: correct the risk multiplier in the five guarded EAs, rebuild, confirm lot sizes on a practice account.
+ 2. C2: re-test Asia Breakout on the right session; keep it out until it re-qualifies.
+ 3. C3: rebuild the report stream for Nasdaq 5M and regenerate the report.
+ 4. H1, H2, H3: daily anchor, installer re-basing, balance deals. These are the ways the guard can let an
+
+     account pass FTMO's real limits.
+ 5. H4, H5, H7: closes outside the lock, entry retries, alerts on latches.
+ 6. H6, H8: pending-order rule and the Relative Strength installer exclusion.
+ 7. The four EA-specific defects in section 04.
+ 8. Ship the replay engine, then re-run the guarded sims with the corrected sizing and roster.
+ 9. Run the frozen roster forward on FTMO prices on a practice account, and judge it after at least 30
+
+     trades per EA group.
+10. Only then decide on the challenge, the floor stop and Relative Strength.
+
+09 What was not checked
+
+     Whether the shipped .ex5 binaries were compiled from the shipped source.
+     FTMO's server clock, D1 bar boundaries, contract specifications and minimum lots.
+     The guard replay engine, the no-guard engine, FREEZE_DISCLOSURE.json and the two missing installer
+     files.
+     Trade-by-trade fills on FTMO against Exness. The package has only two months of aggregates on an
+     older roster.
+     Nothing was run on a live, challenge or practice account.
+
+Prince, CoTrader · founder@cotrader.pro. This is a review of files as shared, based on backtests and simulations of past data.
+Backtests are not a forecast, no result is promised, and nothing here is investment advice. All figures in R: 1R is the planned loss
+to the initial stop.
+
