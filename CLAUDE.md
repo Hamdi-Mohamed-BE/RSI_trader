@@ -1551,6 +1551,15 @@ of what is currently attached to a live terminal.
   H9 3WG restart state, H10 RSI VWAP UTC day + spread cap, H12 offset rounding). 26 wrappers 0/0, BATs -ValidateOnly PASS, no-guard parity identical.
   New sims (guarded 1-Step 0.5% MC): pass <=60/180 d 53.2/92.6% (was 55.5/92.4), lost 6.1%; funded $4,393/month, 3 y median $98k. Sims use GBQL long-only
   v1.20 ledgers (installed = Together). Guard live paths and 3WG restart not natively testable. Step 9 (demo forward test) needs owner approval + weeks.
+- 2026-12-14: CoTrader audit follow-up (local commit, NOT pushed / installed). Step 7 Gold Breakout QL rejected-entry retry (audit_fixes.patch_gbql: retry every 2 s in the bar,
+  market entry within 10% of the stop distance if the level passed) - tester proof: forced rejections on every M30 bar, old build 28 trades $1,502 vs fix 29 = baseline 29 $1,653.
+  Guard tester harness `Best 1-Step/parity/step-checks/` (GuardHarness.mq5, step_checks.py): 21/21 PASS (H1 anchor, H3 deposit/reward/withdrawal, H4 close + 15:55 flat with lock
+  and budget used, H5 waits, H7 latch). Harness found a real bug: after a reward the trailing HWM stayed at the pre-withdrawal balance -> FTMO1HighWater now prefers the ledger value.
+  Lock waits now counted tries (same in tester and live). OWNER: risk = 0.5% of the CURRENT balance in BOTH builds (guard FTMORiskBase() = ACCOUNT_BALANCE for per-trade, open-risk
+  and symbol caps; allocation % of balance, not equity; FTMO limits stay % of account size). 26 wrappers 0/0, all Best 1-Step BATs -ValidateOnly PASS, weekend flat re-added.
+  With / without guard replay (`Best 1-Step Audit Fixes 2026-12-11/curves.py`, audit2.py, AUDIT2_RESULTS.json; current-balance sizing): guard FTMO funded 13 EAs 4,359 trades
+  72.7/month, +$295.7k incl. $284.8k rewards, PF 1.35, closed DD $11.3k, worst day -2.01%, best +7.94%, 10% trailing touched 2024-02-28 (account lost there; FloorStop OFF);
+  no guard 5,632 trades, $100k -> $4.79M compounding, PF 1.41, DD 14.0% / floating 14.5%, worst day -3.38%, 6 days at -3%. Report section + `Desktop/audit/audit 2` (417 files).
 - 2026-11-10 IN PROGRESS: `Portfolio P7 2026-11-10/` (Vault Break, Overnight Bias ORB, Nasdaq 5M REPLACE DI OFF, EMA3, ORB VP, RSI VWAP, Gold Band Wave). Native all years +390.7R PF 1.16
   63.8 trades/month, worst day -7.1R, MC 0/0.3 but clumped 95.7%. FTMO 2-step / 1-Step guard + no guard 0.5/0.75/1% and each EA alone: p7.py runall (48 jobs). USDJPY search resumed after it.
 - 2026-11-05 IN PROGRESS: tester queue `tester_queue_20261105.sh`: `Nasdaq 5M Candle Rule 2026-11-05/` (13 versions, PLAN.md frozen) and `USDJPY London Optimization 2026-11-05/` (PLAN.md frozen, stage 5 + 6, owner approved). Not finished.

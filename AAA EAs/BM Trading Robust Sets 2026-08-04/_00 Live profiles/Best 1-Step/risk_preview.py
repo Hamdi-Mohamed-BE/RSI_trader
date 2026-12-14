@@ -20,7 +20,7 @@ def guarded(t):
     t = _sub(t, "$portfolio | Select-Object Label,BrokerSymbol,Period | Format-Table -AutoSize\n",
              "$perEntry=$initial*$capPercent/100   # 2026-12-09 owner: show the approximate risk of every EA before applying\n"
              "Write-Host ''\n"
-             "Write-Host (\"RISK PER TRADE (approx. loss if the stop loss is hit) = {0}% of the saved starting balance {1:N2} {2}\" -f $capPercent,$initial,$currency) -ForegroundColor Cyan\n"
+             "Write-Host (\"RISK PER TRADE (approx. loss if the stop loss is hit) = {0}% of the CURRENT balance (now about {1:N2} {2}; grows / shrinks with the balance)\" -f $capPercent,$initial,$currency) -ForegroundColor Cyan\n"
              "$portfolio | ForEach-Object { [pscustomobject]@{EA=$_.Label;Symbol=$_.BrokerSymbol;Minutes=$_.Period;'Approx risk / trade'=('{0:N2} {1}' -f ($perEntry*[double]$_.Factor),$currency)} } | Format-Table -AutoSize\n"
              "$mlText=if($MinLot -eq 'OFF'){'skipped'}else{'traded only if it risks at most {0:N2} {1} ({2} x), else skipped' -f ($perEntry*[double]$MinLot),$currency,$MinLot}\n"
              "Write-Host (\"Lots round DOWN. If even the broker minimum lot risks more: {0}. Gold Breakout always places its order (selected risk, else the minimum lot). Total open risk if every stop is hit: at most {1:N2} {2} (2.5%).\" -f $mlText,($initial*0.025),$currency) -ForegroundColor Yellow\n"

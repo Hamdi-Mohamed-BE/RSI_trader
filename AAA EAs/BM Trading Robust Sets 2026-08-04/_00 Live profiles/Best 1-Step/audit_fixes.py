@@ -43,9 +43,27 @@ void FTMOUnlock(const int h){if(h!=INVALID_HANDLE)FileClose(h);}
 '''
 
 
+HWM_OLD = '   return MathMax(MathMax(FTMOReferenceBalance,FTMO1HighWaterSeed),GlobalVariableCheck(k)?GlobalVariableGet(k):0.0);}'
+HWM_NEW = '   return GlobalVariableCheck(k)?GlobalVariableGet(k):MathMax(FTMOReferenceBalance,FTMO1HighWaterSeed);}   // H3 2026-12-14: the ledger value (re-based after a reward) wins; it already starts at max(install balance, seed)'
+
+
+CURBAL = [   # owner 2026-12-14: "always risk based on the current balance" (guarded too). FTMO firm limits stay % of the account size.
+    ('double FTMORiskCap(){return FTMOReferenceBalance*FTMORiskCapPercent/100.0*MathMax(0.05,MathMin(1.0,FTMOEntryRiskFactor));}',
+     'double FTMORiskBase(){double b=AccountInfoDouble(ACCOUNT_BALANCE);return MathIsValidNumber(b)&&b>0?b:FTMOReferenceBalance;}   // owner 2026-12-14: risk = % of the CURRENT balance\n'
+     'double FTMORiskCap(){return FTMORiskBase()*FTMORiskCapPercent/100.0*MathMax(0.05,MathMin(1.0,FTMOEntryRiskFactor));}'),
+    ('double FTMOTotalRiskCap(){if(FTMOOpenRiskPercent>0)return FTMOReferenceBalance*FTMOOpenRiskPercent/100.0;return FTMOTotalRiskMultiple<=0?DBL_MAX:FTMOReferenceBalance*FTMORiskCapPercent*(FTMOTotalRiskMultiple/100.0);}',
+     'double FTMOTotalRiskCap(){if(FTMOOpenRiskPercent>0)return FTMORiskBase()*FTMOOpenRiskPercent/100.0;return FTMOTotalRiskMultiple<=0?DBL_MAX:FTMORiskBase()*FTMORiskCapPercent*(FTMOTotalRiskMultiple/100.0);}'),
+    ('double FTMOSymbolRiskCap(){return FTMOSymbolRiskMultiple<=0?DBL_MAX:FTMOReferenceBalance*FTMORiskCapPercent*(FTMOSymbolRiskMultiple/100.0);}',
+     'double FTMOSymbolRiskCap(){return FTMOSymbolRiskMultiple<=0?DBL_MAX:FTMORiskBase()*FTMORiskCapPercent*(FTMOSymbolRiskMultiple/100.0);}'),
+    ('AccountInfoDouble(ACCOUNT_EQUITY)*FTMOAllocationValue/100.0;', 'AccountInfoDouble(ACCOUNT_BALANCE)*FTMOAllocationValue/100.0;   // owner 2026-12-14: balance, not equity'),
+]
+
+
 def guard(g):
     if MARK in g: return g
     g = sub1(g, 'bool FTMOAccountOK() {', GUARD_HELPERS + 'bool FTMOAccountOK() {')
+    g = sub1(g, HWM_OLD, HWM_NEW)   # H3 2026-12-14 (found by the tester harness)
+    for o, n in CURBAL: g = sub1(g, o, n)   # owner 2026-12-14: current-balance risk
     g = sub1(g, '#define CALYX_PROP_READY_GUARD\n', '#define CALYX_PROP_READY_GUARD\n// ' + MARK + ': H1 H3 H4 H5 H6 H7 applied by Best 1-Step/audit_fixes.py\n')
     # H7: the breach latch belongs to this install (a reinstall = new start time = new key), not to the login forever
     g = g.replace('FTMOKey("BREACHED")', 'FTMOKey("BREACHED_"+IntegerToString(FTMOStartUtcTime))')
@@ -82,9 +100,9 @@ def guard(g):
     g = sub1(g, '   int lock=FileOpen(FTMOIdentity()+".lock",FILE_READ|FILE_WRITE|FILE_BIN|FILE_COMMON);\n   if(lock==INVALID_HANDLE)return FTMOReject(result,"portfolio busy");\n',
              '   // H4 / H5 2026-12-11: retry the shared lock (entries up to 12 s, management 1.5 s); management goes ahead without it\n'
              '   int lock=INVALID_HANDLE;uint lock_t0=GetTickCount();\n'
-             '   while(true){lock=FileOpen(FTMOIdentity()+".lock",FILE_READ|FILE_WRITE|FILE_BIN|FILE_COMMON);if(lock!=INVALID_HANDLE || GetTickCount()-lock_t0>(uint)(entry?12000:1500))break;Sleep(25);}\n'
+             '   for(int lt=(entry?480:60);;lt--){lock=FileOpen(FTMOIdentity()+".lock",FILE_READ|FILE_WRITE|FILE_BIN|FILE_COMMON);if(lock!=INVALID_HANDLE || lt<=0)break;Sleep(25);}   // 2026-12-14: counted tries (12 s / 1.5 s), same in the tester and live\n'
              '   if(lock==INVALID_HANDLE && entry)return FTMOReject(result,"portfolio busy");\n'
-             '   if(entry && !FTMOFreeStop(r)){string ew0=FTMOKey("ENTRY_WAIT");while(GlobalVariableCheck(ew0) && TimeLocal()<GlobalVariableGet(ew0) && GetTickCount()-lock_t0<12000)Sleep(100);}   // H5: wait out the 3 s reconciliation instead of dropping the entry\n')
+             '   if(entry && !FTMOFreeStop(r)){string ew0=FTMOKey("ENTRY_WAIT");for(int wt=120;wt>0 && GlobalVariableCheck(ew0) && TimeLocal()<GlobalVariableGet(ew0);wt--)Sleep(100);}   // H5: wait out the 3 s reconciliation instead of dropping the entry\n')
     n = g.count('FileClose(lock)'); assert n >= 6, n
     g = g.replace('FileClose(lock)', 'FTMOUnlock(lock)')
     g = sub1(g, '   if(requests>=1900 || (entry && requests>=1400) || (protection && requests>=1700)){',
@@ -153,11 +171,42 @@ VWAP_SPREAD_NEW = ('   const double volume=RiskVolume(entry,stop);\n   if(volume
                    '   if(SymbolInfoDouble(_Symbol,SYMBOL_ASK)-SymbolInfoDouble(_Symbol,SYMBOL_BID)>0.10*MathAbs(entry-stop)) return;   // H10 2026-12-11: spread cap 10% of the stop distance (rollover)\n')
 
 
+# ---- step 7 (Gold Breakout QL): a rejected placement no longer loses the setup until the next M30 bar (2026-12-14)
+GB_VARS_OLD = 'datetime g_last = 0;\n'
+GB_VARS_NEW = ('datetime g_last = 0;\n'
+               'bool g_gb_retry = false, g_gb_retrying = false; datetime g_gb_bar = 0, g_gb_try = 0;   // audit step 7 2026-12-14: retry a rejected placement within the same bar\n')
+GB_TICK_OLD = '   datetime now = TimeCurrent(); int off = SrvOff(); int mins = MinutesUtc(now - off);   // v1.20: UTC minutes on any broker\n'
+GB_TICK_NEW = ('   g_gb_retrying = false;   // audit step 7: re-run this bar\'s placement every 2 s after a rejection (same bar only)\n'
+               '   if(g_gb_retry) { if(iTime(_Symbol, _Period, 0) != g_gb_bar) g_gb_retry = false; else if(TimeCurrent() - g_gb_try >= 2) { g_gb_try = TimeCurrent(); g_gb_retry = false; g_last = 0; g_gb_retrying = true; } }\n'
+               + GB_TICK_OLD)
+GB_FAIL_OLD = '   if(!ok) Print("GBQL order rejected: ", g_trade.ResultRetcodeDescription());\n'
+GB_FAIL_NEW = '   if(!ok) { Print("GBQL order rejected: ", g_trade.ResultRetcodeDescription(), " - retrying within this bar"); g_gb_retry = true; g_gb_bar = iTime(_Symbol, _Period, 0); g_gb_try = TimeCurrent(); }   // audit step 7\n'
+GB_PASSED_OLD = ('   bool valid = (dir > 0 ? level > k.ask + lvl : level < k.bid - lvl);\n'
+                 '   double v = (valid ? Lots(dir > 0 ? ORDER_TYPE_BUY : ORDER_TYPE_SELL, level, sl) : 0.0);\n')
+GB_PASSED_NEW = ('   bool valid = (dir > 0 ? level > k.ask + lvl : level < k.bid - lvl);\n'
+                 '   if(!valid && g_gb_retrying && ot == 0 && (dir > 0 ? k.ask >= level : k.bid <= level) && (dir > 0 ? k.ask - level : level - k.bid) <= 0.10 * MathAbs(level - sl))\n'
+                 '     {   // audit step 7: the order was rejected and price reached the level meanwhile: market entry while within 10% of the stop distance\n'
+                 '      double mv = Lots(dir > 0 ? ORDER_TYPE_BUY : ORDER_TYPE_SELL, dir > 0 ? k.ask : k.bid, sl);\n'
+                 '      if(mv > 0) { bool mok = (dir > 0 ? g_trade.Buy(mv, _Symbol, 0.0, sl, tp, "GBQL") : g_trade.Sell(mv, _Symbol, 0.0, sl, tp, "GBQL"));\n'
+                 '                   if(mok) Print("GBQL: setup kept after a rejected order - market entry at ", DoubleToString(dir > 0 ? k.ask : k.bid, dg), " (level ", DoubleToString(level, dg), ")");\n'
+                 '                   else { Print("GBQL market entry rejected: ", g_trade.ResultRetcodeDescription()); g_gb_retry = true; g_gb_bar = iTime(_Symbol, _Period, 0); g_gb_try = TimeCurrent(); } }\n'
+                 '      return;\n'
+                 '     }\n'
+                 '   double v = (valid ? Lots(dir > 0 ? ORDER_TYPE_BUY : ORDER_TYPE_SELL, level, sl) : 0.0);\n')
+
+
+def patch_gbql(t):
+    if 'void PlaceSide(int dir' not in t or 'g_gb_retry' in t: return t
+    t = sub1(t, GB_VARS_OLD, GB_VARS_NEW); t = sub1(t, GB_TICK_OLD, GB_TICK_NEW); t = sub1(t, GB_PASSED_OLD, GB_PASSED_NEW)
+    assert t.count(GB_FAIL_OLD) == 2, t.count(GB_FAIL_OLD); return t.replace(GB_FAIL_OLD, GB_FAIL_NEW)
+
+
 def patch_text(t):
     if OFFSET_OLD in t: t = t.replace(OFFSET_OLD, OFFSET_NEW)
     if TWG_OLD in t: t = sub1(t, TWG_OLD, TWG_NEW)
     if VWAP_OLD in t and 'RV_UtcOffset' not in t:
         t = sub1(t, VWAP_OLD, VWAP_NEW); t = sub1(t, VWAP_FN_ANCHOR, VWAP_FN + VWAP_FN_ANCHOR); t = sub1(t, VWAP_SPREAD_OLD, VWAP_SPREAD_NEW)
+    t = patch_gbql(t)   # audit step 7 2026-12-14
     return t
 
 

@@ -39,13 +39,14 @@ input long   FTMOStopOrderMagic=0;      // 2026-12-09: that chart deletes its ow
 input bool   FTMOStopOrdersNoChecks=false; // 2026-12-09 owner "always placed no matter what": that chart's stop orders skip EVERY guard check (size = selected risk, else the broker minimum lot) and are never deleted by the guard
 input bool   FTMOAcceptWithdrawals=true;  // 2026-12-04: a balance WITHDRAWAL after deployment (FTMO reward) re-bases the trailing high-water mark instead of failing closed; deposits still fail closed
 
-double FTMORiskCap(){return FTMOReferenceBalance*FTMORiskCapPercent/100.0*MathMax(0.05,MathMin(1.0,FTMOEntryRiskFactor));}
-double FTMOTotalRiskCap(){if(FTMOOpenRiskPercent>0)return FTMOReferenceBalance*FTMOOpenRiskPercent/100.0;return FTMOTotalRiskMultiple<=0?DBL_MAX:FTMOReferenceBalance*FTMORiskCapPercent*(FTMOTotalRiskMultiple/100.0);}
-double FTMOSymbolRiskCap(){return FTMOSymbolRiskMultiple<=0?DBL_MAX:FTMOReferenceBalance*FTMORiskCapPercent*(FTMOSymbolRiskMultiple/100.0);}
+double FTMORiskBase(){double b=AccountInfoDouble(ACCOUNT_BALANCE);return MathIsValidNumber(b)&&b>0?b:FTMOReferenceBalance;}   // owner 2026-12-14: risk = % of the CURRENT balance
+double FTMORiskCap(){return FTMORiskBase()*FTMORiskCapPercent/100.0*MathMax(0.05,MathMin(1.0,FTMOEntryRiskFactor));}
+double FTMOTotalRiskCap(){if(FTMOOpenRiskPercent>0)return FTMORiskBase()*FTMOOpenRiskPercent/100.0;return FTMOTotalRiskMultiple<=0?DBL_MAX:FTMORiskBase()*FTMORiskCapPercent*(FTMOTotalRiskMultiple/100.0);}
+double FTMOSymbolRiskCap(){return FTMOSymbolRiskMultiple<=0?DBL_MAX:FTMORiskBase()*FTMORiskCapPercent*(FTMOSymbolRiskMultiple/100.0);}
 double FTMODailyReserve(){return FTMOInitial()*FTMO1DailyReservePercent/100.0;}
 // Highest Prague-midnight balance since this install (FTMOLedger stores it); never below the initial capital.
 double FTMO1HighWater(){string k=FTMOKey("HWM_"+IntegerToString(FTMOStartUtcTime));
-   return MathMax(MathMax(FTMOReferenceBalance,FTMO1HighWaterSeed),GlobalVariableCheck(k)?GlobalVariableGet(k):0.0);}
+   return GlobalVariableCheck(k)?GlobalVariableGet(k):MathMax(FTMOReferenceBalance,FTMO1HighWaterSeed);}   // H3 2026-12-14: the ledger value (re-based after a reward) wins; it already starts at max(install balance, seed)
 double FTMOHardFloor(){return FTMO1HighWater()-FTMOInitial()*FTMO1MaxLossPercent/100.0;}
 double FTMOEquityBuffer(){return FTMOHardFloor()+FTMOInitial()*FTMO1FloorBufferPercent/100.0;}
 double FTMODailyHardLoss(){return FTMOInitial()*FTMO1DailyLossPercent/100.0;}
@@ -62,7 +63,7 @@ bool FTMOAllocationValid() {
 }
 double FTMOAllocationBudget() {
    if(!FTMOAllocationValid())return 0;
-   double requested=FTMOAllocationMode==0?FTMOAllocationValue:AccountInfoDouble(ACCOUNT_EQUITY)*FTMOAllocationValue/100.0;
+   double requested=FTMOAllocationMode==0?FTMOAllocationValue:AccountInfoDouble(ACCOUNT_BALANCE)*FTMOAllocationValue/100.0;   // owner 2026-12-14: balance, not equity
    return MathIsValidNumber(requested)&&requested>0?MathMin(FTMORiskCap(),requested):0;
 }
 
@@ -363,9 +364,9 @@ bool FTMOOrderSend(const MqlTradeRequest &request,MqlTradeResult &result) {
    if(r.action==TRADE_ACTION_DEAL && !FTMOMarketFilling(r.symbol,r.type_filling))return FTMOReject(result,"unsupported broker filling policy");
    // H4 / H5 2026-12-11: retry the shared lock (entries up to 12 s, management 1.5 s); management goes ahead without it
    int lock=INVALID_HANDLE;uint lock_t0=GetTickCount();
-   while(true){lock=FileOpen(FTMOIdentity()+".lock",FILE_READ|FILE_WRITE|FILE_BIN|FILE_COMMON);if(lock!=INVALID_HANDLE || GetTickCount()-lock_t0>(uint)(entry?12000:1500))break;Sleep(25);}
+   for(int lt=(entry?480:60);;lt--){lock=FileOpen(FTMOIdentity()+".lock",FILE_READ|FILE_WRITE|FILE_BIN|FILE_COMMON);if(lock!=INVALID_HANDLE || lt<=0)break;Sleep(25);}   // 2026-12-14: counted tries (12 s / 1.5 s), same in the tester and live
    if(lock==INVALID_HANDLE && entry)return FTMOReject(result,"portfolio busy");
-   if(entry && !FTMOFreeStop(r)){string ew0=FTMOKey("ENTRY_WAIT");while(GlobalVariableCheck(ew0) && TimeLocal()<GlobalVariableGet(ew0) && GetTickCount()-lock_t0<12000)Sleep(100);}   // H5: wait out the 3 s reconciliation instead of dropping the entry
+   if(entry && !FTMOFreeStop(r)){string ew0=FTMOKey("ENTRY_WAIT");for(int wt=120;wt>0 && GlobalVariableCheck(ew0) && TimeLocal()<GlobalVariableGet(ew0);wt--)Sleep(100);}   // H5: wait out the 3 s reconciliation instead of dropping the entry
    int offset=0;datetime utc=0;
    if(!FTMOClock(offset,utc) && entry){FTMOUnlock(lock);return FTMOReject(result,"clock unavailable");}
    string counter=FTMOKey("REQ_"+IntegerToString(FTMODay(utc)));

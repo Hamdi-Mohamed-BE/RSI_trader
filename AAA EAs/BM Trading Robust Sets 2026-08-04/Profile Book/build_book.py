@@ -243,6 +243,56 @@ def equity_chart(trades, path, title, per_ea=None):
     return Image(str(path), width=180 * mm, height=62 * mm)
 
 
+
+# ----------------------------------------------------------------------------------------------- 2026-12-14 with / without the guard
+def audit2_section():
+    path = BASE / CFG.get('audit2_results', '')
+    if not CFG.get('audit2_results') or not path.exists(): return []
+    R = json.loads(path.read_text(encoding='utf-8')); g, n, g12 = R['A13-guard'], R['A13-noguard'], R['A12-guard']
+    out = [P('Profile results with and without the guard', 'h1'), P(CFG['audit2_note'], 'sub')]
+    m = lambda v: usd(v)  # noqa: E731
+    rows = [['', 'With guard (FTMO funded, 13 EAs)', 'No guard (normal account, 13 EAs)', 'With guard, challenge roster (12 EAs)'],
+            ['Period', f"{g['start']} to {g['end']} ({g['months']} months)", f"{n['start']} to {n['end']}", f"{g12['start']} to {g12['end']}"],
+            ['Trades', f"{g['trades']:,}", f"{n['trades']:,}", f"{g12['trades']:,}"],
+            ['Trades / month', f(g['per_month']), f(n['per_month']), f(g12['per_month'])],
+            ['Trades / day (weekdays)', f(g['per_day'], 2), f(n['per_day'], 2), f(g12['per_day'], 2)],
+            ['Net profit', m(g['net']) + ' (incl. rewards)', m(n['net']), m(g12['net']) + ' (incl. rewards)'],
+            ['Rewards withdrawn (before 90% split)', m(g['withdrawn']), 'none (compounding)', m(g12['withdrawn'])],
+            ['Profit factor / win rate', f"{f(g['pf'], 2)} / {f(g['win'])}%", f"{f(n['pf'], 2)} / {f(n['win'])}%", f"{f(g12['pf'], 2)} / {f(g12['win'])}%"],
+            ['Max closed-balance drawdown', f"{m(g['closed_dd'])} = {f(g['closed_dd_pct'], 2)}% of $100k", f"{m(n['closed_dd'])} = {f(n['closed_dd_pct'], 2)}% of the peak", f"{m(g12['closed_dd'])} = {f(g12['closed_dd_pct'], 2)}% of $100k"],
+            ['Max floating-equity drawdown', f"{m(g['float_dd'])} = {f(g['float_dd_pct'], 2)}% of $100k", f"{m(n['float_dd'])} = {f(n['float_dd_pct'], 2)}% of the peak", f"{m(g12['float_dd'])} = {f(g12['float_dd_pct'], 2)}% of $100k"],
+            ['Green / red days', f"{g['green_days']} / {g['red_days']}", f"{n['green_days']} / {n['red_days']}", f"{g12['green_days']} / {g12['red_days']}"],
+            ['Days the intraday low reached -3% (FTMO daily limit)', str(g['days_below_3pct']), str(n['days_below_3pct']), str(g12['days_below_3pct'])],
+            ['FTMO 10% trailing limit touched', ', '.join(e['first'] for e in g['breach_episodes']) or 'never', 'not an FTMO account', ', '.join(e['first'] for e in g12['breach_episodes']) or 'never']]
+    out.append(table(rows, [46 * mm, 46 * mm, 44 * mm, 44 * mm], bold_first_col=True))
+    out.append(P(CFG['audit2_touch_note'], 'small'))
+    for r, key, log in ((g, 'A13-guard', False), (n, 'A13-noguard', True)):
+        out.append(PageBreak()); out.append(P(r['label'], 'h2'))
+        out.append(Image(str(CH / f'audit2_equity_{key}.png'), width=180 * mm, height=73 * mm))
+        dayrows = [['', 'Day', 'Closed P&L', '% of the day-start balance', 'Lowest equity in the day', 'Trades', 'Main EAs that day']]
+        for lab, lst, k in (('Best', r['best_closed'], 'closed'), ('Worst', r['worst_closed'], 'closed'), ('Lowest intraday', r['worst_low'], 'low')):
+            for i, d in enumerate(lst):
+                eas = ', '.join(f"{R['names'].get(e, e)} {usd(v)}" for e, v in d['eas'].items())
+                dayrows.append([lab if i == 0 else '', d['day'], usd(d['closed']), f(d['closed_pct'], 2, sign=True) + '%', f(d['low_pct'], 2, sign=True) + '%', str(d['trades']), eas])
+        out.append(table(dayrows, [16 * mm, 18 * mm, 18 * mm, 20 * mm, 20 * mm, 11 * mm, 77 * mm], font=6.6))
+        yr = [['Year'] + list(r['years'])] + [['Net'] + [usd(v) for v in r['years'].values()]]
+        out.append(table(yr, None))
+        out.append(PageBreak()); out.append(P(r['label'] + ': equity of every EA', 'h2'))
+        out.append(Image(str(CH / f'audit2_per_ea_{key}.png'), width=180 * mm, height=180 * mm * 1.75 * 4 / 7.4))
+        er = [['EA', 'Trades', '/month', 'Net', 'Share', 'PF', 'Win %', 'Best day', 'Worst day']]
+        for e in r['eas']:
+            er.append([R['names'].get(e['ea'], e['ea']), str(e['trades']), f(e['per_month']), usd(e['net']), f(e['share'], 1) + '%', f(e['pf'], 2), f(e['win']), usd(e['best_day']), usd(e['worst_day'])])
+        out.append(table(er, [52 * mm, 14 * mm, 13 * mm, 22 * mm, 14 * mm, 12 * mm, 12 * mm, 20 * mm, 20 * mm]))
+    sc = R['step_checks']; out.append(PageBreak()); out.append(P('Tester checks of the audit fixes (MT5 strategy tester)', 'h2'))
+    out.append(P(CFG['audit2_checks_note'], 'small'))
+    cr = [['Check', 'Result', 'What happened']] + [[c['id'], c['result'], c['detail']] for c in sc['guard'] if not c['id'].startswith('setup') and c['id'] not in ('lock-held-by-test', 'forced-failed-entry')]
+    out.append(table(cr, [42 * mm, 12 * mm, 126 * mm], font=6.4))
+    gb = sc.get('gold_breakout') or {}
+    if gb:
+        out.append(P('Gold Breakout QL rejected-entry fix (XAUUSD M30, real ticks 2026-09-01 to 2026-12-01, $100k, 0.5%)', 'h2'))
+        out.append(table([['Version', 'Trades', 'Net', 'Note']] + [[k, str(v.get('trades')), usd(v.get('net', 0)), v.get('note', '')] for k, v in gb.items() if isinstance(v, dict)], [30 * mm, 16 * mm, 22 * mm, 112 * mm]))
+    out.append(PageBreak()); return out
+
 # ----------------------------------------------------------------------------------------------- FTMO tables
 def single_rows(res_key, res):
     r = res.get(res_key)
@@ -355,6 +405,7 @@ def main():
     story.append(table(crow, [44 * mm, 13 * mm, 13 * mm, 15 * mm, 15 * mm, 15 * mm, 15 * mm, 15 * mm, 17 * mm, 11 * mm]))
     story.append(P('Share of R is measured against the challenge roster total; the funded-only EA is shown for comparison.', 'small'))
     story.append(corr_chart(pkg, eacfg, full)); story.append(PageBreak())
+    story += audit2_section()
 
     # guarded
     g = CFG['guarded']; story.append(P('Guarded FTMO 1-Step: challenge', 'h1')); story.append(P(g['note'], 'small'))

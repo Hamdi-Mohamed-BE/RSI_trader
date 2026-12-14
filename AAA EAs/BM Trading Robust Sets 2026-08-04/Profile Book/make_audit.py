@@ -70,7 +70,7 @@ def engines(f: Path, seen=None):
 
 def main():
     if AUDIT.exists():
-        if not (AUDIT / 'MANIFEST.json').exists(): raise SystemExit(f'{AUDIT} exists and was not made by this script: not touching it')
+        if any(AUDIT.iterdir()) and not (AUDIT / 'MANIFEST.json').exists(): raise SystemExit(f'{AUDIT} exists and was not made by this script: not touching it')
         shutil.rmtree(AUDIT)
     AUDIT.mkdir(parents=True)
     pkg = json.loads((BASE / CFG['package_json']).read_text(encoding='utf-8')); pdir = BASE / CFG['package_dir']
@@ -136,6 +136,14 @@ def main():
     # 2026-12-11 CoTrader audit step 8: corrected streams + the scripts that rebuild them
     fix = BASE / 'Best 1-Step Audit Fixes 2026-12-11'
     for f in ('INPUTS-A12.json', 'INPUTS-A13.json', 'CHECK.json', 'RESULTS.md', 'streams.py', 'guard_a.py', 'native.py', 'NATIVE_PLAN.json', 'RUN_STATUS.json'): put(fix / f, D / 'simulation results' / 'audit fixes' / f)
+    # 2026-12-14 audit 2: with / without the guard (current-balance risk), tester checks of the fixes, charts
+    a2 = D / 'audit 2 results'
+    for f in ('curves.py', 'audit2.py', 'CURVES.json', 'AUDIT2_RESULTS.json', 'compare.py', 'guard_a.py'): put(fix / f, a2 / f)
+    for f in sorted((BASE / CFG['out_dir'] / 'charts').glob('audit2_*.png')): put(f, a2 / 'charts' / f.name)
+    sc = LP / 'Best 1-Step' / 'parity' / 'step-checks'
+    for f in ('GuardHarness.mq5', 'step_checks.py', 'STEP_CHECKS.json', 'STEP_CHECKS_GUARD2.json', 'STEP_CHECKS_RUN1.json', 'step_checks.log', 'step_checks_run1.log'):
+        if (sc / f).exists(): put(sc / f, a2 / 'tester checks' / f)
+    for f in ('audit_fixes.py', 'gbql_stop.py', 'risk_preview.py', 'build.py'): put(LP / 'Best 1-Step' / f, a2 / 'build scripts' / f)
     # parity / sizing checks
     for f in sorted((LP / 'Best 1-Step' / 'parity').glob('*.json')): put(f, D / 'parity checks' / f.name)
     # simulation engines (scripts that produced the numbers)
@@ -147,6 +155,12 @@ def main():
     (AUDIT / 'README.md').write_text(f"""# Best 1-Step profile: audit files
 
 Start with **{CFG['pdf_name']}** (the report). Everything it shows comes from the files here.
+
+## New in audit 2 (2026-12-14)
+- All CoTrader fixes (steps 1-8) built into both packages, plus the Gold Breakout QL rejected-entry retry (step 7) and one guard bug found by the tester checks (H3: trailing high-water mark after a reward).
+- Risk is now 0.5% of the CURRENT balance per trade in BOTH builds (guarded: per-trade, 2.5% open-risk and per-symbol caps scale with the balance; FTMO limits stay % of the account size).
+- `data/audit 2 results/`: the with / without guard replay (CURVES.json, AUDIT2_RESULTS.json, scripts, charts) and `tester checks/` (harness EA, script, logs; 21/21 PASS on the final run, first run kept).
+- Report section "Profile results with and without the guard" (best / worst days, equity charts, equity of every EA, tester checks).
 
 ## EAs (one folder each)
 | # | EA | Chart | Magic | Phase | Trades in results |

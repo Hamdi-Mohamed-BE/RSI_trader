@@ -43,6 +43,7 @@ input bool   InpAdaptivePortfolioControls = false;   // v1.20: unused, kept for 
 CTrade g_trade;
 int g_atr = INVALID_HANDLE, g_d1 = INVALID_HANDLE;
 datetime g_last = 0;
+bool g_gb_retry = false, g_gb_retrying = false; datetime g_gb_bar = 0, g_gb_try = 0;   // audit step 7 2026-12-14: retry a rejected placement within the same bar
 int g_rule = 0, g_dir = 0;
 int g_vdir = 0; double g_vlevel = 0, g_vsl = 0, g_vtp = 0, g_vvol = 0;   // v1.20 virtual stop
 
@@ -173,6 +174,14 @@ void PlaceSide(int dir, double atr, int hi, int lo, int dg, MqlTick &k, double l
    double level = NormalizeDouble(dir > 0 ? iHigh(_Symbol, _Period, hi) : iLow(_Symbol, _Period, lo), dg);
    double sl = NormalizeDouble(level - dir * InpStopATR * atr, dg), tp = (InpTargetATR > 0 ? NormalizeDouble(level + dir * InpTargetATR * atr, dg) : 0.0);
    bool valid = (dir > 0 ? level > k.ask + lvl : level < k.bid - lvl);
+   if(!valid && g_gb_retrying && ot == 0 && (dir > 0 ? k.ask >= level : k.bid <= level) && (dir > 0 ? k.ask - level : level - k.bid) <= 0.10 * MathAbs(level - sl))
+     {   // audit step 7: the order was rejected and price reached the level meanwhile: market entry while within 10% of the stop distance
+      double mv = Lots(dir > 0 ? ORDER_TYPE_BUY : ORDER_TYPE_SELL, dir > 0 ? k.ask : k.bid, sl);
+      if(mv > 0) { bool mok = (dir > 0 ? g_trade.Buy(mv, _Symbol, 0.0, sl, tp, "GBQL") : g_trade.Sell(mv, _Symbol, 0.0, sl, tp, "GBQL"));
+                   if(mok) Print("GBQL: setup kept after a rejected order - market entry at ", DoubleToString(dir > 0 ? k.ask : k.bid, dg), " (level ", DoubleToString(level, dg), ")");
+                   else { Print("GBQL market entry rejected: ", g_trade.ResultRetcodeDescription()); g_gb_retry = true; g_gb_bar = iTime(_Symbol, _Period, 0); g_gb_try = TimeCurrent(); } }
+      return;
+     }
    double v = (valid ? Lots(dir > 0 ? ORDER_TYPE_BUY : ORDER_TYPE_SELL, level, sl) : 0.0);
    if(!valid || v <= 0) { if(ot > 0) g_trade.OrderDelete(ot); return; }
    if(ot > 0)
@@ -181,7 +190,7 @@ void PlaceSide(int dir, double atr, int hi, int lo, int dg, MqlTick &k, double l
       g_trade.OrderDelete(ot);
      }
    bool ok = (dir > 0 ? g_trade.BuyStop(v, level, _Symbol, sl, tp, ORDER_TIME_GTC, 0, "GBQL") : g_trade.SellStop(v, level, _Symbol, sl, tp, ORDER_TIME_GTC, 0, "GBQL"));
-   if(!ok) Print("GBQL order rejected: ", g_trade.ResultRetcodeDescription());
+   if(!ok) { Print("GBQL order rejected: ", g_trade.ResultRetcodeDescription(), " - retrying within this bar"); g_gb_retry = true; g_gb_bar = iTime(_Symbol, _Period, 0); g_gb_try = TimeCurrent(); }   // audit step 7
   }
 
 void Together(int mins)
@@ -198,6 +207,8 @@ void Together(int mins)
 
 void OnTick()
   {
+   g_gb_retrying = false;   // audit step 7: re-run this bar's placement every 2 s after a rejection (same bar only)
+   if(g_gb_retry) { if(iTime(_Symbol, _Period, 0) != g_gb_bar) g_gb_retry = false; else if(TimeCurrent() - g_gb_try >= 2) { g_gb_try = TimeCurrent(); g_gb_retry = false; g_last = 0; g_gb_retrying = true; } }
    datetime now = TimeCurrent(); int off = SrvOff(); int mins = MinutesUtc(now - off);   // v1.20: UTC minutes on any broker
    if(InpDailyFlat && mins >= InpFlatHour * 60 + InpFlatMinute) { CloseAll(); return; }
    Trail();
@@ -271,5 +282,5 @@ void OnTick()
       DeletePendings();   // level changed (or InpSameLevel 0): delete and place again
      }
    bool ok = (dir > 0 ? g_trade.BuyStop(v, level, _Symbol, sl, tp, ORDER_TIME_GTC, 0, "GBQL") : g_trade.SellStop(v, level, _Symbol, sl, tp, ORDER_TIME_GTC, 0, "GBQL"));
-   if(!ok) Print("GBQL order rejected: ", g_trade.ResultRetcodeDescription());
+   if(!ok) { Print("GBQL order rejected: ", g_trade.ResultRetcodeDescription(), " - retrying within this bar"); g_gb_retry = true; g_gb_bar = iTime(_Symbol, _Period, 0); g_gb_try = TimeCurrent(); }   // audit step 7
   }

@@ -1,0 +1,26 @@
+# How the profile works together
+Best 1-Step · 13 EAs in the challenge, 14 once funded · one MT5 account (FTMO 1-Step challenge or funded)
+
+## The idea
+Thirteen small, mostly unrelated edges run on one account at the same small risk (0.5% of the balance per trade). No single EA passes a challenge quickly or safely on its own. Together they trade about 3-4 times a day on gold, the Nasdaq and USDJPY. Average daily correlation between EAs is close to zero, so one EA's bad day is usually not everyone's bad day. A fourteenth EA, Relative Strength, is switched on only after the account is funded.
+
+## Markets and timing
+- Asia / Tokyo: USDJPY Gotobi (00:55 UTC); Asia range measured for Asia Breakout.
+- London: USDJPY London (08:00-16:00 London), Asia Breakout (08:00-13:59 UTC).
+- New York open: Nasdaq 5M (09:35), Overnight Bias ORB, Selective ORB V3, ORB VP Volume Confirmed (gold), Morning Momentum, Nasdaq Efficiency Breakout (09:40-15:55 NY), Relative Strength (10:00 NY, funded only).
+- All day / swing: EMA3 (H4), 3 Way Gold breakout (12-16 UTC), Gold Breakout QL A, XAU RSI VWAP.
+
+## Two ways the profile runs
+- **Guarded (prop accounts):** every EA is built with the FTMO 1-Step guard described on the next page. Challenge or funded is chosen at install; the funded install asks the risk (default 0.5%).
+- **No guard (own / broker accounts):** the same EAs without the prop guard. Every EA risks **0.5% of the current balance** per trade (Nasdaq 5M too; no reduction factor). Lots are rounded up, so the broker minimum lot is always traded. Risk is per trade and stacks across open trades; there is no shared daily stop.
+- Both versions share three helpers: Weekend Flat (closes EA trades before weekends, long breaks and US holidays), News Guard (blocks entries and closes EA trades around high-impact news) and No Opposite (optional; refuses a trade opposite an open position on the same symbol).
+
+## Changes in this version
+- UK100 Monday dip removed (owner decision).
+- Added: Nasdaq Efficiency Breakout (intraday Nasdaq breakout, both phases) and Relative Strength (funded phase only).
+- No-guard sizing fixed to 0.5% of the current balance on every EA (before, a fixed-dollar answer at install times the 0.75 Nasdaq factor gave $75 per Nasdaq trade on a $104k account).
+
+## How to read the numbers
+- Native MT5 = the strategy tester (every tick, Exness prices). Python replay = the same trades replayed through the prop rules and the guard. Monte Carlo = thousands of reshuffled histories. They are different kinds of evidence and each table says which one it is.
+- R = the planned loss to the initial stop. +10R at 0.5% risk is about +5% of the account.
+- Development / validation / out-of-sample: the last two years are out-of-sample for the split, but several EAs were chosen after those years had been seen, so this is not untouched data.
