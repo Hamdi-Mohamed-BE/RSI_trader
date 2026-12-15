@@ -129,11 +129,11 @@ def main():
     for f in ('Calyx-InstallChoices.ps1', 'Calyx-SelectEAs.ps1'): put(LP / f, D / 'installers' / f)
     # simulation inputs / results
     for k in ('stream', 'single_results', 'live_replay'): put(BASE / CFG[k], D / 'simulation results' / Path(CFG[k]).name)
-    for k in ('challenge', 'funded', 'challenge_noguard', 'challenge_frozen', 'funded_frozen', 'challenge_rs', 'funded_rs'):   # 2026-12-15: keys present in book.json only
+    for k in ('challenge', 'funded', 'challenge_noguard', 'challenge_frozen', 'funded_frozen', 'challenge_rs', 'funded_rs', 'funded_no_rs'):   # 2026-12-15: keys present in book.json only
         if k in CFG['guarded']: put(BASE / CFG['guarded'][k], D / 'simulation results' / Path(CFG['guarded'][k]).name)
     fin = BASE / 'Best 1-Step Final 13 2026-12-08'
     for k in ('f13', 'f14', 'f13_cost', 'f14_cost'): put(BASE / CFG['noguard'][k], D / 'simulation results' / ('no guard ' + Path(CFG['noguard'][k]).name))
-    for f in ('INPUTS-F13.json', 'INPUTS-F14.json', 'FREEZE_DISCLOSURE.json'): put(fin / f, D / 'simulation results' / f)
+    for f in ('INPUTS-F13.json', 'INPUTS-F14.json', 'FREEZE_DISCLOSURE.json'): put(fin / f, D / 'simulation results' / ('final 13 2026-12-08 ' + f))   # 2026-12-15: name clash with the since-2019 INPUTS-F13.json
     # 2026-12-11 CoTrader audit step 8: corrected streams + the scripts that rebuild them
     fix = BASE / 'Best 1-Step Audit Fixes 2026-12-11'
     for f in ('INPUTS-A12.json', 'INPUTS-A13.json', 'CHECK.json', 'RESULTS.md', 'streams.py', 'guard_a.py', 'native.py', 'NATIVE_PLAN.json', 'RUN_STATUS.json'): put(fix / f, D / 'simulation results' / 'audit fixes' / f)
@@ -148,12 +148,18 @@ def main():
         for f in sorted((BASE / sub).glob('*')):
             if f.is_file() and not f.name.startswith('INPUTS-'): put(f, up / sub / f.name)
     for f in sorted((BASE / CFG['out_dir'] / 'charts').glob('update_*.png')): put(f, up / 'charts' / f.name)
-    s19 = BASE / 'Best 1-Step Since 2019 2026-12-15'; d19 = D / 'since 2019 results'   # 2026-12-15: native runs 2019 -> now + FTMO sims
-    for f in ('export_bars.py', 'run.py', 'build.py', 'sims.py', 'LANES.json'): put(s19 / f, d19 / f)
+    s19 = BASE / 'Best 1-Step 13 Since 2019 2026-12-15'; d19 = D / 'since 2019 results'   # 2026-12-15 revert: 13-EA native runs 2019 -> now + FTMO sims
+    put(BASE / 'Best 1-Step Since 2019 2026-12-15' / 'export_bars.py', d19 / 'export_bars.py')
+    for f in ('run.py', 'build.py', 'sims.py', 'LANES.json'): put(s19 / f, d19 / f)
     for f in sorted(s19.glob('F1[PF]-*.json')): put(f, d19 / 'sims' / f.name)
     for sub in sorted(x for x in (s19 / 'native').iterdir() if x.is_dir()):
         for f in sorted(sub.iterdir()):
             if f.is_file(): put(f, d19 / 'native MT5 runs' / sub.name / f.name)
+    vw = BASE / 'XAU RSI VWAP Audit Fix Diff 2026-12-15'; dv = D / 'xau rsi vwap audit fix diff'   # 2026-12-15: before / after audit fix H10
+    for f in ('README.md', 'RESULTS.json', 'run.py', 'EA/Sources/rsi/Calyx RSI VWAP Audit Diff Research.mq5', 'EA/Sources/rsi/src_6f70cb4a7f2f.mqh'): put(vw / f, dv / Path(f).name)
+    for sub in sorted(x for x in (vw / 'native').iterdir() if x.is_dir()):
+        for f in sorted(sub.iterdir()):
+            if f.is_file(): put(f, dv / 'native MT5 runs' / sub.name / f.name)
     sc = LP / 'Best 1-Step' / 'parity' / 'step-checks'
     for f in ('GuardHarness.mq5', 'step_checks.py', 'STEP_CHECKS.json', 'STEP_CHECKS_GUARD2.json', 'STEP_CHECKS_RUN1.json', 'step_checks.log', 'step_checks_run1.log'):
         if (sc / f).exists(): put(sc / f, a2 / 'tester checks' / f)
@@ -170,9 +176,10 @@ def main():
 
 Start with **{CFG['pdf_name']}** (the report). Everything it shows comes from the files here.
 
-## New: since-2019 rebuild (2026-12-15)
+## New: 13-EA version restored + since-2019 rebuild (2026-12-15)
+- The profile is back to the 13-EA version of 2026-12-15 00:09 (challenge 12 EAs, Relative Strength funded only), Nasdaq 5M DI filter ON by default. The 19-EA "all 8" test build was withdrawn; its evidence stays in `data/update 2026-12-15 results/`.
 - Every EA re-run natively in MT5 from 2019-01-01 to 2026-12-14 (installed no-guard package, Model 4, $100k, 0.5%): `data/since 2019 results/native MT5 runs/` (report, trades, journal, inputs per EA).
-- The report's numbers, per-EA trades and year tables now come from these runs (`simulation results/INPUTS-F19.json`); FTMO sims replay the guard as installed, plus the old guard model as a check (`since 2019 results/sims/`).
+- The report's numbers, per-EA trades and year tables now come from these runs (`simulation results/INPUTS-F13.json`); FTMO sims replay the guard as installed, plus the old guard model as a check (`since 2019 results/sims/`).
 - Questions for the reviewer are at the end of the report.
 
 ## New in audit 2 (2026-12-14)

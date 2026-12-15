@@ -52,15 +52,14 @@ function Get-BestPropHash([string]$Path){
     finally{$hash.Dispose();$stream.Dispose()}
 }
 function Assert-BestPropPackage {
-    if($manifest.entries.Count -ne 19 -or $manifest.news_enabled -or $manifest.currency_mode -ne 'ACCOUNT_CURRENCY' -or
+    if($manifest.entries.Count -ne 13 -or $manifest.news_enabled -or $manifest.currency_mode -ne 'ACCOUNT_CURRENCY' -or
        $manifest.risk_cap_fraction -ne 0.005 -or $manifest.total_risk_fraction -ne 0.0225 -or $manifest.symbol_risk_fraction -ne 0.015 -or
        $manifest.ruleset -ne 'FTMO_1STEP' -or
        -not $manifest.hedging_required){throw 'Unexpected Best Prop package policy.'}
     $expected=@('nasdaq-5m-candle-momentum', 'usdjpy-london-open-momentum', '3-way-gold', 'ema3',
-        'xau-squeeze-momentum-standard', 'xau-rsi-vwap', 'orb-volume-profile-volume-confirmed', 'overnight-bias-orb',
-        'uk100-monday-dip', 'gold-breakout-ql', 'morning-momentum', 'usdjpy-gotobi',
-        'nasdaq-efficiency-breakout', 'relative-strength', 'us100-month-end-flow', 'us100-orb-new-york-m30',
-        'dmc-fresh-reaction-us100', 'orb-volume-profile', 'fomc-gold')
+        'us100-selective-orb-v3', 'xau-rsi-vwap', 'orb-volume-profile-volume-confirmed', 'overnight-bias-orb',
+        'gold-breakout-ql', 'morning-momentum', 'usdjpy-gotobi', 'nasdaq-efficiency-breakout',
+        'relative-strength')
     if(@($manifest.entries | Group-Object slug | Where-Object Count -ne 1).Count -or
        @($manifest.entries | Where-Object slug -notin $expected).Count){throw 'Best 1-Step roster changed.'}
     if((Get-BestPropHash (Join-Path $PSScriptRoot 'CalyxFTMOGuard.mqh')) -ine $manifest.guard_sha){throw 'Guard changed; rebuild the package first (python build.py).'}
@@ -82,7 +81,7 @@ Assert-BestPropPackage
 
 if($Interactive -and -not $ValidateOnly){
     Write-Host ''
-    Write-Host 'BEST 1-STEP, FTMO 1-STEP - nineteen guarded EAs; FTMO 1-Step rules: +10% target, 3% daily loss, 10% max loss trailing the highest end-of-day balance, best day <= 50%.' -ForegroundColor Cyan
+    Write-Host 'BEST 1-STEP, FTMO 1-STEP - thirteen guarded EAs; FTMO 1-Step rules: +10% target, 3% daily loss, 10% max loss trailing the highest end-of-day balance, best day <= 50%.' -ForegroundColor Cyan
     if(-not $PSBoundParameters.ContainsKey('Phase')){
         $answer=(Read-Host 'Phase: 1 = 1-Step Challenge (stops at +10% once the best-day rule is met), 2 = Funded / continuous (no target) [1]').Trim()
         if(-not $answer){$answer='1'}
@@ -376,11 +375,11 @@ $TotalRiskCap='4.5'   # 2026-12-15: not asked; the guard's 2.5% open-risk cap (F
 $SymbolRiskCap=Read-CalyxSymbolRiskCap $SymbolRiskCap ([bool]$ValidateOnly)
 Write-Host ("Open-risk caps: total 2.5% of the current balance if every stop loss is hit; per symbol "+$(if($SymbolRiskCap -eq 'NONE'){'no cap'}else{"$SymbolRiskCap R"}))
 if([double]::IsNaN($RiskValue) -or [double]::IsInfinity($RiskValue) -or $RiskValue -le 0 -or ($RiskMode -eq 'PERCENT' -and $RiskValue -gt 10)){throw 'Invalid risk selection.'}
-Write-Host 'BEST 1-STEP, FTMO 1-STEP: nineteen EAs / 3 Way Gold breakout + momentum / + Overnight Bias ORB, Gold Breakout QL, Morning Momentum, USDJPY Gotobi, Nasdaq Efficiency Breakout, Relative Strength, XAU Squeeze, Month-End Flow, FOMC gold, US100 ORB NY M30, UK100 Monday dip, DMC Fresh US100, ORB Volume Profile / Nasdaq 5M risk factor asked / any MT5 hedging account (built for FTMO 1-Step).' -ForegroundColor Cyan
+Write-Host 'BEST 1-STEP, FTMO 1-STEP: thirteen EAs / 3 Way Gold breakout only / Overnight Bias ORB + Gold Breakout QL + Morning Momentum + USDJPY Gotobi + Nasdaq Efficiency Breakout + Relative Strength / Nasdaq 5M risk factor asked / any MT5 hedging account (built for FTMO 1-Step).' -ForegroundColor Cyan
 Write-Host 'Each trade risks the amount you chose (at most 2% of the saved starting balance) and never more than the strategy request; lots round DOWN.' -ForegroundColor Yellow
 if($ValidateOnly){
     foreach($entry in $manifest.entries){$null=Get-PropReadyPresetInputs $entry}
-    Write-Host 'PASS: 19 integrity-checked guarded EAs (FTMO 1-Step rules; default 0.5% risk, total open risk <= 2.5% of the balance, 3x per symbol); Nasdaq DI default ON. No account accessed.';exit 0
+    Write-Host 'PASS: 13 integrity-checked guarded EAs (FTMO 1-Step rules; default 0.5% risk, total open risk <= 2.5% of the balance, 3x per symbol); Nasdaq DI default ON. No account accessed.';exit 0
 }
 
 $candidates=@(Get-Mt5Candidates | Where-Object {
@@ -567,7 +566,7 @@ Set-IniValue $commonIni 'Experts' 'Enabled' '0'
 Set-IniValue $commonIni 'Experts' 'Account' '1'
 Set-IniValue $commonIni 'Charts' 'ProfileLast' $ProfileName
 [IO.File]::WriteAllText((Join-Path $profile 'DEPLOYMENT.txt'),
-    "Portfolio: Best 1-Step (nineteen EAs, FTMO 1-Step guard)`r`nAccount: $login / $server / $currency`r`nPhase: $Phase`r`nReference: $initial; start UTC: $($reference.start_utc)`r`nRequested allocation: $RiskMode $RiskValue (per-entry cap $capPercent% of reference); open-risk caps total 2.5% of balance (all stops hit) / symbol $SymbolRiskCap R`r`nNasdaq DI: $NasdaqDIFilter; USDJPY DI: $UsdJpyDIFilter`r`nNo-opposite rule: $NoOpposite`r`nNews guard: $NewsGuard; Nasdaq 5M risk factor: $NasdaqRiskFactor`r`nMinimum-lot fallback: $MinLot`r`nFloor buffer: $FloorStop; reward withdrawals accepted (trailing floor re-based)`r`nAccount state: $($firm.Mode); firm size $($firm.Size); highest EOD balance $($firm.HighWater); best day $($firm.BestDay)`r`nNews: OFF; five ORBs: 0.5R; Algo Trading: OFF`r`n",[Text.UTF8Encoding]::new($false))
+    "Portfolio: Best 1-Step (thirteen EAs, FTMO 1-Step guard)`r`nAccount: $login / $server / $currency`r`nPhase: $Phase`r`nReference: $initial; start UTC: $($reference.start_utc)`r`nRequested allocation: $RiskMode $RiskValue (per-entry cap $capPercent% of reference); open-risk caps total 2.5% of balance (all stops hit) / symbol $SymbolRiskCap R`r`nNasdaq DI: $NasdaqDIFilter; USDJPY DI: $UsdJpyDIFilter`r`nNo-opposite rule: $NoOpposite`r`nNews guard: $NewsGuard; Nasdaq 5M risk factor: $NasdaqRiskFactor`r`nMinimum-lot fallback: $MinLot`r`nFloor buffer: $FloorStop; reward withdrawals accepted (trailing floor re-based)`r`nAccount state: $($firm.Mode); firm size $($firm.Size); highest EOD balance $($firm.HighWater); best day $($firm.BestDay)`r`nNews: OFF; five ORBs: 0.5R; Algo Trading: OFF`r`n",[Text.UTF8Encoding]::new($false))
 Start-Process -FilePath $terminalPath -ArgumentList ('/profile:"'+$ProfileName+'"') -WindowStyle Hidden
-Write-Host "Installed $ProfileName. Review all nineteen charts and inputs; Algo Trading remains OFF."
+Write-Host "Installed $ProfileName. Review all thirteen charts and inputs; Algo Trading remains OFF."
 Write-Host 'Turn Algo Trading ON yourself when satisfied. No orders were placed by this installer.'

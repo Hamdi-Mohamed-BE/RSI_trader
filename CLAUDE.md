@@ -1571,7 +1571,7 @@ of what is currently attached to a live terminal.
   +8 +$339.6k; no guard $4.79M -> $9.71M. Correlation current 0.057 daily (Nasdaq NY-open cluster 0.3-0.56). Candidate sets NOT built (3WG momentum failed 2019-21 holdout,
   XAU Squeeze 47 trades, FOMC gold has no EA). Profile Book report: new "Update" section (pages 14-17); audit pack `Desktop/audit/audit 2` (+ data/update 2026-12-15 results).
   INPUTS-*.json streams of these 3 folders are gitignored (rebuild with study.py / combo.py build).
-- 2026-12-15 BUILT Best 1-Step BEST1STEP-20261215 "all 8" (owner: "build the all 8 version and add it to the profile bats and push all"). 19 EAs (challenge 18, RS funded only):
+- 2026-12-15 (WITHDRAWN the same day, see the REVERT entry below) BUILT Best 1-Step BEST1STEP-20261215 "all 8" (owner: "build the all 8 version and add it to the profile bats and push all"). 19 EAs (challenge 18, RS funded only):
   minus US100 Selective ORB V3; + 3WG momentum module (930930100), XAU Squeeze (Full EA preset, Markov ON), US100 Month-End Flow, FOMC Gold Presser (NEW EA), US100 ORB NY M30,
   UK100 Monday dip, DMC Fresh US100, ORB Volume Profile; Nasdaq DI ON in SETs + installer default. `_00 Live profiles/Best 1-Step/all8_patch.py` (backup build.before-all8.py).
   FOMC EA `FOMC Gold Presser EA 2026-12-15/` (S4 port; dates 2016-2027, 2027 tentative Fed schedule): native Exness 2021-26 matched all 44 replay days + sides, +7.8% PF 2.73.
@@ -1588,6 +1588,21 @@ of what is currently attached to a live terminal.
   $50.6k, 48.5% lost within 12 m, 87.7% ended by breach (was $5,101 / $168.7k / 39.1%). Profile Book PDF (73 pages) rebuilt on this data: per-EA year-by-year tables, reviewer questions
   (6 groups incl. 'worth trying on FTMO 100k soon?'), 4.5x cap text fixed in build.py installer + Ready-For-FTMO.ps1 (banner shows 2.5% of balance). Audit pack Desktop/audit/audit 2
   (848 files, + data/since 2019 results). Sections still on 2021-26 data are labelled. INPUTS-*.json + bars/*.npy gitignored (rebuild: export_bars.py, build.py, sims.py streams). Pushed (owner "push all").
+- 2026-12-15 REVERT (owner: "revert the profile as it was after the first audit"; chose "Same + DI ON default" + data "2019 to now"): Best 1-Step is the 13-EA build of commit
+  09ec1a685 again (challenge 12, Relative Strength funded only, US100 Selective ORB V3 back, all CoTrader fixes, 0.5% of current balance, Nasdaq DI default ON). `git restore` of
+  Best 1-Step/1-Step, build.py, README.md, Ready-For-FTMO.ps1 and Packages/Best1Step (backups build.all8-captext.py, Ready-For-FTMO.all8-captext.ps1); 2.5% open-risk text fix
+  (cap_text) re-applied, installer regenerated (`python build.py installer`); 4 Best 1-Step BATs -ValidateOnly PASS. The all-8 EAs / FOMC EA / parity stay on disk as evidence only.
+  `Best 1-Step 13 Since 2019 2026-12-15/` (run.py / build.py / sims.py copies; bars reused from the 19-EA study): 13 native Model 4 runs 2019-01-01 -> 2026-12-14, $100k 0.5%, Nasdaq DI ON
+  forced in run.py (Package.json still holds false; installers set ON; first DI OFF attempt in native-INVALID-dioff/). 10 EAs = the 19-EA runs trade for trade; EMA3 / Nasdaq +1 trade
+  on 12-14 (newer tester data); 3WG breakout only. Stream 8,483 trades +1,079R; every year positive (2019 +6.7R ... 2022 +257R); dev losers only RSI VWAP -7.8R, ORB VP VC -1.0R.
+  Guarded 1-Step 0.5% MC pass <=30/60/90/180 d 20.0/48.5/69.5/88.7%, lost 7.8%, median 54 d (no guard 87.5% / 8.6%; old guard model 88.9% / 7.8%); funded (13 EAs, as installed)
+  $3,868/month, 3 y median $61.4k, 39.9% lost within 12 m. FINDING: without Relative Strength funded 3 y median $84.7k, lost 31.1% (challenge with RS 86.8% / 10.6%) -> owner decision
+  open (keep RS funded-only or switch off). Profile Book PDF (58 pages) + audit pack Desktop/audit/audit 2 (712 files) rebuilt for 13 EAs; old update / FTMO two-month sections labelled.
+- 2026-12-15: `XAU RSI VWAP Audit Fix Diff 2026-12-15/` (owner: "apply and show the diff"): CoTrader H10 fix (UTC-day VWAP reset + 10% spread cap) was already in both builds.
+  Research copy with InpResearchDayClock / InpResearchSpreadCap (defaults = installed; EX_NEW = installed run 410/410). Exness 2019-26 M4: old 412 trades +$5,032 PF 1.08 DD 8.97% vs
+  fixed 410 +$5,312 DD 8.74% (cap skipped 2 losers). FTMO prices 2021-08 -> 2026-11-21 M1: old (server-day reset) 294 trades +$9,371 PF 1.21 DD 6.66% vs fixed 286 +$16,401 PF 1.40 DD 3.03%
+  (132 entries shared). Cap never triggered on FTMO bars (no rollover spikes in M1 data). RSI VWAP rules page updated (it still said broker-day reset / no spread limit).
+  Good Health's RSI VWAP copy lacks the fix (profile ignored for now).
 - 2026-11-10 IN PROGRESS: `Portfolio P7 2026-11-10/` (Vault Break, Overnight Bias ORB, Nasdaq 5M REPLACE DI OFF, EMA3, ORB VP, RSI VWAP, Gold Band Wave). Native all years +390.7R PF 1.16
   63.8 trades/month, worst day -7.1R, MC 0/0.3 but clumped 95.7%. FTMO 2-step / 1-Step guard + no guard 0.5/0.75/1% and each EA alone: p7.py runall (48 jobs). USDJPY search resumed after it.
 - 2026-11-05 IN PROGRESS: tester queue `tester_queue_20261105.sh`: `Nasdaq 5M Candle Rule 2026-11-05/` (13 versions, PLAN.md frozen) and `USDJPY London Optimization 2026-11-05/` (PLAN.md frozen, stage 5 + 6, owner approved). Not finished.

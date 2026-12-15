@@ -7,7 +7,7 @@ One trade at the US cash open, in the direction the first five-minute candle clo
 ## Rules as coded (installed values in brackets)
 1. Signal bar: the closed M5 candle stamped 09:30 New York [InpSignalTimeframe=M5, InpSignalHourNY=9, InpSignalMinuteNY=30]. New York daylight saving and the broker clock are handled automatically [InpAutoServerUtcOffsetLive=true]. Weekends are skipped.
 2. Direction: close above EMA(12) = buy, close below = sell [InpEMAPeriod=12, InpAllowLong=true, InpAllowShort=true]. A close equal to the EMA gives no trade.
-3. DI filter: ON in this profile since 2026-12-15 [InpRequireDIAgreement=true]: longs need +DI(14) > -DI(14) and shorts the reverse. The installers ask (Enter = ON).
+3. DI filter: ON in this profile since 2026-12-14: longs need +DI(14) > -DI(14) and shorts the reverse. The installers set it at install (question, Enter = ON); the saved setting file still holds the old OFF value, which the installer overrides. The since-2019 backtest uses ON.
 4. No other filters: body, EMA-distance, relative-volume and spread filters are all 0 = off.
 5. Initial stop: 6 × ATR(14) on M5 from the entry [InpStopMode=0 ATR, InpInitialStopATR=6.0, InpATRPeriod=14].
 6. No take profit [InpUseFixedTarget=false]. InpRewardRisk=2.5 is not used while the fixed target is off.

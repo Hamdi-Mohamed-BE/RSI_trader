@@ -314,7 +314,7 @@ def update_section():
     path = BASE / CFG.get('update_results', '')
     if not CFG.get('update_results') or not path.exists(): return []
     U = json.loads(path.read_text(encoding='utf-8')); pc = lambda v: '-' if v is None else f(100 * v, 1, True)   # noqa: E731
-    out = [P('How this version was chosen: Nasdaq DI ON, roster cuts and the 8 added EAs', 'h1'), P(CFG['update_note'], 'sub')]
+    out = [P('Earlier selection evidence (2021-2026 data): Nasdaq DI ON, roster cuts and candidate EAs', 'h1'), P(CFG['update_note'], 'sub')]
     out.append(P('Guarded FTMO 1-Step challenge, $100k, 0.5% per trade', 'h2'))
     rows = [['Version', 'EAs', 'Trades', '/month', '/day', 'R 5 y', 'Pass <= 30 / 60 / 90 / 180 d (MC)', 'Lost (MC)', 'Median d', 'History <= 180 d: all / dev / val / OOS']]
     for v in U['versions']:
@@ -697,7 +697,7 @@ def rs_section(full, g):
         for sl, m in (('Monte Carlo', ch['mc']), ('History, all starts', ch['hist']['all'])):
             rows.append([lab, sl] + [f(100 * m[x], 1, True) for x in ('pass_30', 'pass_60', 'pass_90', 'pass_180', 'breach')] + [f(m['median_days'], 0)])
     out.append(table(rows, [30 * mm, 30 * mm] + [19 * mm] * 6))
-    fu0, fu1 = (json.loads((BASE / g[k]).read_text()) for k in ('funded', 'funded_rs'))
+    fu0, fu1 = (json.loads((BASE / g[k]).read_text()) for k in (('funded_no_rs' if g.get('funded_no_rs') else 'funded'), 'funded_rs'))   # 2026-12-15: headline 'funded' = installed roster
     out.append(P('Guarded FTMO 1-Step funded, $100k, 0.5% (reward every 14 days, guard re-based after each reward)', 'h2'))
     rows = [['Version', 'Starts', '$/month while alive (median)', 'Total median', 'Total p25 / p75', 'First reward day / $', 'Lost by 12 m / end', 'Trades / month']]
     for lab, fu in (('12 EAs', fu0), ('13 EAs (+ RS)', fu1)):
