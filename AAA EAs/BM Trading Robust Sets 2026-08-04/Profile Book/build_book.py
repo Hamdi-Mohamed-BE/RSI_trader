@@ -363,7 +363,7 @@ def update_section():
     out.append(table(rows, [44 * mm, 13 * mm, 11 * mm, 10 * mm, 44 * mm, 10 * mm, 13 * mm, 26 * mm, 9 * mm], font=5.7, bold_first_col=True))
     out.append(PageBreak()); c, c8 = U['corr_current'], U['corr_n8']
     out.append(P('Correlation', 'h2')); out.append(P(CFG['update_corr_note'], 'small'))
-    rows = [['', 'Current (13 EAs)', 'DI ON + 8 (20 EAs, funded roster)'],
+    rows = [['', '13-EA roster at the time', 'DI ON + 8 (20 EAs, funded roster)'],
             ['Average correlation between two EAs, daily / monthly', f(c['daily'], 3) + ' / ' + f(c['monthly'], 3), f(c8['daily'], 3) + ' / ' + f(c8['monthly'], 3)],
             ['Losing months', pc(c['losing_months']), pc(c8['losing_months'])],
             ['EAs losing together on the 10 worst days (average)', f(c['worst10_losing_eas'], 1) + ' of ' + str(c['eas']), f(c8['worst10_losing_eas'], 1) + ' of ' + str(c8['eas'])]]
@@ -431,7 +431,7 @@ def main():
     names = [e['label'] for e in pkg['entries']]
     fo = [e['label'] for e in pkg['entries'] if eacfg.get(e['slug'], {}).get('funded_only')]
     story += [Spacer(1, 62 * mm), P('CALYX RESEARCH · PROFILE REPORT FOR REVIEW', 'kicker'), P(CFG['title'], 'title'),
-              P(f"{len(names) - len(fo)} expert advisors in the challenge, {len(names)} once funded, on one MT5 account. Every rule written as coded, every setting as installed, "
+              P((f"{len(names) - len(fo)} expert advisors in the challenge, {len(names)} once funded, on one MT5 account." if fo else f"{len(names)} expert advisors on one MT5 account, the same in the challenge and once funded.") + " Every rule written as coded, every setting as installed, "
                 f"and the evidence behind each one: native MT5 backtests, prop-rule replays and Monte Carlo.", 'lead'), Spacer(1, 4 * mm)]
     total = stats(stream, WIN[0][1], WIN[0][2])
     kp = [['Trades / month', 'Profit factor', 'Total R, ' + SPAN, 'Closed DD R', 'Worst day R'],
@@ -678,13 +678,17 @@ def pass_section(g):
 
 
 def rs_section(full, g):
-    """Funded-only EA(s): stream and guarded FTMO 1-Step results with and without."""
-    out = [P('Relative Strength: with and without', 'h1'),
-           P('Owner decision: Relative Strength is left out of the challenge and switched on once the account is funded. Both versions below use the same guard settings (0.5%).', 'sub')]
-    base = [x for x in full if x['ea'] not in FUNDED_ONLY]
+    """Relative Strength: removed 2026-12-15 (owner). Stream and guarded FTMO 1-Step results with and without it, from CFG['rs_stream'] (the 13-stream file)."""
+    rs = {'rel-strength'}
+    if CFG.get('rs_stream'):
+        d = json.loads((BASE / CFG['rs_stream']).read_text())
+        full = [dict(ea=c['ea'], op=c['op'], cl=c['cl'] or c['op'], R=r_of(c), symbol=c['symbol'], side=c['side'], day=utc(c['op']).strftime('%Y-%m-%d')) for c in d['candidates']]
+    out = [P('Relative Strength: removed (with vs without)', 'h1'),
+           P('Owner decision 2026-12-15: Relative Strength is removed from the profile in both phases. The tables show why: the same guard settings (0.5%) with and without it.', 'sub')]
+    base = [x for x in full if x['ea'] not in rs]
     rows = [['Trades (native, 1R each)', 'Trades', '/month', '/day', 'R ' + SPAN, 'PF', 'Win %', 'Closed DD R', 'Worst day R', 'R OOS', 'R last 12 m']]
     nb = len({x['ea'] for x in base}); nf = len({x['ea'] for x in full})
-    for lab, t in ((f'Challenge roster ({nb} trade streams)', base), (f'Funded roster (+ Relative Strength, {nf} streams)', full)):
+    for lab, t in ((f'Profile now ({nb} trade streams)', base), (f'With Relative Strength ({nf} streams)', full)):
         a = stats(t, WIN[0][1], WIN[0][2]); o = stats(t, WIN[3][1], WIN[3][2]); l = stats(t, WIN[4][1], WIN[4][2])
         rows.append([lab, f(a['n'], 0), f(a['pm']), f(a['pd'], 2), f(a['R'], 1, sign=True), f(a['PF'], 2), f(a['win']), f(a['dd']), f(a['wd'], 2), f(o['R'], 1, sign=True), f(l['R'], 1, sign=True)])
     out.append(table(rows, [38 * mm] + [13.7 * mm] * 10))
@@ -697,7 +701,7 @@ def rs_section(full, g):
         for sl, m in (('Monte Carlo', ch['mc']), ('History, all starts', ch['hist']['all'])):
             rows.append([lab, sl] + [f(100 * m[x], 1, True) for x in ('pass_30', 'pass_60', 'pass_90', 'pass_180', 'breach')] + [f(m['median_days'], 0)])
     out.append(table(rows, [30 * mm, 30 * mm] + [19 * mm] * 6))
-    fu0, fu1 = (json.loads((BASE / g[k]).read_text()) for k in (('funded_no_rs' if g.get('funded_no_rs') else 'funded'), 'funded_rs'))   # 2026-12-15: headline 'funded' = installed roster
+    fu0, fu1 = (json.loads((BASE / g[k]).read_text()) for k in ('funded', 'funded_rs'))   # 2026-12-15: headline 'funded' = installed roster
     out.append(P('Guarded FTMO 1-Step funded, $100k, 0.5% (reward every 14 days, guard re-based after each reward)', 'h2'))
     rows = [['Version', 'Starts', '$/month while alive (median)', 'Total median', 'Total p25 / p75', 'First reward day / $', 'Lost by 12 m / end', 'Trades / month']]
     for lab, fu in (('12 EAs', fu0), ('13 EAs (+ RS)', fu1)):

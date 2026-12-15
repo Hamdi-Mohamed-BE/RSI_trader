@@ -4,7 +4,7 @@
  "profile_folder": "_00 Live profiles/Best 1-Step",
  "package_json": "_00 Live profiles/Best 1-Step/1-Step/PACKAGE.json",
  "package_dir": "_00 Live profiles/Best 1-Step/1-Step/package",
- "stream": "Best 1-Step 13 Since 2019 2026-12-15/INPUTS-F13.json",
+ "stream": "Best 1-Step 13 Since 2019 2026-12-15/INPUTS-C13.json",
  "stream_note": "Trades = one native MT5 strategy-tester run per EA of the INSTALLED no-guard package (Exness prices, Model 4 every tick: generated ticks before 2026, real ticks from 2026-01-01; 150 ms delay; 2019-01-01 to 2026-12-14). US100 and UK100 price history starts 2019-07-16, so those EAs start then. 1R = the stop loss written on each entry order; floating marks every 5 minutes from M1 bar closes; the profile's weekend / holiday flat applied afterwards, as before. Nasdaq 5M with the DI filter ON (the installers' default); 3 Way Gold with its breakout module only (as installed).",
  "split": {
   "start": "2019-01-01",
@@ -130,18 +130,6 @@
     "Viewer Nasdaq Day Trade Raw 2026-12-08/REPORT.md",
     "Best 1-Step Add Viewer Nasdaq 2026-12-08"
    ]
-  },
-  {
-   "slug": "relative-strength",
-   "stream_key": "rel-strength",
-   "rules": "rules/relative-strength.md",
-   "evidence": [
-    "Best 1-Step 13 Since 2019 2026-12-15/native/relative-strength",
-    "Relative Strength Raw 2026-12-05/REPORT.md",
-    "Relative Strength Optimization 2026-12-05/REPORT.md",
-    "Best 1-Step Add Relative Strength 2026-12-05/README.md"
-   ],
-   "funded_only": true
   }
  ],
  "profile_pages": [
@@ -161,17 +149,15 @@
   "Account state": "asked: NEW or CONTINUE (size, highest end-of-day balance, best day)"
  },
  "single_results": "Profile vs Single EA 2026-12-08/RESULTS.json",
- "single_note": "Previous data (2021-10 to 2026-10), not re-run since 2019. Each EA ALONE on its own FTMO 1-Step $100k account, no guard, fixed % risk, buy a new account after a breach, withdraw every 14 days, Monte Carlo 1,000 x 36 months. Nasdaq Efficiency Breakout and Relative Strength were not part of that comparison (no single-account row).",
+ "single_note": "Previous data (2021-10 to 2026-10), not re-run since 2019. Each EA ALONE on its own FTMO 1-Step $100k account, no guard, fixed % risk, buy a new account after a breach, withdraw every 14 days, Monte Carlo 1,000 x 36 months. Nasdaq Efficiency Breakout was not part of that comparison (no single-account row).",
  "guarded": {
   "challenge": "Best 1-Step 13 Since 2019 2026-12-15/F1P-C13-0.50.json",
-  "funded": "Best 1-Step 13 Since 2019 2026-12-15/F1F-F13-0.50-REINSTALL.json",
-  "note": "Python replay of the FTMO 1-Step guard AS INSTALLED (0.5% of the current balance per entry, total open stop risk <= 2.5% of the balance, 3x per symbol, floor stop OFF, withdrawals accepted), FTMO 1-Step rules, $100k. Challenge: every weekday start from 2019-07-16 (first US100 day) + 2,000 Monte Carlo paths built from 28-day blocks. Funded: FTMO 1-Step funded rules, reward every 14 days, guard re-based after each reward. The guard cannot run in the MT5 strategy tester, so these numbers come from a replay of its rules. News closes are not simulated. Challenge roster = 12 EAs (Relative Strength excluded); funded = 13 EAs as installed (Relative Strength on).",
+  "funded": "Best 1-Step 13 Since 2019 2026-12-15/F1F-C13-0.50-REINSTALL.json",
+  "note": "Python replay of the FTMO 1-Step guard AS INSTALLED (0.5% of the current balance per entry, total open stop risk <= 2.5% of the balance, 3x per symbol, floor stop OFF, withdrawals accepted), FTMO 1-Step rules, $100k. Challenge: every weekday start from 2019-07-16 (first US100 day) + 2,000 Monte Carlo paths built from 28-day blocks. Funded: FTMO 1-Step funded rules, reward every 14 days, guard re-based after each reward. The guard cannot run in the MT5 strategy tester, so these numbers come from a replay of its rules. News closes are not simulated. Challenge and funded = the same 12 EAs (Relative Strength removed from the profile on 2026-12-15).",
   "challenge_noguard": "Best 1-Step 13 Since 2019 2026-12-15/F1P-C13NG-0.50.json",
   "challenge_frozen": "Best 1-Step 13 Since 2019 2026-12-15/F1P-C13FZ-0.50.json",
-  "funded_frozen": "Best 1-Step 13 Since 2019 2026-12-15/F1F-F13FZ-0.50-REINSTALL.json",
   "challenge_rs": "Best 1-Step 13 Since 2019 2026-12-15/F1P-F13-0.50.json",
-  "funded_rs": "Best 1-Step 13 Since 2019 2026-12-15/F1F-F13-0.50-REINSTALL.json",
-  "funded_no_rs": "Best 1-Step 13 Since 2019 2026-12-15/F1F-C13-0.50-REINSTALL.json"
+  "funded_rs": "Best 1-Step 13 Since 2019 2026-12-15/F1F-F13-0.50-REINSTALL.json"
  },
  "noguard_profile": "Profile vs Single EA 2026-12-08/RESULTS.json",
  "live_replay": "Best 1-Step FTMO Two Months 2026-12-04/REPLAY_2M.json",
@@ -203,7 +189,7 @@
   "Best 1-Step Add Candidates 2026-12-14/RESULTS.md"
  ],
  "_help_audit": "make_audit.py copies the profile package, Profile Book, every 'evidence' path, 'audit_extra' and the engines they load into audit_dir.",
- "rs_note": "Since-2019 data (2019-07-16 to 2026-12-14), guarded FTMO 1-Step $100k, 0.5%. Relative Strength stays funded-only by owner decision (2026-12-08), but on this data it does NOT help: challenge Monte Carlo pass <= 180 d 86.8% with it vs 88.7% without (accounts lost 10.6% vs 7.8%); funded Monte Carlo income while alive is the same ($3,868 / month), but more accounts are lost (39.9% vs 31.1% within 12 months) so the 3-year median total falls from $84.7k to $61.4k (history: $31.1k vs $35.9k). Its own trades are positive (+83R, PF 1.25); the cost is extra losing days stacked on the other Nasdaq New York open EAs. In-sample: Relative Strength was found on public material and tested on the same years. Owner decision needed: keep it funded-only, or switch it off.",
+ "rs_note": "Owner decision 2026-12-15: Relative Strength REMOVED from the profile (both phases). Since-2019 data (2019-07-16 to 2026-12-14), guarded FTMO 1-Step $100k, 0.5%: it makes money on its own (+83R since 2019) but its losing days stack on the other Nasdaq New York-open EAs. Challenge Monte Carlo pass <= 180 d 88.7% without it vs 86.8% with it (accounts lost 7.8% vs 10.6%); funded Monte Carlo 3-year median total $84.7k without vs $61.4k with, accounts lost within 12 months 31.1% vs 39.9%, same median income per month while alive ($3,868). In-sample replay, not a forecast. Its research source, rules page and evidence stay on disk; it is no longer in any Best 1-Step installer.",
  "verification": [
   "Every EA was compiled from source with 0 errors and 0 warnings, for both the guarded and the no-guard version.",
   "Parity: each profile build was run in the MT5 strategy tester against the tested research version and produced the same trades (e.g. Nasdaq Efficiency Breakout 128 of 128 trades, identical profit; Relative Strength checked the same way).",
@@ -212,14 +198,15 @@
   "Statistical gates per EA (pipeline): profit factor, development / validation split, random-entry control, cost stress, three-way Monte Carlo (reshuffle, resample, randomize).",
   "Revert (2026-12-15): the profile files (guarded and no-guard EAs, settings, installers) were restored byte for byte from the 13-EA build of 2026-12-15 00:09 (Nasdaq DI default ON); only the installer's open-risk wording was re-applied. All four Best 1-Step installers pass their validation run.",
   "Since-2019 rebuild (2026-12-15): 13 native MT5 runs of the installed no-guard package, 2019-01-01 to 2026-12-14, Model 4, $100k, 0.5%, Nasdaq 5M DI ON; every run applied its inputs and has no init / history errors except 8 'no history' lines at the start of the Relative Strength run (US500 reference). 10 EAs reproduce the earlier 19-EA-build runs trade for trade; EMA3 and Nasdaq 5M add one trade on 2026-12-14 (newer tester data); 3 Way Gold now runs its breakout module only, as installed. Stopped-out trades average -1.00 to -1.03 R in every EA, so 1R is measured correctly.",
-  "XAU RSI VWAP audit fix H10 (UTC-day VWAP reset + 10% spread cap): the since-2019 run of the installed EA equals the fixed research copy trade for trade (410/410); on FTMO prices the fix changes 154 of 286 entries (PF 1.21 -> 1.40). Details on the EA page."
+  "XAU RSI VWAP audit fix H10 (UTC-day VWAP reset + 10% spread cap): the since-2019 run of the installed EA equals the fixed research copy trade for trade (410/410); on FTMO prices the fix changes 154 of 286 entries (PF 1.21 -> 1.40). Details on the EA page.",
+  "Relative Strength removed (2026-12-15, BEST1STEP-20261215-12EA): full rebuild from unchanged sources (only the Relative Strength files left the packages), weekend flat re-added, all four Best 1-Step BATs pass -ValidateOnly with 12 EAs. Native check of every recompiled no-guard EA against the since-2019 runs: see parity/PARITY_NORS.json."
  ],
  "limitations": [
   "Several EAs were chosen after the 'out-of-sample' years had been seen. Treat every result here as in-sample evidence, not a forecast.",
   "Prices: Exness CFDs; tester ticks before 2026 are generated from one-minute bars. FTMO prices give somewhat different fills (checked over two months).",
   "The guard is enforced inside MT5 but cannot run in the tester; guarded results are a Python replay of the same rules.",
   "News closes, slippage beyond the tester's 150 ms delay, and broker outages are not simulated.",
-  "Nasdaq exposure is concentrated: five of the twelve challenge EAs (six once funded) trade the Nasdaq.",
+  "Nasdaq exposure is concentrated: five of the twelve EAs trade the Nasdaq.",
   "Risk stacks: 0.5% is per trade per EA. On the no-guard version there is no shared daily stop.",
   "Since-2019 results replay the guard as installed (0.5% and 2.5% total open risk of the current balance). Sections marked 2021-2026 used the guard model frozen in 2026-11 (2.25% total open risk on the saved balance).",
   "Before 2026 the MT5 tester generates ticks from M1 bars (real ticks only from 2026-01-01). EAs with tight stops can fill differently on real ticks.",
@@ -260,7 +247,7 @@
    "items": [
     "Should any EA be disabled or run at lower risk? Which ones add risk without enough return?",
     "Are the correlated clusters too heavy (several Nasdaq EAs at the New York open, several gold EAs)?",
-    "Should some EAs run only in the challenge or only in the funded phase, as Relative Strength does now?",
+    "Relative Strength was removed because its losing days stacked on the other Nasdaq New York-open EAs. Should any other Nasdaq EA be cut or reduced for the same reason?",
     "Is 0.5% the right risk for the challenge and for the funded phase?"
    ]
   },
@@ -307,5 +294,6 @@
   "USTEC": "2019-07-16",
   "UK100": "2019-07-16"
  },
- "pass_note": "FTMO 1-Step $100k challenge, 0.5% per trade, Monte Carlo 2,000 paths from the 2019-07-16 to 2026-12-14 history; the 12-EA challenge roster (Relative Strength off). Without guard = FTMO rules only, same trades. The last row re-runs the same trades with the guard model used by every earlier Best 1-Step result (cap on the starting balance, total 4.5 x the per-entry cap)."
+ "pass_note": "FTMO 1-Step $100k challenge, 0.5% per trade, Monte Carlo 2,000 paths from the 2019-07-16 to 2026-12-14 history; the 12-EA profile. Without guard = FTMO rules only, same trades. The last row re-runs the same trades with the guard model used by every earlier Best 1-Step result (cap on the starting balance, total 4.5 x the per-entry cap).",
+ "rs_stream": "Best 1-Step 13 Since 2019 2026-12-15/INPUTS-F13.json"
 }

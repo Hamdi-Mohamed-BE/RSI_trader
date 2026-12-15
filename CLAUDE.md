@@ -1603,6 +1603,16 @@ of what is currently attached to a live terminal.
   fixed 410 +$5,312 DD 8.74% (cap skipped 2 losers). FTMO prices 2021-08 -> 2026-11-21 M1: old (server-day reset) 294 trades +$9,371 PF 1.21 DD 6.66% vs fixed 286 +$16,401 PF 1.40 DD 3.03%
   (132 entries shared). Cap never triggered on FTMO bars (no rollover spikes in M1 data). RSI VWAP rules page updated (it still said broker-day reset / no spread limit).
   Good Health's RSI VWAP copy lacks the fix (profile ignored for now).
+- 2026-12-15: `US100 Overnight Hold Trail 2026-12-15/` (owner: intraday US100 bots held overnight / over weekends + trailing stops; "just try for now"; RULES.md frozen,
+  REPORT.md). Python replay of the 13-EA since-2019 native entries (ONB, MOM, NEB, RS, Selective V3) on USTEC M1 with swap + gaps; production parity PASS (92.8-100% within
+  0.05R, totals within 3.5%). Overnight / weekend holding adds R (NEB +237 -> +315 / +414R, MOM +112 -> +155 / +199R) but drawdown grows faster (NEB DD 22 -> 36 / 58R): no
+  overnight / weekend version passes the frozen rule (ONB overnight trail 1.5R closest, fails validation). Only same-day changes pass: RS and Selective V3 without target +
+  1.5R trail from +1R (RS +84 -> +97R, DD 12.9 -> 11.1; SEL +10 -> +27R, 63 trades). Not profile-simulated, not native, nothing changed or installed.
+- 2026-12-15: Relative Strength REMOVED from Best 1-Step (owner: "remove RS from profile totally ... update the pdf and everything"): BEST1STEP-20261215-12EA = 12 EAs in both
+  phases and both builds (build.py RS_NEW = [], full rebuild, weekend flat re-added; backups *.before-nors.*, before-nors-1-Step/, before-nors-Packages-Best1Step/). Why (since-2019
+  data, guarded 1-Step $100k 0.5%): challenge unchanged; funded MC 3 y median $84.7k vs $61.4k with RS, lost <= 12 m 31.1% vs 39.9%, same $3,868/month while alive. 4 Best 1-Step
+  BATs -ValidateOnly PASS; native parity of the recompiled no-guard EX5s `Best 1-Step/parity/PARITY_NORS.json`. Profile Book PDF (56 pages; RS section = 'removed, with vs
+  without') + audit pack Desktop/audit/audit 2 (12 EAs) rebuilt; sections on 2021-26 / earlier rosters still show 13 EAs (labelled). Not installed; live charts keep RS until re-run.
 - 2026-11-10 IN PROGRESS: `Portfolio P7 2026-11-10/` (Vault Break, Overnight Bias ORB, Nasdaq 5M REPLACE DI OFF, EMA3, ORB VP, RSI VWAP, Gold Band Wave). Native all years +390.7R PF 1.16
   63.8 trades/month, worst day -7.1R, MC 0/0.3 but clumped 95.7%. FTMO 2-step / 1-Step guard + no guard 0.5/0.75/1% and each EA alone: p7.py runall (48 jobs). USDJPY search resumed after it.
 - 2026-11-05 IN PROGRESS: tester queue `tester_queue_20261105.sh`: `Nasdaq 5M Candle Rule 2026-11-05/` (13 versions, PLAN.md frozen) and `USDJPY London Optimization 2026-11-05/` (PLAN.md frozen, stage 5 + 6, owner approved). Not finished.

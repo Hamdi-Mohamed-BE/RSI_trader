@@ -129,6 +129,7 @@ def main():
     for f in ('Calyx-InstallChoices.ps1', 'Calyx-SelectEAs.ps1'): put(LP / f, D / 'installers' / f)
     # simulation inputs / results
     for k in ('stream', 'single_results', 'live_replay'): put(BASE / CFG[k], D / 'simulation results' / Path(CFG[k]).name)
+    if CFG.get('rs_stream'): put(BASE / CFG['rs_stream'], D / 'simulation results' / ('with relative strength ' + Path(CFG['rs_stream']).name))   # 2026-12-15 RS removed
     for k in ('challenge', 'funded', 'challenge_noguard', 'challenge_frozen', 'funded_frozen', 'challenge_rs', 'funded_rs', 'funded_no_rs'):   # 2026-12-15: keys present in book.json only
         if k in CFG['guarded']: put(BASE / CFG['guarded'][k], D / 'simulation results' / Path(CFG['guarded'][k]).name)
     fin = BASE / 'Best 1-Step Final 13 2026-12-08'

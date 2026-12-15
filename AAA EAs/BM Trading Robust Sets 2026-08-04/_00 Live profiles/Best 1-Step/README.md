@@ -214,3 +214,13 @@ Code: `audit_fixes.py` (asserted, idempotent patches loaded by build.py), backup
   lost by 36 m 68.0% -> 58.8%. `../../Best 1-Step Nasdaq DI ON 2026-12-14/`.
 - Roster screen (`../../Best 1-Step Add Candidates 2026-12-14/RESULTS.md`): Selective ORB V3 adds nothing; best candidate set = DI ON + 3WG momentum, XAU Squeeze,
   Month-End Flow, FOMC gold (+ ORB VP). NOT built. Live charts keep their old DI setting until the installer is re-run.
+
+## 2026-12-15 Relative Strength removed (owner: "remove RS from profile totally") - BEST1STEP-20261215-12EA, 12 EAs
+- Roster (both phases, both builds): Nasdaq 5M (DI default ON), USDJPY London, 3 Way Gold breakout, EMA3, US100 Selective ORB V3, XAU RSI VWAP, ORB VP Volume Confirmed,
+  Overnight Bias ORB, Gold Breakout QL (Together), Morning Momentum, USDJPY Gotobi, Nasdaq Efficiency Breakout.
+- Why (since-2019 data, guarded FTMO 1-Step $100k 0.5%, `../../Best 1-Step 13 Since 2019 2026-12-15/`): challenge unchanged (RS was funded-only); funded Monte Carlo
+  3-year median $84.7k without RS vs $61.4k with, lost within 12 months 31.1% vs 39.9%, same $3,868/month while alive. In-sample.
+- build.py: RS_NEW = [] (12-EA assert); full rebuild (`python build.py`); weekend flat re-added (wire_weekendflat.patch_b). Texts in both BATs, Ready for FTMO and the
+  guarded installer banner updated. Backups: build.before-nors.py, Ready-For-FTMO.before-nors.ps1, *.before-nors.bat, before-nors-1-Step/, before-nors-Packages-Best1Step/.
+- Checks: all four Best 1-Step BATs -ValidateOnly PASS (12 EAs). Native parity of every recompiled no-guard EA vs the since-2019 runs: `parity/PARITY_NORS.json`.
+- The RS research source / rules page / evidence stay on disk. The H8 challenge filter in the guarded installer is now a no-op. Live charts keep RS until the BAT is re-run.

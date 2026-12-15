@@ -1,13 +1,13 @@
 # How the profile works together
-Best 1-Step · 12 EAs in the challenge, 13 once funded · one MT5 account (FTMO 1-Step challenge or funded)
+Best 1-Step · 12 EAs · one MT5 account (FTMO 1-Step challenge or funded)
 
 ## The idea
-Twelve small, mostly unrelated edges run on one account at the same small risk (0.5% of the balance per trade). No single EA passes a challenge quickly or safely on its own. Together they trade about 3-4 times a day on gold, the Nasdaq and USDJPY. Average daily correlation between EAs is close to zero, so one EA's bad day is usually not everyone's bad day. A thirteenth EA, Relative Strength, is switched on only after the account is funded.
+Twelve small, mostly unrelated edges run on one account at the same small risk (0.5% of the balance per trade). No single EA passes a challenge quickly or safely on its own. Together they trade about 3-4 times a day on gold, the Nasdaq and USDJPY. Average daily correlation between EAs is close to zero, so one EA's bad day is usually not everyone's bad day.
 
 ## Markets and timing
 - Asia / Tokyo: USDJPY Gotobi (00:55 UTC).
 - London: USDJPY London (08:00-16:00 London). (Asia Breakout removed 2026-12-11: it failed on its documented UTC session.)
-- New York open: Nasdaq 5M (09:35), Overnight Bias ORB, Selective ORB V3, ORB VP Volume Confirmed (gold), Morning Momentum, Nasdaq Efficiency Breakout (09:40-15:55 NY), Relative Strength (10:00 NY, funded only).
+- New York open: Nasdaq 5M (09:35), Overnight Bias ORB, Selective ORB V3, ORB VP Volume Confirmed (gold), Morning Momentum, Nasdaq Efficiency Breakout (09:40-15:55 NY).
 - All day / swing: EMA3 (H4), 3 Way Gold breakout (12-16 UTC), Gold Breakout QL A, XAU RSI VWAP.
 
 ## Two ways the profile runs
@@ -18,6 +18,7 @@ Twelve small, mostly unrelated edges run on one account at the same small risk (
 ## Changes in this version
 - 2026-12-15: restored to this 13-EA version (the 19-EA "all 8" test build was withdrawn). Nasdaq 5M DI filter ON by default since 2026-12-14. All numbers in this report are rebuilt from 2019 to now.
 - UK100 Monday dip removed (owner decision).
+- 2026-12-15: Relative Strength removed (owner) - on the since-2019 data it stacked losing days on the other Nasdaq New York-open EAs (funded 3-year median $61k with it vs $85k without).
 - Added: Nasdaq Efficiency Breakout (intraday Nasdaq breakout, both phases) and Relative Strength (funded phase only).
 - No-guard sizing fixed to 0.5% of the current balance on every EA (before, a fixed-dollar answer at install times the 0.75 Nasdaq factor gave $75 per Nasdaq trade on a $104k account).
 

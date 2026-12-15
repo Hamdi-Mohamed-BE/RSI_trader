@@ -31,18 +31,18 @@ RP = load('risk_preview', HERE / 'risk_preview.py')   # 2026-12-09 owner: risk q
 AF = load('audit_fixes', HERE / 'audit_fixes.py')   # 2026-12-11 CoTrader audit fixes (H1-H12; owner: "do his changes as he says")
 BL = C9.BL; read, write, sub1, sha, compile_ea, set_values = C9.read, C9.write, C9.sub1, C9.sha, C9.compile_ea, C9.set_values
 ANY, F1S, EDGE = C9.ANY, C9.F1S, C9.EDGE; NOGUARD = LIVE / 'Packages/Best1Step'; CORE9_NG = LIVE / 'Packages/Core9'; P4_NG = LIVE / 'Packages/P4'
-VERSION = 'BEST1STEP-20261209'; TAG = 'B1O'; SCRIPT = 'Install-Best1Step-1Step.ps1'
+VERSION = 'BEST1STEP-20261215-12EA'; TAG = 'B1O'; SCRIPT = 'Install-Best1Step-1Step.ps1'
 RESEARCH = ['overnight-bias-orb']   # 2026-12-08 owner: "remove uk dip from profile" (UK100 Monday dip removed; code kept below, unused while not in SLUGS)
 AAA_NEW = []   # 2026-12-11 C2 (CoTrader audit): Asia Breakout REMOVED - on the documented UTC session (InpTesterServerClockMode=0) 5y -9.8% PF 0.91 (was +46.2% PF 1.33 on the 2-3 h late tester session). Was ['asia-breakout']   # 2026-11-18 owner: Asia Breakout added (Best 1-Step Add Gold 2026-11-18)
 DROPPED = ['xau-squeeze-momentum-standard', 'gold-band-wave']   # owner 2026-11-17: "keep EMA3 and RSI VWAP, remove Gold Band Wave and XAU Squeeze Momentum"
 GB_NEW = ['gold-breakout-ql']   # 2026-12-03 owner: "add A to the best 1-step profile" (Best 1-Step Add Gold Breakout 2026-12-03)
 MOM_NEW = ['morning-momentum']   # 2026-12-04 owner: "add morning mom EA too" (Best 1-Step Add Morning Momentum 2026-12-04)
 GT_NEW = ['usdjpy-gotobi']   # 2026-12-08 owner: "add the best version to profile" + "push the new changes and apply everything" (Best 1-Step Add Gotobi 2026-12-08)
-RS_NEW = ['relative-strength']   # 2026-12-08 owner: "add relative strength to profile and pdf" (Best 1-Step Final 13 2026-12-08: F14 = F13 + RS)
+RS_NEW = []   # 2026-12-15 owner: "remove RS from profile totally" (Relative Strength removed; funded since-2019 sim: 3 y median $61.4k -> $84.7k, lost <=12 m 39.9 -> 31.1%). Was ['relative-strength']   # 2026-12-08 owner: "add relative strength to profile and pdf" (Best 1-Step Final 13 2026-12-08: F14 = F13 + RS)
 NEB_NEW = ['nasdaq-efficiency-breakout']   # 2026-12-08 owner: "add this new nasdaq EA to the profile (give it a real name) ... with 5m nasdaq at the same time" (Best 1-Step Add Viewer Nasdaq 2026-12-08, NX lane)
 SLUGS = [x for x in C9.SLUGS if x not in DROPPED] + RESEARCH + AAA_NEW + GB_NEW + MOM_NEW + GT_NEW + NEB_NEW + RS_NEW
-assert len(SLUGS) == 13 and len(set(SLUGS)) == 13 and 'asia-breakout' not in SLUGS and 'uk100-monday-dip' not in SLUGS   # 2026-11-11: Sell Nasdaq removed, UK100 Monday dip added; 2026-11-17: Gold Band Wave + XAU Squeeze removed (owner)
-WORD = 'thirteen'
+assert len(SLUGS) == 12 and len(set(SLUGS)) == 12 and 'relative-strength' not in SLUGS and 'asia-breakout' not in SLUGS and 'uk100-monday-dip' not in SLUGS   # 2026-11-11: Sell Nasdaq removed, UK100 Monday dip added; 2026-11-17: Gold Band Wave + XAU Squeeze removed (owner)
+WORD = 'twelve'
 # 2026-11-18 owner: "update the best profile to respect this and respect all the trading rules" (Best 1-Step Add Gold 2026-11-18/FINAL_PICK.json):
 #   - Asia Breakout (AAA Final engine, XAUUSD H1, market entries), installer effective inputs from the Full EA portfolio (FULL_ITEMS.json);
 #   - Nasdaq 5M at 0.75x the chosen risk (guarded: FTMOEntryRiskFactor on its chart only, total / symbol caps unchanged; no guard: InpPortfolioPercent / fixed USD x0.75);
@@ -619,12 +619,12 @@ def installer():
     s = C9.installer_1step().replace('\r\n', '\n')
     s, n = re.subn(r"\$expected=@\('[^)]*\)", lambda m: '$expected=@(' + ROSTER + ')', s, count=1); assert n == 1
     for a, b in [("[ValidateSet('ON','OFF')][string]$NasdaqDIFilter='ON',", "[ValidateSet('ON','OFF')][string]$NasdaqDIFilter='ON',"),   # 2026-12-14 owner: Nasdaq DI ON by default
-                 ("# Core 9 2026-11-05: nine EAs with the FTMO 1-Step guard", "# Best 1-Step 2026-11-18: Core 9 without Sell Nasdaq / XAU Squeeze + Overnight Bias ORB + UK100 Monday dip + Asia Breakout, ten EAs (Gold Band Wave + XAU Squeeze removed 2026-11-17; Asia Breakout added, Nasdaq 5M 0.75x, news guard 2026-11-18) with the FTMO 1-Step guard; 2026-12-03: + Gold Breakout QL (A); 2026-12-04: + Morning Momentum; 2026-12-08: + USDJPY Gotobi; 2026-12-08: + Nasdaq Efficiency Breakout, UK100 Monday dip removed; + Relative Strength, fourteen EAs"),
+                 ("# Core 9 2026-11-05: nine EAs with the FTMO 1-Step guard", "# Best 1-Step 2026-11-18: Core 9 without Sell Nasdaq / XAU Squeeze + Overnight Bias ORB + UK100 Monday dip + Asia Breakout, ten EAs (Gold Band Wave + XAU Squeeze removed 2026-11-17; Asia Breakout added, Nasdaq 5M 0.75x, news guard 2026-11-18) with the FTMO 1-Step guard; 2026-12-03: + Gold Breakout QL (A); 2026-12-04: + Morning Momentum; 2026-12-08: + USDJPY Gotobi; 2026-12-08: + Nasdaq Efficiency Breakout, UK100 Monday dip removed;, twelve EAs (Relative Strength removed 2026-12-15)"),
                  ("# GENERATED by Core 9/build.py from ftmo 1_step/Install-FTMO1Step.ps1; do not edit by hand.", "# GENERATED by Best 1-Step/build.py (via Core 9/build.py) from ftmo 1_step/Install-FTMO1Step.ps1; do not edit by hand."),
                  ("if($manifest.entries.Count -ne 9 -or", f"if($manifest.entries.Count -ne {len(SLUGS)} -or"),
                  ("        $answer=(Read-Host 'Nasdaq 5M DI filter ON or OFF [ON]').Trim().ToUpperInvariant()\n        if(-not $answer){$answer='ON'}\n",
                   "        $answer=(Read-Host 'Nasdaq 5M DI filter ON or OFF (recommended ON) [ON]').Trim().ToUpperInvariant()\n        if(-not $answer){$answer='ON'}\n"),
-                 ("3 Way Gold breakout only", "3 Way Gold breakout only / Overnight Bias ORB + Gold Breakout QL + Morning Momentum + USDJPY Gotobi + Nasdaq Efficiency Breakout + Relative Strength / Nasdaq 5M risk factor asked"),
+                 ("3 Way Gold breakout only", "3 Way Gold breakout only / Overnight Bias ORB + Gold Breakout QL + Morning Momentum + USDJPY Gotobi + Nasdaq Efficiency Breakout / Nasdaq 5M risk factor asked"),
                  ("USDJPY=@('USDJPY')}", "USDJPY=@('USDJPY');UK100=@(" + ','.join("'" + a + "'" for a in UK_ALIASES) + ")}"),
                  ("Nasdaq DI default ON.", "Nasdaq DI default ON.")]:
         s = sub1(s, a, b)
@@ -830,14 +830,15 @@ def build_noguard():
     BL.write(NOGUARD / 'Sets' / 'nasdaq-efficiency-breakout.set', '\n'.join(k + '=' + v for k, v in nbin.items()) + '\n')
     entries.append(dict(key='nasdaq-efficiency-breakout', label=NEB['label'], canonical='USTEC', period=5, magic=int(nbin['InpMagic']), hourly=False, expert=nexp, settings='Sets/nasdaq-efficiency-breakout.set',
                         inputs=nbin, di_input=None, research_source=str(NEB_SRC), research_sha256=BL.sha(NEB_SRC)))
-    # 2026-12-08 Relative Strength: research source with the asserted live edits, RiskSupport budget + CNO shim
-    folder = NOGUARD / 'Sources' / 'rs'; folder.mkdir(parents=True, exist_ok=True); rname = 'src_b1_relative-strength.mqh'; write(folder / rname, cno_text(rs_text(True)))
-    rexp = compile_wrapper('relative-strength', 'rs', flat.format(inc=rname))
-    rsin = dict(rs_inputs(), InpPortfolioRiskMode='0', InpPortfolioPercent='0.5', InpPortfolioFixedUSD='50.0', InpPortfolioExpectedLogin='0', InpPortfolioExpectedServer='',
-                InpPortfolioExpectedSymbol='', InpPortfolioInstallNonce='', InpCalyxNoOpposite='false', InpCalyxNewsBlock='false')
-    BL.write(NOGUARD / 'Sets' / 'relative-strength.set', '\n'.join(k + '=' + v for k, v in rsin.items()) + '\n')
-    entries.append(dict(key='relative-strength', label=RS['label'], canonical='USTEC', period=1, magic=int(rsin['InpMagic']), hourly=False, expert=rexp, settings='Sets/relative-strength.set',
-                        inputs=rsin, di_input=None, research_source=str(RS_SRC), research_sha256=BL.sha(RS_SRC)))
+    # 2026-12-08 Relative Strength: research source with the asserted live edits, RiskSupport budget + CNO shim (2026-12-15: skipped, removed from the profile)
+    if 'relative-strength' in SLUGS:
+        folder = NOGUARD / 'Sources' / 'rs'; folder.mkdir(parents=True, exist_ok=True); rname = 'src_b1_relative-strength.mqh'; write(folder / rname, cno_text(rs_text(True)))
+        rexp = compile_wrapper('relative-strength', 'rs', flat.format(inc=rname))
+        rsin = dict(rs_inputs(), InpPortfolioRiskMode='0', InpPortfolioPercent='0.5', InpPortfolioFixedUSD='50.0', InpPortfolioExpectedLogin='0', InpPortfolioExpectedServer='',
+                    InpPortfolioExpectedSymbol='', InpPortfolioInstallNonce='', InpCalyxNoOpposite='false', InpCalyxNewsBlock='false')
+        BL.write(NOGUARD / 'Sets' / 'relative-strength.set', '\n'.join(k + '=' + v for k, v in rsin.items()) + '\n')
+        entries.append(dict(key='relative-strength', label=RS['label'], canonical='USTEC', period=1, magic=int(rsin['InpMagic']), hourly=False, expert=rexp, settings='Sets/relative-strength.set',
+                            inputs=rsin, di_input=None, research_source=str(RS_SRC), research_sha256=BL.sha(RS_SRC)))
     entries.sort(key=lambda e: SLUGS.index(e['key']))
     assert [e['key'] for e in entries] == SLUGS and len({e['magic'] for e in entries}) == len(SLUGS)
     assert next(e for e in entries if e['key'] == 'nasdaq-5m-candle-momentum')['inputs']['InpRequireDIAgreement'] == 'false'

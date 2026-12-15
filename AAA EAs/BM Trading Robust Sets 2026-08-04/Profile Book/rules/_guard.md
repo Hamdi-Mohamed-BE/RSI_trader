@@ -3,7 +3,7 @@ Every EA in the guarded version is compiled with the same guard. The guard sits 
 
 ## What the guard enforces (FTMO install settings)
 1. **Risk per entry:** 0.5% of the CURRENT balance (owner 2026-12-14; FTMO's own limits stay % of the account size). Each EA's lot is cut DOWN to fit. If even the broker minimum lot risks more, the minimum lot is traded only if it risks at most 1.5 × the budget (0.75%); otherwise the trade is skipped.
-2. **Open-risk caps:** the loss if EVERY stop loss is hit (positions and pending orders with a stop) must stay ≤ 2.5% of the balance (2026-12-09); same symbol ≤ 3 × the per-entry cap (1.5%). With 13 EAs at 0.5% this allows about five open trades at once; further entries wait or are skipped.
+2. **Open-risk caps:** the loss if EVERY stop loss is hit (positions and pending orders with a stop) must stay ≤ 2.5% of the balance (2026-12-09); same symbol ≤ 3 × the per-entry cap (1.5%). With 12 EAs at 0.5% this allows about five open trades at once; further entries wait or are skipped.
 3. **Daily loss:** FTMO's limit is 3% of the initial capital from the midnight balance (Prague time). The guard refuses an entry if the projected daily loss (closed + floating + every open stop) would exceed 2.5%, and latches the day once equity is 2.5% down.
 4. **Trades per day:** at most 7 entries and 3 losing trades per day; a short wait between entries.
 5. **Best-day cap:** no new entries once today's profit is ≥ 4.5% (FTMO's best-day rule: no day may be more than 50% of the total profit).
