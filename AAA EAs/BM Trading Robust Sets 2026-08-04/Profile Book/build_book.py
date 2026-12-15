@@ -159,7 +159,9 @@ def ep(d):
 
 
 SPL = CFG['split']
-WIN = [('All 5 years', ep(SPL['start']), ep(SPL['end'])), ('Dev (in-sample)', ep(SPL['start']), ep(SPL['dev_end'])),
+SPAN = SPL.get('label', '5 years')   # 2026-12-15: 'since 2019'
+DSTART = {k: ep(v) for k, v in CFG.get('data_start', {}).items()}   # symbol -> first day of price history
+WIN = [('All (' + SPAN + ')', ep(SPL['start']), ep(SPL['end'])), ('Dev (in-sample)', ep(SPL['start']), ep(SPL['dev_end'])),
        ('Validation', ep(SPL['dev_end']), ep(SPL['val_end'])), ('Out-of-sample', ep(SPL['val_end']), ep(SPL['end'])),
        ('Last 12 months', ep(SPL['end']) - 365 * 86400, ep(SPL['end']))]
 
@@ -169,6 +171,9 @@ def r_of(c):
 
 
 def stats(trades, a, b):
+    syms = {x['symbol'] for x in trades}
+    if len(syms) == 1 and next(iter(syms)) in DSTART: a = max(a, DSTART[next(iter(syms))])   # per-EA rates count from the symbol's first data day
+    if b <= a: return dict(n=0, pm=0, pd=0, R=0, PF=None, win=None, aw=None, al=None, dd=0, wd=None)
     t = sorted([x for x in trades if a <= x['op'] < b], key=lambda x: (x['cl'], x['op'])); r = [x['R'] for x in t]
     months = (b - a) / 86400 / 30.4375; wdays = np.busday_count(utc(a).date(), utc(b).date())
     if not t: return dict(n=0, pm=0, pd=0, R=0, PF=None, win=None, aw=None, al=None, dd=0, wd=None)
@@ -199,6 +204,17 @@ def stats_rows(trades):
     return rows
 
 
+def year_table(trades):
+    """Owner 2026-12-15: per-year breakdown for each EA (calendar years by entry time, UTC; first / last year partial)."""
+    rows = [['Year', 'Trades', '/month', '/day', 'R', 'PF', 'Win %', 'Avg win R', 'Avg loss R', 'Closed DD R', 'Worst day R']]
+    lo, hi = ep(SPL['start']), ep(SPL['end'])
+    for y in sorted({utc(x['op']).year for x in trades}):
+        a = max(lo, dt.datetime(y, 1, 1, tzinfo=dt.timezone.utc).timestamp()); b = min(hi, dt.datetime(y + 1, 1, 1, tzinfo=dt.timezone.utc).timestamp()); s_ = stats(trades, a, b)
+        part = ' (part)' if (b - a) < 360 * 86400 else ''
+        rows.append([str(y) + part, f(s_['n'], 0), f(s_['pm']), f(s_['pd'], 2), f(s_['R'], 1, sign=True), f(s_['PF'], 2), f(s_['win']), f(s_['aw'], 2), f(s_['al'], 2), f(s_['dd']), f(s_['wd'], 2)])
+    return rows
+
+
 def year_rows(trades):
     ys = sorted({utc(x['op']).year for x in trades})
     row_r = ['R']; row_n = ['Trades']
@@ -214,7 +230,7 @@ def mc_rows(trades):
     full = robustness.three_monte_carlo(r)
     per_year = max(1, round(len(r) / ((ep(SPL['end']) - ep(SPL['start'])) / 86400 / 365.25)))
     one = robustness.three_monte_carlo(r, horizon=per_year)
-    rows = [['Test (1,000 runs, seed 20261104)', '5 years', '1 year (' + str(per_year) + ' trades)'],
+    rows = [['Test (1,000 runs, seed 20261104)', SPAN, '1 year (' + str(per_year) + ' trades)'],
             ['Reshuffle: real closed DD R / shuffle p95 DD R', f"{full['real']['max_drawdown']:.1f} / {full['reshuffle']['max_drawdown']['p95']:.1f}", '-'],
             ['Reshuffle: real DD worse than % of shuffles (> 95 = clumped)', f"{full['reshuffle']['real_drawdown_worse_than_pct']:.0f}%", '-'],
             ['Resample: % of runs that lose (gate <= 5%)', f"{full['resample']['red_pct']:.1f}%", f"{one['resample']['red_pct']:.1f}%"],
@@ -418,7 +434,7 @@ def main():
               P(f"{len(names) - len(fo)} expert advisors in the challenge, {len(names)} once funded, on one MT5 account. Every rule written as coded, every setting as installed, "
                 f"and the evidence behind each one: native MT5 backtests, prop-rule replays and Monte Carlo.", 'lead'), Spacer(1, 4 * mm)]
     total = stats(stream, WIN[0][1], WIN[0][2])
-    kp = [['Trades / month', 'Profit factor', 'Total R, 5 years', 'Closed DD R', 'Worst day R'],
+    kp = [['Trades / month', 'Profit factor', 'Total R, ' + SPAN, 'Closed DD R', 'Worst day R'],
           [f(total['pm']), f(total['PF'], 2), f(total['R'], 0, sign=True), f(total['dd']), f(total['wd'], 2)]]
     kt = Table([[Paragraph(c, ParagraphStyle('kh', fontName='Consolas', fontSize=7, leading=9, textColor=colors.HexColor('#91aaa4'))) for c in kp[0]],
                 [Paragraph(c, ParagraphStyle('kv', fontName='Display', fontSize=17, leading=20, textColor=MINT)) for c in kp[1]]], colWidths=[36 * mm] * 5)
@@ -460,7 +476,7 @@ def main():
 
     # contribution + correlation
     story.append(P('What each EA adds', 'h2'))
-    crow = [['EA', 'Trades', '/month', 'R 5 y', 'Share of R', 'R dev', 'R val', 'R OOS', 'R last 12 m', 'PF']]
+    crow = [['EA', 'Trades', '/month', 'R ' + SPAN, 'Share of R', 'R dev', 'R val', 'R OOS', 'R last 12 m', 'PF']]
     for e in pkg['entries']:
         k = eacfg.get(e['slug'], {}).get('stream_key'); t = [x for x in full if x['ea'] == k]
         s = [stats(t, a, b) for _, a, b in WIN]
@@ -549,11 +565,12 @@ def main():
         if cno: story.append(P('Profile helper switches (set at install): ' + ', '.join(f'{k}={v}' for k, v in cno.items()), 'small'))
 
         t = [x for x in full if x['ea'] == c['stream_key']]
-        story.append(P('Results, 5 years (' + c.get('stream_type', 'native MT5 ledger') + ', 1R per trade, weekend flat applied)', 'h2'))
+        story.append(P('Results, ' + SPAN + ' (' + c.get('stream_type', 'native MT5 ledger') + ', 1R per trade, weekend flat applied)', 'h2'))
         if not t:
             story.append(P(f"No trades for stream key {c['stream_key']} in the profile stream.", 'warn'))
         else:
-            story.append(table(stats_rows(t), [30 * mm] + [14.5 * mm] * 10)); story.append(table(year_rows(t), None))
+            story.append(table(stats_rows(t), [30 * mm] + [14.5 * mm] * 10))
+            story.append(P('Year by year', 'h2')); story.append(table(year_table(t), [30 * mm] + [14.5 * mm] * 10))
             story.append(equity_chart(t, CH / f"{e['slug']}.png", f"{e['label']}, cumulative R"))
             rows, verdict = mc_rows(t)
             if rows:
@@ -577,8 +594,10 @@ def main():
     for t_ in CFG['limitations']:
         story.append(Paragraph('•&nbsp;&nbsp;' + inline(t_), S['li']))
     story.append(P('5. Questions for the reviewer', 'h1'))
-    for k_, t_ in enumerate(CFG['questions'], 1):
-        story.append(Paragraph(f'{k_}.&nbsp;&nbsp;' + inline(t_), S['li']))
+    for k_, grp in enumerate(CFG['questions'], 1):
+        if isinstance(grp, str): story.append(Paragraph(f'{k_}.&nbsp;&nbsp;' + inline(grp), S['li'])); continue
+        story.append(P(f"{k_}. {grp['title']}", 'h2'))
+        for t_ in grp['items']: story.append(Paragraph('•&nbsp;&nbsp;' + inline(t_), S['li']))
 
     pdf = OUT / CFG['pdf_name']
     doc = SimpleDocTemplate(str(pdf), pagesize=A4, leftMargin=15 * mm, rightMargin=15 * mm, topMargin=17 * mm, bottomMargin=14 * mm,
@@ -646,9 +665,10 @@ def pass_section(g):
     """Owner 2026-12-15: challenge pass rate of this profile with and without the guard (Monte Carlo, $100k, 0.5%)."""
     if not g.get('challenge_noguard'): return []
     out = [P('Challenge pass rate: with and without the guard', 'h2'),
-           P('FTMO 1-Step $100k challenge, 0.5% per trade, Monte Carlo 2,000 paths; the challenge roster (Relative Strength off). Without the guard = FTMO rules only, same trades.', 'small')]
+           P(CFG.get('pass_note', 'FTMO 1-Step $100k challenge, 0.5% per trade, Monte Carlo 2,000 paths; the challenge roster (Relative Strength off). Without the guard = FTMO rules only, same trades.'), 'small')]
     rows = [['Version', 'Pass within 30 / 60 / 90 / 180 days', 'Challenge failed', 'Median days to pass', 'History, all starts: pass <= 180 d / failed']]
-    for lab, k in (('With guard', 'challenge'), ('Without guard', 'challenge_noguard')):
+    for lab, k in (('With guard', 'challenge'), ('Without guard', 'challenge_noguard'), ('With guard, old 2026-11 guard model (check)', 'challenge_frozen')):
+        if k not in g: continue
         ch = json.loads((BASE / g[k]).read_text()); m = ch['mc']; h = ch['hist']['all']
         rows.append([lab, ' / '.join(f(100 * m[x], 1) for x in ('pass_30', 'pass_60', 'pass_90')) + ' / <b>' + f(100 * m['pass_180'], 1, True) + '</b>',
                      '<b>' + f(100 * m['breach'], 1, True) + '</b>', f(m['median_days'], 0), f(100 * h['pass_180'], 1, True) + ' / ' + f(100 * h['breach'], 1, True)])
@@ -662,7 +682,7 @@ def rs_section(full, g):
     out = [P('Relative Strength: with and without', 'h1'),
            P('Owner decision: Relative Strength is left out of the challenge and switched on once the account is funded. Both versions below use the same guard settings (0.5%).', 'sub')]
     base = [x for x in full if x['ea'] not in FUNDED_ONLY]
-    rows = [['Trades (native, 1R each)', 'Trades', '/month', '/day', 'R 5 y', 'PF', 'Win %', 'Closed DD R', 'Worst day R', 'R OOS', 'R last 12 m']]
+    rows = [['Trades (native, 1R each)', 'Trades', '/month', '/day', 'R ' + SPAN, 'PF', 'Win %', 'Closed DD R', 'Worst day R', 'R OOS', 'R last 12 m']]
     nb = len({x['ea'] for x in base}); nf = len({x['ea'] for x in full})
     for lab, t in ((f'Challenge roster ({nb} trade streams)', base), (f'Funded roster (+ Relative Strength, {nf} streams)', full)):
         a = stats(t, WIN[0][1], WIN[0][2]); o = stats(t, WIN[3][1], WIN[3][2]); l = stats(t, WIN[4][1], WIN[4][2])

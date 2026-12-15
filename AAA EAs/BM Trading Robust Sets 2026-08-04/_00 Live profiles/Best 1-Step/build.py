@@ -717,9 +717,25 @@ def installer():
     return s.replace('\n', '\r\n')
 
 
+def cap_text(s):
+    """2026-12-15 owner: "fix the 4.5x banner text". Since 2026-12-09 the guard's FTMOOpenRiskPercent=2.5 (total loss if every stop is hit <= 2.5% of
+    the current balance) overrides FTMOTotalRiskMultiple, so the 4.5 / 6 / 8 / none question changed nothing: no longer asked, texts state the real cap."""
+    for a, b in [("$TotalRiskCap=Read-CalyxTotalRiskCap $TotalRiskCap ([bool]$ValidateOnly)",
+                  "$TotalRiskCap='4.5'   # 2026-12-15: not asked; the guard's 2.5% open-risk cap (FTMOOpenRiskPercent) overrides this multiple"),
+                 ('Write-Host ("Open-risk caps: total "+$(if($TotalRiskCap -eq \'NONE\'){\'no cap\'}else{"$TotalRiskCap R"})+"; per symbol "',
+                  'Write-Host ("Open-risk caps: total 2.5% of the current balance if every stop loss is hit; per symbol "'),
+                 ("default 0.5% risk, 4.5x total, 3x per symbol)", "default 0.5% risk, total open risk <= 2.5% of the balance, 3x per symbol)"),
+                 ("Write-Host \"Guard: total open risk $(Get-CalyxCapText $TotalRiskCap ($initial*$capPercent/100));",
+                  "Write-Host \"Guard: total open risk <= 2.5% of the current balance if every stop loss is hit ($([math]::Round([double]$probe.account.balance*0.025,2)) now);"),
+                 ("caps total $TotalRiskCap R / symbol", "caps total 2.5% of balance (all stops hit) / symbol")]:
+        assert s.count(a) == 1, a; s = s.replace(a, b)
+    assert '4.5x' not in s and 'Get-CalyxCapText $TotalRiskCap' not in s
+    return s
+
+
 def write_installers():
     root = HERE / '1-Step'; root.mkdir(exist_ok=True)
-    (root / SCRIPT).write_bytes(AF.installer(RP.guarded(installer())).encode('utf-8'))
+    (root / SCRIPT).write_bytes(cap_text(AF.installer(RP.guarded(installer()))).encode('utf-8'))
     h = sub1(read(F1S / 'Account-Helpers.ps1'), "throw 'FTMO 1-Step requires a hedging MT5 account", "throw 'Best 1-Step requires a hedging MT5 account")
     # 2026-11-25 owner: "make it apply no matter what is open or not". Open positions / pending orders are allowed: nothing is closed, they keep
     # their server-side SL/TP, the reinstalled EAs (same magics) manage them again, and the guard counts their original stop risk.

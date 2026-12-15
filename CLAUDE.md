@@ -1578,6 +1578,16 @@ of what is currently attached to a live terminal.
   38 wrappers 0/0, weekend flat re-added, 4 BATs -ValidateOnly PASS; no-guard parity `Best 1-Step/parity/PARITY_ALL8.json`. Expected (in-sample, guarded 1-Step $100k 0.5%):
   MC pass <=30/60/90/180 d 26.2/62.2/82.3/96.5%, failed 2.1%, median 47 d (no guard 94.8% / 3.4%); funded $5,101/month, 3 y median $168.7k, lost by 36 m 39.1%.
   Profile Book PDF rewritten for the new roster (7 new rules pages; old-roster sections labelled). Not installed on any terminal.
+- 2026-12-15: Best 1-Step SINCE 2019 rebuild (owner: "update all the data to be since start of 2019 till now on the pdf"). `Best 1-Step Since 2019 2026-12-15/` (export_bars.py read-only M1,
+  run.py 19 native Model 4 runs of the installed no-guard package 2019-01-01 -> 2026-12-14, $100k 0.5%; build.py report-based stream, 1R = entry-order SL, stop-out medians -1.00..-1.03R,
+  weekend flat; sims.py). USTEC / UK100 data from 2019-07-16, sims start there. Journal 'rejected' flags = market-closed retries (trail modifies, GBQL cancels, time exits at reopen).
+  Stream 10,064 trades; profile R per year 2019 -6.3, 2020 +60, 2021 +65, 2022 +262, 2023 +94, 2024 +278, 2025 +195, 2026 +261. 7 EAs lose in dev 2019-23 (DMC Fresh US100 -12.8R,
+  RSI VWAP -7.8, UK100 -7.4, 3WG momentum -3.3, Squeeze -1.4, 3WG breakout -1.2, ORB VP VC -1.0); DMC Fresh US100 all +0.9R PF 1.02.
+  Guarded 1-Step 0.5% (guard AS INSTALLED, current balance, 2.5% open risk) MC pass <=30/60/90/180 d 21.9/50.4/70.0/88.1%, failed 9.3%, median 53 d (2021-26 data: 96.5% / 2.1%);
+  history <=180 d dev 74.7% / val 90.8% / OOS 100%; no guard 87.9% / 9.1%; old frozen guard model 88.0% / 9.0% (model barely matters). Funded REINSTALL MC $3,956/month, 3 y median
+  $50.6k, 48.5% lost within 12 m, 87.7% ended by breach (was $5,101 / $168.7k / 39.1%). Profile Book PDF (73 pages) rebuilt on this data: per-EA year-by-year tables, reviewer questions
+  (6 groups incl. 'worth trying on FTMO 100k soon?'), 4.5x cap text fixed in build.py installer + Ready-For-FTMO.ps1 (banner shows 2.5% of balance). Audit pack Desktop/audit/audit 2
+  (848 files, + data/since 2019 results). Sections still on 2021-26 data are labelled. INPUTS-*.json + bars/*.npy gitignored (rebuild: export_bars.py, build.py, sims.py streams). Pushed (owner "push all").
 - 2026-11-10 IN PROGRESS: `Portfolio P7 2026-11-10/` (Vault Break, Overnight Bias ORB, Nasdaq 5M REPLACE DI OFF, EMA3, ORB VP, RSI VWAP, Gold Band Wave). Native all years +390.7R PF 1.16
   63.8 trades/month, worst day -7.1R, MC 0/0.3 but clumped 95.7%. FTMO 2-step / 1-Step guard + no guard 0.5/0.75/1% and each EA alone: p7.py runall (48 jobs). USDJPY search resumed after it.
 - 2026-11-05 IN PROGRESS: tester queue `tester_queue_20261105.sh`: `Nasdaq 5M Candle Rule 2026-11-05/` (13 versions, PLAN.md frozen) and `USDJPY London Optimization 2026-11-05/` (PLAN.md frozen, stage 5 + 6, owner approved). Not finished.

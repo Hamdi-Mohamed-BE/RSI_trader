@@ -129,7 +129,7 @@ def main():
     for f in ('Calyx-InstallChoices.ps1', 'Calyx-SelectEAs.ps1'): put(LP / f, D / 'installers' / f)
     # simulation inputs / results
     for k in ('stream', 'single_results', 'live_replay'): put(BASE / CFG[k], D / 'simulation results' / Path(CFG[k]).name)
-    for k in ('challenge', 'funded', 'challenge_noguard', 'challenge_rs', 'funded_rs'):   # 2026-12-15: keys present in book.json only
+    for k in ('challenge', 'funded', 'challenge_noguard', 'challenge_frozen', 'funded_frozen', 'challenge_rs', 'funded_rs'):   # 2026-12-15: keys present in book.json only
         if k in CFG['guarded']: put(BASE / CFG['guarded'][k], D / 'simulation results' / Path(CFG['guarded'][k]).name)
     fin = BASE / 'Best 1-Step Final 13 2026-12-08'
     for k in ('f13', 'f14', 'f13_cost', 'f14_cost'): put(BASE / CFG['noguard'][k], D / 'simulation results' / ('no guard ' + Path(CFG['noguard'][k]).name))
@@ -148,6 +148,12 @@ def main():
         for f in sorted((BASE / sub).glob('*')):
             if f.is_file() and not f.name.startswith('INPUTS-'): put(f, up / sub / f.name)
     for f in sorted((BASE / CFG['out_dir'] / 'charts').glob('update_*.png')): put(f, up / 'charts' / f.name)
+    s19 = BASE / 'Best 1-Step Since 2019 2026-12-15'; d19 = D / 'since 2019 results'   # 2026-12-15: native runs 2019 -> now + FTMO sims
+    for f in ('export_bars.py', 'run.py', 'build.py', 'sims.py', 'LANES.json'): put(s19 / f, d19 / f)
+    for f in sorted(s19.glob('F1[PF]-*.json')): put(f, d19 / 'sims' / f.name)
+    for sub in sorted(x for x in (s19 / 'native').iterdir() if x.is_dir()):
+        for f in sorted(sub.iterdir()):
+            if f.is_file(): put(f, d19 / 'native MT5 runs' / sub.name / f.name)
     sc = LP / 'Best 1-Step' / 'parity' / 'step-checks'
     for f in ('GuardHarness.mq5', 'step_checks.py', 'STEP_CHECKS.json', 'STEP_CHECKS_GUARD2.json', 'STEP_CHECKS_RUN1.json', 'step_checks.log', 'step_checks_run1.log'):
         if (sc / f).exists(): put(sc / f, a2 / 'tester checks' / f)
@@ -163,6 +169,11 @@ def main():
     (AUDIT / 'README.md').write_text(f"""# Best 1-Step profile: audit files
 
 Start with **{CFG['pdf_name']}** (the report). Everything it shows comes from the files here.
+
+## New: since-2019 rebuild (2026-12-15)
+- Every EA re-run natively in MT5 from 2019-01-01 to 2026-12-14 (installed no-guard package, Model 4, $100k, 0.5%): `data/since 2019 results/native MT5 runs/` (report, trades, journal, inputs per EA).
+- The report's numbers, per-EA trades and year tables now come from these runs (`simulation results/INPUTS-F19.json`); FTMO sims replay the guard as installed, plus the old guard model as a check (`since 2019 results/sims/`).
+- Questions for the reviewer are at the end of the report.
 
 ## New in audit 2 (2026-12-14)
 - All CoTrader fixes (steps 1-8) built into both packages, plus the Gold Breakout QL rejected-entry retry (step 7) and one guard bug found by the tester checks (H3: trailing high-water mark after a reward).
@@ -180,7 +191,7 @@ Each EA folder holds:
 - `guarded/`: the prop-account build (FTMO 1-Step guard compiled in): wrapper source, the strategy source it includes, the shared guard files, compiled EX5, settings (.set), compile log.
 - `no guard/`: the own-account build (0.5% of the current balance per trade): same layout.
 - `original/`: the tested research version the build starts from (where one exists; older EAs start from the production source shown in `guarded/`).
-- `results/`: `trades.csv` (every trade in the 5-year tester ledger, 1R = planned loss to the initial stop), `stats.json` (per window and per year), `equity.png`.
+- `results/`: `trades.csv` (every trade in the 2019-2026 tester ledger, 1R = planned loss to the initial stop), `stats.json` (per window and per year), `equity.png`.
 
 ## data/
 - `guard and sizing/`: FTMO 1-Step guard, order layer, no-opposite rule, no-guard risk sizing.

@@ -6,7 +6,7 @@
 #   * floor buffer OFF (entries continue down to the FTMO floor; the 2.5% daily stop stays); FTMO reward withdrawals accepted (trailing floor re-based)
 #   * minimum lot used when it risks <= 1.5x the budget (0.5% -> at most 0.75%), otherwise the trade is skipped
 #   * Nasdaq 5M DI ON (default since 2026-12-14); USDJPY London DI stays ON (its tested setting); Nasdaq 5M stop = ATR x6 (current)
-#   * open-risk caps 4.5x total / 3x per symbol (defaults)
+#   * open risk: total <= 2.5% of the balance if every stop is hit, 3x per symbol
 #   * Weekend / holiday flat ON (FTMO funded: no weekend holds or breaks > 2 h)
 #   * News guard: Funded = +-2 min (FTMO funded Standard rule), Challenge = OFF (evaluations are exempt)
 #   * No-opposite rule OFF (FTMO only forbids opposite trades ACROSS accounts: run the same EAs on every FTMO account)

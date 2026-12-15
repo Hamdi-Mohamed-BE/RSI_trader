@@ -20,4 +20,4 @@ Every EA in the guarded version is compiled with the same guard. The guard sits 
 
 ## What is NOT modelled in the sims
 - News closes were not simulated. The guard cannot be run in the MT5 tester (it refuses the tester), so guarded numbers come from a Python replay of the guard rules, not from a native run.
-- The replay uses the guard model frozen in 2026-11 (built from the earlier package guards: total open risk 4.5 × the per-entry cap = 2.25%, risk on the saved balance). The 2.5% all-stops rule (2026-12-09) and the current-balance base (2026-12-14) are not modelled separately.
+- The since-2019 results replay the guard as installed: 0.5% of the current balance per entry, total open risk ≤ 2.5% of the balance if every stop is hit, 3× per symbol. The older guard model (frozen 2026-11: total 4.5 × the per-entry cap = 2.25%, risk on the saved balance) was re-run on the same trades as a check: 88.0% vs 88.1% pass within 180 days.
