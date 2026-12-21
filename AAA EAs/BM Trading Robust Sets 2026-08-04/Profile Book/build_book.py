@@ -507,10 +507,13 @@ def main():
     story.append(table(rws, [22 * mm, 12 * mm, 17 * mm, 22 * mm, 20 * mm, 26 * mm, 24 * mm, 24 * mm, 15 * mm]))
     story.append(P('With floor stop OFF the guard keeps trading down to FTMO\'s floor, so a funded account can be lost (the "lost" column). With floor stop ON the challenge sims showed 0% breaches but more accounts stuck near the floor.', 'small'))
     story += pass_section(g)
+    story += fullpath_section()
+    story += live_check_section()
 
     story.append(PageBreak())
     story += noguard_section()
     story += rs_section(full, g)
+    story += loo_section()
 
     # live replay
     lr = json.loads((BASE / CFG['live_replay']).read_text())
@@ -712,6 +715,98 @@ def rs_section(full, g):
                          f(100 * m['ended_by_12m'], 1, True) + ' / ' + f(100 * m['ends_breach'], 1, True), f(m['trades_per_month_alive_median'], 1)])
     out.append(table(rows, [24 * mm, 20 * mm, 24 * mm, 20 * mm, 30 * mm, 24 * mm, 22 * mm, 16 * mm]))
     out.append(P(CFG['rs_note'], 'small'))
+    out.append(PageBreak())
+    return out
+
+
+def fullpath_section():
+    """Owner 2026-12-20: start an FTMO 1-Step account today: challenge -> funded -> first reward, $10k / $100k, with and without the guard."""
+    c = CFG.get('fullpath')
+    if not c: return []
+    R = json.loads((BASE / c['summary']).read_text())
+    out = [P('Starting an FTMO 1-Step account: pass, first reward and its size', 'h1'), P(c['sub'], 'sub')]
+    rows = [['Account', 'Starts', 'Pass <= 60 / 90 / 180 d', 'Passed (ever)', 'Challenge lost', 'Days to pass: median (p25-p75)', 'First reward reached',
+             'Funded lost before reward', 'Day of first reward from start: median (p25-p75)', 'First reward: median (p25-p75)']]
+    for size in ('10k', '100k'):
+        for gl in ('guard', 'NO guard'):
+            for w, wl in (('all 2019-26', 'all starts'), ('2019-23', 'dev 2019-23'), ('2024', 'validation 2024'), ('last 2y', 'last 2 years')):
+                x = R[f'{size} {gl} {w}']
+                rows.append([f"${size} {'guard' if gl == 'guard' else 'no guard'} - {wl}", f(x['n'], 0),
+                             ' / '.join(f(x[k], 1, True) for k in ('pass60', 'pass90', 'pass180')), f(x['pass_any'], 1, True), f(x['ch_breach'], 1, True),
+                             f"{x['pass_med']} ({x['pass_p25']}-{x['pass_p75']})", f(x['paid_pct'], 1, True), f(x['funded_breach_before_payout'], 1, True),
+                             f"{x['payout_day_med']} ({x['payout_day_p25']}-{x['payout_day_p75']})" if x['payout_day_med'] else '-',
+                             (usd(x['payout_med']) + ' (' + usd(x['payout_p25']) + '-' + usd(x['payout_p75']) + ')') if x['payout_med'] else '-'])
+    out.append(table(rows, [40 * mm, 11 * mm, 24 * mm, 13 * mm, 13 * mm, 20 * mm, 14 * mm, 15 * mm, 24 * mm, 28 * mm], font=6.2, bold_first_col=True))
+    out.append(P(c['note'], 'small'))
+    if c.get('reading'): out.append(P(c['reading'], 'body'))
+    out.append(PageBreak())
+    return out
+
+
+def live_check_section():
+    """Owner 2026-12-20: live demo trades vs the sim, trade by trade."""
+    c = CFG.get('live_check')
+    if not c: return []
+    wk = json.loads((BASE / c['week']).read_text()); lg = json.loads((BASE / c['since']).read_text())
+    out = [P('Forward check: live demo account vs the simulation', 'h1'), P(c['sub'], 'sub')]
+
+    def summ(r):
+        both = [x for x in r if x['live_R'] is not None]; cl = [x for x in both if 'OPEN' not in (x['live_exit'] or '')]
+        same = [x for x in cl if x['live_close'] == x['sim_close']]
+        return [str(len(both)), str(sum(1 for x in r if x['live_net'] is not None and x['sim_R'] is None)), str(sum(1 for x in r if x['live_net'] is None)),
+                f'{len(same)} of {len(cl)}', f(sum(abs(x['live_R'] - x['sim_R']) for x in same) / max(1, len(same)), 3),
+                f(sum(x['live_R'] for x in cl), 2, sign=True), f(sum(x['sim_R'] for x in cl), 2, sign=True)]
+    rows = [['Window', 'Matched trades', 'Live only', 'Sim only', 'Same exit minute', 'Avg |R difference| (same exit)', 'Matched R live', 'Matched R sim']]
+    rows.append([c['week_label']] + summ(wk)); rows.append([c['since_label']] + summ(lg))
+    out.append(table(rows, [44 * mm, 18 * mm, 14 * mm, 14 * mm, 20 * mm, 26 * mm, 20 * mm, 20 * mm], bold_first_col=True))
+    out.append(P('Last full week, trade by trade (Prague time)', 'h2'))
+    rows = [['EA', 'Side', 'Live open', 'Sim open', 'Live entry', 'Sim entry', 'Live close', 'Sim close', 'Live R', 'Sim R', 'Live exit']]
+    lab = dict(CFG.get('ea_labels', {})); lab.update(c.get('labels', {}))
+    for x in wk:
+        rows.append([lab.get(x['ea'], x['ea']), x['side'], x['live_open'], x['sim_open'], f(x['live_px'], 2) if x['live_px'] else '-', f(x['sim_px'], 2) if x['sim_px'] else '-',
+                     x['live_close'], x['sim_close'] + (' (weekend flat)' if x['sim_flat_cut'] else ''), f(x['live_R'], 2, sign=True) if x['live_R'] is not None else (usd(x['live_net']) if x['live_net'] is not None else '-'),
+                     f(x['sim_R'], 2, sign=True) if x['sim_R'] is not None else '-', (x['live_exit'] or 'EA').replace('[', '').replace(']', '')])
+    out.append(table(rows, [33 * mm, 10 * mm, 18 * mm, 18 * mm, 16 * mm, 16 * mm, 18 * mm, 27 * mm, 12 * mm, 11 * mm, 22 * mm], font=6.0, bold_first_col=True))
+    out.append(P(c['note'], 'small'))
+    for t in c.get('differences', []): out.append(P('- ' + t, 'small'))
+    out.append(PageBreak())
+    return out
+
+
+def loo_section():
+    """Owner 2026-12-15: per-EA breakdown + leave-one-out (Best 1-Step Leave One Out 2026-12-15)."""
+    c = CFG.get('loo')
+    if not c: return []
+    d = BASE / c['dir']; bd = json.loads((d / 'BREAKDOWN.json').read_text()); lo = json.loads((d / 'LOO.json').read_text()) if (d / 'LOO.json').exists() else None
+    lab = dict(CFG.get('ea_labels', {})); lab.update(c.get('labels', {}))
+    out = [P('Each EA\'s share, and what happens if one is removed', 'h1'), P(c['sub'], 'sub'), P('Per-EA breakdown (1R per trade, no guard, 2019-07-16 to 2026-12-15)', 'h2')]
+    rows = [['EA', 'Trades', '/month', '/day', 'R', 'PF', 'Win %', 'R dev', 'R val', 'R OOS', 'R last 12 m', 'Corr. with the rest', 'R on the 20 worst days']]
+    for k, e in sorted(bd['eas'].items(), key=lambda kv: -kv[1]['windows']['all']['R']):
+        w = e['windows']; a = w['all']
+        rows.append([lab.get(k, k), f(a['n'], 0), f(a['pm']), f(a['pd'], 2), f(a['R'], 1, sign=True), f(a['PF'], 2), f(a['win']), f(w['dev']['R'], 1, sign=True),
+                     f(w['val']['R'], 1, sign=True), f(w['oos']['R'], 1, sign=True), f(w['last12m']['R'], 1, sign=True), f(e['corr_rest'], 2),
+                     f(e['worst20_R'], 1, sign=True) + f" ({e['worst20_days_losing']})"])
+    a = bd['profile']['all']
+    rows.append(['Whole profile', f(a['n'], 0), f(a['pm']), f(a['pd'], 2), f(a['R'], 1, sign=True), f(a['PF'], 2), f(a['win']), '', '', '', '', '', f"worst day {f(a['wd'], 2)}"])
+    out.append(table(rows, [36 * mm, 11 * mm, 10 * mm, 9 * mm, 13 * mm, 9 * mm, 10 * mm, 12 * mm, 11 * mm, 12 * mm, 13 * mm, 14 * mm, 18 * mm], font=6.6, bold_first_col=True))
+    out.append(P(c['breakdown_note'], 'small'))
+    if not lo:
+        out.append(P('Leave-one-out FTMO simulations not finished when this report was built.', 'small')); out.append(PageBreak()); return out
+    out.append(P('Guarded FTMO 1-Step $100k at 0.5%: profile without one EA', 'h2'))
+    rows = [['Without', 'Challenge MC: pass <= 60 / 180 d', 'Lost', 'Median days', 'History pass <= 180 d: all / dev / OOS', 'Funded MC $/month', '3-year median / mean', 'Lost <= 12 m', 'Rule']]
+    def row(name, x, ok):
+        m, h, u = x['ch_mc'], x['ch_hist'], x['fu_mc']
+        return [name, f(100 * m['pass_60'], 1, True) + ' / ' + f(100 * m['pass_180'], 1, True), f(100 * m['breach'], 1, True), f(m['median_days'], 0),
+                ' / '.join(f(100 * h[s]['pass_180'], 1, True) for s in ('all', 'dev', 'oos')), '$' + f(u['monthly_income_while_alive_median'], 0),
+                '$' + f(u['income_total_median'] / 1000, 1) + 'k / $' + f(u['income_total_mean'] / 1000, 1) + 'k', f(100 * u['ended_by_12m'], 1, True), ok]
+    rows.append(row('Nothing (current 12 EAs)', lo['baseline'], 'baseline'))
+    for k, x in sorted(lo['remove'].items(), key=lambda kv: -kv[1]['fu_mc']['income_total_median']):
+        rows.append(row(lab.get(k, k), x, 'REMOVE' if x['ok'] else 'keep'))
+    for k, x in lo.get('combos', {}).items():
+        rows.append(row(' + '.join(lab.get(e, e) for e in x['removed']), x, 'REMOVE' if x['ok'] else 'keep'))
+    out.append(table(rows, [38 * mm, 24 * mm, 11 * mm, 13 * mm, 30 * mm, 17 * mm, 23 * mm, 14 * mm, 13 * mm], font=6.6, bold_first_col=True))
+    out.append(P(c['rule_note'], 'small'))
+    if c.get('result_note'): out.append(P(c['result_note'], 'body'))
     out.append(PageBreak())
     return out
 

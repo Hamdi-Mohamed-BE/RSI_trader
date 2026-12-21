@@ -1,0 +1,58 @@
+{
+ "rule": "Rolling walk-forward inside the pre-OOS history (development + validation): train on each fold's training window, pick the setting with the best PLATEAU score (mean t-value of the setting and its one-step neighbours, minimum trades), trade it on the following test window, step forward, and chain only the test windows. Blind runs repeat the same selection on scrambled training scores. Gate: chained test total > 0 and the real chained t-value beats the blind runs with p <= 0.10. The fixed last-two-year OOS is still evaluated once afterwards.",
+ "folds": [
+  {
+   "choice": 4168,
+   "test_trades": 103,
+   "test_total": 10.8658
+  },
+  {
+   "choice": 1229,
+   "test_trades": 103,
+   "test_total": 27.5911
+  },
+  {
+   "choice": 1300,
+   "test_trades": 46,
+   "test_total": 13.3332
+  }
+ ],
+ "chained": {
+  "trades": 252,
+  "total": 51.7901,
+  "mean": 0.20552,
+  "t": 1.806,
+  "positive_folds": 3,
+  "folds": 3
+ },
+ "blind": {
+  "runs": 2000,
+  "real_t_beats_pct": 30.55,
+  "real_total_beats_pct": 75.7,
+  "p_value": 0.6947
+ },
+ "verdict": "FAIL",
+ "folds_utc": [
+  [
+   "2019-07-16",
+   "2022-07-15",
+   "2022-07-15",
+   "2023-07-15"
+  ],
+  [
+   "2020-07-15",
+   "2023-07-15",
+   "2023-07-15",
+   "2024-07-14"
+  ],
+  [
+   "2021-07-15",
+   "2024-07-14",
+   "2024-07-14",
+   "2024-12-15"
+  ]
+ ],
+ "chosen_desc": [],
+ "pick_index": 1163,
+ "production_index": 366
+}

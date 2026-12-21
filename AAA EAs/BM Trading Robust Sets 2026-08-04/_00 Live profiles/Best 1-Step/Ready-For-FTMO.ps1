@@ -14,7 +14,8 @@
 # Asked: Challenge or Funded (one key); on Funded also the risk per trade (Enter = 0.5%, the challenge always uses 0.5%). The installer then shows everything and asks you to type a confirmation before it restarts MT5.
 [CmdletBinding()]
 param([ValidateSet('', 'Challenge', 'Funded')][string]$Phase = '', [double]$FundedRisk = 0, [ValidateSet('', 'NEW', 'CONTINUE')][string]$AccountState = '',
-      [double]$FirmAccountSize = 0, [double]$FirmHighWater = 0, [double]$FirmBestDay = 0, [switch]$ValidateOnly)   # -FundedRisk 0.5 skips the funded risk question
+      [double]$FirmAccountSize = 0, [double]$FirmHighWater = 0, [double]$FirmBestDay = 0, [switch]$ValidateOnly,
+      [ValidateSet('ON', 'OFF')][string]$ChallengeWeekendFlat = 'ON')   # 2026-12-21: FTMO lets the CHALLENGE hold over weekends / breaks; the funded account must be flat (always ON there)   # -FundedRisk 0.5 skips the funded risk question
 Set-StrictMode -Version 2.0
 $ErrorActionPreference = 'Stop'
 $here = $PSScriptRoot
@@ -36,6 +37,7 @@ if (-not $Phase) {
     }
 }
 $newsMode = if ($Phase -eq 'Funded') { '2' } else { 'OFF' }
+$weekendFlat = if ($Phase -eq 'Funded') { 'ON' } else { $ChallengeWeekendFlat }   # FTMO rule: funded Standard accounts must close before weekends / breaks > 2 h
 # 2026-11-20 owner: "on funded stage make it ask how much risk we want". Challenge 0.5% (2026-12-04; was 0.75%).
 $risk = 0.5
 # 2026-12-09 owner: "show the users that he can select which risk to use" - asked in BOTH phases (Enter = 0.5, the tested value).
@@ -71,8 +73,8 @@ if ($AccountState -eq 'CONTINUE' -and -not $ValidateOnly) {
     if ($FirmHighWater -le 0) { $FirmHighWater = Read-Number 'Highest END-OF-DAY balance so far (MetriX; Enter = rebuilt from the deal history)' }
     if ($FirmBestDay -le 0) { $FirmBestDay = Read-Number 'Best single-day PROFIT so far (Enter = rebuilt from the deal history)' }
 }
-Write-Host ("Phase {0}: risk {1}% per trade on every EA (Nasdaq 5M too), Nasdaq DI ON, weekend flat ON, news guard {2}, no-opposite OFF, floor buffer OFF, minimum lot used when it risks <= 1.5x your risk ({3}%)." -f $Phase, $riskText,
-    $(if ($newsMode -eq 'OFF') { 'OFF (challenge is exempt)' } else { '+-2 min' }), ($risk * 1.5).ToString('0.####', [Globalization.CultureInfo]::InvariantCulture)) -ForegroundColor Cyan
+Write-Host ("Phase {0}: risk {1}% per trade on every EA (Nasdaq 5M too), Nasdaq DI ON, weekend flat {4}, news guard {2}, no-opposite OFF, floor buffer OFF, minimum lot used when it risks <= 1.5x your risk ({3}%)." -f $Phase, $riskText,
+    $(if ($newsMode -eq 'OFF') { 'OFF (challenge is exempt)' } else { '+-2 min' }), ($risk * 1.5).ToString('0.####', [Globalization.CultureInfo]::InvariantCulture), $weekendFlat) -ForegroundColor Cyan
 
 # 1. news calendar now (needed on the funded account) + daily task
 if (-not $ValidateOnly) {
@@ -89,14 +91,14 @@ if (-not $ValidateOnly) {
 # 2. installer with every answer filled in (non-interactive: all 12 EAs, no per-EA questions)
 Write-Host ''; Write-Host 'STEP 3/3 - install' -ForegroundColor Cyan
 $args2 = @('-Phase', $Phase, '-RiskMode', 'PERCENT', '-RiskValue', $riskText, '-NasdaqDIFilter', 'ON', '-UsdJpyDIFilter', 'ON', '-NasdaqStopVersion', 'NEW',
-           '-TotalRiskCap', '4.5', '-SymbolRiskCap', '3', '-WeekendFlat', 'ON', '-NoOpposite', 'OFF', '-NewsGuard', $newsMode, '-NasdaqRiskFactor', '1', '-MinLot', '1.5', '-FloorStop', 'OFF',
+           '-TotalRiskCap', '4.5', '-SymbolRiskCap', '3', '-WeekendFlat', $weekendFlat, '-NoOpposite', 'OFF', '-NewsGuard', $newsMode, '-NasdaqRiskFactor', '1', '-MinLot', '1.5', '-FloorStop', 'OFF',
            '-AccountState', $AccountState, '-FirmAccountSize', $FirmAccountSize.ToString('G17', $inv), '-FirmHighWater', $FirmHighWater.ToString('G17', $inv), '-FirmBestDay', $FirmBestDay.ToString('G17', $inv))   # 2026-12-04 owner: all EAs 0.5%, min lot up to 1.5x (0.75%), keep trading near the floor
 if ($ValidateOnly) { $args2 += '-ValidateOnly' }
 & powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -File $guarded @args2
 $code = $LASTEXITCODE
 Write-Host ''
 if ($code -eq 0 -and -not $ValidateOnly) {
-    Write-Host 'DONE. In MT5 check: 12 EA charts + Calyx Weekend Flat' $(if ($newsMode -ne 'OFF') { '+ Calyx News Guard' }) '- then turn Algo Trading ON yourself.' -ForegroundColor Green
+    Write-Host 'DONE. In MT5 check: 12 EA charts' $(if ($weekendFlat -eq 'ON') { '+ Calyx Weekend Flat' }) $(if ($newsMode -ne 'OFF') { '+ Calyx News Guard' }) '- then turn Algo Trading ON yourself.' -ForegroundColor Green
     Write-Host 'Keep the total size of all FTMO accounts running these EAs at or below $400,000 (FTMO limit per client and per strategy).' -ForegroundColor Yellow
     if ($Phase -eq 'Challenge') { Write-Host 'When the challenge is passed, run this file again on the new FTMO Account and choose 2 = Funded.' -ForegroundColor Yellow }
 } elseif ($code -ne 0) { Write-Host ("Installer stopped (exit {0}). Read the message above before running it again." -f $code) -ForegroundColor Red }

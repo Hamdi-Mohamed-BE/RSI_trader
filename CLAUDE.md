@@ -1659,6 +1659,30 @@ of what is currently attached to a live terminal.
   All Best 1-Step BATs -ValidateOnly PASS; guarded merged chart not natively testable. Pushed.
   REVERTED the same day (owner: "revert these profile changes just mark it as new light green for a profile idea"): both Best 1-Step builds = 12 EAs WITH XAU RSI VWAP
   (guarded = commit 0e4070b48 clear-comments build; no guard = parity-checked clear-comments build; build.py = build.before-mergedng.py). merged_ng.py kept, unhooked.
+- 2026-12-21: plan G9 `DE40 Range Breakout Raw 2026-12-21/` (AlgoTradingHub 33030: NY 01:00-04:00 M1 range, stops at 04:00 NY, SL other side, out 11:00 NY; unchanged USDJPY
+  research EA on Exness DE30) - REJECTED at the raw gate: native Model 4 2019-07-16 -> 2026-12-19, 1%: 1,737 trades (19.5/month) +54.7R PF 1.09 eqDD 28.2%, dev/val/OOS
+  -8.7/+29.7/+33.8R, random-entry p 0.12, MC resample 7.7%, beats random-hour controls (-8 / -71R). Buy & hold price only +106%. Tagged RED (owner). REPORT.md, BALANCE.png.
+- 2026-12-21: plan G10 `DE40 Turnaround Tuesday Raw 2026-12-21/` (AlgoTradingHub 33023: Monday 02:05-15:55 NY buy the first time bid < D1 SMA40, $10k notional, no SL / TP,
+  close Tuesday 15:55 NY; NEW clean-room EA) - RAW PASS: Exness DE30 native Model 4 2019-07-16 -> 2026-12-19, 1R = $100: 161 trades (1.8/month) +64.4R PF 1.86 win 61%
+  closed DD 7.5R eqDD 13.9%, dev/val/OOS +36.4/+2.3/+25.8R (val 15 trades), every full year positive, random-entry p 0.005, MC 0.3/0%, 2x cost +59R; controls Tue->Wed
+  +49.6R, Wed -> Thu +6.8R, Thu -> Fri -34.5R, Monday no SMA +61.2R PF 1.35. Tagged YELLOW (owner). REPORT.md, BALANCE.png. Nothing installed or pushed.
+- 2026-12-21: SAVED PROFILE IDEA `Best 1-Step Core 7 Plus 2026-12-21/` (owner: drop the 5 EAs under 30R over 2019-26 = Selective V3, RSI VWAP, 3WG, EMA3, ORB VP VC;
+  add USDJPY G7 full + Turnaround Tuesday DE40; "save this profile we come back for it next"). Since-2019 stream +1,178.5R PF 1.36 DD 31.4R 89/month vs current +983.5R DD 41.9R;
+  guarded FTMO 1-Step 0.5% MC pass <=60/180 d 52.1/84.6%, lost 14.1%, median 50 d vs current 48.6/88.7%, 7.9%, 54 d; last-2-years starts 86.6% / 13.5% lost vs 100% / 0%;
+  no guard 79.0% / 21.0% vs 80.3% / 19.2%. TT lane has no stop (1R = 1% of price, ~0.5x notional). Not built. README.md.
+- 2026-12-21: plan G3 `XAU ATR Expansion Raw 2026-12-21/` (AlgoTradingHub 33018) - tagged RED by the owner; native Model 4 2019-26: -11.3R PF 0.96 445 trades, OOS -25.4R,
+  random direction +11.8% / +21.9% beat it. G10 Turnaround Tuesday tagged YELLOW.
+  G4 `US100 Friday Range Monday Short Raw 2026-12-21/` STOPPED by the owner ("looks bad"): MAIN 88 trades -1.8% PF 0.97 eqDD 29.7%, controls not run.
+  G6 `US100 TJR Asia Sweep Raw 2026-12-21/` STOPPED by the owner ("super bad"): MAIN 1,695 trades -85.5% PF 0.68; reversed (SL<->TP) runs stopped unfinished.
+  G5 `US500 FU Retest Raw 2026-12-21/` SKIPPED by the owner ("looks bad"): MAIN 176 trades -4.6% PF 0.93 eqDD 14.69%.
+- 2026-12-21: plan E6 `Nasdaq 30m ORB Survivor Raw 2026-12-21/` (Algovibes 8wJQrfn_otM: 30-min Nasdaq ORB, hold to close; V2 longs only, skip Mondays) STOPPED by the owner:
+  USTEC MAIN 1,893 trades +1.2% PF 1.00, V2 793 trades +6.4% PF 1.02.
+- 2026-12-21: `AAA EAs/New Profiles/Best FTMO profile yet/` (owner: clean folder, no guard BAT + guard BAT that asks the phase and applies the best rules per phase).
+  Launchers only (call the tested Best 1-Step package; nothing recompiled): guard BAT -> Install-Guarded.ps1 -> Best 1-Step/Ready-For-FTMO.ps1 (new switch
+  -ChallengeWeekendFlat, default ON; funded always ON; news guard challenge OFF / funded +-2 min); no guard BAT -> Packages/Best1Step/Install-Portfolio.ps1.
+  All -ValidateOnly PASS (+ the 4 existing Best 1-Step BATs). FTMO rules by phase: `FTMO Phase Rules 2026-12-21/RULES.md` (challenge may hold weekends / trade news;
+  funded may not; daily / max loss / best day identical; "gap trading" = no new entries <= 2 h before a >= 2 h close in BOTH phases - not yet blocked by our helper).
+  Challenge weekend-hold sim (HOLD vs CUR) running at the push; stream +1,016.7R vs +983.5R. Core 7 + G7 + TT funded: $4,135/month, 3 y median $46.0k, lost 12 m 54% (worse).
 - 2026-11-10 IN PROGRESS: `Portfolio P7 2026-11-10/` (Vault Break, Overnight Bias ORB, Nasdaq 5M REPLACE DI OFF, EMA3, ORB VP, RSI VWAP, Gold Band Wave). Native all years +390.7R PF 1.16
   63.8 trades/month, worst day -7.1R, MC 0/0.3 but clumped 95.7%. FTMO 2-step / 1-Step guard + no guard 0.5/0.75/1% and each EA alone: p7.py runall (48 jobs). USDJPY search resumed after it.
 - 2026-11-05 IN PROGRESS: tester queue `tester_queue_20261105.sh`: `Nasdaq 5M Candle Rule 2026-11-05/` (13 versions, PLAN.md frozen) and `USDJPY London Optimization 2026-11-05/` (PLAN.md frozen, stage 5 + 6, owner approved). Not finished.

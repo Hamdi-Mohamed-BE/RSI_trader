@@ -1,0 +1,126 @@
+# Research plan (owner's to-do list)
+
+Created 2026-12-07. Owner: "update plan and be aware ... mark the plan when I ask about it".
+
+**How to use this file:**
+- Status marks: `[ ]` open, `[~]` in progress, `[x]` done, `[-]` dropped by the owner.
+- When the owner asks about "the plan", read this file and report it item by item.
+- Mark items done with the date and a link to the study folder.
+- Add new ideas the owner sends here (pasted clips, videos, channels) before testing them.
+- All tests follow PIPELINE.md:
+  - raw rules frozen first;
+  - buy & hold comparison;
+  - controls, Monte Carlo and cost stress;
+  - optimisation only with approval.
+
+## A. Open decisions / unfinished work (carried over)
+- [x] A1. (done 2026-12-08, owner: "no guard should run the trade no matter what": Best 1-Step no guard GBQL + Gotobi now trade the broker minimum lot instead of skipping; the other 11 already rounded up; margin / broker rejects still stop a trade; native test `_00 Live profiles/Best 1-Step/parity/MINLOT.json`) No-guard package: also trade the broker minimum lot when it risks <= 1.5x the budget? (owner question, unanswered)
+- [ ] A2. Second account: Range Breakout gold at 2% is the pick (`Second Account 2026-12-06/`). Not built. Blockers:
+  - FTMO's no-opposite-positions rule across accounts (gold);
+  - Range Breakout DST hours;
+  - guarded wrapper with 1 trade/day.
+- [ ] A3. Edge 10 package installs the OLD Nasdaq 5M (skip-the-day, no InpCarryMode). Fix it to REPLACE.
+- [-] A4. (owner 2026-12-08: forget the other profiles) Other profiles still default the Nasdaq 5M risk factor to 0.75 (Best 1-Step uses 1.0). Align or leave as is?
+- [x] A5. (done 2026-12-08 for Best 1-Step + Ready for FTMO: NEW / CONTINUE question, guard inputs FTMOInitialBalance / FTMO1HighWaterSeed / FTMO1BestDaySeed; ftmo 1_step / Core 9 / P4 not changed) ftmo 1_step: a mid-challenge rerun re-bases the guard below FTMO's trailing floor; the installer should ask for the FTMO high-water mark.
+- [x] A6. (done 2026-12-08: base $3,597 / month, 3 y $119.6k; + Gotobi $4,047, $133.4k, `Best 1-Step Add Gotobi 2026-12-08/`) Best 1-Step funded sim (`guard2.py`, floor OFF, withdrawals accepted): the challenge part is done, but the funded jobs never finished.
+- [-] A7. Portfolio P7 (partly run): superseded by Best 1-Step; drop unless the owner wants it.
+- [ ] A8. Website:
+  - research-only changes and research listings are local only (VPS not updated);
+  - portfolio histories have not been re-simulated since Nasdaq ATR6 / REPLACE.
+- [ ] A9. Buy & hold comparison for the OLDER EAs (the owner said they would revisit).
+
+## B. Futures / prop
+- [x] B1. Topstep simulation of Best 1-Step (2026-12-07, `Topstep Futures Best 1-Step 2026-12-07/`).
+- [ ] B2. Real futures data:
+  - Databento (CME 1-minute MNQ / MGC / 6J / ES) -> MT5 custom symbols -> native rerun of the bots with flat 15:10 CT -> redo B1.
+  - Needs: owner sign-up + approval to download.
+- [x] B2a. DONE 2026-12-07 (`Ava Nasdaq Topstep 2026-12-07/README.md`): Nasdaq bots natively on Ava ENQc1, 1 contract, $50k, Model 1, results per MNQ + Topstep 50K per bot. Best: ONB + MOM $300 risk 72% pass <=120 d, fail 20%; safest ONB 1 MNQ / MOM 2 MNQ 0% fail.
+- [x] B2c. DONE 2026-12-07 (`Ava Gold Topstep 2026-12-07/README.md`): gold bots on Ava GCEc1 (2024-03 ->, 1 contract, Model 1) + Topstep vs IQ Capital (Core / Core-DLL / Rapid / Flex, official rules) for gold and Nasdaq. Best: ONB + MOM + Gold Breakout QL A 1 micro each ~91% pass <=120 d, 0% fail, both firms; IQ Core unusable funded ($250 position-loss cap). ORB VP VC not testable (needs real ticks).
+  Original note - FREE first step: Ava demo has real CME continuous futures in the isolated copy `_Backtests/MT5-Ava-Futures-20260909`:
+  - ENQc1 from 2021 (98% quality); GCEc1 / SIEc1 only from 2024-02-28 (65-68%); no 6J.
+  - Run the Nasdaq bots there natively with flat 15:10 CT, then redo the Topstep sim on those trades.
+  - Never touch the running Ava terminal or its live "Calyx-Ava-Futures-Top10" profile.
+- [-] B2b. (owner 2026-12-08: forget Ava) Ava live demo profile uses the December 2026 contracts (MNQZ26 / MGCZ26 / SILZ26). Roll and reinstall before expiry (needs the owner's go).
+- [ ] B3. Apex / other futures firms. Rules first from the firms' own pages (third-party pages conflict).
+- [ ] B4. Futures ports of the bots (only Nasdaq 5M has a Quantower port; order handling untested).
+
+## C. Matteo Conti video "How to scale a $500k Funded with a bulletproof process" (youtube _p0sQu9wsnk)
+- [x] C1. Twin Continuation (sheet page 4/7): Morning Momentum is in Best 1-Step; Swing Breakout rejected.
+- [x] C2. Relative Strength (page 6/7): raw PASS, optimisation no improvement, not added (library).
+- [x] C3. Noise Band 15M (page 7/7): rejected. Noise Area paper version passed (library).
+- [x] C4. **Strategy health-tracking process** from that video (owner 2026-12-07: "there was a health track process, add it to plan").
+  DONE 2026-12-09/10 (local website only): `/strategy-health` page + API, synced ledgers, 8 research listings, FTMO Good Health sim, Good Health profile built (`_00 Live profiles/Good Health/`).
+  - Steps: extract his process from the video (transcript / frames), then compare with our `_Ops Monitor` (`kill_switch.py`, `go_live.py`, weekly debrief).
+  - Proposal: a live-vs-backtest health monitor per EA (rolling R, drawdown vs historical, trade-frequency drift, kill / pause rules).
+- [ ] C5. Sheet pages 1, 2, 3 and 5 have not been read. Needs the PDF or clearer frames.
+
+## D. PLB v4: USDJPY overnight range breakout (owner paste 2026-12-07)
+- [x] D1. Raw test. DONE 2026-12-08 (`USDJPY Gotobi PLB Raw 2026-12-08/REPORT.md`): assumed rules FAIL (PF 1.10, MC randomize 98% red, 245 trades/yr vs claimed 78); NY22 sensitivity = lead only. Claim:
+  - Rules: USDJPY; mark the overnight range; buy stop above and sell stop below; everything closed by 22:00.
+  - Results: since 2018, $100k -> $338k, 703 trades (~78 / year), worst equity DD ~7%.
+  - Per crisis window: Feb 2018 -0.7%; late 2018 +7%; 2019 +2% (weakest year, deepest DD); Mar 2020 +2.5%; 2022 +11.5%; Aug 2024 +3%; Apr 2025 flat; autumn 2026 +1.6%.
+- [x] D2. (frozen as ASSUMPTIONS in RULES.md 2026-12-08; real PLB v4 rules still unknown) Rules to pin down before freezing RULES.md: range hours / time zone, the 22:00 time zone, stop / target, both sides or OCO, risk per trade, version-4 details.
+- [x] D3. DONE 2026-12-08: PLB MAIN daily corr 0.34 with London Open Momentum (75% same direction); Gotobi corr 0.005. Compare with our USDJPY London Open Momentum (same pair, similar idea): overlap, daily correlation, added value to Best 1-Step.
+
+## F. XAUUSD news bots rebuild (owner 2026-12-09: NFP / CPI / FOMC only, less over-fitted, more realistic)
+- [x] F1. DONE 2026-12-09 raw (`XAU News Rebuild Raw 2026-12-09/REPORT.md`): Dukascopy real ticks, 347 releases 2016-26. Straddle / first-candle breakout / 5-min pullback all FAIL
+  (straddle -541R; +344R only if filled at the order price = the tester illusion). S4 FOMC press conference PASSES (68 trades, +16.4R, PF 1.94; ~6 trades a year).
+- [x] F2. DONE 2026-12-09 (Addendum 1): straddle 10 s before + aggressive ATR trail -373R; best-case fills -166R. REJECTED.
+- [x] F3. DONE 2026-12-09 (Addendum 2): same on Ava CME gold futures (56 releases 2024-26): -67R (CFD -99R); positive only with 0 ms fills (+44R, +1.1R without the 5 best). REJECTED.
+- [ ] F4. Owner decision: S4 FOMC press conference -> full pipeline (stage 5), then native MT5 version?
+- [ ] F5. Optional (needs owner OK to place DEMO orders): measure real Ava stop-order fills at an NFP release (next listed 2027-01-09).
+
+## E. Algovibes channel (youtube.com/@Algovibes, 382 videos; list read 2026-12-07)
+He rebuilds other people's strategies on futures 1-minute data with random "twin" controls, costs and multiple-testing corrections.
+Rules are in the video / his paid lab, so step 1 for each item is extracting the rules from the video.
+
+**E-1. High priority (testable on our CFDs, intraday index / FX / gold, strategy he could not break)**
+- [x] E1. DONE 2026-12-08 (`Viewer Nasdaq Day Trade Raw 2026-12-08/REPORT.md`): USTEC PASSES the raw gate - MAIN 1,125 trades +163.6R PF 1.28, EXIT (no trail) +234.3R PF 1.36, random-entry p 0.005, MC 0/0%; US500 / US30 fail. Next = Best 1-Step add-on sim (owner). vP9YNnrftiA (2026-12-06) "A Viewer Built a Day Trading Strategy I Couldn't Break": a member's Nasdaq day-trading strategy (32 pages, 3,750 combos); survived luck tests, 80 settings, 4x costs, every big US index.
+- [x] E2. (DONE 2026-12-09 REJECTED: -94.7%, loses before commission on the CFD spread; `Paper VWAP ORB Raw 2026-12-08/`) hA07k__fdfU (2026-12-02) VWAP "Holy Grail" paper (Zarattini & Aziz): QQQ / TQQQ 1-minute, side vs VWAP. He matched the paper; the bid/ask spread hurts. Test on USTEC.
+- [x] E3. (DONE 2026-12-09 FAILS raw gate: +56% PF 1.06, MC fail, last 12 m -6.9R; `Paper VWAP ORB Raw 2026-12-08/`) hrsyFccgOOE (2026-11-25) 2023 paper "one trade a day on QQQ decided by the first 5-minute candle" (5-min ORB, $25k -> $192k). One version "I couldn't kill"; another dies at 2 cents slippage. Test on USTEC.
+- [x] E4. DONE 2026-12-08: Gotobi PASSES the raw gate on Dukascopy real ticks (782 trades, +2.6 pips, PF 1.83, every year positive, random calendars p<0.0001). 5JrP-Abm0bg (2026-11-07) **Gotobi USDJPY**: sell right after the Tokyo fix on gotobi days (5th / 10th / 15th / 20th / 25th / 30th). Survived 10,000 random calendars and an independent rebuild. Pair with D (USDJPY).
+- [x] E5. (done 2026-12-09: description + transcript read; the full list of 21 is only in his paid lab (lab.wisequant.app), the video names 6:
+  overnight bias ORB = our ONB (in Best 1-Step; his PF 1.5 vs ours 1.35); overnight range breakout = TESTED 2026-12-09 REJECTED (`Overnight Range Breakout Raw 2026-12-09/`: FTMO US100 -41.8% PF 0.84, 691 trades, worse than random entries p 0.83; swap eats it, PF ~0.98 before swap);
+  drift VWAP = our DRIFT (dropped, PF 0.99); Fabio ORB (rejected 2026-12-02); Vault Break (tested, fails gate); CPI continuation (his check 47% = coin flip, skip).
+  Also already done from Conti: Twin Continuation, Relative Strength, Noise Band, Protocol ORB.) YefV4cNKrrw (2026-11-22) "Matteo Conti Didn't Like My Video. So I Tested Everything": 21 Conti strategies with clear rules. Get the list, mark the ones we already tested, test the rest.
+- [ ] E6. 8wJQrfn_otM (2026-10-03) 1,000 day-trading strategies on 10 futures markets: "one strategy, on one market, survived; not AI, not an indicator". Find which one.
+- [ ] E7. lJXSgvtUa8I (2026-09-20) 10 viral strategies: one survived barely. EruGJ-YIBWA (2026-09-25) "$267,715 strategy" frozen and retested. Find the rules.
+- [ ] E8. 3l5YrQl9mnk (2026-11-18) ex-market maker's OVERNIGHT strategy "survives every test" (stocks). Check whether an index version applies (our Nasdaq Overnight was PF 0.95).
+- [x] E9. (DONE 2026-12-09 REJECTED: USTEC +52.5R PF 1.04, 24 trades/month, OOS -43.8R, random sides as good; US500 / US30 lose; `NQ Two Timeframe Breakout Raw 2026-12-09/REPORT.md`) 0ZM_NRyNvgQ (2026-10-10) member's two-timeframe breakout for index futures: NQ $32,754 with 1 micro 2021-25; then 2020 / 2026 unseen + coin flip.
+
+**E-2. Medium priority**
+- [ ] E10. qj89F72wY1g JJ Simon "fair price theory" (prop futures; tested with Tradeify rules).
+- [ ] E11. i_mNexA_9TU Tori Trades trendline breaks, 10 futures, 4-hour chart.
+- [ ] E12. haHLNEa-r_Y market structure (8,700 versions, 72% win, +957%; Dukascopy data).
+- [ ] E13. Kztnv63U6AE AI-found conditional morning setup on Nasdaq (holdout tested).
+- [ ] E14. LteukeidgbQ 8:30 news releases (210 events, 10 futures): relevant to the news engines (see F: gold straddles fail on real fills).
+- [ ] E15. PbHtktrW3rU TTrades fractal model (ICT, NQ 1-minute, daily bias + SMT).
+- [ ] E16. MZLT8K6FrV4 Candle Range Theory, 167k versions (we rejected 2 CRT versions already; compare).
+- [ ] E17. Prop-firm simulators, for our method: kDFD_5CGT0U (1.4M Topstep 50K accounts); Y8Y_fjHFJoM (Topstep / Apex / MFFU / TPT, 63 strategies).
+- [ ] E18. Others:
+  - OFNHxTLYOoc one simple rule across markets;
+  - rSLZ401ijMM S&P overnight vs intraday;
+  - jFa6u-7E10U first hour vs rest of day;
+  - 2xy1bswjIyQ / p91tD0eNbSo ETH 30-day trend (his forward test);
+  - BwvE3TzwzXs volatility targeting;
+  - SWu3f6ie5S8 trend following (only BTC vol-scaled survived; cf. our BTC TSMOM).
+
+**E-3. Low priority / not testable on our setup**
+- Stocks universe (no CFD equivalent):
+  - TgTNbT3VYuE ORB on stocks in play;
+  - zYPdFPufPic Ross Cameron;
+  - AvEvODlOEPE Qullamaggie;
+  - 0RRXFUA-72M exit rules;
+  - KsymcEPU7hQ technical analysis.
+- Order flow / tick data: -hlGLc144yk Andrea Cimi stop runs (real delta).
+- Commodity curves: bueZxg43aHg basis-momentum.
+- Crypto / other:
+  - Iurt1sAB7HE cash-and-carry funding (see the crypto arbitrage plan);
+  - mgnPaiba8_0 HFT;
+  - Polymarket / Hyperliquid / 13F / Congress / Trump-post videos.
+- Already covered by our studies:
+  - ozTGbOYXVhE Revelio Turtle (= Turtle Breakout Raw 2026-10-22);
+  - rnk-u1Wcn2A "Beat the Market" paper (= Noise Area Paper Raw 2026-12-04);
+  - Q0mCcKr4o1Q / cB8MXmvEyZA ICT sweeps / Power of Three;
+  - snZ89tkMFoA 90% 1-minute scalper.
+- Older retail tests (2021-2024): Rayner Teo (Turtle, Bollinger 1689%, Stochastic 3588%, RSI-SMA, 88.89%, 1067%), Data Trader (MACD, Williams fractal, Stoch + RSI + MACD, 5-minute scalping), TradePro EMA / Stoch RSI / ATR, JPMorgan VIX / S&P, box theory, grid, Renko, Fibonacci intraday, Fear & Greed, short-term reversal, sell in May. Mostly crypto / stocks; test only on request.

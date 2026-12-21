@@ -43,6 +43,7 @@ class Profile(N.make_ftmo1(True)):
         if self.failed: return 'permanent_hard_failure'
         if self.finished: return 'passed'
         if self.balance >= self.target() - 1e-8 and self.best_day_ok(): return 'target_entry_gate_await_flat'
+        if not self.guard: return C.unguarded_reject(self, row, t, margin)   # 2026-12-20 fix: no guard = FTMO rules + broker margin only (before: guard limits applied to NG too)
         return self.limits(row, t, risk, margin)
 
 

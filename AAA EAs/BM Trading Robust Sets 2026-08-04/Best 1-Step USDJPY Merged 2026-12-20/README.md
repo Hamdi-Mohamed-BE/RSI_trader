@@ -29,3 +29,11 @@ Verdict: every variant is worse than the current profile for the FTMO 1-Step cha
 
 Verdict: no G7 option improves the guarded FTMO profile (faster passes come with more lost accounts and lower 3-year funded income). G7 only improves the
 no-guard stream (Exness live): +226R (+23%) with a LOWER closed drawdown (38.3 vs 41.9R), PF 1.35 -> 1.33, worst day -5.81 -> -6.14R. Nothing built.
+
+## Funded results, merged in place of RSI VWAP (finished 2026-12-21, guarded FTMO 1-Step funded, REINSTALL, $100k, 0.5%)
+| Profile | $/month while alive (median) | 3-year total median | Lost within 12 m | Lost within 36 m |
+|---|---|---|---|---|
+| CUR (current 12) | $3,868 | $84.7k | 31% | 69% |
+| MRSI (merged half per slot, minus RSI VWAP) | $3,071 | $62.3k | 31% | 73% |
+| MRSIF (merged full per slot, minus RSI VWAP) | $3,553 | $34.5k | 59% | 94% |
+Both are worse than the current profile funded too; the LIGHT GREEN decision stands (new profile idea, not Best 1-Step).
