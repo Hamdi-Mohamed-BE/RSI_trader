@@ -242,3 +242,15 @@ Code: `audit_fixes.py` (asserted, idempotent patches loaded by build.py), backup
   worst day -6.7R vs -5.8R, 116 vs 81 trades / month.
 - Build: `python build.py noguard` (+ weekend flat re-added). Backups: build.before-mergedng.py, before-mergedng-Packages-Best1Step/. `-ValidateOnly` PASS.
 - Live charts keep the old roster until the no-guard BAT is re-run (the old XAU RSI VWAP chart is then removed by the new profile; any open RSI VWAP trade loses its EA management).
+
+## 2026-12-21 (later) GUARDED too: same 12-EA roster (owner: "update it too as we agreed") - BEST1STEP-20261221-12EA
+- `Best 1-Step - FTMO 1-Step guard.bat`, `Ready for FTMO.bat` and the setup now install the same 12 EAs as the no-guard BAT: XAU RSI VWAP out, USDJPY Range Breakout
+  (NYC + Daily) in. Owner decision against the sim: guarded FTMO 1-Step $100k 0.5% (MRSI vs CUR, in-sample): pass <=60 / 180 d 38.0 / 83.4% vs 48.5 / 88.7%,
+  lost 9.8% vs 7.8%, median 65 vs 54 d (`../../Best 1-Step USDJPY Merged 2026-12-20/`).
+- Guarded merged chart: real buy / sell stop orders through EVERY guard check (FTMOAllowStopOrders=true, FTMOStopOrdersNoChecks=false), FTMOEntryRiskFactor 0.5
+  (each slot at most half the per-trade cap; the installer sets it and shows it in the risk table). New guard input FTMOStopOrderMagicSpan (default 1 = old behaviour;
+  2 on this chart) so the guard deletes BOTH slots' pending stops at a loss latch, the daily reserve or the best-day cap. Pending stops with an SL count as open risk
+  (up to 4 orders x 0.25% while waiting).
+- Checks: 24 wrappers compiled 0 errors; all Best 1-Step BATs (guard, no guard, Ready for FTMO, setup) -ValidateOnly PASS; no-guard sources / sets byte-identical to the
+  parity-checked build. The guard refuses the tester: the guarded merged chart is NOT natively tested. Backups: before-guardedmerged/, merged_ng.before-guarded.py,
+  build.before-guardedmerged-run.py.

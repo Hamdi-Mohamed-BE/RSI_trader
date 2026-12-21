@@ -1654,6 +1654,9 @@ of what is currently attached to a live terminal.
   build.py NG_SLUGS (guarded FTMO roster unchanged, 12 EAs with RSI VWAP). Slots: magic 26122007 "USDJPY Breakout NYC", 26122008 "USDJPY Breakout Daily", one USDJPY M1 chart.
   Native parity `Best 1-Step/parity/PARITY_MERGED_NG.json`: wrapper = research EA 516/516 deals (2026-06 -> 12-15, $100k). Other 11 sources byte-identical. -ValidateOnly PASS.
   Profile sim (MRSING vs CURNG, in-sample): +1,179R vs +984R, closed DD 37.5 vs 41.9R, worst day -6.7 vs -5.8R. G7/G8 tag LIGHT GREEN (new tag 2026-12-21). Not installed.
+  Later 2026-12-21 (owner "update it too as we agreed"): GUARDED FTMO BATs get the same roster, BEST1STEP-20261221-12EA. Merged chart = real stops through every guard check,
+  FTMOEntryRiskFactor 0.5, new guard input FTMOStopOrderMagicSpan (default 1; 2 here). Owner decision against the guarded sim (pass <=180 d 83.4 vs 88.7%, lost 9.8 vs 7.8%).
+  All Best 1-Step BATs -ValidateOnly PASS; guarded merged chart not natively testable. Pushed.
 - 2026-11-10 IN PROGRESS: `Portfolio P7 2026-11-10/` (Vault Break, Overnight Bias ORB, Nasdaq 5M REPLACE DI OFF, EMA3, ORB VP, RSI VWAP, Gold Band Wave). Native all years +390.7R PF 1.16
   63.8 trades/month, worst day -7.1R, MC 0/0.3 but clumped 95.7%. FTMO 2-step / 1-Step guard + no guard 0.5/0.75/1% and each EA alone: p7.py runall (48 jobs). USDJPY search resumed after it.
 - 2026-11-05 IN PROGRESS: tester queue `tester_queue_20261105.sh`: `Nasdaq 5M Candle Rule 2026-11-05/` (13 versions, PLAN.md frozen) and `USDJPY London Optimization 2026-11-05/` (PLAN.md frozen, stage 5 + 6, owner approved). Not finished.
