@@ -737,7 +737,7 @@ function Main {
     Write-Host ('CALYX - BEST 1-STEP PORTFOLIO (NO GUARD): risk {0} {1} of the CURRENT BALANCE per trade on every EA (Nasdaq 5M factor {2})' -f $RiskValue, $(if ($RiskMode -eq 'PERCENT') {'%'} else {'USD'}), $NasdaqRiskFactor) -ForegroundColor Green
     Assert-Risk $RiskMode $RiskValue
     Write-Host 'PER TRADE / PER EA, not a portfolio cap. Broker minimum/rounding, gaps and costs can exceed the target.' -ForegroundColor Yellow
-    Write-Host 'NO GUARD: no FTMO / prop limits, no shared daily stop, no adaptive governor. Risk is per trade per EA and stacks across open trades. 3 Way Gold runs its breakout module only.' -ForegroundColor Yellow
+    Write-Host 'NO GUARD: no FTMO / prop limits, no shared daily stop, no adaptive governor. Risk is per trade per EA and stacks across open trades.' -ForegroundColor Yellow
     $NasdaqStopVersion=Read-CalyxNasdaqVersion $NasdaqStopVersion $false
     $WeekendFlat=Read-CalyxWeekendFlat $WeekendFlat $false   # Calyx Weekend Flat (2026-11-11)
     $script:NoOpposite=Read-CalyxNoOpposite $NoOpposite $false   # Calyx No Opposite (2026-11-17)

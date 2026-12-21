@@ -1,5 +1,5 @@
 {
-  "version": "BEST1STEP-20261215-12EA-NOGUARD",
+  "version": "BEST1STEP-20261221-DONCHIAN-12EA-NOGUARD",
   "profile": "Calyx BEST1STEP NOGUARD",
   "entries": [
     {
@@ -152,47 +152,6 @@
       "wrapper_source": "C:\\Users\\hama101\\Desktop\\geek\\ai trader\\AAA EAs\\BM Trading Robust Sets 2026-08-04\\Current14 Plus ORB05 Portfolio 2026-10-08\\Sources\\Calyx Current14 ORB05 - usdjpy-london-open-momentum.mq5",
       "tested_expert": "Experts/Calyx Current14 ORB05 - usdjpy-london-open-momentum.ex5",
       "tested_expert_sha256": "41352e74fec1612dc4d4508a66f6fac52506999ed033010db3d79efb3cdcdb04"
-    },
-    {
-      "key": "3-way-gold",
-      "label": "3 Way Gold",
-      "canonical": "XAUUSD",
-      "period": 15,
-      "magic": 930930100,
-      "hourly": false,
-      "expert": "Experts/Calyx Best1Step - 3-way-gold.ex5",
-      "settings": "Sets/3-way-gold.set",
-      "inputs": {
-        "InpEnableTrading": "true",
-        "InpEnableMomentum": "false",
-        "InpEnableBreakout": "true",
-        "InpEnableTurnOfMonth": "false",
-        "InpMarketEntries": "true",
-        "InpRiskPercent": "0.5",
-        "InpRiskMode": "0",
-        "InpFixedRiskMoney": "100.00",
-        "InpAdaptivePortfolioControls": "false",
-        "InpMagic": "930930100",
-        "InpMaximumDeviationPoints": "1000",
-        "InpAutoServerUtcOffsetLive": "true",
-        "InpServerUtcOffsetHours": "0",
-        "InpTradeFrom": "0",
-        "InpResearchLedger": "false",
-        "InpPortfolioRiskMode": "0",
-        "InpPortfolioPercent": "0.5",
-        "InpPortfolioFixedUSD": "50.0",
-        "InpPortfolioExpectedLogin": "0",
-        "InpPortfolioExpectedServer": "",
-        "InpPortfolioExpectedSymbol": "",
-        "InpPortfolioInstallNonce": "",
-        "InpCalyxNoOpposite": "false",
-        "InpCalyxNewsBlock": "false"
-      },
-      "di_input": null,
-      "from_package": "Core9",
-      "wrapper_source": "C:\\Users\\hama101\\Desktop\\geek\\ai trader\\AAA EAs\\BM Trading Robust Sets 2026-08-04\\_00 Live profiles\\Packages\\Edge10\\Sources\\Calyx Edge10 - 3-way-gold.mq5",
-      "tested_expert": "Experts/Calyx Edge10 - 3-way-gold.ex5",
-      "tested_expert_sha256": "09c5726744516172c6146116b0847c371aa100b11f9f01a6a1a98202daff894a"
     },
     {
       "key": "ema3",
@@ -679,6 +638,44 @@
       "di_input": null,
       "research_source": "C:\\Users\\hama101\\Desktop\\geek\\ai trader\\AAA EAs\\BM Trading Robust Sets 2026-08-04\\Viewer Nasdaq Day Trade Raw 2026-12-08\\EA\\Viewer Nasdaq Day Trade Research EA.mq5",
       "research_sha256": "8d65240d306e1e140637feccff2c1b788546b2ad9ac90d39c8a2e393cbfbbe3e"
+    },
+    {
+      "key": "donchian-scalper",
+      "label": "Gold Donchian Scalper",
+      "canonical": "XAUUSD",
+      "period": 1,
+      "magic": 26122001,
+      "hourly": false,
+      "expert": "Experts/Calyx Best1Step - donchian-scalper.ex5",
+      "settings": "Sets/donchian-scalper.set",
+      "inputs": {
+        "InpRiskPercent": "0.5",
+        "InpChannelBars": "175",
+        "InpStopPct": "0.5",
+        "InpTargetPct": "1.0",
+        "InpTrail": "true",
+        "InpTrailStartPct": "0.5",
+        "InpTrailDistPct": "0.1",
+        "InpAllowLong": "true",
+        "InpAllowShort": "true",
+        "InpRandomSide": "false",
+        "InpSeed": "1",
+        "InpMagic": "26122001",
+        "InpTrailMinStepPct": "10.0",
+        "InpAdaptivePortfolioControls": "false",
+        "InpPortfolioRiskMode": "0",
+        "InpPortfolioPercent": "0.5",
+        "InpPortfolioFixedUSD": "50.0",
+        "InpPortfolioExpectedLogin": "0",
+        "InpPortfolioExpectedServer": "",
+        "InpPortfolioExpectedSymbol": "",
+        "InpPortfolioInstallNonce": "",
+        "InpCalyxNoOpposite": "false",
+        "InpCalyxNewsBlock": "false"
+      },
+      "di_input": null,
+      "research_source": "C:\\Users\\hama101\\Desktop\\geek\\ai trader\\AAA EAs\\BM Trading Robust Sets 2026-08-04\\Donchian Scalper Raw 2026-12-20\\EA\\Donchian Scalper.mq5",
+      "research_sha256": "9c38206032f5af1bdec1d4b1d65479724628059bba884948a786c542ce746d15"
     }
   ],
   "orb_keys": [
@@ -690,7 +687,7 @@
   "ftmo_guard": false,
   "shared_daily_stop": false,
   "adaptive_governor": false,
-  "selection": "Owner 2026-11-11: Core 9 + P4 (Best 1-Step Search 2026-11-11, in-sample, selection-biased); Sell Nasdaq removed; UK100 Monday dip added (Best 1-Step UK100 Monday 2026-11-11). Owner 2026-11-17: Gold Band Wave and XAU Squeeze removed (last-year review, Multi Firm Funded 2026-11-17). Owner 2026-11-18: Asia Breakout added, Nasdaq 5M 0.75x risk, news guard (Best 1-Step Add Gold 2026-11-18). Owner 2026-12-03: Gold Breakout QL (version A) added (Best 1-Step Add Gold Breakout 2026-12-03). Owner 2026-12-04: Morning Momentum added (Best 1-Step Add Morning Momentum 2026-12-04). Owner 2026-12-08: USDJPY Gotobi added (Best 1-Step Add Gotobi 2026-12-08). Owner 2026-12-08: Nasdaq Efficiency Breakout (Viewer Nasdaq EXIT) added next to Nasdaq 5M (Best 1-Step Add Viewer Nasdaq 2026-12-08); UK100 Monday dip removed (Best 1-Step Final 13 2026-12-08). Owner 2026-12-08: Relative Strength added (F14).",
+  "selection": "Owner 2026-11-11: Core 9 + P4 (Best 1-Step Search 2026-11-11, in-sample, selection-biased); Sell Nasdaq removed; UK100 Monday dip added (Best 1-Step UK100 Monday 2026-11-11). Owner 2026-11-17: Gold Band Wave and XAU Squeeze removed (last-year review, Multi Firm Funded 2026-11-17). Owner 2026-11-18: Asia Breakout added, Nasdaq 5M 0.75x risk, news guard (Best 1-Step Add Gold 2026-11-18). Owner 2026-12-03: Gold Breakout QL (version A) added (Best 1-Step Add Gold Breakout 2026-12-03). Owner 2026-12-04: Morning Momentum added (Best 1-Step Add Morning Momentum 2026-12-04). Owner 2026-12-08: USDJPY Gotobi added (Best 1-Step Add Gotobi 2026-12-08). Owner 2026-12-08: Nasdaq Efficiency Breakout (Viewer Nasdaq EXIT) added next to Nasdaq 5M (Best 1-Step Add Viewer Nasdaq 2026-12-08); UK100 Monday dip removed (Best 1-Step Final 13 2026-12-08). Owner 2026-12-08: Relative Strength added (F14); removed 2026-12-15. Owner 2026-12-21: 3 Way Gold replaced by the Gold Donchian Scalper (Best 1-Step Add Donchian 2026-12-21).",
   "compatibility": "MT5 demo/live hedging accounts; percentage in account currency, fixed USD with fresh direct currency conversion. Netting and MT4 not supported.",
   "no_live_installation": true,
   "sources": {

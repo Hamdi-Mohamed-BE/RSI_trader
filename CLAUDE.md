@@ -1683,6 +1683,41 @@ of what is currently attached to a live terminal.
   All -ValidateOnly PASS (+ the 4 existing Best 1-Step BATs). FTMO rules by phase: `FTMO Phase Rules 2026-12-21/RULES.md` (challenge may hold weekends / trade news;
   funded may not; daily / max loss / best day identical; "gap trading" = no new entries <= 2 h before a >= 2 h close in BOTH phases - not yet blocked by our helper).
   Challenge weekend-hold sim (HOLD vs CUR) running at the push; stream +1,016.7R vs +983.5R. Core 7 + G7 + TT funded: $4,135/month, 3 y median $46.0k, lost 12 m 54% (worse).
+- 2026-12-21: plan E7 (Algovibes "10 viral strategies" + "$267,715 strategy") NOT TESTED: transcripts read, only weak survivors (15-min ORB PF 1.06, CI incl. 0; 10:30 momentum failed his frozen period); rules incomplete.
+  E8 `Nasdaq Red Day Overnight Raw 2026-12-21/` (Conti: buy 18:00 NY after a red day, sell 04:00 NY) STOPPED by the owner before results (cousin X04 PF 0.91 on 2026-11-06).
+- 2026-12-21: plan E10 / E11 / E12 NOT TESTED (transcripts: published rules lose / edge = Nasdaq rally / overfit + look-ahead). E13 `Nasdaq Wide Yesterday Morning Raw 2026-12-21/`
+  (buy USTEC 10:01-12:00 NY if yesterday's cash range > 1.2x its 20-day median, 1x notional) STOPPED by the owner after 2/5 native runs: MAIN 627 trades +43.8% PF 1.25 eqDD 12.7%;
+  every-morning control 1,893 trades -24.0% PF 0.94. NOTWIDE / W10 / W15, random-entry, MC, report not run.
+- 2026-12-21: `Conti NQ ORB Long Raw 2026-12-21/` (Chart Fanatics x Conti video tjwA25Hi2qs: 09:30-10:00 NY range, long on the first M5 close above, stop range low, 1R, exit 15:00 NY).
+  Owner: RAW ONLY (RESULTS_RAW.md). USTEC Model 4 from 2024-05-01: 434 trades (13.7/month) +23.0R +24.4% PF 1.19 eqDD 10.3%; full 2019-07 -> 2026-12: 1,224 trades +20.4R
+  +18.6% PF 1.05 (2019 -6.7R, 2020 -9.7R, 2022 -4.8R). Controls / MC / OPT not run. 6 half-day trades held past the 15:00 exit (market closed).
+- 2026-12-21: `Gold Reopen Scalp Raw 2026-12-21/` (IQ Capital "trader 315" video h52a9zFp1d8: gold at the 18:00 NY reopen, enter with the first 0.05% move,
+  add once, trail 0.05%, 75 s max, reverse once) REJECTED. MT5 native on Exness real ticks: only 2026 winter months valid (tester session table opens 23:00 UTC
+  all year -> every summer entry "Market closed"); 63 sessions +27.9R. Dukascopy real-tick replay (download approved; 18:00-19:00 NY hour 2016-2026, 55 MB,
+  Common\Files\CalyxDukaXAUReopen; results from 2020): 899 sessions -1,742R PF 0.15, every year negative; SAME 2026 winter days -133.5R vs MT5 +27.9R:
+  Exness tick data shows ~$0.05 reopen spread, Dukascopy ~$2.25 (= K). RESULTS_REPLAY.md.
+- 2026-12-21: owner rule: every NEW test / sim / download starts 2020-01-01. Shared Dukascopy tick store `AAA EAs/Research Data/Dukascopy Ticks/` (owner
+  approved): XAUUSD + USTEC 2020-01-01 -> 2026-12-20 (~3.5 GB, Common\Files\CalyxTicks, lossless x1000 integers, ticks.py reader) + USDJPY top-up 12-05 -> 12-20
+  (older USDJPY in CalyxDuka bins). Purpose: Python tick replays vs MT5 results ("is MT5 out of line?"). Download running at the push.
+- 2026-12-21: `MT5 vs Python Ticks 2026-12-21/` (owner: compare the full profile EA by EA, MT5 vs Python, incl. today's yellow / green ideas). compare.py re-runs the SAME MT5
+  trades (entry second, side, stop / target distance, exit times) on Dukascopy real ticks, gross price R, from 2020. Profile = the 12-EA since-2019 native runs; + G7 / G8
+  (light green), G10 TT DE40 + G1 Donchian (yellow). USDJPY first: London MT5 +116.4R vs Python +124.1R, Gotobi +114.2 vs +123.9, G7 +243.7 vs +311.8, G8 +201.7 vs +243.0
+  (corr 0.98-0.996; MT5 MORE CAUTIOUS). FULL RESULT (REPORT.md): profile 12 EAs 6,906 trades MT5 +1,130R vs Python +1,250R (-0.017R/trade); MT5 above Python only on
+  XAU RSI VWAP +17.5 vs +5.4R (OUT OF LINE), ORB VP VC +26.8 vs +21.9R and 3WG +37.2 vs +31.6R (CHECK); TT DE40 +69.3 vs +70.6R, Donchian +50.7 vs +49.8R in line. PC slept after (owner).
+  DE30 ticks: Mondays + Tuesdays only (WEEKDAYS=0,1).
+- 2026-12-21: `Best 1-Step USDJPY Replace 2026-12-21/` (owner: replace USDJPY London with G7 / G8 / merged; FTMO 1-Step guarded $100k 0.5%, sims from 2020-01-01).
+  CUR pass <=60/180 d 47.1/89.0%, lost 7.5%, median 57 d, funded $4,097/month, 3 y $94.0k; G7 53.5/87.7%, 10.1%, 51 d, $64.9k; G8 50.4/88.2%, 9.4%, 53 d, $73.8k;
+  merged half 40.7/85.8%, 8.9%, 61 d, $81.7k; merged full 48.7/82.2%, 15.9%, $39.8k. No swap beats the current profile. README.md. Nothing built.
+- 2026-12-21: `XAU ATR Candle Breakout Raw 2026-12-21/` (AlgoTradingHub 33026: H1 range > 2.5 x ATR200, close in the outer 25%, SL 0.5% / TP 3.5% of price, several positions):
+  native Model 4 2020 -> 2026-12-19, 1%: 983 trades (11.8/month) +296.0R PF 1.34 win 17.3% closed DD 51.3R eqDD 41%, dev/val/OOS +146.1/+51.3/+98.6R, random-entry p 0.005, MC 0/0%,
+  2x cost +214R, Dukascopy ticks gross +339 vs +378R; random sides -2.6% / +122% vs +801%. BUT with the profile's weekend / holiday flat +96.3R PF 1.14 (FAILS); buys +306R, sells -10R.
+- 2026-12-21 BUILT Best 1-Step BEST1STEP-20261221-DONCHIAN-12EA (owner: "yes build the Donchian swap in both versions"): Gold Donchian Scalper (XAUUSD M1, magic 26122001) REPLACES 3 Way Gold in the
+  guarded FTMO and the no-guard builds; `Best 1-Step/donchian.py` hooked in build.py, backups before-donchian/; all 4 Best 1-Step BATs + 2 `New Profiles/Best FTMO profile yet` BATs -ValidateOnly PASS.
+  Live edits: slot by side (comments are replaced), trailing step 10% of the trail distance (max 96 stop changes a day instead of 1,374), restart-safe, 10-minute entry retry. Native parity 228/228
+  (`parity/PARITY_DONCHIAN.json`), restart test 99.9%. Guarded wrapper not natively testable. Pushed 2026-12-21; not installed.
+  Sims from 2020, guarded 1-Step $100k 0.5% in-sample: CUR pass <=60/180 d 47.1/89.0%, lost 7.5%, funded 3 y $94.0k; Donchian instead of 3WG 49.1/90.1%, 7.1%, $103.9k (`Best 1-Step Add Donchian
+  2026-12-21/`); 3WG removed only 90.2%, $91.6k; no RSI VWAP 88.7%, 7.7%, $88.8k -> RSI VWAP kept (`Best 1-Step No RSI VWAP 2026-12-21/`). ATR Candle (`Best 1-Step Add ATR Candle 2026-12-21/`):
+  every version loses 10.5-17% of challenges -> NOT for FTMO; its funded runs were still running at this note.
 - 2026-11-10 IN PROGRESS: `Portfolio P7 2026-11-10/` (Vault Break, Overnight Bias ORB, Nasdaq 5M REPLACE DI OFF, EMA3, ORB VP, RSI VWAP, Gold Band Wave). Native all years +390.7R PF 1.16
   63.8 trades/month, worst day -7.1R, MC 0/0.3 but clumped 95.7%. FTMO 2-step / 1-Step guard + no guard 0.5/0.75/1% and each EA alone: p7.py runall (48 jobs). USDJPY search resumed after it.
 - 2026-11-05 IN PROGRESS: tester queue `tester_queue_20261105.sh`: `Nasdaq 5M Candle Rule 2026-11-05/` (13 versions, PLAN.md frozen) and `USDJPY London Optimization 2026-11-05/` (PLAN.md frozen, stage 5 + 6, owner approved). Not finished.

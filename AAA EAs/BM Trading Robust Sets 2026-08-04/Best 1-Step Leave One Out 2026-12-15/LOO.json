@@ -1,0 +1,736 @@
+{
+ "baseline": {
+  "ch_mc": {
+   "pass_30": 0.1995,
+   "pass_60": 0.4855,
+   "pass_90": 0.6955,
+   "pass_180": 0.887,
+   "breach": 0.0785,
+   "median_days": 54.0
+  },
+  "ch_hist": {
+   "all": {
+    "pass_180": 0.8534,
+    "breach": 0.1018,
+    "n": 1808
+   },
+   "dev": {
+    "pass_180": 0.7858,
+    "breach": 0.1448,
+    "n": 1153
+   },
+   "val": {
+    "pass_180": 0.931,
+    "breach": 0.0651,
+    "n": 261
+   },
+   "oos": {
+    "pass_180": 1.0,
+    "breach": 0.0,
+    "n": 394
+   }
+  },
+  "fu_mc": {
+   "monthly_income_while_alive_median": 3867.99,
+   "income_total_median": 84666.95,
+   "income_total_mean": 87304.82,
+   "ended_by_12m": 0.3115,
+   "ended_by_36m": 0.685,
+   "median_days_to_end": 653.6,
+   "trades_per_month_alive_median": 68.01
+  },
+  "fu_hist": {
+   "monthly_income_while_alive_median": 3358.98,
+   "income_total_median": 35893.64,
+   "ended_by_12m": 0.4
+  }
+ },
+ "remove": {
+  "nasdaq-5m-candle-momentum": {
+   "job": "L01",
+   "ok": false,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    false,
+    false,
+    true
+   ],
+   "ch_mc": {
+    "pass_30": 0.161,
+    "pass_60": 0.4755,
+    "pass_90": 0.698,
+    "pass_180": 0.9085,
+    "breach": 0.055,
+    "median_days": 58
+   },
+   "ch_hist": {
+    "all": {
+     "pass_180": 0.8313,
+     "breach": 0.0559,
+     "n": 1808
+    },
+    "dev": {
+     "pass_180": 0.7355,
+     "breach": 0.0876,
+     "n": 1153
+    },
+    "val": {
+     "pass_180": 1.0,
+     "breach": 0.0,
+     "n": 261
+    },
+    "oos": {
+     "pass_180": 1.0,
+     "breach": 0.0,
+     "n": 394
+    }
+   },
+   "fu_mc": {
+    "monthly_income_while_alive_median": 3843.23,
+    "income_total_median": 112245.62,
+    "income_total_mean": 101152.6,
+    "ended_by_12m": 0.198,
+    "ended_by_36m": 0.5465,
+    "median_days_to_end": 968.7,
+    "trades_per_month_alive_median": 57.36
+   },
+   "fu_hist": {
+    "monthly_income_while_alive_median": 4215.25,
+    "income_total_median": 47804.96,
+    "ended_by_12m": 0.2627
+   }
+  },
+  "gold-breakout-ql-a": {
+   "job": "L02",
+   "ok": false,
+   "checks": [
+    false,
+    false,
+    false,
+    false,
+    true,
+    true,
+    true
+   ],
+   "ch_mc": {
+    "pass_30": 0.1635,
+    "pass_60": 0.4375,
+    "pass_90": 0.6435,
+    "pass_180": 0.848,
+    "breach": 0.111,
+    "median_days": 58.5
+   },
+   "ch_hist": {
+    "all": {
+     "pass_180": 0.8407,
+     "breach": 0.1112,
+     "n": 1808
+    },
+    "dev": {
+     "pass_180": 0.7658,
+     "breach": 0.1596,
+     "n": 1153
+    },
+    "val": {
+     "pass_180": 0.931,
+     "breach": 0.0651,
+     "n": 261
+    },
+    "oos": {
+     "pass_180": 1.0,
+     "breach": 0.0,
+     "n": 394
+    }
+   },
+   "fu_mc": {
+    "monthly_income_while_alive_median": 3573.95,
+    "income_total_median": 55987.7,
+    "income_total_mean": 67815.77,
+    "ended_by_12m": 0.395,
+    "ended_by_36m": 0.8125,
+    "median_days_to_end": 465.7,
+    "trades_per_month_alive_median": 59.98
+   },
+   "fu_hist": {
+    "monthly_income_while_alive_median": 3266.1,
+    "income_total_median": 33788.53,
+    "ended_by_12m": 0.4149
+   }
+  },
+  "viewer-ndq-nx": {
+   "job": "L03",
+   "ok": true,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "ch_mc": {
+    "pass_30": 0.1075,
+    "pass_60": 0.4185,
+    "pass_90": 0.652,
+    "pass_180": 0.911,
+    "breach": 0.032,
+    "median_days": 65.0
+   },
+   "ch_hist": {
+    "all": {
+     "pass_180": 0.8529,
+     "breach": 0.073,
+     "n": 1808
+    },
+    "dev": {
+     "pass_180": 0.7693,
+     "breach": 0.1145,
+     "n": 1153
+    },
+    "val": {
+     "pass_180": 1.0,
+     "breach": 0.0,
+     "n": 261
+    },
+    "oos": {
+     "pass_180": 1.0,
+     "breach": 0.0,
+     "n": 394
+    }
+   },
+   "fu_mc": {
+    "monthly_income_while_alive_median": 3379.9,
+    "income_total_median": 111116.74,
+    "income_total_mean": 100670.24,
+    "ended_by_12m": 0.1255,
+    "ended_by_36m": 0.3755,
+    "median_days_to_end": null,
+    "trades_per_month_alive_median": 61.46
+   },
+   "fu_hist": {
+    "monthly_income_while_alive_median": 3476.0,
+    "income_total_median": 41683.42,
+    "ended_by_12m": 0.2388
+   }
+  },
+  "overnight-bias-orb": {
+   "job": "L04",
+   "ok": true,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "ch_mc": {
+    "pass_30": 0.1695,
+    "pass_60": 0.4585,
+    "pass_90": 0.66,
+    "pass_180": 0.891,
+    "breach": 0.0685,
+    "median_days": 59.0
+   },
+   "ch_hist": {
+    "all": {
+     "pass_180": 0.8468,
+     "breach": 0.0962,
+     "n": 1808
+    },
+    "dev": {
+     "pass_180": 0.778,
+     "breach": 0.1336,
+     "n": 1153
+    },
+    "val": {
+     "pass_180": 0.9195,
+     "breach": 0.0766,
+     "n": 261
+    },
+    "oos": {
+     "pass_180": 1.0,
+     "breach": 0.0,
+     "n": 394
+    }
+   },
+   "fu_mc": {
+    "monthly_income_while_alive_median": 3679.92,
+    "income_total_median": 98375.71,
+    "income_total_mean": 91864.98,
+    "ended_by_12m": 0.24,
+    "ended_by_36m": 0.6025,
+    "median_days_to_end": 841.7,
+    "trades_per_month_alive_median": 63.27
+   },
+   "fu_hist": {
+    "monthly_income_while_alive_median": 2836.4,
+    "income_total_median": 31672.59,
+    "ended_by_12m": 0.3785
+   }
+  },
+  "usdjpy-london-open-momentum": {
+   "job": "L05",
+   "ok": false,
+   "checks": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    true
+   ],
+   "ch_mc": {
+    "pass_30": 0.181,
+    "pass_60": 0.4495,
+    "pass_90": 0.651,
+    "pass_180": 0.852,
+    "breach": 0.107,
+    "median_days": 58.0
+   },
+   "ch_hist": {
+    "all": {
+     "pass_180": 0.8075,
+     "breach": 0.1466,
+     "n": 1808
+    },
+    "dev": {
+     "pass_180": 0.7155,
+     "breach": 0.2125,
+     "n": 1153
+    },
+    "val": {
+     "pass_180": 0.9234,
+     "breach": 0.0766,
+     "n": 261
+    },
+    "oos": {
+     "pass_180": 1.0,
+     "breach": 0.0,
+     "n": 394
+    }
+   },
+   "fu_mc": {
+    "monthly_income_while_alive_median": 3725.68,
+    "income_total_median": 58462.9,
+    "income_total_mean": 71815.25,
+    "ended_by_12m": 0.4085,
+    "ended_by_36m": 0.7995,
+    "median_days_to_end": 469.7,
+    "trades_per_month_alive_median": 63.21
+   },
+   "fu_hist": {
+    "monthly_income_while_alive_median": 4243.38,
+    "income_total_median": 27656.7,
+    "ended_by_12m": 0.5964
+   }
+  },
+  "usdjpy-gotobi": {
+   "job": "L06",
+   "ok": false,
+   "checks": [
+    false,
+    false,
+    false,
+    false,
+    true,
+    true,
+    true
+   ],
+   "ch_mc": {
+    "pass_30": 0.1785,
+    "pass_60": 0.432,
+    "pass_90": 0.6295,
+    "pass_180": 0.854,
+    "breach": 0.0925,
+    "median_days": 60.0
+   },
+   "ch_hist": {
+    "all": {
+     "pass_180": 0.8767,
+     "breach": 0.0785,
+     "n": 1808
+    },
+    "dev": {
+     "pass_180": 0.8066,
+     "breach": 0.1232,
+     "n": 1153
+    },
+    "val": {
+     "pass_180": 1.0,
+     "breach": 0.0,
+     "n": 261
+    },
+    "oos": {
+     "pass_180": 1.0,
+     "breach": 0.0,
+     "n": 394
+    }
+   },
+   "fu_mc": {
+    "monthly_income_while_alive_median": 3413.82,
+    "income_total_median": 65049.56,
+    "income_total_mean": 72520.11,
+    "ended_by_12m": 0.339,
+    "ended_by_36m": 0.75,
+    "median_days_to_end": 568.6,
+    "trades_per_month_alive_median": 62.97
+   },
+   "fu_hist": {
+    "monthly_income_while_alive_median": 3344.47,
+    "income_total_median": 39320.49,
+    "ended_by_12m": 0.2531
+   }
+  },
+  "xau-rsi-vwap": {
+   "job": "L07",
+   "ok": false,
+   "checks": [
+    false,
+    false,
+    false,
+    false,
+    true,
+    false,
+    true
+   ],
+   "ch_mc": {
+    "pass_30": 0.192,
+    "pass_60": 0.475,
+    "pass_90": 0.674,
+    "pass_180": 0.8765,
+    "breach": 0.09,
+    "median_days": 54
+   },
+   "ch_hist": {
+    "all": {
+     "pass_180": 0.8363,
+     "breach": 0.1366,
+     "n": 1808
+    },
+    "dev": {
+     "pass_180": 0.7615,
+     "breach": 0.1969,
+     "n": 1153
+    },
+    "val": {
+     "pass_180": 0.9195,
+     "breach": 0.0766,
+     "n": 261
+    },
+    "oos": {
+     "pass_180": 1.0,
+     "breach": 0.0,
+     "n": 394
+    }
+   },
+   "fu_mc": {
+    "monthly_income_while_alive_median": 3830.15,
+    "income_total_median": 77137.08,
+    "income_total_mean": 84391.96,
+    "ended_by_12m": 0.3255,
+    "ended_by_36m": 0.7105,
+    "median_days_to_end": 611.6,
+    "trades_per_month_alive_median": 64.62
+   },
+   "fu_hist": {
+    "monthly_income_while_alive_median": 3325.45,
+    "income_total_median": 33179.68,
+    "ended_by_12m": 0.4293
+   }
+  },
+  "3-way-gold#930930101": {
+   "job": "L08",
+   "ok": false,
+   "checks": [
+    true,
+    true,
+    false,
+    false,
+    true,
+    true,
+    true
+   ],
+   "ch_mc": {
+    "pass_30": 0.2035,
+    "pass_60": 0.491,
+    "pass_90": 0.6915,
+    "pass_180": 0.8825,
+    "breach": 0.0825,
+    "median_days": 54
+   },
+   "ch_hist": {
+    "all": {
+     "pass_180": 0.8518,
+     "breach": 0.1123,
+     "n": 1808
+    },
+    "dev": {
+     "pass_180": 0.7823,
+     "breach": 0.1613,
+     "n": 1153
+    },
+    "val": {
+     "pass_180": 0.9349,
+     "breach": 0.0651,
+     "n": 261
+    },
+    "oos": {
+     "pass_180": 1.0,
+     "breach": 0.0,
+     "n": 394
+    }
+   },
+   "fu_mc": {
+    "monthly_income_while_alive_median": 3953.93,
+    "income_total_median": 80151.21,
+    "income_total_mean": 86957.58,
+    "ended_by_12m": 0.317,
+    "ended_by_36m": 0.712,
+    "median_days_to_end": 620.6,
+    "trades_per_month_alive_median": 66.64
+   },
+   "fu_hist": {
+    "monthly_income_while_alive_median": 3951.85,
+    "income_total_median": 31440.72,
+    "ended_by_12m": 0.5313
+   }
+  },
+  "ema3": {
+   "job": "L09",
+   "ok": false,
+   "checks": [
+    true,
+    true,
+    false,
+    true,
+    true,
+    true,
+    true
+   ],
+   "ch_mc": {
+    "pass_30": 0.2045,
+    "pass_60": 0.4875,
+    "pass_90": 0.691,
+    "pass_180": 0.887,
+    "breach": 0.077,
+    "median_days": 54.0
+   },
+   "ch_hist": {
+    "all": {
+     "pass_180": 0.891,
+     "breach": 0.0719,
+     "n": 1808
+    },
+    "dev": {
+     "pass_180": 0.8317,
+     "breach": 0.1101,
+     "n": 1153
+    },
+    "val": {
+     "pass_180": 0.9885,
+     "breach": 0.0115,
+     "n": 261
+    },
+    "oos": {
+     "pass_180": 1.0,
+     "breach": 0.0,
+     "n": 394
+    }
+   },
+   "fu_mc": {
+    "monthly_income_while_alive_median": 3996.67,
+    "income_total_median": 83606.58,
+    "income_total_mean": 88891.51,
+    "ended_by_12m": 0.311,
+    "ended_by_36m": 0.7055,
+    "median_days_to_end": 632.7,
+    "trades_per_month_alive_median": 67.81
+   },
+   "fu_hist": {
+    "monthly_income_while_alive_median": 4306.6,
+    "income_total_median": 42953.51,
+    "ended_by_12m": 0.3887
+   }
+  },
+  "twin-mom": {
+   "job": "L10",
+   "ok": false,
+   "checks": [
+    true,
+    false,
+    false,
+    false,
+    true,
+    true,
+    true
+   ],
+   "ch_mc": {
+    "pass_30": 0.177,
+    "pass_60": 0.4605,
+    "pass_90": 0.673,
+    "pass_180": 0.8835,
+    "breach": 0.087,
+    "median_days": 58
+   },
+   "ch_hist": {
+    "all": {
+     "pass_180": 0.8556,
+     "breach": 0.109,
+     "n": 1808
+    },
+    "dev": {
+     "pass_180": 0.7884,
+     "breach": 0.157,
+     "n": 1153
+    },
+    "val": {
+     "pass_180": 0.9349,
+     "breach": 0.0613,
+     "n": 261
+    },
+    "oos": {
+     "pass_180": 1.0,
+     "breach": 0.0,
+     "n": 394
+    }
+   },
+   "fu_mc": {
+    "monthly_income_while_alive_median": 3727.06,
+    "income_total_median": 78800.89,
+    "income_total_mean": 82758.81,
+    "ended_by_12m": 0.315,
+    "ended_by_36m": 0.696,
+    "median_days_to_end": 640.7,
+    "trades_per_month_alive_median": 67.29
+   },
+   "fu_hist": {
+    "monthly_income_while_alive_median": 3103.57,
+    "income_total_median": 35561.91,
+    "ended_by_12m": 0.3994
+   }
+  },
+  "orb-volume-profile-volume-confirmed": {
+   "job": "L11",
+   "ok": false,
+   "checks": [
+    false,
+    false,
+    false,
+    false,
+    true,
+    true,
+    true
+   ],
+   "ch_mc": {
+    "pass_30": 0.1965,
+    "pass_60": 0.4665,
+    "pass_90": 0.6725,
+    "pass_180": 0.8735,
+    "breach": 0.093,
+    "median_days": 54
+   },
+   "ch_hist": {
+    "all": {
+     "pass_180": 0.8529,
+     "breach": 0.109,
+     "n": 1808
+    },
+    "dev": {
+     "pass_180": 0.7858,
+     "breach": 0.157,
+     "n": 1153
+    },
+    "val": {
+     "pass_180": 0.9272,
+     "breach": 0.0613,
+     "n": 261
+    },
+    "oos": {
+     "pass_180": 1.0,
+     "breach": 0.0,
+     "n": 394
+    }
+   },
+   "fu_mc": {
+    "monthly_income_while_alive_median": 3785.31,
+    "income_total_median": 72685.76,
+    "income_total_mean": 79995.36,
+    "ended_by_12m": 0.3475,
+    "ended_by_36m": 0.7385,
+    "median_days_to_end": 567.3,
+    "trades_per_month_alive_median": 66.87
+   },
+   "fu_hist": {
+    "monthly_income_while_alive_median": 3328.76,
+    "income_total_median": 34308.66,
+    "ended_by_12m": 0.4155
+   }
+  },
+  "us100-selective-orb-v3": {
+   "job": "L12",
+   "ok": false,
+   "checks": [
+    true,
+    true,
+    false,
+    false,
+    true,
+    true,
+    true
+   ],
+   "ch_mc": {
+    "pass_30": 0.1985,
+    "pass_60": 0.483,
+    "pass_90": 0.6955,
+    "pass_180": 0.8855,
+    "breach": 0.083,
+    "median_days": 54
+   },
+   "ch_hist": {
+    "all": {
+     "pass_180": 0.8573,
+     "breach": 0.104,
+     "n": 1808
+    },
+    "dev": {
+     "pass_180": 0.791,
+     "breach": 0.1483,
+     "n": 1153
+    },
+    "val": {
+     "pass_180": 0.9349,
+     "breach": 0.0651,
+     "n": 261
+    },
+    "oos": {
+     "pass_180": 1.0,
+     "breach": 0.0,
+     "n": 394
+    }
+   },
+   "fu_mc": {
+    "monthly_income_while_alive_median": 3859.33,
+    "income_total_median": 80914.24,
+    "income_total_mean": 85626.92,
+    "ended_by_12m": 0.318,
+    "ended_by_36m": 0.7005,
+    "median_days_to_end": 632.8,
+    "trades_per_month_alive_median": 67.6
+   },
+   "fu_hist": {
+    "monthly_income_while_alive_median": 3436.54,
+    "income_total_median": 34572.71,
+    "ended_by_12m": 0.4012
+   }
+  }
+ },
+ "combos": {},
+ "baseline_reproduced": true
+}

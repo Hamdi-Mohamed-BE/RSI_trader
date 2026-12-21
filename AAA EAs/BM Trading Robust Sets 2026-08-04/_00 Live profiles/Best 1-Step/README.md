@@ -260,3 +260,17 @@ Code: `audit_fixes.py` (asserted, idempotent patches loaded by build.py), backup
   build.py = build.before-mergedng.py. Clear order comments are KEPT.
 - The merged USDJPY EA stays ready for a future profile: `merged_ng.py` (no-guard + guarded wrappers, guard_patch FTMOStopOrderMagicSpan, installer_patch), native parity
   `parity/PARITY_MERGED_NG.json`. Not hooked into build.py. Reverted state kept in before-revert-merged/. -ValidateOnly PASS for all Best 1-Step BATs.
+
+## 2026-12-21 Gold Donchian Scalper replaces 3 Way Gold (owner: "yes build the Donchian swap in both versions") - BEST1STEP-20261221-DONCHIAN-12EA
+- Roster (guard + no guard, both phases): Nasdaq 5M (DI ON), USDJPY London, EMA3, US100 Selective ORB V3, XAU RSI VWAP, ORB VP Volume Confirmed, Overnight Bias ORB, Gold Breakout QL,
+  Morning Momentum, USDJPY Gotobi, Nasdaq Efficiency Breakout, **Gold Donchian Scalper** (XAUUSD M1 chart, magic 26122001, comment "Gold Donchian Scalper"). 3 Way Gold is out.
+- Why (`../../Best 1-Step Add Donchian 2026-12-21/README.md`, guarded FTMO 1-Step $100k 0.5%, 2020 -> 2026-12-15, in-sample): pass <=60 / 180 d 49.1 / 90.1% vs 47.1 / 89.0%, lost 7.1 vs 7.5%,
+  median 57 d both, funded 3-year median $103.9k vs $94.0k. Removing 3 Way Gold alone: 90.2% but $91.6k.
+- Live edits (`donchian.py`, asserted): slot by position side and signal close from the TP (the research EA kept both in its order comment); the trailing stop moves only in steps of
+  >= 10% of the trail distance (InpTrailMinStepPct) = most stop changes on one day 96 instead of 1,374 (FTMO allows ~2,000 server requests a day, the guard stops entries at 1,400);
+  restart-safe armed state; a refused entry is retried for 10 minutes only; minimum-lot handling (no guard always trades, guarded = the guard decides).
+- Checks: native Model 4 2020-01-01 -> 2026-12-19 (`parity/PARITY_DONCHIAN.json`): step 0 = research EA 228 / 228 identical; installed build same 228 entries, +26.6% vs +26.5% at 0.5% risk;
+  restart rule = running EA in 99.9% of ~21,600 checks (the journal lists each line twice) (`parity/DONCHIAN_RESTART.json`). Other 11 EAs: sources and sets byte-identical, recompiled. Four Best 1-Step BATs + two
+  New Profiles BATs -ValidateOnly PASS. NOT natively tested: the guarded wrapper (the guard refuses the tester).
+- Live charts keep 3 Way Gold until the BAT is re-run. An open 3 Way Gold trade then keeps its server-side SL / TP but loses its trailing / partial management. Backups: before-donchian/.
+- Good Health was not rebuilt (parked); its build.py reads this builder.

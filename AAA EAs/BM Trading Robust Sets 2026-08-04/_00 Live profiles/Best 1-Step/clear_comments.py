@@ -26,6 +26,7 @@ LABELS = {   # MT5 comment limit 31 characters
     'usdjpy-gotobi': 'USDJPY Gotobi Day',
     'nasdaq-efficiency-breakout': 'Nasdaq Efficiency Breakout',
     'relative-strength': 'Nasdaq Relative Strength',
+    'donchian-scalper': 'Gold Donchian Scalper',
     'uk100-monday-dip': 'UK100 Monday Dip',
     'asia-breakout': 'Gold Asia Breakout',
     'usdjpy-range-merged': '',   # the merged USDJPY EA writes its own per-slot comments (USDJPY Breakout NYC / USDJPY Breakout Daily)

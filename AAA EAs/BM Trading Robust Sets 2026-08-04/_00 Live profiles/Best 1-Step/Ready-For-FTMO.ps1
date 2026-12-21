@@ -25,7 +25,7 @@ $guarded = Join-Path $here '1-Step\Install-Best1Step-1Step.ps1'
 foreach ($p in @($updaterBat, (Join-Path $news 'Update-NewsCalendar.ps1'), $guarded)) { if (-not (Test-Path -LiteralPath $p)) { throw "Missing file: $p" } }
 
 Write-Host ''
-Write-Host 'READY FOR FTMO - Best 1-Step, 12 EAs, FTMO 1-Step guard, 0.5% risk on every EA, all FTMO rules ON, floor buffer OFF' -ForegroundColor Green
+Write-Host 'READY FOR FTMO - Best 1-Step, 12 EAs (Gold Donchian Scalper in place of 3 Way Gold), FTMO 1-Step guard, 0.5% risk on every EA, all FTMO rules ON, floor buffer OFF' -ForegroundColor Green
 Write-Host 'Before you start: MT5 open and logged in on the FTMO account, Algo Trading OFF. Open trades / orders are left untouched (the guard starts from the closed balance).' -ForegroundColor Yellow
 Write-Host 'After an FTMO reward the guard keeps trading on the same login (the withdrawal re-bases its trailing floor). If FTMO gives you a NEW login, run this file again on it.' -ForegroundColor Yellow
 Write-Host ''
