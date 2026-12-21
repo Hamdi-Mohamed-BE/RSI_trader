@@ -224,3 +224,21 @@ Code: `audit_fixes.py` (asserted, idempotent patches loaded by build.py), backup
   guarded installer banner updated. Backups: build.before-nors.py, Ready-For-FTMO.before-nors.ps1, *.before-nors.bat, before-nors-1-Step/, before-nors-Packages-Best1Step/.
 - Checks: all four Best 1-Step BATs -ValidateOnly PASS (12 EAs). Native parity of every recompiled no-guard EA vs the since-2019 runs: `parity/PARITY_NORS.json`.
 - The RS research source / rules page / evidence stay on disk. The H8 challenge filter in the guarded installer is now a no-op. Live charts keep RS until the BAT is re-run.
+
+## 2026-12-20 clear order comments (owner: "all should use clear comments")
+- `clear_comments.py` (hooked in build.py): each EA's orders carry a plain name, e.g. "Nasdaq 5M Momentum", "Gold Channel Breakout", "USDJPY London Momentum",
+  "Gold 3-Way Breakout", "Gold EMA3 Trend", "Nasdaq ORB Selective", "Gold RSI VWAP", "Gold ORB Volume", "Nasdaq Overnight Bias ORB", "Nasdaq Morning Momentum",
+  "USDJPY Gotobi Day", "Nasdaq Efficiency Breakout". Only the build-folder copies of the send functions change. Presentation only: no EA reads its comments.
+- Checks: no-guard parity `parity/PARITY_COMMENTS.json` (12 / 12 identical trades Sep -> Dec 2026, new comments); all Best 1-Step BATs -ValidateOnly PASS.
+
+## 2026-12-21 NO GUARD only: USDJPY range merged EA in, XAU RSI VWAP out (owner: "let's add Merged as build" + "do it and push it to github")
+- `Best 1-Step - no guard.bat` (Exness) = 12 EAs: the guarded roster minus XAU RSI VWAP plus **USDJPY Range Breakout (NYC + Daily)**, one chart (USDJPY M1), magics
+  26122007 (slot "USDJPY Breakout NYC": NY 20:00-23:00 M1 range, stops at 23:00 NY, out 11:00 NY) and 26122008 (slot "USDJPY Breakout Daily": Bucharest 00:00-06:00 H1 range,
+  stops 06:00, out 21:00). Each slot risks half the chosen risk (InpSlotRiskFactor 0.5), so the EA risks one EA's worth when both trade.
+- The guarded FTMO BATs (`Best 1-Step - FTMO 1-Step guard.bat`, `Ready for FTMO.bat`, setup) are UNCHANGED (12 EAs with RSI VWAP): the merged EA made the guarded FTMO sims worse.
+- Live edits (`merged_ng.py`, tester path unchanged): broker clock, restart-safe exit time + no double placement, RiskSupport budget x slot factor, minimum-lot fallback.
+- Evidence: merged EA = separate G7 / G8 EAs (`../../USDJPY Range Breakouts Raw 2026-12-20/PARITY_MERGED.json`); wrapper = research EA (`parity/PARITY_MERGED_NG.json`);
+  profile (`../../Best 1-Step USDJPY Merged 2026-12-20/`, MRSING vs CURNG, in-sample 2019-07 -> 2026-12): +1,179R vs +984R, PF 1.34 vs 1.35, closed DD 37.5R vs 41.9R,
+  worst day -6.7R vs -5.8R, 116 vs 81 trades / month.
+- Build: `python build.py noguard` (+ weekend flat re-added). Backups: build.before-mergedng.py, before-mergedng-Packages-Best1Step/. `-ValidateOnly` PASS.
+- Live charts keep the old roster until the no-guard BAT is re-run (the old XAU RSI VWAP chart is then removed by the new profile; any open RSI VWAP trade loses its EA management).

@@ -1613,6 +1613,47 @@ of what is currently attached to a live terminal.
   data, guarded 1-Step $100k 0.5%): challenge unchanged; funded MC 3 y median $84.7k vs $61.4k with RS, lost <= 12 m 31.1% vs 39.9%, same $3,868/month while alive. 4 Best 1-Step
   BATs -ValidateOnly PASS; native parity of the recompiled no-guard EX5s `Best 1-Step/parity/PARITY_NORS.json`. Profile Book PDF (56 pages; RS section = 'removed, with vs
   without') + audit pack Desktop/audit/audit 2 (12 EAs) rebuilt; sections on 2021-26 / earlier rosters still show 13 EAs (labelled). Not installed; live charts keep RS until re-run.
+- 2026-12-20: `Best 1-Step Last Week 2026-12-20/` (owner: last full week 12-14 -> 12-18, $10k / $100k FTMO, guard vs no guard, day by day): 12 native Model 4 runs of the installed
+  12-EA no-guard package + week.py replay (installed guard rules, exact-loss reserve). $100k: no guard 22 trades +$7,612, guard 19 trades +$5,390 (3 blocked); $10k: +$770 / +$591.
+  Worst day Monday (-2.0% / -1.5%). Overnight: EMA3 short Mon -> Fri (weekend flat), Nasdaq 5M twice; nothing over the weekend. Updated MT5 terminal restarts itself once:
+  run.py wraps Popen to wait for it (shared run_nw.py unchanged).
+  Live demo 474786712 ("ORB only" = Best 1-Step no guard, older install) vs sim (compare_live.py): Dec 14-18 22/22 matched, avg |dR| 0.013, live +12.66R vs sim +12.82R;
+  since Nov 24 gaps = older roster / DI OFF before Dec 10, manual closes (~+1.5R), no weekend / holiday flat live. Full path $10k (fullpath.py, FULLPATH_SUMMARY.json):
+  guard pass 88% median 53 d, first reward 81% median day 111 $887; no guard pass 68%, reward 48%. BUG: frozen f1_profile reject_reason applies the guard limits
+  even for NG -> all earlier FTMO 1-Step no-guard CHALLENGE numbers (F1.main, e.g. 87.5%) were guarded. FIXED 2026-12-20 (owner): f1_profile.py reject_reason returns
+  C.unguarded_reject when guard is off (backup f1_profile.before-ngfix.py). Re-run C13NG (since-2019: MC pass <= 180 d 80.2%, lost 19.2%, median 40 d; history dev / val / OOS
+  64.5 / 60.2 / 96.2% = fullpath.py) and Add Candidates CURNG / CN0NG / CN8NG (MC 84.6 / 84.3 / 82.1%, lost 15-18%); old files kept as *.bugged.json, UPDATE_RESULTS regenerated
+  (only no-guard fields changed). Studies with their own unguarded class (Search, P7, Merged, multi-firm sim_crb, restart.py) were never affected; the 19-EA since-2019 NG
+  run was not re-run. Profile Book PDF rebuilt (61 pages): corrected pass table, new sections 'Starting an FTMO 1-Step account' (fullpath) and 'Forward check: live demo vs
+  simulation', leave-one-out section (combos K01 / B00 0.40 / 0.35 still unfinished: combos.py stopped), audit pack refreshed.
+  Since 2026-11-24 (RANGE-2026-11-24.json): $100k no guard 68 trades +$628 PF 1.04, low $90,985 on Dec 9 = $973 above the 10% trailing floor ($10k: $40); guard 55 trades +$1,342, low $93,329.
+- 2026-12-20: RESEARCH PLAN section G = AlgoTradingHub templates (owner's login, rules read read-only; owner: scalper first, rest only when told). G1 `Donchian Scalper Raw 2026-12-20/`
+  (XAUUSD M1 close beyond the 175-bar H1 Donchian two bars back, re-arm at the middle, SL 0.5% / TP 1% of price, trail 0.1% after +0.5%, 1%): native Model 4 2019-01-01 -> 2026-12-19
+  $10k: +63.2% PF 1.51 260 trades (2.7/month) win 61% eq DD 6.7% Sharpe 1.15, dev / val / OOS +30.8 / +8.0 / +11.5R, every year but 2022 (-0.7R) positive, random sides +14.2 / -1.7R,
+  random-entry p 0.005, MC 0 / 0%, 2x cost +45R: RAW PASS. Buy & hold +81% DD 53%. Daily corr 0.08 with Best 1-Step, 0.27 with GBQL. NOTRAIL +75.8% PF 1.40 DD 10.2% (diagnostic).
+  Stage 5 awaits owner. Ready for FTMO.bat banner text fixed (said DI OFF; installer uses DI ON), local only.
+- 2026-12-20: plan G2 Go Long US100 tagged RED by the owner (native: 802 trades +23.6% PF 1.15; random time -38% / -6%). Then USDJPY first (owner).
+  `USDJPY Range Breakouts Raw 2026-12-20/` (G7 template 33029: NY 20:00-23:00 M1 range, stops at 23:00 NY, OCO, SL other side, out 11:00 NY; G8 template 33019:
+  Bucharest H1 23:00-05:00 range, stops 06:00, out 21:00; both 1% to the stop - G8 template is 0.1 lot, size changed only). Native Model 4 2019-01 -> 2026-12-19, $10k:
+  G7 2,001 trades (20.9/month) +221.9R PF 1.23 eqDD 31%, dev/val/OOS +121.6/+23.9/+76.4R, last 12 m +15.3R PF 1.13; G8 1,779 (18.6/month) +180.6R PF 1.24 eqDD 28%,
+  +108.5/+24.5/+47.6R. Both beat random-hour controls (PF 0.97-1.10), random-entry p 0.005 / 0.01, MC 0%, 2x cost >+160R: RAW PASS. G7/G8 daily corr 0.72 (same
+  trade, pick one); corr with USDJPY London 0.23-0.28, ~35% of shared days opposite. Awaiting owner tag. REPORT.md, BALANCE.png (cumulative R). Results now in R (owner).
+- 2026-12-20: merged USDJPY EA `USDJPY Range Breakouts Raw 2026-12-20/EA/USDJPY Range Merged.mq5` (G7 slot comment "USDJPY Breakout NYC", G8 "USDJPY Breakout Daily",
+  magics 26122007/08, InpSlotRiskFactor). Parity PARITY_MERGED.json: one slot per run identical to the separate EAs (1,997 / 1,776); both slots 3,778/3,780 entry deals
+  identical (3 days at the shared placement tick). `Best 1-Step USDJPY Merged 2026-12-20/` FTMO 1-Step guarded $100k: current 12 EAs MC pass <=60/180 d 48.6/88.7%, lost 7.9%,
+  funded $3,868/month, 3 y $84.7k; new (minus RSI VWAP, 3WG, ORB VP VC + merged, half per slot) 39.8/85.8%, 8.2%, $3,264, $73.7k; full per slot 47.4/81.0%, 16.0%, $36.6k;
+  current + merged 39.1/83.1%, $65.0k. All worse -> NOT built into any BAT.
+  G7-only options (README.md): A swap RSI VWAP 51.2/87.1%, lost 10.8%, 3 y $54.8k; B + G7 half 45.4/87.8%, 8.1%, $79.9k; B2 + G7 full 51.9/87.4%, 10.7%, $60.0k;
+  C G7 alone 0.5% 6.2/45.3% (108 d), 1% lost 41%. None beats the current guarded profile. No guard (D): + G7 = +226R (+23%), closed DD 41.9 -> 38.3R. G7/G8 tagged LIGHT GREEN 2026-12-21 (new tag: good, for a new profile later).
+  CLEAR ORDER COMMENTS (owner): `_00 Live profiles/Best 1-Step/clear_comments.py` hooked in build.py (label define + CalyxApplyComment in the build-folder copies of
+  FTMOOrderSend / CalyxNoOppOrderSend; originals unchanged). Best 1-Step fully rebuilt (backups build.before-comments.py, before-comments/), weekend flat re-added,
+  3 installers -ValidateOnly PASS; no-guard parity PARITY_COMMENTS.json: 12/12 identical trades, new comments (e.g. "Nasdaq 5M Momentum", "Gold Channel Breakout").
+  Not installed, not pushed.
+- 2026-12-21 Best 1-Step NO GUARD (Exness) = 12 EAs: XAU RSI VWAP removed, USDJPY range merged EA added (owner: "let's add Merged as build" + "push it").
+  `_00 Live profiles/Best 1-Step/merged_ng.py` (live edits: broker clock, restart-safe exit + no double placement, RiskSupport budget x InpSlotRiskFactor 0.5, min-lot fallback),
+  build.py NG_SLUGS (guarded FTMO roster unchanged, 12 EAs with RSI VWAP). Slots: magic 26122007 "USDJPY Breakout NYC", 26122008 "USDJPY Breakout Daily", one USDJPY M1 chart.
+  Native parity `Best 1-Step/parity/PARITY_MERGED_NG.json`: wrapper = research EA 516/516 deals (2026-06 -> 12-15, $100k). Other 11 sources byte-identical. -ValidateOnly PASS.
+  Profile sim (MRSING vs CURNG, in-sample): +1,179R vs +984R, closed DD 37.5 vs 41.9R, worst day -6.7 vs -5.8R. G7/G8 tag LIGHT GREEN (new tag 2026-12-21). Not installed.
 - 2026-11-10 IN PROGRESS: `Portfolio P7 2026-11-10/` (Vault Break, Overnight Bias ORB, Nasdaq 5M REPLACE DI OFF, EMA3, ORB VP, RSI VWAP, Gold Band Wave). Native all years +390.7R PF 1.16
   63.8 trades/month, worst day -7.1R, MC 0/0.3 but clumped 95.7%. FTMO 2-step / 1-Step guard + no guard 0.5/0.75/1% and each EA alone: p7.py runall (48 jobs). USDJPY search resumed after it.
 - 2026-11-05 IN PROGRESS: tester queue `tester_queue_20261105.sh`: `Nasdaq 5M Candle Rule 2026-11-05/` (13 versions, PLAN.md frozen) and `USDJPY London Optimization 2026-11-05/` (PLAN.md frozen, stage 5 + 6, owner approved). Not finished.

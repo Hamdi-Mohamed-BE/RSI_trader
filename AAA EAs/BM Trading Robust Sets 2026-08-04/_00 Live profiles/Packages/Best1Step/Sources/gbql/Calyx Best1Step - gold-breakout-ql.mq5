@@ -1,4 +1,6 @@
 #property strict
+#define CALYX_COMMENT_LABEL "Gold Channel Breakout"   // CalyxComment 2026-12-20
+#include "CalyxComment.mqh"
 #include "../../RiskSupport.mqh"
 #include "CalyxNoOpposite.mqh"   // Best 1-Step 2026-11-17: no-opposite rule
 #define OnInit UR_StrategyInit

@@ -155,8 +155,9 @@ bool CNO_IsEntry(const MqlTradeRequest &request)
   }
 
 // Replacement for OrderSend / OrderSendAsync in the no-guard wrappers.
-bool CalyxNoOppOrderSend(const MqlTradeRequest &request,MqlTradeResult &result,const bool async=false)
+bool CalyxNoOppOrderSend(const MqlTradeRequest &request_in,MqlTradeResult &result,const bool async=false)
   {
+   MqlTradeRequest request=request_in; CalyxApplyComment(request);   // CalyxComment 2026-12-20
    if(InpCalyxNewsBlock && CNO_IsEntry(request) && CNO_NewsBlocked(request.symbol))
       return CNO_Reject(result,"news window on "+request.symbol+"; entry refused");
    if(!InpCalyxNoOpposite || !CNO_IsEntry(request))

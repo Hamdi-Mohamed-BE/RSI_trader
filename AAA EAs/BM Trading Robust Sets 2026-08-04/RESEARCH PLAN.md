@@ -4,6 +4,18 @@ Created 2026-12-07. Owner: "update plan and be aware ... mark the plan when I as
 
 **How to use this file:**
 - Status marks: `[ ]` open, `[~]` in progress, `[x]` done, `[-]` dropped by the owner.
+- Idea tags (owner 2026-12-20), set by the OWNER after each result:
+  - GREEN = keep: later add it to the profile and simulate with it (list below).
+  - LIGHT GREEN = good EA, but not for the current profile: candidate for a NEW profile built later (owner 2026-12-21).
+  - YELLOW = not sure yet (kept, revisit).
+  - RED = never (do not revisit or add).
+  Tags are the owner's decision, not a statistical verdict; untagged results wait for the owner.
+
+**Tag board** (update every time the owner tags an idea):
+- GREEN: (none yet)
+- LIGHT GREEN: G7 + G8 USDJPY range breakouts, merged EA as built (`USDJPY Range Breakouts Raw 2026-12-20/EA/USDJPY Range Merged.mq5`, slots "USDJPY Breakout NYC" / "USDJPY Breakout Daily"; raw pass, parity proven; worse inside the current Best 1-Step FTMO profile, sims in `Best 1-Step USDJPY Merged 2026-12-20/`)
+- YELLOW: G1 Donchian Channel Scalper XAUUSD (`Donchian Scalper Raw 2026-12-20/`)
+- RED: G2 Go Long US100 (`Go Long US100 Raw 2026-12-20/`)
 - When the owner asks about "the plan", read this file and report it item by item.
 - Mark items done with the date and a link to the study folder.
 - Add new ideas the owner sends here (pasted clips, videos, channels) before testing them.
@@ -12,6 +24,30 @@ Created 2026-12-07. Owner: "update plan and be aware ... mark the plan when I as
   - buy & hold comparison;
   - controls, Monte Carlo and cost stress;
   - optimisation only with approval.
+
+## G. AlgoTradingHub templates (owner 2026-12-20) - NEXT UP
+Source: app.algotradinghub.io/strategies (owner's login, 19 templates, rules read from each template's Source view 2026-12-20, read only; the site shows no backtests).
+Times: the templates' "server" clock = New York + 7 h. Owner order: the scalper FIRST, then the rest only when the owner says "process the rest".
+Order update (owner 2026-12-20): G1 scalper -> G2 Go Long US100 -> then ALL USDJPY ideas first (G7, G8) -> the rest.
+Full raw pipeline each (frozen RULES.md, native MT5, buy & hold, controls, Monte Carlo, cost stress); no optimisation without approval.
+- [x] G1. YELLOW (owner 2026-12-20). (DONE 2026-12-20 RAW PASS: MAIN +63.2% PF 1.51, 260 trades 2.7/month, eq DD 6.7%, dev/val/OOS +30.8/+8.0/+11.5R, random-entry p 0.005, MC 0/0%, corr 0.27 with GBQL; `Donchian Scalper Raw 2026-12-20/REPORT.md`; stage 5 awaits owner) Donchian Channel Scalper, XAUUSD (template 33020): M1 close > highest high of the last 175 H1 bars (two closed H1 bars back) -> buy at market; close < lowest low -> sell.
+  Re-arm a side only after an M1 close beyond the channel middle. SL 0.5% / TP 1.0% of price, trailing 0.1% of price after +0.5%. Risk 1% of balance; long + short can coexist.
+  Close to Gold Breakout QL (150 h channel): measure correlation with the profile.
+- [x] G2. RED (owner 2026-12-20). Go Long US100 (33028): 11:05-15:30 NY, buy at market when the last M1 bar makes a new server-day high (day starts 17:00 NY); $10k notional, no SL / TP; close 15:30 NY. (DONE 2026-12-20: native Model 4 USTEC 2019-07-16 -> 2026-12-19, $10k notional: 802 trades (9/month) +23.6% PF 1.15 eqDD 7.5%; random time -38.4% / -5.9%, every day 11:05 +7.1%, 09:30-day high +24.6% PF 1.11; buy & hold +45.5% DD 73.7%. Owner tagged RED before the full report.)
+- [ ] G3. ATR Expansion XAUUSD (33018): H1 bar range > 2.5 x SMA ATR(120) of the prior bar; bullish with upper wick <= 20% of range -> buy at close (bearish mirror); SL 1% / TP 2% of price; $100 risk.
+- [ ] G4. Friday Range Monday Short US100 (33022): Monday 09:30 NY open, after a normal Thu + Fri; Friday RTH high <= Thursday RTH high and Monday open inside Friday's RTH range -> sell;
+  SL open + 0.1 x D1 ATR(14), TP open - 1.0 x ATR; skip if stop > 50 pts; flat 16:00 NY.
+- [ ] G5. 4H FU Retest US500 (33031): Asia 02:00-05:59 NY; 06:00-09:59 swept the Asia low but last close > Asia high (long; short mirror); 10:00-14:00 enter on the first bar touching the
+  06-10 range midpoint; SL 4 x ATR(14 M15), TP 0.5 x SL; 1 trade/day; no time exit.
+- [ ] G6. TJR Asian Session Sweep US100 (33021): Asia = 60 M5 bars before 03:00 NY; London 03:00-07:00 entries after a sweep of one side + structure break (two-candle swings, >= 4 bars);
+  SL London high / low so far, TP the opposite Asia extreme; 1/day; close 08:00 NY. (Similar CRT sweep ideas failed before.)
+- [x] G7. LIGHT GREEN (owner 2026-12-21; was YELLOW 2026-12-20). Range Breakout USDJPY (33029): range 20:00-23:00 NY (180 M1 bars); 23:00 stops both sides, SL opposite side, no TP, OCO; cancel / close 11:00 NY; $100 risk. (DONE 2026-12-20 RAW PASS, `USDJPY Range Breakouts Raw 2026-12-20/`: native Model 4 2019-01 -> 2026-12-19, 1%: +221.9R PF 1.23 2,001 trades (20.9/month), dev/val/OOS +121.6/+23.9/+76.4R; random-entry p<=0.01, MC 0%; G7/G8 corr 0.72 = same trade, pick one; corr with USDJPY London 0.23-0.28.)
+  (BM's Range Breakout on USDJPY FTMO: +32.7R PF 1.16, MC fail - weak.)
+- [x] G8. LIGHT GREEN (owner 2026-12-21; was YELLOW 2026-12-20). Daily Range Breakout USDJPY (33019): Bucharest H1 range 00:00-06:00; 06:00 stops both sides, SL opposite, no TP, OCO, 1 trade/day; cancel / close 21:00 Bucharest; 0.1 lot. (DONE 2026-12-20 RAW PASS, `USDJPY Range Breakouts Raw 2026-12-20/`: native Model 4 2019-01 -> 2026-12-19, 1%: +180.6R PF 1.24 1,779 trades (18.6/month), dev/val/OOS +108.5/+24.5/+47.6R; random-entry p<=0.01, MC 0%; G7/G8 corr 0.72 = same trade, pick one; corr with USDJPY London 0.23-0.28.)
+- [ ] G9. Range Breakout DE40 (33030): range 01:00-04:00 NY (~07:00-10:00 CET); 04:00 stops both sides, SL opposite, no TP, OCO; cancel / close 11:00 NY; $100 risk. Never tested on DE40.
+- [ ] G10. Turnaround Tuesday DE40 (33023): Monday 02:05-15:55 NY buy at market the first time bid < D1 SMA40; $10k notional, no SL / TP; close Tuesday 15:55 NY.
+  (BM's version passed our raw screen on DE30 PF 2.38; needs our own clean EA.) US30 (33025) / US100 (33024) templates assumed the same rules (code not read).
+- Not queued (already tested or duplicates): Range Breakout gold, ATR Candle Breakout Gold (failed), IBS US100 / US30 / US500 / JP225 / Index Basket (our IBS studies), RSI + EMA Confluence H4 (rare).
 
 ## A. Open decisions / unfinished work (carried over)
 - [x] A1. (done 2026-12-08, owner: "no guard should run the trade no matter what": Best 1-Step no guard GBQL + Gotobi now trade the broker minimum lot instead of skipping; the other 11 already rounded up; margin / broker rejects still stop a trade; native test `_00 Live profiles/Best 1-Step/parity/MINLOT.json`) No-guard package: also trade the broker minimum lot when it risks <= 1.5x the budget? (owner question, unanswered)

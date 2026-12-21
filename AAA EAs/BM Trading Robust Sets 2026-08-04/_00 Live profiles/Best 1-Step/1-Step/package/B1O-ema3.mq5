@@ -1,4 +1,6 @@
 #property strict
+#define CALYX_COMMENT_LABEL "Gold EMA3 Trend"   // CalyxComment 2026-12-20
+#include "CalyxComment.mqh"
 #include "CalyxFTMOGuard.mqh"
 #define OnInit FTMO_StrategyInit
 #define OnTick FTMO_StrategyTick

@@ -356,6 +356,7 @@ bool FTMOAdmit(MqlTradeRequest &r,MqlTradeResult &result) {
 }
 bool FTMOOrderSend(const MqlTradeRequest &request,MqlTradeResult &result) {
    MqlTradeRequest r=request;
+   CalyxApplyComment(r);   // CalyxComment 2026-12-20
    bool closing=(r.action==TRADE_ACTION_DEAL && r.position>0);
    bool protection=r.action==TRADE_ACTION_SLTP;
    bool removing=r.action==TRADE_ACTION_REMOVE;

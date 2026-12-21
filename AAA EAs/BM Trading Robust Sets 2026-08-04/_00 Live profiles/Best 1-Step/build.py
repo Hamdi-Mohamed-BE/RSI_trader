@@ -29,7 +29,9 @@ C9 = load('core9_build', LIVE / 'Core 9/build.py'); P4 = load('p4_build', LIVE /
 GS = load('gbql_stop', HERE / 'gbql_stop.py')   # 2026-12-09 owner: "use old version but with buy stops" (guarded Gold Breakout: real stop orders through the guard)
 RP = load('risk_preview', HERE / 'risk_preview.py')   # 2026-12-09 owner: risk question + approximate risk per EA in the installers
 AF = load('audit_fixes', HERE / 'audit_fixes.py')   # 2026-12-11 CoTrader audit fixes (H1-H12; owner: "do his changes as he says")
-BL = C9.BL; read, write, sub1, sha, compile_ea, set_values = C9.read, C9.write, C9.sub1, C9.sha, C9.compile_ea, C9.set_values
+CC = load('clear_comments', HERE / 'clear_comments.py')   # 2026-12-20 owner: clear order comments on every EA (presentation only)
+MG = load('merged_ng', HERE / 'merged_ng.py')   # 2026-12-21 owner: no guard only - USDJPY range merged EA in, XAU RSI VWAP out
+BL = C9.BL; read, write, sub1, sha, compile_ea, set_values = C9.read, C9.write, C9.sub1, C9.sha, CC.hook(C9.compile_ea), C9.set_values
 ANY, F1S, EDGE = C9.ANY, C9.F1S, C9.EDGE; NOGUARD = LIVE / 'Packages/Best1Step'; CORE9_NG = LIVE / 'Packages/Core9'; P4_NG = LIVE / 'Packages/P4'
 VERSION = 'BEST1STEP-20261215-12EA'; TAG = 'B1O'; SCRIPT = 'Install-Best1Step-1Step.ps1'
 RESEARCH = ['overnight-bias-orb']   # 2026-12-08 owner: "remove uk dip from profile" (UK100 Monday dip removed; code kept below, unused while not in SLUGS)
@@ -41,6 +43,8 @@ GT_NEW = ['usdjpy-gotobi']   # 2026-12-08 owner: "add the best version to profil
 RS_NEW = []   # 2026-12-15 owner: "remove RS from profile totally" (Relative Strength removed; funded since-2019 sim: 3 y median $61.4k -> $84.7k, lost <=12 m 39.9 -> 31.1%). Was ['relative-strength']   # 2026-12-08 owner: "add relative strength to profile and pdf" (Best 1-Step Final 13 2026-12-08: F14 = F13 + RS)
 NEB_NEW = ['nasdaq-efficiency-breakout']   # 2026-12-08 owner: "add this new nasdaq EA to the profile (give it a real name) ... with 5m nasdaq at the same time" (Best 1-Step Add Viewer Nasdaq 2026-12-08, NX lane)
 SLUGS = [x for x in C9.SLUGS if x not in DROPPED] + RESEARCH + AAA_NEW + GB_NEW + MOM_NEW + GT_NEW + NEB_NEW + RS_NEW
+NG_DROP = ['xau-rsi-vwap']   # 2026-12-21 owner: no guard (Exness) - "add Merged as build" + remove RSI VWAP (Best 1-Step USDJPY Merged 2026-12-20, MRSING)
+NG_SLUGS = [x for x in SLUGS if x not in NG_DROP] + [MG.SLUG]   # the guarded FTMO package keeps SLUGS (12 EAs)
 assert len(SLUGS) == 12 and len(set(SLUGS)) == 12 and 'relative-strength' not in SLUGS and 'asia-breakout' not in SLUGS and 'uk100-monday-dip' not in SLUGS   # 2026-11-11: Sell Nasdaq removed, UK100 Monday dip added; 2026-11-17: Gold Band Wave + XAU Squeeze removed (owner)
 WORD = 'twelve'
 # 2026-11-18 owner: "update the best profile to respect this and respect all the trading rules" (Best 1-Step Add Gold 2026-11-18/FINAL_PICK.json):
@@ -747,7 +751,7 @@ def build_noguard():
     assert BL.sha(CORE9_NG / 'RiskSupport.mqh') == BL.sha(P4_NG / 'RiskSupport.mqh')
     if NOGUARD.exists(): shutil.rmtree(NOGUARD)          # generated package only
     (NOGUARD / 'Experts').mkdir(parents=True); (NOGUARD / 'Sets').mkdir(); entries = []
-    pick = [(CORE9_NG, e) for e in c9['entries'] if e['key'] != 'nasdaq-5m-candle-momentum' and e['key'] not in DROPPED] + [(P4_NG, e) for e in p4['entries'] if e['key'] in ('nasdaq-5m-candle-momentum', 'overnight-bias-orb')]
+    pick = [(CORE9_NG, e) for e in c9['entries'] if e['key'] != 'nasdaq-5m-candle-momentum' and e['key'] not in DROPPED and e['key'] not in NG_DROP] + [(P4_NG, e) for e in p4['entries'] if e['key'] in ('nasdaq-5m-candle-momentum', 'overnight-bias-orb')]
     cno_check(); caches = {}; ng_risksupport()   # the wrappers include ../../RiskSupport.mqh
     flat = ('#property strict\n#include "../RiskSupport.mqh"\n#define OnInit UR_StrategyInit\n#define OnTick UR_StrategyTick\n#include "{inc}"\n#undef OnInit\n#undef OnTick\n'
             'int OnInit(){{if(!UR_InputsValid(InpRiskPercent))return INIT_PARAMETERS_INCORRECT;int r=UR_StrategyInit();if(r==INIT_SUCCEEDED)UR_Heartbeat(InpMagic,true);return r;}}\n'
@@ -760,7 +764,7 @@ def build_noguard():
         closure = C9.expansion(folder, name + '.mq5')   # wrapper + strategy files (src_*), without the shim files
         assert '<Trade/Trade.mqh>' not in closure and '#include "CNO_Trade.mqh"' in closure and 'CNO_Tick();UR_StrategyTick();' in closure, slug
         assert not re.search(DIRECT_SEND, closure), slug   # every direct OrderSend of the strategy goes through the rule
-        AF.sources(folder); BL.compile_ea(folder / (name + '.mq5')); shutil.copy2(folder / (name + '.ex5'), NOGUARD / 'Experts' / (name + '.ex5')); return 'Experts/' + name + '.ex5'
+        AF.sources(folder); CC.hook(BL.compile_ea)(folder / (name + '.mq5')); shutil.copy2(folder / (name + '.ex5'), NOGUARD / 'Experts' / (name + '.ex5')); return 'Experts/' + name + '.ex5'
 
     for root, e in pick:
         slug = e['key']
@@ -839,8 +843,16 @@ def build_noguard():
         BL.write(NOGUARD / 'Sets' / 'relative-strength.set', '\n'.join(k + '=' + v for k, v in rsin.items()) + '\n')
         entries.append(dict(key='relative-strength', label=RS['label'], canonical='USTEC', period=1, magic=int(rsin['InpMagic']), hourly=False, expert=rexp, settings='Sets/relative-strength.set',
                             inputs=rsin, di_input=None, research_source=str(RS_SRC), research_sha256=BL.sha(RS_SRC)))
-    entries.sort(key=lambda e: SLUGS.index(e['key']))
-    assert [e['key'] for e in entries] == SLUGS and len({e['magic'] for e in entries}) == len(SLUGS)
+    # 2026-12-21 USDJPY range merged EA (G7 NYC + G8 Daily, half risk per slot): research source with asserted live edits (merged_ng.py), RiskSupport budget + CNO shim
+    folder = NOGUARD / 'Sources' / 'ujm'; folder.mkdir(parents=True, exist_ok=True); jname = 'src_b1_usdjpy-range-merged.mqh'; write(folder / jname, cno_text(MG.text()))
+    jexp = compile_wrapper(MG.SLUG, 'ujm', flat.format(inc=jname))
+    jmin = dict(MG.inputs(), InpPortfolioRiskMode='0', InpPortfolioPercent='0.5', InpPortfolioFixedUSD='50.0', InpPortfolioExpectedLogin='0', InpPortfolioExpectedServer='',
+                InpPortfolioExpectedSymbol='', InpPortfolioInstallNonce='', InpCalyxNoOpposite='false', InpCalyxNewsBlock='false')
+    BL.write(NOGUARD / 'Sets' / (MG.SLUG + '.set'), '\n'.join(k + '=' + v for k, v in jmin.items()) + '\n')
+    entries.append(dict(key=MG.SLUG, label=MG.INFO['label'], canonical='USDJPY', period=1, magic=int(jmin['InpMagic']), hourly=False, expert=jexp, settings='Sets/' + MG.SLUG + '.set',
+                        inputs=jmin, di_input=None, research_source=str(MG.SRC), research_sha256=BL.sha(MG.SRC), second_magic=int(jmin['InpMagic']) + 1))
+    entries.sort(key=lambda e: NG_SLUGS.index(e['key']))
+    assert [e['key'] for e in entries] == NG_SLUGS and len({e['magic'] for e in entries} | {int(jmin['InpMagic']) + 1}) == len(NG_SLUGS) + 1
     assert next(e for e in entries if e['key'] == 'nasdaq-5m-candle-momentum')['inputs']['InpRequireDIAgreement'] == 'false'
     assert next(e for e in entries if e['key'] == 'usdjpy-london-open-momentum')['inputs']['InpRequireDIAgreement'] == 'true'
     for name in ('Installer-Helpers.ps1', 'Probe-MT5.py'): shutil.copy2(BL.CURRENT / name, NOGUARD / name)
@@ -849,7 +861,7 @@ def build_noguard():
     assert helpers.count(wf) == 1, 'chart audit filter'
     BL.write(NOGUARD / 'Installer-Helpers.ps1', helpers.replace(wf, wf + " -or ([string](Get-Content -LiteralPath $_.FullName -Raw)).Contains('path=Experts\\Calyx News Guard\\')"))   # helper charts are not portfolio charts
     text = BL.read(BL.CURRENT / 'Install-Portfolio.ps1')
-    for old, new, count in [('.Count -ne 17', f'.Count -ne {len(SLUGS)}', 3), ('return $ready -eq 17', f'return $ready -eq {len(SLUGS)}', 1), ('17-chart', f'{len(SLUGS)}-chart', 1), ("'CALYX - CURRENT14 + ORB05 PORTFOLIO'", "'CALYX - BEST 1-STEP PORTFOLIO (NO GUARD)'", 1),
+    for old, new, count in [('.Count -ne 17', f'.Count -ne {len(NG_SLUGS)}', 3), ('return $ready -eq 17', f'return $ready -eq {len(NG_SLUGS)}', 1), ('17-chart', f'{len(NG_SLUGS)}-chart', 1), ("'CALYX - CURRENT14 + ORB05 PORTFOLIO'", "'CALYX - BEST 1-STEP PORTFOLIO (NO GUARD)'", 1),
                             ('No FTMO restrictions, no shared $400/$450 daily stop. This is NOT the previously simulated guarded portfolio. Three-Way Gold risk applies to each module.',
                              'NO GUARD: no FTMO / prop limits, no shared daily stop, no adaptive governor. Risk is per trade per EA and stacks across open trades. 3 Way Gold runs its breakout module only.', 1),
                             ("$answer=(Read-Host \"$label DI filter ON or OFF [ON]\").Trim().ToUpperInvariant(); if (-not $answer) { $answer='ON' }",
@@ -867,7 +879,7 @@ def build_noguard():
                       "    $WeekendFlat=Read-CalyxWeekendFlat $WeekendFlat $false   # Calyx Weekend Flat (2026-11-11)\n"
                       "    $package.entries=@(Select-CalyxEntries @($package.entries) $SkipEAs $false 'key' 'label' 'canonical')   # owner 2026-11-11: one by one\n"),
                      ("foreach ($canonical in @('USDJPY', 'USTEC', 'XAUUSD', 'UK100')) {", "foreach ($canonical in @(@('USDJPY', 'USTEC', 'XAUUSD', 'UK100') | Where-Object { $_ -in @($Package.entries | ForEach-Object { [string]$_.canonical }) })) {"),
-                     (f"return $ready -eq {len(SLUGS)}", "return $ready -eq @($Items).Count"),
+                     (f"return $ready -eq {len(NG_SLUGS)}", "return $ready -eq @($Items).Count"),
                      ("    [ValidateSet('', 'ON', 'OFF')][string]$WeekendFlat = '',\n", "    [ValidateSet('', 'ON', 'OFF')][string]$WeekendFlat = '',\n    [ValidateSet('', 'ON', 'OFF')][string]$NoOpposite = '',\n"),
                      ("function Read-CalyxNasdaqVersion", CNO_PS + "\nfunction Read-CalyxNasdaqVersion"),
                      ("    $WeekendFlat=Read-CalyxWeekendFlat $WeekendFlat $false   # Calyx Weekend Flat (2026-11-11)\n",
@@ -899,7 +911,7 @@ def build_noguard():
     text = RP.noguard(text)
     BL.write(NOGUARD / 'Install-Portfolio.ps1', text)
     BL.save(NOGUARD / 'Package.json', dict(version=f'{VERSION}-NOGUARD', profile='Calyx BEST1STEP NOGUARD', entries=entries, orb_keys=['us100-selective-orb-v3'], default_percent=0.5, required_margin_mode=2, news=False, ftmo_guard=False,
-                                           shared_daily_stop=False, adaptive_governor=False, selection='Owner 2026-11-11: Core 9 + P4 (Best 1-Step Search 2026-11-11, in-sample, selection-biased); Sell Nasdaq removed; UK100 Monday dip added (Best 1-Step UK100 Monday 2026-11-11). Owner 2026-11-17: Gold Band Wave and XAU Squeeze removed (last-year review, Multi Firm Funded 2026-11-17). Owner 2026-11-18: Asia Breakout added, Nasdaq 5M 0.75x risk, news guard (Best 1-Step Add Gold 2026-11-18). Owner 2026-12-03: Gold Breakout QL (version A) added (Best 1-Step Add Gold Breakout 2026-12-03). Owner 2026-12-04: Morning Momentum added (Best 1-Step Add Morning Momentum 2026-12-04). Owner 2026-12-08: USDJPY Gotobi added (Best 1-Step Add Gotobi 2026-12-08). Owner 2026-12-08: Nasdaq Efficiency Breakout (Viewer Nasdaq EXIT) added next to Nasdaq 5M (Best 1-Step Add Viewer Nasdaq 2026-12-08); UK100 Monday dip removed (Best 1-Step Final 13 2026-12-08). Owner 2026-12-08: Relative Strength added (F14).', compatibility=c9['compatibility'],
+                                           shared_daily_stop=False, adaptive_governor=False, selection='Owner 2026-12-21: no guard = guarded roster minus XAU RSI VWAP plus the USDJPY range merged EA (G7 NYC + G8 Daily, half risk per slot; Best 1-Step USDJPY Merged 2026-12-20). Owner 2026-11-11: Core 9 + P4 (Best 1-Step Search 2026-11-11, in-sample, selection-biased); Sell Nasdaq removed; UK100 Monday dip added (Best 1-Step UK100 Monday 2026-11-11). Owner 2026-11-17: Gold Band Wave and XAU Squeeze removed (last-year review, Multi Firm Funded 2026-11-17). Owner 2026-11-18: Asia Breakout added, Nasdaq 5M 0.75x risk, news guard (Best 1-Step Add Gold 2026-11-18). Owner 2026-12-03: Gold Breakout QL (version A) added (Best 1-Step Add Gold Breakout 2026-12-03). Owner 2026-12-04: Morning Momentum added (Best 1-Step Add Morning Momentum 2026-12-04). Owner 2026-12-08: USDJPY Gotobi added (Best 1-Step Add Gotobi 2026-12-08). Owner 2026-12-08: Nasdaq Efficiency Breakout (Viewer Nasdaq EXIT) added next to Nasdaq 5M (Best 1-Step Add Viewer Nasdaq 2026-12-08); UK100 Monday dip removed (Best 1-Step Final 13 2026-12-08). Owner 2026-12-08: Relative Strength added (F14).', compatibility=c9['compatibility'],
                                            no_live_installation=True, sources=dict(core9=c9['version'], p4=p4['version'])))
     paths = [NOGUARD / n for n in ('Package.json', 'Install-Portfolio.ps1', 'Installer-Helpers.ps1', 'Probe-MT5.py')] + sorted((NOGUARD / 'Experts').glob('*.ex5')) + sorted((NOGUARD / 'Sets').glob('*.set'))
     BL.save(NOGUARD / 'Checksums.json', {str(p.relative_to(NOGUARD)).replace(chr(92), '/'): BL.sha(p) for p in paths}); print('Built no guard,', len(entries), 'EAs (all wrappers recompiled with the Calyx No Opposite shim)', flush=True)
