@@ -13,7 +13,7 @@ Created 2026-12-07. Owner: "update plan and be aware ... mark the plan when I as
 
 **Tag board** (update every time the owner tags an idea):
 - GREEN: (none yet)
-- LIGHT GREEN: G7 + G8 USDJPY range breakouts, merged EA as built (`USDJPY Range Breakouts Raw 2026-12-20/EA/USDJPY Range Merged.mq5`, slots "USDJPY Breakout NYC" / "USDJPY Breakout Daily"; raw pass, parity proven; worse inside the current Best 1-Step FTMO profile, sims in `Best 1-Step USDJPY Merged 2026-12-20/`)
+- LIGHT GREEN: G7 + G8 USDJPY range breakouts, merged EA as built (`USDJPY Range Breakouts Raw 2026-12-20/EA/USDJPY Range Merged.mq5`, slots "USDJPY Breakout NYC" / "USDJPY Breakout Daily"; raw pass, parity proven; worse inside the current Best 1-Step FTMO profile, sims in `Best 1-Step USDJPY Merged 2026-12-20/`); PROFILE IDEA for the future: Best 1-Step minus XAU RSI VWAP plus this merged EA (no guard +1,179R vs +984R, DD 37.5 vs 41.9R; guarded FTMO sims worse). Wrappers ready in `_00 Live profiles/Best 1-Step/merged_ng.py`; added to both BATs 2026-12-21 and reverted the same day (owner)
 - YELLOW: G1 Donchian Channel Scalper XAUUSD (`Donchian Scalper Raw 2026-12-20/`)
 - RED: G2 Go Long US100 (`Go Long US100 Raw 2026-12-20/`)
 - When the owner asks about "the plan", read this file and report it item by item.

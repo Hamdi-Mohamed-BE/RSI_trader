@@ -1657,6 +1657,8 @@ of what is currently attached to a live terminal.
   Later 2026-12-21 (owner "update it too as we agreed"): GUARDED FTMO BATs get the same roster, BEST1STEP-20261221-12EA. Merged chart = real stops through every guard check,
   FTMOEntryRiskFactor 0.5, new guard input FTMOStopOrderMagicSpan (default 1; 2 here). Owner decision against the guarded sim (pass <=180 d 83.4 vs 88.7%, lost 9.8 vs 7.8%).
   All Best 1-Step BATs -ValidateOnly PASS; guarded merged chart not natively testable. Pushed.
+  REVERTED the same day (owner: "revert these profile changes just mark it as new light green for a profile idea"): both Best 1-Step builds = 12 EAs WITH XAU RSI VWAP
+  (guarded = commit 0e4070b48 clear-comments build; no guard = parity-checked clear-comments build; build.py = build.before-mergedng.py). merged_ng.py kept, unhooked.
 - 2026-11-10 IN PROGRESS: `Portfolio P7 2026-11-10/` (Vault Break, Overnight Bias ORB, Nasdaq 5M REPLACE DI OFF, EMA3, ORB VP, RSI VWAP, Gold Band Wave). Native all years +390.7R PF 1.16
   63.8 trades/month, worst day -7.1R, MC 0/0.3 but clumped 95.7%. FTMO 2-step / 1-Step guard + no guard 0.5/0.75/1% and each EA alone: p7.py runall (48 jobs). USDJPY search resumed after it.
 - 2026-11-05 IN PROGRESS: tester queue `tester_queue_20261105.sh`: `Nasdaq 5M Candle Rule 2026-11-05/` (13 versions, PLAN.md frozen) and `USDJPY London Optimization 2026-11-05/` (PLAN.md frozen, stage 5 + 6, owner approved). Not finished.

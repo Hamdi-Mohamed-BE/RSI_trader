@@ -57,8 +57,8 @@ function Assert-BestPropPackage {
        $manifest.ruleset -ne 'FTMO_1STEP' -or
        -not $manifest.hedging_required){throw 'Unexpected Best Prop package policy.'}
     $expected=@('nasdaq-5m-candle-momentum', 'usdjpy-london-open-momentum', '3-way-gold', 'ema3',
-        'us100-selective-orb-v3', 'orb-volume-profile-volume-confirmed', 'overnight-bias-orb', 'gold-breakout-ql',
-        'morning-momentum', 'usdjpy-gotobi', 'nasdaq-efficiency-breakout', 'usdjpy-range-merged')
+        'us100-selective-orb-v3', 'xau-rsi-vwap', 'orb-volume-profile-volume-confirmed', 'overnight-bias-orb',
+        'gold-breakout-ql', 'morning-momentum', 'usdjpy-gotobi', 'nasdaq-efficiency-breakout')
     if(@($manifest.entries | Group-Object slug | Where-Object Count -ne 1).Count -or
        @($manifest.entries | Where-Object slug -notin $expected).Count){throw 'Best 1-Step roster changed.'}
     if((Get-BestPropHash (Join-Path $PSScriptRoot 'CalyxFTMOGuard.mqh')) -ine $manifest.guard_sha){throw 'Guard changed; rebuild the package first (python build.py).'}
@@ -489,7 +489,7 @@ foreach($entry in $selectedEntries){
     $inputs['FTMOReferenceBalance']=$initial.ToString('G17',[Globalization.CultureInfo]::InvariantCulture)
     $inputs['FTMOStartUtcTime']=[string]$reference.start_utc;$inputs['FTMOPhase']=[string]$phaseNumber
     $inputs['FTMORiskCapPercent']=$capText
-    $inputs['FTMOTotalRiskMultiple']=Get-CalyxCapMultiple $TotalRiskCap;$inputs['FTMOSymbolRiskMultiple']=Get-CalyxCapMultiple $SymbolRiskCap;$inputs['InpCalyxNoOpposite']=if($NoOpposite -eq 'ON'){'true'}else{'false'};$inputs['InpCalyxNewsBlock']=if($NewsGuard -ne 'OFF'){'true'}else{'false'};$inputs['FTMOEntryRiskFactor']=if([string]$entry.slug -eq 'nasdaq-5m-candle-momentum'){$NasdaqRiskFactor.ToString('G17',[Globalization.CultureInfo]::InvariantCulture)}elseif([string]$entry.slug -eq 'usdjpy-range-merged'){'0.5'}else{'1.0'};$inputs['FTMOMinLotMaxMultiple']=if($MinLot -eq 'OFF'){'0.0'}else{$MinLot};$inputs['FTMO1FloorStop']=if($FloorStop -eq 'OFF'){'false'}else{'true'}
+    $inputs['FTMOTotalRiskMultiple']=Get-CalyxCapMultiple $TotalRiskCap;$inputs['FTMOSymbolRiskMultiple']=Get-CalyxCapMultiple $SymbolRiskCap;$inputs['InpCalyxNoOpposite']=if($NoOpposite -eq 'ON'){'true'}else{'false'};$inputs['InpCalyxNewsBlock']=if($NewsGuard -ne 'OFF'){'true'}else{'false'};$inputs['FTMOEntryRiskFactor']=if([string]$entry.slug -eq 'nasdaq-5m-candle-momentum'){$NasdaqRiskFactor.ToString('G17',[Globalization.CultureInfo]::InvariantCulture)}else{'1.0'};$inputs['FTMOMinLotMaxMultiple']=if($MinLot -eq 'OFF'){'0.0'}else{$MinLot};$inputs['FTMO1FloorStop']=if($FloorStop -eq 'OFF'){'false'}else{'true'}
     $inputs['FTMO1TargetPercent']='10.0'
     $inputs['FTMO1MaxLossPercent']='10.0'
     $inputs['FTMO1DailyLossPercent']='3.0'
@@ -504,7 +504,7 @@ foreach($entry in $selectedEntries){
     if($inputs.Contains('InpExpectedLogin')){$inputs['InpExpectedLogin']=$login;$inputs['InpExpectedServer']=$server}
     $tf=[string]$entry.timeframe
     $minutes=if($tf.StartsWith('H')){60*[int]$tf.Substring(1)}elseif($tf.StartsWith('M')){[int]$tf.Substring(1)}else{throw 'Unsupported timeframe.'}
-    $portfolio+=[pscustomobject]@{Label=$entry.label;Factor=$(if([string]$entry.slug -eq 'nasdaq-5m-candle-momentum'){[double]$NasdaqRiskFactor}elseif([string]$entry.slug -eq 'usdjpy-range-merged'){0.5}else{1.0});Expert=$entry.expert;Period=$minutes;BrokerSymbol=$resolved[$entry.symbol];
+    $portfolio+=[pscustomobject]@{Label=$entry.label;Factor=$(if([string]$entry.slug -eq 'nasdaq-5m-candle-momentum'){[double]$NasdaqRiskFactor}else{1.0});Expert=$entry.expert;Period=$minutes;BrokerSymbol=$resolved[$entry.symbol];
         ExpertFullPath=(Join-Path $Package $entry.expert);EffectiveInputs=$inputs}
 }
 Write-Host "Broker: $($probe.account.company) / login $login / $server / balance $($probe.account.balance) $currency"

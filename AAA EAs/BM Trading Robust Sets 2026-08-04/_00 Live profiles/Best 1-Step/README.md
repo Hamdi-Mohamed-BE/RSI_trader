@@ -254,3 +254,9 @@ Code: `audit_fixes.py` (asserted, idempotent patches loaded by build.py), backup
 - Checks: 24 wrappers compiled 0 errors; all Best 1-Step BATs (guard, no guard, Ready for FTMO, setup) -ValidateOnly PASS; no-guard sources / sets byte-identical to the
   parity-checked build. The guard refuses the tester: the guarded merged chart is NOT natively tested. Backups: before-guardedmerged/, merged_ng.before-guarded.py,
   build.before-guardedmerged-run.py.
+
+## 2026-12-21 (latest) REVERTED: both builds back to the 12 EAs with XAU RSI VWAP (owner: "revert these profile changes just mark it as new light green for a profile idea")
+- Guarded = the pushed clear-comments build (commit 0e4070b48, BEST1STEP-20261215-12EA); no guard = the parity-checked clear-comments build (`parity/PARITY_COMMENTS.json`);
+  build.py = build.before-mergedng.py. Clear order comments are KEPT.
+- The merged USDJPY EA stays ready for a future profile: `merged_ng.py` (no-guard + guarded wrappers, guard_patch FTMOStopOrderMagicSpan, installer_patch), native parity
+  `parity/PARITY_MERGED_NG.json`. Not hooked into build.py. Reverted state kept in before-revert-merged/. -ValidateOnly PASS for all Best 1-Step BATs.

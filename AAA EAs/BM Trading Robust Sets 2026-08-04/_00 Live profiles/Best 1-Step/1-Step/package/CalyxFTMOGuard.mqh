@@ -36,7 +36,6 @@ input double FTMO1BestDaySeed=0.0;     // 2026-12-08: best single-day profit bef
 double FTMOInitial(){return FTMOInitialBalance>0?FTMOInitialBalance:FTMOReferenceBalance;}
 input bool   FTMOAllowStopOrders=false; // 2026-12-09: true on the Gold Breakout chart only: BUY / SELL STOP orders with an SL pass every entry check at placement and count as open risk
 input long   FTMOStopOrderMagic=0;      // 2026-12-09: that chart deletes its own stop orders (this magic) when latched / at the daily reserve / at the best-day cap
-input int    FTMOStopOrderMagicSpan=1;   // 2026-12-21: stop orders of magics FTMOStopOrderMagic .. +span-1 belong to this chart (2 = USDJPY range merged EA: NYC + Daily slots)
 input bool   FTMOStopOrdersNoChecks=false; // 2026-12-09 owner "always placed no matter what": that chart's stop orders skip EVERY guard check (size = selected risk, else the broker minimum lot) and are never deleted by the guard
 input bool   FTMOAcceptWithdrawals=true;  // 2026-12-04: a balance WITHDRAWAL after deployment (FTMO reward) re-bases the trailing high-water mark instead of failing closed; deposits still fail closed
 
@@ -432,14 +431,13 @@ bool FTMOStopStillAdmitted(const ulong ticket) {
    if(!ok)Print("FTMO 1-Step: stop order #",ticket," no longer admitted (",res.comment,"); deleting it");
    return ok && q.volume>=held-1e-9;
 }
-bool FTMOOwnStopMagic(const long m){return m>=FTMOStopOrderMagic && m<FTMOStopOrderMagic+MathMax(1,FTMOStopOrderMagicSpan);}   // 2026-12-21
 datetime ftmo_stop_del_try=0;
 void FTMODeleteOwnStops(const string why) {
    if(TimeLocal()-ftmo_stop_del_try<5)return;
    ftmo_stop_del_try=TimeLocal();
    for(int k=OrdersTotal()-1;k>=0;k--) {
       ulong o=OrderGetTicket(k);if(o==0)continue;
-      if(OrderGetString(ORDER_SYMBOL)!=_Symbol || !FTMOOwnStopMagic(OrderGetInteger(ORDER_MAGIC)))continue;
+      if(OrderGetString(ORDER_SYMBOL)!=_Symbol || OrderGetInteger(ORDER_MAGIC)!=FTMOStopOrderMagic)continue;
       ENUM_ORDER_TYPE ot=(ENUM_ORDER_TYPE)OrderGetInteger(ORDER_TYPE);if(ot!=ORDER_TYPE_BUY_STOP && ot!=ORDER_TYPE_SELL_STOP)continue;
       MqlTradeRequest q={};MqlTradeResult res={};q.action=TRADE_ACTION_REMOVE;q.order=o;
       if(OrderSend(q,res))Print("FTMO 1-Step: deleted stop order #",o," (",why,")");
@@ -449,7 +447,7 @@ void FTMODeleteOwnStops(const string why) {
 // every tick on the stop-order chart (not throttled by the shared POLL key): latches, daily reserve and best-day cap
 void FTMOStopTickCheck(const datetime utc) {
    bool own=false;
-   for(int k=0;k<OrdersTotal() && !own;k++){ulong o=OrderGetTicket(k);if(o>0 && OrderGetString(ORDER_SYMBOL)==_Symbol && FTMOOwnStopMagic(OrderGetInteger(ORDER_MAGIC)))own=true;}
+   for(int k=0;k<OrdersTotal() && !own;k++){ulong o=OrderGetTicket(k);if(o>0 && OrderGetString(ORDER_SYMBOL)==_Symbol && OrderGetInteger(ORDER_MAGIC)==FTMOStopOrderMagic)own=true;}
    if(!own)return;
    int day=FTMODay(utc);string anchorKey=FTMOKey("ANCHOR_"+IntegerToString(day));
    double equity=AccountInfoDouble(ACCOUNT_EQUITY);
