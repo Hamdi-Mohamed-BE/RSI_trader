@@ -25,7 +25,8 @@ def load(name, path):
 FR = load('firm_rules', HERE / 'firm_rules.py')
 PROFILES = {'CUR': dict(name='Current 12', folder='Firm Current 12', tag='C12', token='Current12', script='Install-Current12-Firms.ps1', ng=LIVE / 'Packages/Best1Step', word='twelve', n=12),
             'PA': dict(name='Profile A', folder='Firm Profile A', tag='PAF', token='ProfileA', script='Install-ProfileA-Firms.ps1', ng=LIVE / 'Packages/ProfileA', word='eleven', n=11),
-            'PB': dict(name='Profile B', folder='Firm Profile B', tag='PBF', token='ProfileB', script='Install-ProfileB-Firms.ps1', ng=LIVE / 'Packages/ProfileB', word='seven', n=7)}   # profile_b.py   # profile_a.py
+            'PB': dict(name='Profile B', folder='Firm Profile B', tag='PBF', token='ProfileB', script='Install-ProfileB-Firms.ps1', ng=LIVE / 'Packages/ProfileB', word='seven', n=7),
+            'AGG': dict(name='Aggressive Top EAs', folder='Firm Aggressive', tag='AGF', token='Aggressive', script='Install-Aggressive-Firms.ps1', ng=LIVE / 'Packages/Aggressive', word='twelve', n=12)}   # profile_agg.py (2026-12-24, FTMO only)   # profile_b.py   # profile_a.py
 # firm limits (p values of the simulations) + install defaults per phase
 FIRMS = {
     'FTMO_1S': dict(name='FTMO 1-Step', steps=1, targets=[10.0], ml=10.0, dl=3.0, static=False, eq=False, server=False, mind=0, minp=0, news={'ch': 'OFF', 'fu': '2'}),
@@ -56,15 +57,15 @@ def rules_inputs(p, firm, phase):
              FirmCloseAtTarget=bool(Tg > 0 and phase != 'fu'), FTMOOpenRiskPercent=round(Oc * 100, 4), FTMO1FloorStop=bool(B > 0), FTMO1FloorBufferPercent=round(B * 100, 4) if B > 0 else 2.0,
              FTMOSymbolRiskMultiple=0.0, FirmMaxEntriesPerDay=0, FirmMaxLossesPerDay=0)
     if Oc == 0: v['FTMOTotalRiskMultiple'] = 0.0
-    if firm.startswith('FTMO') and v['FTMOOpenRiskPercent'] == 2.5: v['FTMOOpenRiskPercent'] = 2.8   # 2026-12-24 owner: FTMO open risk up to 2.8%
     return {k: (('true' if x else 'false') if isinstance(x, bool) else str(x)) for k, x in v.items()}
 
 
 def presets(prof):
-    S = json.loads((STUDY / 'firm_guards' / f'SEARCH-{prof}.json').read_text(encoding='utf-8')); out = {}
+    S = json.loads((STUDY / 'firm_guards' / f"SEARCH-{'CUR' if prof == 'AGG' else prof}.json").read_text(encoding='utf-8')); out = {}   # AGG: no firm search of its own -> Current 12 picks (disclosed)
     for firm, f in FIRMS.items():
+        if prof == 'AGG' and not firm.startswith('FTMO'): continue   # owner: FTMO 1-Step / 2-Step only for now
         if firm == 'FTMO_1S':   # the installed FTMO 1-Step guard settings (guarded.py / the Best 1-Step simulations)
-            phase = lambda n: dict(target=10.0, inputs={}, news=f['news'][n], rules='installed FTMO 1-Step guard (2.8% open risk, 2.8% daily reserve, best-day cap 4.5%, 3x symbol cap, 7 entries / 3 losses a day)')  # noqa: E731
+            phase = lambda n: dict(target=10.0, inputs={}, news=f['news'][n], rules='installed FTMO 1-Step guard (2.5% open risk, 2.5% daily reserve, best-day cap 4.5%, 3x symbol cap, 7 entries / 3 losses a day)')  # noqa: E731
             out[firm] = dict(name=f['name'], steps=1, note=NOTES[firm], phase1=phase('ch'), funded=phase('fu')); continue
         ch = S[firm]['challenge_pick']; fu = S[firm]['funded_pick']; e = dict(name=f['name'], steps=f['steps'], note=NOTES[firm])
         for i, t in enumerate(f['targets']):
@@ -72,6 +73,9 @@ def presets(prof):
             e[f'phase{i + 1}'] = dict(target=t, inputs=inp, news=f['news']['ch'], rules=describe(ch['p']), sim=dict(pass_180=ch['pass_180'], lost=ch['lost'], median_days=ch['median_days']))
         inp = rules_inputs(fu['p'], firm, 'fu'); inp['FTMO1TargetPercent'] = '10.0'
         e['funded'] = dict(target=None, inputs=inp, news=f['news']['fu'], rules=describe(fu['p']), sim=dict(median_3y=fu['median_3y'], lost_36m=fu['lost_36m']))
+        if prof in ('CUR', 'AGG') and firm == 'FTMO_2S':   # 2026-12-24 bug survey fix: funded = the dedicated FTMO 2-Step study pick (Best 1-Step FTMO 2-Step 2026-12-23 FINAL.json 'FU guard 0.4 (3y pick)')
+            p4 = [0.004, 0.0, 0.03, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]; inp = rules_inputs(p4, firm, 'fu'); inp['FTMO1TargetPercent'] = '10.0'
+            e['funded'] = dict(target=None, inputs=inp, news=f['news']['fu'], risk=0.4, rules=describe(p4) + ' (FTMO 2-Step study pick; risk 0.4% default)', sim=dict(median_3y=126800, lost_36m=44.8, source='Best 1-Step FTMO 2-Step 2026-12-23 FINAL.json'))
         out[firm] = e
     return out
 
@@ -127,7 +131,10 @@ def firm_installer(s, prof):
     s = FR.sub1(s, PHASE_OLD, PHASE_NEW)
     s, nh = re.subn(r"(?m)^    Write-Host 'BEST 1-STEP, FTMO 1-STEP - \w+ guarded EAs; FTMO 1-Step rules:.*$", "    Write-Host ('" + P['name'].upper() + " - " + P['word'] + " guarded EAs on '+$fp0.name) -ForegroundColor Cyan", s, count=1); assert nh == 1
     s = FR.sub1(s, "$prompt=if($RiskMode -eq 'PERCENT'){'Risk per trade, % of current equity: 0.5 / 0.75 (default) / 1.0 (max 2) [0.75]'}", "$prompt=if($RiskMode -eq 'PERCENT'){'Risk per trade, % of the current balance: 0.5 (default, as simulated) / 0.75 / 1.0 (max 2) [0.5]'}")
-    s = FR.sub1(s, "elseif($RiskMode -eq 'PERCENT'){0.75}else{500.0}", "elseif($RiskMode -eq 'PERCENT'){0.5}else{500.0}")
+    s = FR.sub1(s, "elseif($RiskMode -eq 'PERCENT'){0.75}else{500.0}", "elseif($RiskMode -eq 'PERCENT'){$(if((Get-FirmPhasePreset).PSObject.Properties.Name -contains 'risk'){[double](Get-FirmPhasePreset).risk}else{0.5})}else{500.0}")   # per-phase default risk (FTMO 2-Step funded 0.4)
+    s = FR.sub1(s, "0.5 (default, as simulated) / 0.75 / 1.0 (max 2) [0.5]'}", "0.5 (default, as simulated) / 0.75 / 1.0 (max 2) ['+$(if((Get-FirmPhasePreset).PSObject.Properties.Name -contains 'risk'){[string](Get-FirmPhasePreset).risk}else{'0.5'})+']'}")
+    s, nb = re.subn(r'(?m)^Write-Host "FTMO 1-Step rules: target ', 'if($Firm -eq \'FTMO_1S\'){Write-Host "FTMO 1-Step rules: target ', s, count=1); assert nb == 1   # 2026-12-24 bug survey: banner per firm
+    s, nb = re.subn(r'(?m)^(Write-Host "Guard: total open risk.*)$', lambda m: m.group(1) + "}else{Write-Host ($fp0.name+': '+$fp0.note);Write-Host ('Guard rules for this phase: '+(Get-FirmPhasePreset).rules)}", s, count=1); assert nb == 1
     s = FR.sub1(s, "$NewsGuard=Read-CalyxNewsGuard $NewsGuard ([bool]$ValidateOnly) $(if($Phase -eq 'Funded'){'2'}else{'OFF'})",
                 "$NewsGuard=Read-CalyxNewsGuard $NewsGuard ([bool]$ValidateOnly) ([string](Get-FirmPhasePreset).news)")
     s = FR.sub1(s, "$WeekendFlat=Read-CalyxWeekendFlat $WeekendFlat ([bool]$ValidateOnly)", "if(-not $WeekendFlat){$WeekendFlat='ON'}   # every firm simulation used the weekend / holiday flat stream\n$WeekendFlat=Read-CalyxWeekendFlat $WeekendFlat ([bool]$ValidateOnly)")
@@ -176,6 +183,8 @@ def build(prof, compile_=True):
     P = PROFILES[prof]; pre = presets(prof)
     if compile_ and prof == 'PA':
         PA = load('profile_a', HERE / 'profile_a.py'); PA.build_noguard(); PA.build_guarded()
+    elif compile_ and prof == 'AGG':
+        AG = load('profile_agg', HERE / 'profile_agg.py'); AG.build_noguard(); AG.build_guarded()
     elif compile_ and prof == 'PB':
         PB = load('profile_b', HERE / 'profile_b.py'); PB.build_noguard(); PB.build_guarded()
     elif compile_:

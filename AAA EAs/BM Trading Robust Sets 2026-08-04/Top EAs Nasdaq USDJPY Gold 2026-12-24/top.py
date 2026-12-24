@@ -8,7 +8,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 import numpy as np
 import sys
-ALL100 = len(sys.argv) > 1 and sys.argv[1] == 'all100'   # 2026-12-24 owner: "show me all EAs that made 100R +" (every symbol, total R >= 100)
+AGGM = len(sys.argv) > 1 and sys.argv[1] == 'agg'   # 2026-12-24 owner: aggressive profile lanes (14 EAs incl. the 2 gold EAs)
+ALL100 = len(sys.argv) > 1 and sys.argv[1] in ('all100', 'agg')   # 2026-12-24 owner: "show me all EAs that made 100R +" (every symbol, total R >= 100)
 H = Path(__file__).resolve().parent; B = H.parent
 s = importlib.util.spec_from_file_location('bd', B / 'Best 1-Step 13 Since 2019 2026-12-15/build.py'); BD = importlib.util.module_from_spec(s); s.loader.exec_module(BD)
 POOL = json.loads((B / 'Three Profiles 2026-12-24/POOL.json').read_text(encoding='utf-8'))
@@ -46,7 +47,7 @@ for k, v in L.items():
     for sname, (a, b) in SEG.items(): o[sname] = round(sum(x for c, x in v if a <= (c['cl'] or c['op']) < b), 1)
     o['curve'] = [((c['cl'] or c['op']), float(e)) for (c, _), e in zip(v, eq)]; out[k] = o
 rank = sorted(out, key=lambda k: -out[k]['R'])
-(H / ('RESULTS_ALL.json' if ALL100 else 'RESULTS.json')).write_text(json.dumps({k: {a: b for a, b in out[k].items() if a != 'curve'} for k in rank}, indent=1), encoding='utf-8')
+(H / ('RESULTS_AGG.json' if AGGM else 'RESULTS_ALL.json' if ALL100 else 'RESULTS.json')).write_text(json.dumps({k: {a: b for a, b in out[k].items() if a != 'curve'} for k in rank}, indent=1), encoding='utf-8')
 print('| # | EA | Symbol | Trades (/month, /day) | R | PF | Win | Avg R | DD R | R/DD | 2020 | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | Last 12 m |')
 print('|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|')
 for i, k in enumerate(rank, 1):
@@ -54,7 +55,9 @@ for i, k in enumerate(rank, 1):
     print(f"| {i} | {o['name']} | {o['symbol']} | {o['trades']:,} ({o['per_month']}, {o['per_day']}) | +{o['R']} | {o['PF']} | {o['win']}% | {o['avg_R']:+.3f} | {o['dd']} | {o['r_dd']} | "
           + ' | '.join(f"{y.get(yy, 0):+.1f}" for yy in range(2020, 2027)) + f" | {o['last 12 m']:+.1f} |")
 import matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt; import matplotlib.dates as mdates
-top = [k for k in rank if out[k]['R'] >= 100] if ALL100 else rank[:8]
+AGGK = ['viewer-ndq-nx', 'usdjpy-breakout-nyc', 'usdjpy-breakout-daily', 'nq-box-a1', 'nq-box-b2', 'nasdaq-5m-ema120', 'overnight-bias-orb', 'noise-band-nq', 'twin-mom', 'usdjpy-london-open-momentum', 'usdjpy-gotobi', 'gold-breakout-ql-a']   # PF >= 1.2 (owner 2026-12-24)
+top = [k for k in rank if k in AGGK] if AGGM else [k for k in rank if out[k]['R'] >= 100] if ALL100 else rank[:8]
+assert not AGGM or len(top) == 12, top
 COL = ['#0072B2', '#E69F00', '#009E73', '#D55E00', '#CC79A7', '#56B4E9', '#7F6A00', '#444444', '#8C2D04', '#2E7D32', '#6A3D9A', '#B15928', '#1F78B4', '#E31A1C', '#33A02C', '#999933'][:len(top)]
 fig = plt.figure(figsize=(16, 15) if ALL100 else (15, 13), dpi=120); gs = fig.add_gridspec(3, 1, height_ratios=[2.2, 1, 1.3], hspace=0.32)
 a1 = fig.add_subplot(gs[0]); a2 = fig.add_subplot(gs[1], sharex=a1); a3 = fig.add_subplot(gs[2])
@@ -63,7 +66,7 @@ for i, (k, col) in enumerate(zip(top, COL)):
     a1.plot(t, e, color=col, lw=2, label=f"{i + 1}. {o['name']}  +{o['R']}R  PF {o['PF']}  DD {o['dd']}R  ({o['per_month']}/month)")
     a1.annotate(f"{i + 1}", (t[-1], e[-1]), xytext=(6, 0), textcoords='offset points', color=col, fontsize=10, fontweight='bold', va='center')
     a2.plot(t, e - np.maximum.accumulate(np.r_[0, e])[1:], color=col, lw=1.4)
-a1.set_title(('Every EA with >= 100R (all symbols), ' if ALL100 else 'Top 8 Nasdaq / USDJPY / gold EAs by total R, ') + ' 2020-01-01 -> 2026-12-15 (each EA alone, 1R = its initial stop, costs in, weekend / holiday flat)', fontsize=11, loc='left')
+a1.set_title(('Aggressive Top EAs profile: its 12 EAs (PF >= 1.2), ' if AGGM else 'Every EA with >= 100R (all symbols), ' if ALL100 else 'Top 8 Nasdaq / USDJPY / gold EAs by total R, ') + ' 2020-01-01 -> 2026-12-15 (each EA alone, 1R = its initial stop, costs in, weekend / holiday flat)', fontsize=11, loc='left')
 a1.set_ylabel('Cumulative R'); a1.legend(loc='upper left', frameon=False, fontsize=9); a1.grid(alpha=0.25); a1.axhline(0, color='#999', lw=0.8)
 a2.set_ylabel('Drawdown from peak (R)'); a2.grid(alpha=0.25); a2.set_title('Drawdown', fontsize=10, loc='left')
 for ax in (a1, a2): ax.xaxis.set_major_locator(mdates.YearLocator()); ax.xaxis.set_major_formatter(mdates.DateFormatter('%Y'))
@@ -72,4 +75,4 @@ for i, (k, col) in enumerate(zip(top, COL)):
     a3.bar(x0 - 0.4 + wdt * (i + 0.5), [out[k]['years'].get(y, 0) for y in yrs], wdt * 0.92, color=col, label=out[k]['name'])
 a3.set_xticks(x0); a3.set_xticklabels([str(y) + (' (to 12-15)' if y == 2026 else '') for y in yrs]); a3.axhline(0, color='#999', lw=0.8); a3.grid(axis='y', alpha=0.25)
 a3.set_ylabel('R per year'); a3.set_title('R per calendar year', fontsize=10, loc='left')
-fig.savefig(H / ('ALL100R.png' if ALL100 else 'TOP8.png'), bbox_inches='tight'); print('saved')
+fig.savefig(H / ('AGG14.png' if AGGM else 'ALL100R.png' if ALL100 else 'TOP8.png'), bbox_inches='tight'); print('saved')

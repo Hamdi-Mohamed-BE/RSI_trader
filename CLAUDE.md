@@ -1789,12 +1789,29 @@ of what is currently attached to a live terminal.
   in the 2.5% total cap, the symbol cap and the daily reserve (0 = old sum). Everything else unchanged. Rebuilt guarded Best 1-Step, Firm Current 12, Profile A, Profile B (no-guard builds
   have no such cap). Tester proof `Best 1-Step/parity/oco-check/` (OcoHarness.mq5 drives the real package guard, OCO_CHECK.json): 3/3 PASS (pair 900 vs old 1,400; other pending still
   sums; $500 gold entry OLD blocked / NEW admitted). 47 BATs -ValidateOnly PASS.
-- 2026-12-24 FTMO RISK LIMITS 2.8% (owner: "count the risk on the trade, dynamic based on open and pending orders ... fine if all goes up to 2.7%, at max 2.8% risk per day"):
+- 2026-12-24 FTMO RISK LIMITS 2.8% (REVERTED the same day, see the next entry; owner: "count the risk on the trade, dynamic based on open and pending orders ... fine if all goes up to 2.7%, at max 2.8% risk per day"):
   guard already counts each order's real loss at its stop (0.5% = per-entry max only). `Best 1-Step/risk_limits.py` (hooked in build.py, backup build.before-risk28.py; VERSION
   BEST1STEP-20261224-EMA120-OCO-RISK28-12EA): FTMOOpenRiskPercent 2.5 -> 2.8, FTMO1DailyReservePercent 2.5 -> 2.8 (installer passes 2.8; texts updated; Ready-For-FTMO comments).
   FTMO's daily limit is 3% -> 0.2% left for slippage / gaps. Firm Profiles/build.py: FTMO_2S presets with open risk 2.5 -> 2.8 (Current 12; A / B FTMO_2S have no open-risk cap);
   other firms unchanged. Rebuilt guarded Best 1-Step, Firm Current 12, A, B; oco-check 3/3 PASS on the new guard; 47 BATs PASS. Not simulated at 2.8% (sims used 2.5%).
   `Top EAs Nasdaq USDJPY Gold 2026-12-24/top.py` (RESULTS.json, TOP8.png; `top.py all100` -> RESULTS_ALL.json, ALL100R.png): 15 EAs >= 100R 2020-26, best NEB +234.5R, G7 +227.1R.
+- 2026-12-24 GUARD BACK TO 2.5% + BUG-SURVEY FIXES + AGGRESSIVE PROFILE (owner: "revert the guard back to 2.5% and apply the other fixes and push" + "build the aggressive profile").
+  Why: same 2026 FTMO 1-Step path (`Aggressive Top EAs 2026-12-24/limit_check.py`): current profile 6 payouts $75.1k at 2.5% vs 5 / $70.1k at 2.8%; aggressive $38.6k vs $29.3k.
+  Best 1-Step build.py = build.before-risk28.py (risk_limits.py unhooked; backup build.risk28.py), VERSION BEST1STEP-20261224-EMA120-OCO-R25-12EA; Ready-For-FTMO.ps1 comments back to 2.5%.
+  Rebuilt guards are byte-identical to the oco-checked bbadb94cf guards (2.5% + Gold Breakout pair counted once).
+  Fixes: (2) Current 12 FTMO 2-Step FUNDED preset = the FTMO 2-Step study pick (0.4% default risk, daily reserve 3%, no open-risk cap; 3-y median $126.8k / lost 36 m 44.8%
+  vs the old multi-firm pick 0.5% + open 2.5%: $115.6k / 65.9%) - BUT on the single 2026 path it pays less ($63.0k vs $80.1k: lower risk, the old one did not breach in 2026).
+  (4) old backup BATs moved to `Best 1-Step/_old BATs/`. (6) firm installer banner shows each firm's own rules (FTMO 1-Step text only for FTMO_1S); risk prompt default per phase.
+  Profiles A / B keep their own searched FTMO 2-Step picks. Backups Firm Profiles/build.before-fixes1224.py.
+  BUILT Aggressive Top EAs (`Firm Profiles/profile_agg.py`, build.py PROFILES['AGG'], key AGF, `_00 Live profiles/Firm Aggressive/1-Step`, `Packages/Aggressive`,
+  `AAA EAs/New Profiles/Aggressive Top EAs/FTMO 1-Step|FTMO 2-Step/` guard + no guard BATs): 12 EAs = Nasdaq 5M EMA120 DI ON, USDJPY London, ONB, Gold Breakout QL (Together),
+  Morning Momentum, Gotobi, Nasdaq Efficiency Breakout (exact Best 1-Step no-guard EX5/SET copies; guarded = Best 1-Step code), Noise Band, NQ Box A1, NQ Box B2,
+  USDJPY Breakout NYC (merged EA G7 slot, magic 26122007) + USDJPY Breakout Daily (G8 slot, InpMagic 26122009 -> slot 26122010), two charts, full risk each.
+  FTMO only (owner); FTMO 2-Step presets = Current 12 picks (no own search). Study `Aggressive Top EAs 2026-12-24/` (study.py, chart_pct.py; roster = every EA ~100R+ 2020-26 with PF >= 1.2,
+  hindsight): stream 11,096 trades +1,814R PF 1.39 vs current 6,727 / +1,033R / 1.42. 2026 path at 2.5%: FTMO 1-Step guard 2 challenges +$38.6k (funded lost 06-04) vs current +$74.6k;
+  2-Step 2 challenges +$62.0k vs +$63.0k; no guard 1-Step 8 challenges +$80.7k. 24 wrappers compiled; 47 BATs -ValidateOnly PASS. NOT natively tested: the G7-only / G8-only USDJPY instances
+  (components parity-tested in A / B). Not installed.
+
 - Active portfolio: `AAA EAs/BM Trading Robust Sets 2026-08-04`
 - Canonical installer: `_Auto Deploy/Install-BMTradingPortfolio.ps1` inside that folder
 - Shared governor: `_Shared/CalyxAdaptivePortfolio.mqh`
