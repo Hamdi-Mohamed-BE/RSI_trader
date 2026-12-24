@@ -1,0 +1,452 @@
+{
+ "CH guard pick": {
+  "mode": 0,
+  "params": [
+   0.005,
+   0,
+   0,
+   0.025,
+   0,
+   0,
+   0,
+   1,
+   0
+  ],
+  "hist all": {
+   "n": 2175,
+   "pass_30": 9.0,
+   "pass_60": 37.1,
+   "pass_90": 53.6,
+   "pass_180": 80.5,
+   "pass_365": 86.1,
+   "lost": 8.6,
+   "median_days": 68,
+   "p25_p75": [
+    41.0,
+    111.0
+   ]
+  },
+  "hist dev 2020-23": {
+   "n": 1461,
+   "pass_30": 8.1,
+   "pass_60": 30.7,
+   "pass_90": 44.4,
+   "pass_180": 74.5,
+   "pass_365": 82.9,
+   "lost": 12.5,
+   "median_days": 82,
+   "p25_p75": [
+    43.0,
+    129.5
+   ]
+  },
+  "hist val 2024": {
+   "n": 366,
+   "pass_30": 18.3,
+   "pass_60": 62.8,
+   "pass_90": 79.2,
+   "pass_180": 95.4,
+   "pass_365": 95.6,
+   "lost": 0.8,
+   "median_days": 48.0,
+   "p25_p75": [
+    35.0,
+    77.75
+   ]
+  },
+  "hist oos 2025-26": {
+   "n": 348,
+   "pass_30": 2.6,
+   "pass_60": 36.8,
+   "pass_90": 64.9,
+   "pass_180": 89.7,
+   "pass_365": 89.7,
+   "lost": 0.0,
+   "median_days": 66.0,
+   "p25_p75": [
+    49.75,
+    93.25
+   ]
+  },
+  "mc": {
+   "n": 2000,
+   "pass_30": 12.2,
+   "pass_60": 40.5,
+   "pass_90": 60.0,
+   "pass_180": 81.9,
+   "pass_365": 85.0,
+   "lost": 9.2,
+   "median_days": 63,
+   "p25_p75": [
+    41.0,
+    98.0
+   ]
+  }
+ },
+ "CH no guard 0.5": {
+  "mode": 0,
+  "params": [
+   0.005,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "hist all": {
+   "n": 2175,
+   "pass_30": 5.1,
+   "pass_60": 30.2,
+   "pass_90": 47.3,
+   "pass_180": 77.8,
+   "pass_365": 85.0,
+   "lost": 9.7,
+   "median_days": 80.0,
+   "p25_p75": [
+    50.0,
+    125.0
+   ]
+  },
+  "hist dev 2020-23": {
+   "n": 1461,
+   "pass_30": 5.8,
+   "pass_60": 27.7,
+   "pass_90": 40.0,
+   "pass_180": 71.6,
+   "pass_365": 82.1,
+   "lost": 14.2,
+   "median_days": 93,
+   "p25_p75": [
+    49.5,
+    138.5
+   ]
+  },
+  "hist val 2024": {
+   "n": 366,
+   "pass_30": 7.1,
+   "pass_60": 44.0,
+   "pass_90": 64.8,
+   "pass_180": 89.6,
+   "pass_365": 90.2,
+   "lost": 1.1,
+   "median_days": 61.0,
+   "p25_p75": [
+    44.0,
+    94.75
+   ]
+  },
+  "hist oos 2025-26": {
+   "n": 348,
+   "pass_30": 0.3,
+   "pass_60": 26.1,
+   "pass_90": 59.8,
+   "pass_180": 91.7,
+   "pass_365": 91.7,
+   "lost": 0.0,
+   "median_days": 76,
+   "p25_p75": [
+    57.5,
+    104.5
+   ]
+  },
+  "mc": {
+   "n": 2000,
+   "pass_30": 5.7,
+   "pass_60": 31.0,
+   "pass_90": 50.3,
+   "pass_180": 76.8,
+   "pass_365": 81.7,
+   "lost": 10.4,
+   "median_days": 73,
+   "p25_p75": [
+    49.0,
+    115.0
+   ]
+  }
+ },
+ "FU guard pick": {
+  "mode": 1,
+  "params": [
+   0.005,
+   0,
+   0.03,
+   0.025,
+   0,
+   0,
+   0.01,
+   0,
+   0
+  ],
+  "hist all": {
+   "n": 311,
+   "month_while_alive_median": 4013,
+   "total_3y_median": 108508,
+   "total_3y_p25": 31904,
+   "total_3y_p75": 175907,
+   "first_year_median": 54773,
+   "payout_30d_median": 6255,
+   "first_payout_median": 6167,
+   "first_payout_day_median": 30.0,
+   "with_payout": 94.5,
+   "payouts_median": 15.0,
+   "lost_12m": 12.2,
+   "lost_36m": 52.4,
+   "median_life_days": 981.0
+  },
+  "hist dev 2020-22": {
+   "n": 157,
+   "month_while_alive_median": 3282,
+   "total_3y_median": 56041,
+   "total_3y_p25": 22401,
+   "total_3y_p75": 110814,
+   "first_year_median": 36354,
+   "payout_30d_median": 5924,
+   "first_payout_median": 5544,
+   "first_payout_day_median": 30.0,
+   "with_payout": 93.0,
+   "payouts_median": 8.0,
+   "lost_12m": 19.7,
+   "lost_36m": 87.9,
+   "median_life_days": 540.0
+  },
+  "hist val 2023": {
+   "n": 53,
+   "month_while_alive_median": 5153,
+   "total_3y_median": 185540,
+   "total_3y_p25": 139602,
+   "total_3y_p75": 197215,
+   "first_year_median": 33941,
+   "payout_30d_median": 6255,
+   "first_payout_median": 4312,
+   "first_payout_day_median": 30.0,
+   "with_payout": 92.5,
+   "payouts_median": 27.0,
+   "lost_12m": 15.1,
+   "lost_36m": 28.3,
+   "median_life_days": 1096.0
+  },
+  "hist oos 2024-25": {
+   "n": 102,
+   "month_while_alive_median": 3916,
+   "total_3y_median": 132539,
+   "total_3y_p25": 107041,
+   "total_3y_p75": 195227,
+   "first_year_median": 72591,
+   "payout_30d_median": 6770,
+   "first_payout_median": 6607,
+   "first_payout_day_median": 30.0,
+   "with_payout": 100.0,
+   "payouts_median": 18.5,
+   "lost_12m": 2.0,
+   "lost_36m": 10.8,
+   "median_life_days": 1096.0
+  },
+  "mc": {
+   "n": 2000,
+   "month_while_alive_median": 3551,
+   "total_3y_median": 89324,
+   "total_3y_p25": 31885,
+   "total_3y_p75": 168168,
+   "first_year_median": 51842,
+   "payout_30d_median": 5530,
+   "first_payout_median": 6199,
+   "first_payout_day_median": 30.0,
+   "with_payout": 93.6,
+   "payouts_median": 13.0,
+   "lost_12m": 13.8,
+   "lost_36m": 68.0,
+   "median_life_days": 781.5
+  }
+ },
+ "FU no guard 0.5": {
+  "mode": 1,
+  "params": [
+   0.005,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "hist all": {
+   "n": 311,
+   "month_while_alive_median": 4907,
+   "total_3y_median": 126884,
+   "total_3y_p25": 41926,
+   "total_3y_p75": 187629,
+   "first_year_median": 54875,
+   "payout_30d_median": 6209,
+   "first_payout_median": 6405,
+   "first_payout_day_median": 30.0,
+   "with_payout": 95.5,
+   "payouts_median": 17.0,
+   "lost_12m": 28.6,
+   "lost_36m": 44.7,
+   "median_life_days": 1096.0
+  },
+  "hist dev 2020-22": {
+   "n": 157,
+   "month_while_alive_median": 4793,
+   "total_3y_median": 90928,
+   "total_3y_p25": 23733,
+   "total_3y_p75": 145964,
+   "first_year_median": 40399,
+   "payout_30d_median": 5780,
+   "first_payout_median": 5740,
+   "first_payout_day_median": 30.0,
+   "with_payout": 93.6,
+   "payouts_median": 11.0,
+   "lost_12m": 47.8,
+   "lost_36m": 75.8,
+   "median_life_days": 409.0
+  },
+  "hist val 2023": {
+   "n": 53,
+   "month_while_alive_median": 5392,
+   "total_3y_median": 192222,
+   "total_3y_p25": 148152,
+   "total_3y_p75": 199347,
+   "first_year_median": 37457,
+   "payout_30d_median": 6147,
+   "first_payout_median": 4526,
+   "first_payout_day_median": 30.0,
+   "with_payout": 96.2,
+   "payouts_median": 27.0,
+   "lost_12m": 17.0,
+   "lost_36m": 26.4,
+   "median_life_days": 1096.0
+  },
+  "hist oos 2024-25": {
+   "n": 102,
+   "month_while_alive_median": 4363,
+   "total_3y_median": 137962,
+   "total_3y_p25": 109681,
+   "total_3y_p75": 209786,
+   "first_year_median": 73756,
+   "payout_30d_median": 6663,
+   "first_payout_median": 6780,
+   "first_payout_day_median": 30.0,
+   "with_payout": 100.0,
+   "payouts_median": 19.0,
+   "lost_12m": 3.9,
+   "lost_36m": 5.9,
+   "median_life_days": 1096.0
+  },
+  "mc": {
+   "n": 2000,
+   "month_while_alive_median": 5040,
+   "total_3y_median": 109896,
+   "total_3y_p25": 40623,
+   "total_3y_p75": 181153,
+   "first_year_median": 54664,
+   "payout_30d_median": 5668,
+   "first_payout_median": 6277,
+   "first_payout_day_median": 30.0,
+   "with_payout": 95.0,
+   "payouts_median": 16.0,
+   "lost_12m": 32.1,
+   "lost_36m": 68.7,
+   "median_life_days": 665.0
+  }
+ },
+ "FU no guard 0.35": {
+  "mode": 1,
+  "params": [
+   0.0035,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "hist all": {
+   "n": 311,
+   "month_while_alive_median": 3335,
+   "total_3y_median": 119928,
+   "total_3y_p25": 83006,
+   "total_3y_p75": 137694,
+   "first_year_median": 39634,
+   "payout_30d_median": 4298,
+   "first_payout_median": 4649,
+   "first_payout_day_median": 30.0,
+   "with_payout": 97.7,
+   "payouts_median": 25.0,
+   "lost_12m": 14.8,
+   "lost_36m": 14.8,
+   "median_life_days": 1096.0
+  },
+  "hist dev 2020-22": {
+   "n": 157,
+   "month_while_alive_median": 3256,
+   "total_3y_median": 117197,
+   "total_3y_p25": 21043,
+   "total_3y_p75": 126593,
+   "first_year_median": 31656,
+   "payout_30d_median": 4068,
+   "first_payout_median": 4145,
+   "first_payout_day_median": 30.0,
+   "with_payout": 95.5,
+   "payouts_median": 24.0,
+   "lost_12m": 29.3,
+   "lost_36m": 29.3,
+   "median_life_days": 1096.0
+  },
+  "hist val 2023": {
+   "n": 53,
+   "month_while_alive_median": 3791,
+   "total_3y_median": 136505,
+   "total_3y_p25": 131038,
+   "total_3y_p75": 139828,
+   "first_year_median": 27672,
+   "payout_30d_median": 4310,
+   "first_payout_median": 3399,
+   "first_payout_day_median": 30.0,
+   "with_payout": 100.0,
+   "payouts_median": 28.0,
+   "lost_12m": 0.0,
+   "lost_36m": 0.0,
+   "median_life_days": 1096.0
+  },
+  "hist oos 2024-25": {
+   "n": 102,
+   "month_while_alive_median": 2870,
+   "total_3y_median": 103337,
+   "total_3y_p25": 77994,
+   "total_3y_p75": 148574,
+   "first_year_median": 51434,
+   "payout_30d_median": 4637,
+   "first_payout_median": 4970,
+   "first_payout_day_median": 30.0,
+   "with_payout": 100.0,
+   "payouts_median": 20.0,
+   "lost_12m": 0.0,
+   "lost_36m": 0.0,
+   "median_life_days": 1096.0
+  },
+  "mc": {
+   "n": 2000,
+   "month_while_alive_median": 3496,
+   "total_3y_median": 117242,
+   "total_3y_p25": 80512,
+   "total_3y_p75": 142485,
+   "first_year_median": 40551,
+   "payout_30d_median": 3934,
+   "first_payout_median": 4554,
+   "first_payout_day_median": 30.0,
+   "with_payout": 98.2,
+   "payouts_median": 26.0,
+   "lost_12m": 11.2,
+   "lost_36m": 31.6,
+   "median_life_days": 1096.0
+  }
+ }
+}

@@ -1,0 +1,25 @@
+A member of my community asked me to test an ICT model properly. ElevenTrades' "TTrades Fractal Model Variant" adds a daily bias and SMT to the original TTrades model, he calls it more mechanical than any other model, and under the video he wrote that it wins "up to 65%" at 2R. So I coded it, every rule and every reading of the rules, on almost seven years of NQ minute data.
+
+Run it yourself: support my work and get access to all code and infrastructure and 50+ hours of educational video material (this analysis included): the full ICT tester with the look-ahead check, the coin-flip twin and the 6,912-version grid, so you can test any "mechanical" model before you trade it.
+👉 https://lab.wisequant.app
+
+The model tested: "TTrades Fractal Model Variant | Mechanical Than Any Other Trading Model" by ElevenTrades (September 2026): https://youtu.be/75NWp66MnGk
+
+What I did
+- Rules as explained in the video: daily C2 closure sets the bias (C3, and C4 if C3 closes beyond C2) → 4H C2 in the bias direction (NY time; ES/YM may stand in as SMT) → 15-minute CISD inside C2 → inside C3 a push into an internal high or gap, entry on the close back below its start, stop above the push, 2R target, one trade per day, flat at 4 p.m.
+- Every vague point coded every way: 9 choices, 6,912 versions
+- Causal: a candle is only used after it closes; fills at the next minute's open; if stop and target fall in the same minute, the stop counts
+- Costs: $4.50 commission + 1 tick slippage in and out per contract
+- NQ 1-minute bars, January 2020 to 5 October 2026
+
+Results
+- His version, strictest reading: 143 trades, 34.3% winners, 27.3% hit 2R, profit factor 0.90, −9.0R; lost in 5 of 7 years
+- With look-ahead (peeking at the 4H candle before it closes): 218 trades, 38.5%, profit factor 1.19, +25.4R
+- Coin-flip direction, 2,000 runs: average profit factor 0.87; matched or beat his rules in 42% of runs. Random entry time: 0.96, beat his entries in 62%
+- All versions with 100+ trades (2,396): 21% profitable, median profit factor 0.92 (coin twins 0.92), best win rate 39.2%, none at 50%
+- Strat lottery: best 10% of 2020–23 versions went from 1.12 to 0.78 in 2024–25; rank correlation 0.056
+- 2024–25 was the one stretch where the direction read beat the coin (75% of versions); in 2026, 70% of versions were profitable, but so were 65.5% of the coin-flipped ones
+
+He sells nothing and explained his rules openly, which is why this test is possible. I can only test what is explained in the video, not how anyone trades their own account.
+
+Not financial advice. Backtests on historical data with modelled costs.

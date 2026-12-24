@@ -1,0 +1,1083 @@
+{
+ "windows": {
+  "dev": [
+   "2020-01-01",
+   "2023-12-19"
+  ],
+  "val": [
+   "2023-12-19",
+   "2024-12-19"
+  ],
+  "oos": [
+   "2024-12-19",
+   "2026-12-19"
+  ],
+  "all": [
+   "2020-01-01",
+   "2026-12-19"
+  ],
+  "last12m": [
+   "2025-12-19",
+   "2026-12-19"
+  ]
+ },
+ "variants": {
+  "G10_MAIN": {
+   "windows": {
+    "dev": {
+     "trades": 85,
+     "per_month": 1.79,
+     "per_day": 0.082,
+     "total_r": 29.1,
+     "mean_r": 0.3419,
+     "pf": 1.608,
+     "win": 51.8,
+     "avg_win_r": 1.746,
+     "avg_loss_r": -1.165,
+     "win_loss_ratio": 1.5,
+     "closed_dd_r": 8.6,
+     "worst_day_r": -5.22,
+     "without_best5": -1.6
+    },
+    "val": {
+     "trades": 15,
+     "per_month": 1.25,
+     "per_day": 0.057,
+     "total_r": 1.8,
+     "mean_r": 0.1198,
+     "pf": 1.521,
+     "win": 46.7,
+     "avg_win_r": 0.749,
+     "avg_loss_r": -0.431,
+     "win_loss_ratio": 1.74,
+     "closed_dd_r": 1.3,
+     "worst_day_r": -1.3,
+     "without_best5": -2.6
+    },
+    "oos": {
+     "trades": 43,
+     "per_month": 1.79,
+     "per_day": 0.082,
+     "total_r": 12.8,
+     "mean_r": 0.2981,
+     "pf": 1.762,
+     "win": 67.4,
+     "avg_win_r": 1.022,
+     "avg_loss_r": -1.201,
+     "win_loss_ratio": 0.85,
+     "closed_dd_r": 5.6,
+     "worst_day_r": -3.09,
+     "without_best5": 2.1
+    },
+    "all": {
+     "trades": 143,
+     "per_month": 1.71,
+     "per_day": 0.079,
+     "total_r": 43.7,
+     "mean_r": 0.3055,
+     "pf": 1.642,
+     "win": 55.9,
+     "avg_win_r": 1.396,
+     "avg_loss_r": -1.08,
+     "win_loss_ratio": 1.29,
+     "closed_dd_r": 8.6,
+     "worst_day_r": -5.22,
+     "without_best5": 13.0
+    },
+    "last12m": {
+     "trades": 23,
+     "per_month": 1.92,
+     "per_day": 0.088,
+     "total_r": 7.8,
+     "mean_r": 0.3408,
+     "pf": 1.948,
+     "win": 65.2,
+     "avg_win_r": 1.074,
+     "avg_loss_r": -1.033,
+     "win_loss_ratio": 1.04,
+     "closed_dd_r": 3.1,
+     "worst_day_r": -3.09,
+     "without_best5": -2.0
+    }
+   },
+   "years": {
+    "2020": 25.0,
+    "2021": 3.3,
+    "2022": 2.5,
+    "2023": -1.7,
+    "2024": 1.3,
+    "2025": 5.5,
+    "2026": 7.8
+   },
+   "exits": {
+    "other": 143
+   },
+   "native_return_pct": 43.68,
+   "equity_dd_relative_pct": 10.19,
+   "three_way": {
+    "rule": "Stage 6 three-way Monte Carlo on per-trade results in time order (R or money): RESHUFFLE = same trades, random order (total fixed; tests order luck: where the real drawdown ranks among shuffled ones); RESAMPLE = draw trades with replacement (tests trade luck: share of runs that end <= 0); RANDOMIZE = drop each trade with probability drop_fraction and charge every kept trade an extra cost drawn uniformly from [0, 2 x extra_cost] (tests the broker; drop-only and cost-only runs are reported separately so the two causes are not mixed).",
+    "trades": 143,
+    "horizon_trades": 143,
+    "runs": 1000,
+    "seed": 20261104,
+    "real": {
+     "total": 43.68,
+     "max_drawdown": 8.6327,
+     "losing_streak": 4
+    },
+    "reshuffle": {
+     "max_drawdown": {
+      "p05": 7.3934,
+      "p50": 10.8271,
+      "p95": 17.2604,
+      "p99": 21.2214
+     },
+     "losing_streak": {
+      "p05": 4,
+      "p50": 5,
+      "p95": 8,
+      "p99": 10
+     },
+     "real_drawdown_worse_than_pct": 19.1,
+     "real_streak_longer_than_pct": 1.6
+    },
+    "resample": {
+     "red_pct": 1.6,
+     "total": {
+      "p05": 9.0434,
+      "p50": 42.2578,
+      "p95": 81.3112,
+      "p99": 97.7229
+     },
+     "max_drawdown": {
+      "p05": 6.2454,
+      "p50": 10.7127,
+      "p95": 21.1352,
+      "p99": 25.6749
+     }
+    },
+    "randomize": {
+     "drop_fraction": 0.1,
+     "extra_cost": 0.05,
+     "both": {
+      "red_pct": 0.0,
+      "total": {
+       "p05": 20.9689,
+       "p50": 33.315,
+       "p95": 42.8736,
+       "p99": 46.9551
+      },
+      "max_drawdown": {
+       "p05": 7.1472,
+       "p50": 10.3027,
+       "p95": 15.6584,
+       "p99": 18.4368
+      }
+     },
+     "drop_only": {
+      "red_pct": 0.0,
+      "total": {
+       "p05": 26.618,
+       "p50": 40.0347,
+       "p95": 49.6295,
+       "p99": 53.6328
+      },
+      "max_drawdown": {
+       "p05": 6.2891,
+       "p50": 8.6327,
+       "p95": 12.643,
+       "p99": 15.1887
+      }
+     },
+     "cost_only": {
+      "red_pct": 0.0,
+      "total": {
+       "p05": 35.9537,
+       "p50": 36.5424,
+       "p95": 37.1172,
+       "p99": 37.3565
+      },
+      "max_drawdown": {
+       "p05": 9.9343,
+       "p50": 10.3664,
+       "p95": 10.7396,
+       "p99": 10.8894
+      }
+     }
+    }
+   },
+   "cost_stress": {
+    "rule": "Recorded per-trade costs (spread + commission + swap, same unit as the results) are multiplied: net_k = net - (k - 1) * cost. Gate: the total must stay > 0 at 2x costs; 3x and the break-even multiple are diagnostics.",
+    "trades": 143,
+    "costs_paid": 4.4369,
+    "multiples": {
+     "1x": {
+      "total": 43.68,
+      "mean": 0.30545,
+      "pf": 1.642
+     },
+     "2x": {
+      "total": 39.2432,
+      "mean": 0.27443,
+      "pf": 1.561
+     },
+     "3x": {
+      "total": 34.8063,
+      "mean": 0.2434,
+      "pf": 1.483
+     }
+    },
+    "breakeven_multiple": 10.845,
+    "verdict": "PASS"
+   },
+   "gate": {
+    "pf": true,
+    "dev_val": true,
+    "without_best5": true,
+    "frequency": true,
+    "controls": false,
+    "mc": true,
+    "cost2x": true
+   },
+   "passes": false
+  },
+  "G10_OTHERDAY2": {
+   "windows": {
+    "dev": {
+     "trades": 90,
+     "per_month": 1.89,
+     "per_day": 0.087,
+     "total_r": -1.2,
+     "mean_r": -0.0136,
+     "pf": 0.982,
+     "win": 54.4,
+     "avg_win_r": 1.376,
+     "avg_loss_r": -1.675,
+     "win_loss_ratio": 0.82,
+     "closed_dd_r": 15.0,
+     "worst_day_r": -6.49,
+     "without_best5": -24.0
+    },
+    "val": {
+     "trades": 18,
+     "per_month": 1.5,
+     "per_day": 0.069,
+     "total_r": 4.3,
+     "mean_r": 0.2401,
+     "pf": 1.599,
+     "win": 55.6,
+     "avg_win_r": 1.153,
+     "avg_loss_r": -0.901,
+     "win_loss_ratio": 1.28,
+     "closed_dd_r": 2.5,
+     "worst_day_r": -2.53,
+     "without_best5": -5.1
+    },
+    "oos": {
+     "trades": 44,
+     "per_month": 1.83,
+     "per_day": 0.084,
+     "total_r": 20.8,
+     "mean_r": 0.4725,
+     "pf": 2.277,
+     "win": 59.1,
+     "avg_win_r": 1.426,
+     "avg_loss_r": -0.905,
+     "win_loss_ratio": 1.58,
+     "closed_dd_r": 5.9,
+     "worst_day_r": -2.34,
+     "without_best5": 4.1
+    },
+    "all": {
+     "trades": 152,
+     "per_month": 1.82,
+     "per_day": 0.084,
+     "total_r": 23.9,
+     "mean_r": 0.1571,
+     "pf": 1.259,
+     "win": 55.9,
+     "avg_win_r": 1.365,
+     "avg_loss_r": -1.375,
+     "win_loss_ratio": 0.99,
+     "closed_dd_r": 15.0,
+     "worst_day_r": -6.49,
+     "without_best5": -2.9
+    },
+    "last12m": {
+     "trades": 25,
+     "per_month": 2.08,
+     "per_day": 0.096,
+     "total_r": 6.5,
+     "mean_r": 0.258,
+     "pf": 1.553,
+     "win": 56.0,
+     "avg_win_r": 1.294,
+     "avg_loss_r": -1.06,
+     "win_loss_ratio": 1.22,
+     "closed_dd_r": 5.9,
+     "worst_day_r": -2.34,
+     "without_best5": -4.6
+    }
+   },
+   "years": {
+    "2020": -1.2,
+    "2021": 5.2,
+    "2022": 1.1,
+    "2023": -6.3,
+    "2024": 5.1,
+    "2025": 13.6,
+    "2026": 6.5
+   },
+   "exits": {
+    "other": 152
+   },
+   "native_return_pct": 23.88,
+   "equity_dd_relative_pct": 17.64,
+   "three_way": {
+    "rule": "Stage 6 three-way Monte Carlo on per-trade results in time order (R or money): RESHUFFLE = same trades, random order (total fixed; tests order luck: where the real drawdown ranks among shuffled ones); RESAMPLE = draw trades with replacement (tests trade luck: share of runs that end <= 0); RANDOMIZE = drop each trade with probability drop_fraction and charge every kept trade an extra cost drawn uniformly from [0, 2 x extra_cost] (tests the broker; drop-only and cost-only runs are reported separately so the two causes are not mixed).",
+    "trades": 152,
+    "horizon_trades": 152,
+    "runs": 1000,
+    "seed": 20261104,
+    "real": {
+     "total": 23.8833,
+     "max_drawdown": 14.9518,
+     "losing_streak": 7
+    },
+    "reshuffle": {
+     "max_drawdown": {
+      "p05": 11.2692,
+      "p50": 16.8343,
+      "p95": 26.9232,
+      "p99": 33.4203
+     },
+     "losing_streak": {
+      "p05": 4,
+      "p50": 5,
+      "p95": 8,
+      "p99": 10
+     },
+     "real_drawdown_worse_than_pct": 31.9,
+     "real_streak_longer_than_pct": 79.7
+    },
+    "resample": {
+     "red_pct": 14.4,
+     "total": {
+      "p05": -12.7834,
+      "p50": 23.4898,
+      "p95": 63.654,
+      "p99": 77.4226
+     },
+     "max_drawdown": {
+      "p05": 9.1059,
+      "p50": 17.1371,
+      "p95": 33.936,
+      "p99": 45.8619
+     }
+    },
+    "randomize": {
+     "drop_fraction": 0.1,
+     "extra_cost": 0.05,
+     "both": {
+      "red_pct": 3.0,
+      "total": {
+       "p05": 1.8202,
+       "p50": 14.7606,
+       "p95": 26.5899,
+       "p99": 30.1361
+      },
+      "max_drawdown": {
+       "p05": 13.4678,
+       "p50": 16.2865,
+       "p95": 21.2788,
+       "p99": 24.2938
+      }
+     },
+     "drop_only": {
+      "red_pct": 0.6,
+      "total": {
+       "p05": 9.3148,
+       "p50": 21.8817,
+       "p95": 32.1773,
+       "p99": 36.8212
+      },
+      "max_drawdown": {
+       "p05": 11.215,
+       "p50": 14.5265,
+       "p95": 19.1417,
+       "p99": 21.7739
+      }
+     },
+     "cost_only": {
+      "red_pct": 0.0,
+      "total": {
+       "p05": 15.7263,
+       "p50": 16.2826,
+       "p95": 16.9029,
+       "p99": 17.1413
+      },
+      "max_drawdown": {
+       "p05": 16.7959,
+       "p50": 17.1383,
+       "p95": 17.4324,
+       "p99": 17.5701
+      }
+     }
+    }
+   },
+   "cost_stress": {
+    "rule": "Recorded per-trade costs (spread + commission + swap, same unit as the results) are multiplied: net_k = net - (k - 1) * cost. Gate: the total must stay > 0 at 2x costs; 3x and the break-even multiple are diagnostics.",
+    "trades": 152,
+    "costs_paid": 4.6434,
+    "multiples": {
+     "1x": {
+      "total": 23.8833,
+      "mean": 0.15713,
+      "pf": 1.259
+     },
+     "2x": {
+      "total": 19.2399,
+      "mean": 0.12658,
+      "pf": 1.204
+     },
+     "3x": {
+      "total": 14.5965,
+      "mean": 0.09603,
+      "pf": 1.152
+     }
+    },
+    "breakeven_multiple": 6.144,
+    "verdict": "PASS"
+   }
+  },
+  "G10_OTHERDAY3": {
+   "windows": {
+    "dev": {
+     "trades": 91,
+     "per_month": 1.91,
+     "per_day": 0.088,
+     "total_r": 0.6,
+     "mean_r": 0.0063,
+     "pf": 1.009,
+     "win": 51.6,
+     "avg_win_r": 1.369,
+     "avg_loss_r": -1.449,
+     "win_loss_ratio": 0.94,
+     "closed_dd_r": 17.6,
+     "worst_day_r": -12.15,
+     "without_best5": -20.0
+    },
+    "val": {
+     "trades": 15,
+     "per_month": 1.25,
+     "per_day": 0.057,
+     "total_r": -3.3,
+     "mean_r": -0.2176,
+     "pf": 0.634,
+     "win": 46.7,
+     "avg_win_r": 0.809,
+     "avg_loss_r": -1.116,
+     "win_loss_ratio": 0.72,
+     "closed_dd_r": 4.3,
+     "worst_day_r": -2.64,
+     "without_best5": -8.6
+    },
+    "oos": {
+     "trades": 37,
+     "per_month": 1.54,
+     "per_day": 0.071,
+     "total_r": -6.7,
+     "mean_r": -0.1809,
+     "pf": 0.762,
+     "win": 35.1,
+     "avg_win_r": 1.647,
+     "avg_loss_r": -1.171,
+     "win_loss_ratio": 1.41,
+     "closed_dd_r": 11.9,
+     "worst_day_r": -3.08,
+     "without_best5": -20.6
+    },
+    "all": {
+     "trades": 143,
+     "per_month": 1.71,
+     "per_day": 0.079,
+     "total_r": -9.4,
+     "mean_r": -0.0656,
+     "pf": 0.907,
+     "win": 46.9,
+     "avg_win_r": 1.364,
+     "avg_loss_r": -1.326,
+     "win_loss_ratio": 1.03,
+     "closed_dd_r": 22.8,
+     "worst_day_r": -12.15,
+     "without_best5": -34.4
+    },
+    "last12m": {
+     "trades": 22,
+     "per_month": 1.83,
+     "per_day": 0.084,
+     "total_r": -7.6,
+     "mean_r": -0.3455,
+     "pf": 0.57,
+     "win": 36.4,
+     "avg_win_r": 1.261,
+     "avg_loss_r": -1.263,
+     "win_loss_ratio": 1.0,
+     "closed_dd_r": 11.9,
+     "worst_day_r": -3.08,
+     "without_best5": -15.9
+    }
+   },
+   "years": {
+    "2020": 2.0,
+    "2021": 9.1,
+    "2022": -4.8,
+    "2023": -5.8,
+    "2024": -3.3,
+    "2025": 0.9,
+    "2026": -7.6
+   },
+   "exits": {
+    "other": 143
+   },
+   "native_return_pct": -9.39,
+   "equity_dd_relative_pct": 24.09,
+   "three_way": {
+    "rule": "Stage 6 three-way Monte Carlo on per-trade results in time order (R or money): RESHUFFLE = same trades, random order (total fixed; tests order luck: where the real drawdown ranks among shuffled ones); RESAMPLE = draw trades with replacement (tests trade luck: share of runs that end <= 0); RANDOMIZE = drop each trade with probability drop_fraction and charge every kept trade an extra cost drawn uniformly from [0, 2 x extra_cost] (tests the broker; drop-only and cost-only runs are reported separately so the two causes are not mixed).",
+    "trades": 143,
+    "horizon_trades": 143,
+    "runs": 1000,
+    "seed": 20261104,
+    "real": {
+     "total": -9.3862,
+     "max_drawdown": 22.7666,
+     "losing_streak": 6
+    },
+    "reshuffle": {
+     "max_drawdown": {
+      "p05": 18.5936,
+      "p50": 27.7167,
+      "p95": 39.0769,
+      "p99": 44.725
+     },
+     "losing_streak": {
+      "p05": 5,
+      "p50": 7,
+      "p95": 11,
+      "p99": 13
+     },
+     "real_drawdown_worse_than_pct": 18.5,
+     "real_streak_longer_than_pct": 19.2
+    },
+    "resample": {
+     "red_pct": 62.9,
+     "total": {
+      "p05": -46.6485,
+      "p50": -7.767,
+      "p95": 30.0835,
+      "p99": 41.6409
+     },
+     "max_drawdown": {
+      "p05": 12.5975,
+      "p50": 26.6748,
+      "p95": 55.8721,
+      "p99": 71.5308
+     }
+    },
+    "randomize": {
+     "drop_fraction": 0.1,
+     "extra_cost": 0.05,
+     "both": {
+      "red_pct": 96.0,
+      "total": {
+       "p05": -26.9734,
+       "p50": -15.7636,
+       "p95": -1.7013,
+       "p99": 4.3224
+      },
+      "max_drawdown": {
+       "p05": 19.287,
+       "p50": 26.0364,
+       "p95": 34.0461,
+       "p99": 37.6636
+      }
+     },
+     "drop_only": {
+      "red_pct": 89.1,
+      "total": {
+       "p05": -20.0709,
+       "p50": -8.8519,
+       "p95": 3.2764,
+       "p99": 10.5934
+      },
+      "max_drawdown": {
+       "p05": 17.1449,
+       "p50": 21.1889,
+       "p95": 29.0517,
+       "p99": 32.015
+      }
+     },
+     "cost_only": {
+      "red_pct": 100.0,
+      "total": {
+       "p05": -17.1125,
+       "p50": -16.5238,
+       "p95": -15.949,
+       "p99": -15.7097
+      },
+      "max_drawdown": {
+       "p05": 27.4753,
+       "p50": 27.9797,
+       "p95": 28.4698,
+       "p99": 28.663
+      }
+     }
+    }
+   },
+   "cost_stress": {
+    "rule": "Recorded per-trade costs (spread + commission + swap, same unit as the results) are multiplied: net_k = net - (k - 1) * cost. Gate: the total must stay > 0 at 2x costs; 3x and the break-even multiple are diagnostics.",
+    "trades": 143,
+    "costs_paid": 4.4724,
+    "multiples": {
+     "1x": {
+      "total": -9.3862,
+      "mean": -0.06564,
+      "pf": 0.907
+     },
+     "2x": {
+      "total": -13.8585,
+      "mean": -0.09691,
+      "pf": 0.866
+     },
+     "3x": {
+      "total": -18.3309,
+      "mean": -0.12819,
+      "pf": 0.826
+     }
+    },
+    "breakeven_multiple": -1.099,
+    "verdict": "FAIL"
+   }
+  },
+  "G10_OTHERDAY4": {
+   "windows": {
+    "dev": {
+     "trades": 92,
+     "per_month": 1.93,
+     "per_day": 0.089,
+     "total_r": -4.4,
+     "mean_r": -0.048,
+     "pf": 0.935,
+     "win": 48.9,
+     "avg_win_r": 1.403,
+     "avg_loss_r": -1.437,
+     "win_loss_ratio": 0.98,
+     "closed_dd_r": 11.4,
+     "worst_day_r": -6.01,
+     "without_best5": -21.1
+    },
+    "val": {
+     "trades": 14,
+     "per_month": 1.16,
+     "per_day": 0.054,
+     "total_r": 5.5,
+     "mean_r": 0.394,
+     "pf": 3.129,
+     "win": 64.3,
+     "avg_win_r": 0.901,
+     "avg_loss_r": -0.518,
+     "win_loss_ratio": 1.74,
+     "closed_dd_r": 1.7,
+     "worst_day_r": -1.38,
+     "without_best5": -1.8
+    },
+    "oos": {
+     "trades": 44,
+     "per_month": 1.83,
+     "per_day": 0.084,
+     "total_r": -13.4,
+     "mean_r": -0.3041,
+     "pf": 0.602,
+     "win": 45.5,
+     "avg_win_r": 1.013,
+     "avg_loss_r": -1.401,
+     "win_loss_ratio": 0.72,
+     "closed_dd_r": 17.7,
+     "worst_day_r": -7.1,
+     "without_best5": -24.9
+    },
+    "all": {
+     "trades": 150,
+     "per_month": 1.79,
+     "per_day": 0.083,
+     "total_r": -12.3,
+     "mean_r": -0.0818,
+     "pf": 0.882,
+     "win": 49.3,
+     "avg_win_r": 1.236,
+     "avg_loss_r": -1.365,
+     "win_loss_ratio": 0.91,
+     "closed_dd_r": 17.7,
+     "worst_day_r": -7.1,
+     "without_best5": -29.6
+    },
+    "last12m": {
+     "trades": 26,
+     "per_month": 2.17,
+     "per_day": 0.1,
+     "total_r": -1.5,
+     "mean_r": -0.0567,
+     "pf": 0.913,
+     "win": 53.8,
+     "avg_win_r": 1.108,
+     "avg_loss_r": -1.416,
+     "win_loss_ratio": 0.78,
+     "closed_dd_r": 7.9,
+     "worst_day_r": -4.6,
+     "without_best5": -12.4
+    }
+   },
+   "years": {
+    "2020": -8.4,
+    "2021": 9.6,
+    "2022": -7.0,
+    "2023": 1.4,
+    "2024": 6.0,
+    "2025": -12.4,
+    "2026": -1.5
+   },
+   "exits": {
+    "other": 150
+   },
+   "native_return_pct": -12.28,
+   "equity_dd_relative_pct": 21.69,
+   "three_way": {
+    "rule": "Stage 6 three-way Monte Carlo on per-trade results in time order (R or money): RESHUFFLE = same trades, random order (total fixed; tests order luck: where the real drawdown ranks among shuffled ones); RESAMPLE = draw trades with replacement (tests trade luck: share of runs that end <= 0); RANDOMIZE = drop each trade with probability drop_fraction and charge every kept trade an extra cost drawn uniformly from [0, 2 x extra_cost] (tests the broker; drop-only and cost-only runs are reported separately so the two causes are not mixed).",
+    "trades": 150,
+    "horizon_trades": 150,
+    "runs": 1000,
+    "seed": 20261104,
+    "real": {
+     "total": -12.2773,
+     "max_drawdown": 17.7425,
+     "losing_streak": 5
+    },
+    "reshuffle": {
+     "max_drawdown": {
+      "p05": 19.1902,
+      "p50": 27.2178,
+      "p95": 38.6294,
+      "p99": 45.16
+     },
+     "losing_streak": {
+      "p05": 5,
+      "p50": 6,
+      "p95": 10,
+      "p99": 12
+     },
+     "real_drawdown_worse_than_pct": 2.1,
+     "real_streak_longer_than_pct": 4.5
+    },
+    "resample": {
+     "red_pct": 72.3,
+     "total": {
+      "p05": -46.2535,
+      "p50": -12.5317,
+      "p95": 21.9633,
+      "p99": 35.9497
+     },
+     "max_drawdown": {
+      "p05": 12.777,
+      "p50": 27.9944,
+      "p95": 55.2301,
+      "p99": 71.9172
+     }
+    },
+    "randomize": {
+     "drop_fraction": 0.1,
+     "extra_cost": 0.05,
+     "both": {
+      "red_pct": 99.5,
+      "total": {
+       "p05": -27.4759,
+       "p50": -17.9488,
+       "p95": -6.9244,
+       "p99": -1.5188
+      },
+      "max_drawdown": {
+       "p05": 15.0486,
+       "p50": 22.6193,
+       "p95": 30.6628,
+       "p99": 34.6205
+      }
+     },
+     "drop_only": {
+      "red_pct": 95.1,
+      "total": {
+       "p05": -21.2329,
+       "p50": -11.7613,
+       "p95": -0.1217,
+       "p99": 5.279
+      },
+      "max_drawdown": {
+       "p05": 11.9836,
+       "p50": 18.5072,
+       "p95": 25.3846,
+       "p99": 28.8221
+      }
+     },
+     "cost_only": {
+      "red_pct": 100.0,
+      "total": {
+       "p05": -20.3884,
+       "p50": -19.7905,
+       "p95": -19.1915,
+       "p99": -18.9615
+      },
+      "max_drawdown": {
+       "p05": 22.3984,
+       "p50": 23.0023,
+       "p95": 23.5869,
+       "p99": 23.8703
+      }
+     }
+    }
+   },
+   "cost_stress": {
+    "rule": "Recorded per-trade costs (spread + commission + swap, same unit as the results) are multiplied: net_k = net - (k - 1) * cost. Gate: the total must stay > 0 at 2x costs; 3x and the break-even multiple are diagnostics.",
+    "trades": 150,
+    "costs_paid": 4.9155,
+    "multiples": {
+     "1x": {
+      "total": -12.2773,
+      "mean": -0.08185,
+      "pf": 0.882
+     },
+     "2x": {
+      "total": -17.1929,
+      "mean": -0.11462,
+      "pf": 0.838
+     },
+     "3x": {
+      "total": -22.1084,
+      "mean": -0.14739,
+      "pf": 0.797
+     }
+    },
+    "breakeven_multiple": -1.498,
+    "verdict": "FAIL"
+   }
+  },
+  "G10_NOSMA": {
+   "windows": {
+    "dev": {
+     "trades": 205,
+     "per_month": 4.31,
+     "per_day": 0.198,
+     "total_r": 35.4,
+     "mean_r": 0.1727,
+     "pf": 1.384,
+     "win": 53.2,
+     "avg_win_r": 1.171,
+     "avg_loss_r": -0.961,
+     "win_loss_ratio": 1.22,
+     "closed_dd_r": 12.9,
+     "worst_day_r": -5.22,
+     "without_best5": 4.7
+    },
+    "val": {
+     "trades": 50,
+     "per_month": 4.16,
+     "per_day": 0.191,
+     "total_r": -5.5,
+     "mean_r": -0.1094,
+     "pf": 0.673,
+     "win": 42.0,
+     "avg_win_r": 0.535,
+     "avg_loss_r": -0.576,
+     "win_loss_ratio": 0.93,
+     "closed_dd_r": 6.1,
+     "worst_day_r": -1.89,
+     "without_best5": -11.3
+    },
+    "oos": {
+     "trades": 104,
+     "per_month": 4.34,
+     "per_day": 0.199,
+     "total_r": 21.7,
+     "mean_r": 0.2085,
+     "pf": 1.67,
+     "win": 62.5,
+     "avg_win_r": 0.831,
+     "avg_loss_r": -0.83,
+     "win_loss_ratio": 1.0,
+     "closed_dd_r": 5.8,
+     "worst_day_r": -3.12,
+     "without_best5": 10.2
+    },
+    "all": {
+     "trades": 359,
+     "per_month": 4.3,
+     "per_day": 0.198,
+     "total_r": 51.6,
+     "mean_r": 0.1438,
+     "pf": 1.365,
+     "win": 54.3,
+     "avg_win_r": 0.99,
+     "avg_loss_r": -0.862,
+     "win_loss_ratio": 1.15,
+     "closed_dd_r": 12.9,
+     "worst_day_r": -5.22,
+     "without_best5": 20.9
+    },
+    "last12m": {
+     "trades": 52,
+     "per_month": 4.34,
+     "per_day": 0.199,
+     "total_r": 10.7,
+     "mean_r": 0.2064,
+     "pf": 1.701,
+     "win": 63.5,
+     "avg_win_r": 0.789,
+     "avg_loss_r": -0.806,
+     "win_loss_ratio": 0.98,
+     "closed_dd_r": 5.7,
+     "worst_day_r": -3.12,
+     "without_best5": -0.6
+    }
+   },
+   "years": {
+    "2020": 29.7,
+    "2021": 0.0,
+    "2022": 1.6,
+    "2023": 4.1,
+    "2024": -5.9,
+    "2025": 11.3,
+    "2026": 10.9
+   },
+   "exits": {
+    "other": 359
+   },
+   "native_return_pct": 51.61,
+   "equity_dd_relative_pct": 11.18,
+   "three_way": {
+    "rule": "Stage 6 three-way Monte Carlo on per-trade results in time order (R or money): RESHUFFLE = same trades, random order (total fixed; tests order luck: where the real drawdown ranks among shuffled ones); RESAMPLE = draw trades with replacement (tests trade luck: share of runs that end <= 0); RANDOMIZE = drop each trade with probability drop_fraction and charge every kept trade an extra cost drawn uniformly from [0, 2 x extra_cost] (tests the broker; drop-only and cost-only runs are reported separately so the two causes are not mixed).",
+    "trades": 359,
+    "horizon_trades": 359,
+    "runs": 1000,
+    "seed": 20261104,
+    "real": {
+     "total": 51.6071,
+     "max_drawdown": 12.8778,
+     "losing_streak": 7
+    },
+    "reshuffle": {
+     "max_drawdown": {
+      "p05": 9.843,
+      "p50": 14.3965,
+      "p95": 23.0372,
+      "p99": 27.4209
+     },
+     "losing_streak": {
+      "p05": 5,
+      "p50": 7,
+      "p95": 10,
+      "p99": 12
+     },
+     "real_drawdown_worse_than_pct": 32.3,
+     "real_streak_longer_than_pct": 43.8
+    },
+    "resample": {
+     "red_pct": 2.3,
+     "total": {
+      "p05": 7.3929,
+      "p50": 49.8921,
+      "p95": 94.3294,
+      "p99": 109.6667
+     },
+     "max_drawdown": {
+      "p05": 8.6906,
+      "p50": 14.8571,
+      "p95": 28.0952,
+      "p99": 36.6721
+     }
+    },
+    "randomize": {
+     "drop_fraction": 0.1,
+     "extra_cost": 0.05,
+     "both": {
+      "red_pct": 0.0,
+      "total": {
+       "p05": 16.4752,
+       "p50": 30.1988,
+       "p95": 41.9032,
+       "p99": 47.537
+      },
+      "max_drawdown": {
+       "p05": 10.9129,
+       "p50": 15.985,
+       "p95": 22.0053,
+       "p99": 24.1244
+      }
+     },
+     "drop_only": {
+      "red_pct": 0.0,
+      "total": {
+       "p05": 32.1149,
+       "p50": 46.5174,
+       "p95": 58.8031,
+       "p99": 64.1085
+      },
+      "max_drawdown": {
+       "p05": 8.3406,
+       "p50": 11.986,
+       "p95": 16.7186,
+       "p99": 19.2877
+      }
+     },
+     "cost_only": {
+      "red_pct": 0.0,
+      "total": {
+       "p05": 32.7373,
+       "p50": 33.6316,
+       "p95": 34.5373,
+       "p99": 34.9198
+      },
+      "max_drawdown": {
+       "p05": 16.4684,
+       "p50": 16.8407,
+       "p95": 17.2853,
+       "p99": 17.463
+      }
+     }
+    }
+   },
+   "cost_stress": {
+    "rule": "Recorded per-trade costs (spread + commission + swap, same unit as the results) are multiplied: net_k = net - (k - 1) * cost. Gate: the total must stay > 0 at 2x costs; 3x and the break-even multiple are diagnostics.",
+    "trades": 359,
+    "costs_paid": 10.8896,
+    "multiples": {
+     "1x": {
+      "total": 51.6071,
+      "mean": 0.14375,
+      "pf": 1.365
+     },
+     "2x": {
+      "total": 40.7175,
+      "mean": 0.11342,
+      "pf": 1.278
+     },
+     "3x": {
+      "total": 29.828,
+      "mean": 0.08309,
+      "pf": 1.197
+     }
+    },
+    "breakeven_multiple": 5.739,
+    "verdict": "PASS"
+   }
+  }
+ },
+ "missing": [],
+ "buy_hold": "not available: [Errno 2] No such file or directory: 'C:\\\\Users\\\\hama101\\\\Desktop\\\\geek\\\\ai trader\\\\AAA EAs\\\\BM Trading Robust Sets 2026-08-04\\\\Index Turnaround Tuesday Raw 2026-12-24\\\\buy-hold-native\\\\nw-US30.exm1-BUYHOLD-dev\\\\trades.json.gz'"
+}

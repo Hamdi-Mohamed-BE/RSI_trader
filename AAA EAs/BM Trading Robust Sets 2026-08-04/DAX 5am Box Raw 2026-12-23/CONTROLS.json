@@ -1,0 +1,38 @@
+{
+ "MAIN": {
+  "rule": "Each copy keeps every real trade's direction, clock time of day, stop distance, target distance and holding time, but enters on a random trading day of the same price history (bars, entry at the bar open). Stop is assumed first when stop and target fall in the same bar. p = (copies with mean R >= real mean R + 1) / (copies + 1). Raw-gate screen: p <= 0.10 (lenient on purpose: it removes market drift, it does not prove an edge).",
+  "trades": 262,
+  "copies": 200,
+  "seed": 20261111,
+  "real_mean_r": 0.09303,
+  "random_mean_r": {
+   "p05": -0.05697,
+   "p50": 0.00402,
+   "p95": 0.05853
+  },
+  "p_value": 0.0149,
+  "verdict": "PASS"
+ },
+ "buy_hold_price_only": {
+  "all": {
+   "return_pct": 93.05,
+   "max_dd_pct": 42.37
+  },
+  "dev": {
+   "return_pct": 26.42,
+   "max_dd_pct": 42.37
+  },
+  "val": {
+   "return_pct": 20.13,
+   "max_dd_pct": 10.08
+  },
+  "oos": {
+   "return_pct": 27.08,
+   "max_dd_pct": 19.58
+  },
+  "last12m": {
+   "return_pct": 5.42,
+   "max_dd_pct": 14.4
+  }
+ }
+}

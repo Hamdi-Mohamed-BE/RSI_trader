@@ -1717,12 +1717,70 @@ of what is currently attached to a live terminal.
   (`parity/PARITY_DONCHIAN.json`), restart test 99.9%. Guarded wrapper not natively testable. Pushed 2026-12-21; not installed.
   Sims from 2020, guarded 1-Step $100k 0.5% in-sample: CUR pass <=60/180 d 47.1/89.0%, lost 7.5%, funded 3 y $94.0k; Donchian instead of 3WG 49.1/90.1%, 7.1%, $103.9k (`Best 1-Step Add Donchian
   2026-12-21/`); 3WG removed only 90.2%, $91.6k; no RSI VWAP 88.7%, 7.7%, $88.8k -> RSI VWAP kept (`Best 1-Step No RSI VWAP 2026-12-21/`). ATR Candle (`Best 1-Step Add ATR Candle 2026-12-21/`):
-  every version loses 10.5-17% of challenges -> NOT for FTMO; its funded runs were still running at this note.
+  every version loses 10.5-17% of challenges and earns less funded ($38-72k over 3 y) -> NOT for FTMO.
 - 2026-11-10 IN PROGRESS: `Portfolio P7 2026-11-10/` (Vault Break, Overnight Bias ORB, Nasdaq 5M REPLACE DI OFF, EMA3, ORB VP, RSI VWAP, Gold Band Wave). Native all years +390.7R PF 1.16
   63.8 trades/month, worst day -7.1R, MC 0/0.3 but clumped 95.7%. FTMO 2-step / 1-Step guard + no guard 0.5/0.75/1% and each EA alone: p7.py runall (48 jobs). USDJPY search resumed after it.
 - 2026-11-05 IN PROGRESS: tester queue `tester_queue_20261105.sh`: `Nasdaq 5M Candle Rule 2026-11-05/` (13 versions, PLAN.md frozen) and `USDJPY London Optimization 2026-11-05/` (PLAN.md frozen, stage 5 + 6, owner approved). Not finished.
 - 2026-11-02: Telegram signals daily recap (`AAA EAs/system signals/`; SIGNALS_DAILY_RECAP / SIGNALS_RECAP_TIME, default 17:00 New York;
   DST computed without a tz database; 9 tests pass). Pushed in `6a83f84f6` on `new-telegram-copy`.
+
+- 2026-12-23: `Best 1-Step FTMO 2-Step 2026-12-23/` (README, PLAN + Addenda 1-2): current 12-EA profile on FTMO 2-Step. New trade-level engine (engine.py, parity with the daily-row
+  engine). Separate 2-Step guard searched on 2020-23 starts: challenge 0.5% + open-risk cap 2.5% + close all at target: MC pass <=180 d 81.9%, lost 9.2%, median 63 d (no guard 76.8 /
+  10.4% / 73 d); funded 0.4% + daily reserve 3%: $4,025/month, 3-y median $126.8k, lost 12/36 m 17.5/44.8% (first funded pick on a 1-year objective lost to no guard; Addendum 1).
+  0.75% / 1% pass less and lose most funded accounts. Simulation only: no MQL5 2-Step guard / installer built.
+- 2026-12-23: `Reels Batch 2026-12-23/REPORT.md` (5 Instagram reels): NQ pre-market box breakout (+ 15m SMA50/200) RAW PASS on a Dukascopy tick replay (+176.4R / +119.9R, PF 1.16 /
+  1.21; native confirmation pending: the tester treats Fridays as closed this week); gold night hold, BTC 21-23 UTC (native), gold H4 breakout FAIL; one reel had no rules.
+  Nasdaq 5M DI week check (`Nasdaq 5M DI Week 2026-12-23/`): DI blocked Tue 12-22 and Wed 12-23 (Dukascopy recomputation, 14/14 match on 12-01..12-18).
+- 2026-12-23: `NQ Box Optimization 2026-12-23/REPORT.md`: both NQ box versions optimised (numba tick engine, parity exact, 4,219 configs, dev 2020 -> 2023-12-19): NO_IMPROVEMENT_AT_VALIDATION
+  in both tracks, raw stays (NQBOX +176.5R PF 1.16; NQBOX_TR +120.3R PF 1.21). Best dev finalists fell to PF 1.03-1.31 in validation; walk-forward A FAIL, B PASS (p 0.088).
+  Native MT5 (custom symbol USTEC.dkm1 = Dukascopy M1 bars, 24 h sessions, no commission, Model 1; Exness USTEC unusable this week: tester applies the current Christmas
+  session table to all history -> every Friday 'Market closed'): same trades as Python (1,740 / 895 / 912 / 466), MT5 +0.015R/trade = missing commission. Custom M1 bars
+  need tick_volume > 1 (with 1 the tester skips highs / lows; first import INVALID, kept).
+  Owner tagged all 4 NQ box versions (raw plain, raw trend, A1, B2) LIGHT GREEN 2026-12-23 (candidates for a new profile; not in any BAT).
+- 2026-12-23: `YouTube Pair 2026-12-23/REPORT.md` (MT5 Model 1 on 24 h Dukascopy custom copies USTEC.dkm1 / XAUUSD.dkm1, 2020 -> 2026-12-19): gold 15-min ORB REJECTED (-13.2R PF 0.99;
+  claim +$5,354 not reproduced); Larry Williams Nasdaq volatility breakout +95.8R PF 1.25 1,320 trades, controls pass (coin flip p 0.001, random entry p 0.005, 2x cost +80R) but
+  validation 2024 -3.2R -> fails the raw gate; reversal sensitivity +91.9R positive in every window (DD 33.6R). Owner tagged it YELLOW. Stage 5 `LW Breakout Optimization 2026-12-23/REPORT.md`:
+  first search INVALID (engine fill bug: passed levels filled at the level; caught by the native check, pick MT5 +24.3R vs engine +137.8R); re-run pick (09:45 start, 0.5 stop, 1.5 target,
+  BE, narrow prior day) MT5 +62.4R PF 1.42, val +7.7R, but walk-forward FAIL p 0.51 and last 2 years -0.4R -> keep raw. Always confirm engine picks natively before reporting. Both LW versions YELLOW. `Best 1-Step Add Larry Williams 2026-12-23/README.md` (raw + protective stop at the opposite level): + LW funded 3 y $97.1k, instead of Selective $96.2k vs $103.9k -> profile unchanged. `Best 1-Step Add NQ Box 2026-12-23/README.md`: no NQ box variant beats the current profile (rule: funded 3 y median > +5%); +A1+B2 $98.8k vs $103.9k, + B2 $105.8k (+1.8%). Profile unchanged.
+
+- 2026-12-24: FTMO support reply (ticket FSC-KGGHF-106): several own EAs on one account allowed in Challenge and FTMO Account; the SAME trades on several own FTMO accounts allowed up to
+  $400k total allocation per trader / strategy; own EAs on other prop firms allowed; no third-party management / multiple registrations; new 2-Step Swing type only for Thailand + Philippines.
+  FundedNext reply 2026-12-24: EAs < $50k with a paid non-refundable add-on; several EAs per account OK; two $25k accounts OK only with different EA sets and NO opposite positions
+  across them (A vs B overlap 298 times 2020-26 -> not safe as is); details in `Three Profiles 2026-12-24/firm_guards/RULES_CHECK_2026-12-24.md`.
+  Still open: whether the 1-Step 10% EOD trailing max loss ever locks (e.g. at the start balance) - question drafted 2026-12-24. `Best 1-Step 2026 Monthly 2026-12-24/` (2026 guarded path:
+  pass 03-10, 5 payouts $66.0k at 90% to 12-14; no-withdrawal account $210k end Nov, breaks 12-09 if the floor keeps trailing, survives at $203.8k if it locks at $100k).
+
+- 2026-12-24: `Nasdaq 5M QuantLab Video 2026-12-24/README.md` (QuantLab video temr6JieTJA = same first-M5-candle vs EMA12 entry as our Nasdaq 5M; video: 8 ATR stop, EMA120 trail from +0.5R,
+  hold or close 15:55 NY; adaptive risk NOT tested, owner). Installed EX5, inputs only, MT5 Model 1 USTEC.exm1 2020 -> 2026-12-19, 0.5% fixed: current DI ON +136.3R PF 1.20 DD 27.5R; video trail +85.4R
+  PF 1.14 DD 38.3R; video close +91.8R PF 1.16 DD 29.4R; video close + DI +92.6R PF 1.21 DD 19.7R (lowest DD). Dukascopy bars same ranking. Keep the current version.
+
+  Addendum adaptive risk (ADAPTIVE.json, adaptive.py; f = clip(stop distance / median of the previous 60 stops, 0.5, 2)): R/DD better for every version (CUR 4.96 -> 6.62, R +174.6,
+  +157.3 at the same average risk); inverse control worse; every lookback 20-250 / cap 1.5-3x beats fixed. Not built (needs an EA change + guard per-entry cap 1%).
+  Addendum trail grid (trail.py, TRAIL.json, 38 + 1 native Model 1 runs, DI ON, only the trail changes): start +0.5R / +1R works, +2R or a tight 2-3 ATR trail from entry hurts;
+  EMA120 from +0.5R DI ON +141.6R PF 1.26 win 46.1% DD 24.6R (dev 60.0 / val 13.3 / OOS 68.3R) vs CUR +136.3R PF 1.20 DD 27.5R (val 23.5R); DI OFF with the same trail
+  +134.4R PF 1.19 DD 32.3R (1,794 trades). Best of 39 on the same history (selection bias).
+- 2026-12-24 ACTIVE-RISK GUARD (owner: "risk limit per symbol won't matter as long as the total active trades ... is +- 2.5%"): `_00 Live profiles/Best 1-Step/active_risk.py`
+  (hooked in build.py, backup build.before-activerisk.py): guard input FTMOCountPendingRisk=false (pending orders no longer count in the open-risk / symbol caps and the daily
+  reserve), installers pass -SymbolRiskCap NONE (Ready-For-FTMO.ps1 / Setup-Best1Step.ps1 too). Cause found: GBQL Together's buy + sell stops ($1.1k) were counted, so NEB /
+  RSI VWAP entries hit the 2.5% total cap on the demo. A GBQL stop that fills later is unchecked, so open risk can reach ~3%. Rebuilt Best 1-Step guarded + Firm Current 12 /
+  Profile A / Profile B; not natively testable. Sim `Best 1-Step Active Risk 2026-12-24/` (NOSYM = no per-symbol cap; the engine never modelled pending orders).
+- 2026-12-24 NASDAQ 5M EMA120 TRAIL DEPLOYED (owner: "update all nasdaq 5m with EMA120 +0.5R, DI ON version"): input-only, same EX5s: InpUseATRTrailing=false,
+  InpUseMATrailing=true, InpTrailMAPeriod=120, InpTrailMAMethod=1 (EMA), InpTrailMAStartR=0.5; DI ON stays the installers' default question. build.py NAS_TRAIL (guarded +
+  no-guard paths; backup build.before-ema120.py), Best 1-Step guarded + Firm Current 12 rebuilt (backups before-ema120-1-Step/), no-guard Packages/Best1Step edited in place
+  (SET, Package.json, Checksums.json; backup before-ema120-noguard/). 47 BATs (Best 1-Step + New Profiles) -ValidateOnly PASS. No-guard = the natively tested EX5 + inputs.
+  Other profiles (Core 9, P4, Edge 10, Current14, Prop Ready, Good Health) unchanged. Profile sim `Best 1-Step Nasdaq EMA120 2026-12-24/` (NCUR control vs NE120, exm1 lanes).
+  VPS needs pull + reinstall while flat. Today's Nasdaq replay `Nasdaq EAs Today 2026-12-24/` (Exness bars read-only, shifted 7 days).
+- 2026-12-24: `Noise Band QL2 Raw 2026-12-24/REPORT.md` (QuantLab FAhbMNE5-TQ): NQ H1 (ref 09:00 NY, band 1.4 x sqrt K x 28-candle avg, checks 10:00-13:00, stop = band, 2R, flat 15:55)
+  MT5 Model 1 USTEC.exm1 2020 -> 2026-12-19: 807 trades (9.7/month) +118.4R PF 1.33 DD 11.9R, every year positive, random direction +0.2 / +15.6R, MC 0%, 2x cost +86.5R, random entry
+  p 0.005 = PASS, tagged LIGHT GREEN. S&P (PF 1.14) and DAX FAIL; DAX Addendum 1 deduced the video's DAX settings from its 2026-11-20 example (band 0.95, stop 1.4 x band): trade count
+  matches (1,317 vs 1,339) and the example trade reproduces, but +19.2R PF 1.03, 2023 -30.6R (video claims +586%, 2023 -1%) -> rejected.
+- 2026-12-24 NOISE BAND REPLACES SELECTIVE ORB V3 (owner: "remove selective orb completely from the profiles and replace with the new noise band one now"): `_00 Live profiles/Best 1-Step/noiseband.py`
+  (hooked in build.py; DROPPED + NB_NEW, VERSION BEST1STEP-20261224-NOISEBAND-12EA; backups build.before-noiseband.py, before-noiseband-*/). Slug noise-band-nasdaq, USTEC H1, magic 26122402,
+  comment 'Nasdaq Noise Band'. Live edits: one trade a day rebuilt from deal history, lots rounded DOWN (no guard: min lot fallback; guarded: guard decides), RiskSupport budget.
+  Rebuilt Best 1-Step guarded + no guard (weekend flat re-added), Firm Current 12, Profile A (profile_a.py, backup profile_a.before-noiseband.py). Native parity no-guard wrapper vs NQ_MAIN
+  807/807 identical entries + exits (`Best 1-Step/parity/PARITY_NOISEBAND.json`). 47 BATs -ValidateOnly PASS. Guarded wrapper not natively testable. Sims
+  `Best 1-Step Add Noise Band QL 2026-12-24/` (S_SEL = this swap, on the EMA120 base); table `Best 1-Step Active Risk 2026-12-24/table.py`. Guard-change sim: pass <=180 d 90.1 -> 89.3%,
+  failed 7.1 -> 7.9%, funded 3 y median $103.9k -> $99.7k (engine never modelled pending orders). Not installed; VPS needs pull + reinstall while flat.
 
 ## Main locations
 
@@ -1741,3 +1799,50 @@ Reconcile card/detail/trades/chart/portfolio from one matching generation after 
 Preserve source, EX5, SET, compile log, native report, trades, costs, dates, seed and hashes.
 Report floating-equity DD separately from closed-balance DD; missing data is not zero.
 Maintain this handoff when decisions change, with date, artifact links and unresolved limitations.
+- 2026-12-23: `DAX 5am Box Raw 2026-12-23/REPORT.md` (Strange Labs video: 09-10 Frankfurt box, M15 close at 11:00 beyond it, D1 EMA20 trend, 7 x ATR stop, exit 17:00, no Tuesday):
+  RAW PASS on DE30.exm1 (Exness M1 bars, 24 h custom, Model 1): 262 trades (3.1/month) +23.7R PF 1.64 closed DD 2.6R, dev / val / OOS +8.1 / +4.8 / +10.8R, random-entry p 0.015,
+  MC 0.1 / 0%, 2x cost +23R. Small R per trade (disaster stop). Awaiting owner tag. Stage 5 `DAX Box Optimization 2026-12-23/REPORT.md`: NO_IMPROVEMENT_AT_VALIDATION (val R/DD 3.22 vs raw 3.51); best trail
+  version F1 MT5 +38.0R PF 1.79 DD 4.4R (raw +23.7R DD 2.6R), extra R mostly in the search years -> keep raw. Also: `Nasdaq EAs Today 2026-12-23/` (custom symbol shifted 7 days = way to replay the current day).
+- 2026-12-23: DAX 5 a.m. box tagged LIGHT GREEN (owner); FTMO profile sim `Best 1-Step Add DAX Box 2026-12-23/` (lane 261 trades +23.4R, daily corr 0.05 with the profile): pass <=180 d 89.6 vs 90.1%,
+  lost 8.2 vs 7.1%, funded 3 y median $98.6k vs $103.9k -> NOT added. 0.3% risk (`Best 1-Step Risk 0.3 2026-12-23/`): pass 88.8%, lost 0.9%, median 75 d; funded $3,037/month,
+  3 y median $107.9k, lost 12/36 m 3.5/11.8% (0.5%: 27.8/66.6%).
+  `Nasdaq EAs On Other Indices 2026-12-23/REPORT.md`: the 5 profile USTEC EAs unchanged on 24 h broker-bar copies (US30 / US500 / USTEC .exm1 via ImportBroker*.mq5, DE30.exm1),
+  Model 1 2020-26: only US500 ONB +62.0R PF 1.17 and US500 NEB +119.7R PF 1.17 pass the raw screen, but corr 0.60 / ~70% same trade days with the USTEC versions. US30 / DAX nothing.
+  FTMO sim `Best 1-Step Add US500 2026-12-23/README.md`: + ONB / + NEB / + both: failed 10.6 / 15.0 / 18.4% (current 7.1%), funded 3 y median $76.5k / $52.1k / $40.9k vs $103.9k -> NOT added.
+- 2026-12-24: `Index Turnaround Tuesday Raw 2026-12-24/REPORT.md` (owner "1"): DE40 TT EA unchanged (EX5 5819adee) on US30.exm1 / USTEC.exm1, MT5 Model 1 2020 -> 2026-12-19:
+  US30 143 trades +43.7R PF 1.64, US100 142 trades +68.4R PF 1.77 (1.7/month), dev / val / OOS all positive, random entry p 0.005, MC 0-1.6%; strict gate FAILS only the no-SMA control
+  (every Monday +51.6R / +95.9R in total, less per trade). 2020 = 43-57% of R. Corr 0.55-0.72 with the DAX version. Buy & hold benchmark EA fails on custom symbols (price only used).
+- 2026-12-24: `SP500 Night Session Raw 2026-12-24/REPORT.md` (reel patternexit "S&P 500 only at night": buy 4 PM close, sell 9:30 open, every weekday) REJECTED: US500.exm1 MT5
+  Model 1 2020-26 1,735 trades -61.2R PF 0.87 (before swap / commission +33.5R; swap -85.4R); day session -6.1R; reel's 3 years +5.3R. Exness US500 history has no bars after
+  15:58 NY in 2021-22 (entry moved to 15:58; first run INVALID). Profile search `Three Profiles 2026-12-24/` (3 uncorrelated profiles, 37 lanes) running.
+- 2026-12-24: `DMC Level Destination Raw 2026-12-24/REPORT.md` (YouTube short Vw04ZoQPjrI, DMC level ranking only; our frozen version): US100 -7.3R PF 0.92, gold +4.1R PF 1.09 -> dropped.
+  As a post-filter on the 3 DMC EAs (native .exm1 2020-26): D1 EMA50 trend filter keeps ~half the trades and halves DD (DMC Current XAU +18.1R DD 24.7R vs +12.9R DD 50.5R;
+  DMC Fresh XAU +21.0R PF 1.57 vs +21.4R PF 1.31; DMC Fresh US100 +5.7R vs +0.8R); untested-level filter adds nothing. Not built into any EA.
+- 2026-12-24: `Best 1-Step Add US100 TT 2026-12-24/README.md`: TT US100 with a 2-ATR stop (+8.4R lane) -> FTMO 1-Step 0.5% pass <=180 d 90.1 vs 90.1%, lost 7.5 vs 7.1%, funded 3 y $101.1k
+  vs $103.9k -> NOT added. `Three Profiles 2026-12-24/` (study.py search, guarded.py, firms/ multi-firm no-guard, payouts every 30 d): A / B / C each earn less than the installed profile;
+  installed (FTMO 1-Step) + A (The5ers) + B (FundingPips) recommended over A/B/C. Owner to choose the set; build target `AAA EAs/New Profiles/<profile>/<firm>/` (guarded + no guard).
+- 2026-12-24: FIRM PROFILES (owner "build all profiles" -> Current 12 / A / B / C on every firm, guard + no guard). `_00 Live profiles/Firm Profiles/` firm_rules.py (guard patch, new
+  inputs default = installed guard: static floor, day from max(balance, equity), server day, min trading / profitable days, close all at target, day latch, hard day close,
+  entry / loss caps 0 = off, daily reserve 0 = off) + build.py (FIRM_PRESETS.json = official limits + firm guard search picks per phase). BUILT Current 12 only:
+  `_00 Live profiles/Firm Current 12/1-Step` (12 wrappers 0/0, installer -Firm <key>, asks phase 1 / 2 / funded), folders `AAA EAs/New Profiles/Current 12/<firm>/` (12 BATs,
+  all -ValidateOnly PASS; FTMO 1-Step = the installed Best 1-Step guard). Tester harness `Firm Profiles/parity/` 17/17 PASS. A / B / C packages NOT built (new wrappers +
+  parity needed). Sims `Three Profiles 2026-12-24/firm_guards/FINAL-*.json` (in-sample, MC 2,000). FundingPips email 2026-12-24: NO VPS allowed; Swing add-on +10% price,
+  $10/lot FX+metals, leverage 1:5 (not modelled). FTMO / The5ers / FundedNext replies pending. Not installed, not pushed.
+- 2026-12-24: PROFILE A BUILT for every firm (owner "build profile A for all firms now"). `_00 Live profiles/Firm Profiles/profile_a.py` (+ build.py PROFILES['PA'], backup build.before-pa.py):
+  10 EAs = Donchian gold, ONB, Morning Momentum, UK100 Monday dip, Selective V3, Gotobi, USDJPY London, US100 ORB NY M30 (AnyBroker / Current14 wrappers), ETH 30D Trend (NEW live EA
+  `Firm Profiles/EA/ETH 30D Trend.mq5` = lane ELF2: 30-day long/flat + 2 x D1 ATR14 stop, wait for a flat signal after a stop, magic 26122401), NQ box B2 (research EA + asserted live edits:
+  broker clock, restart-safe flat / one entry a day, % of balance sizing, cached SMA handles; magic 26122310). Guarded `_00 Live profiles/Firm Profile A/1-Step` (key PAF, firm presets from
+  SEARCH-PA.json), no guard `Packages/ProfileA`; 20 wrappers 0/0; `AAA EAs/New Profiles/Profile A/<6 firms>/` 12 BATs -ValidateOnly PASS. Weekend flat helper skips crypto (ETH held over weekends).
+  Native parity of ETH / NQB2 vs the sim lanes: `Firm Profiles/parity/parity_a.py` -> PARITY_A.json. Not installed, not pushed.
+- 2026-12-24: PROFILE B BUILT for every firm (`Firm Profiles/profile_b.py`, build.py PROFILES['PB'], key PBF): 6 EAs = Gold Breakout QL, Relative Strength, FOMC Gold, DAX 5am box, NQ box A1,
+  USDJPY Breakout Daily (merged EA G8 slot). 12 wrappers 0/0; `AAA EAs/New Profiles/Profile B/<6 firms>/` 12 BATs -ValidateOnly PASS. Parity `Firm Profiles/parity/PARITY_B.json`:
+  DAX 262/262, NQ A1 912/912, FOMC 15/15 identical; USDJPY Daily 101/101 matched, 24 reference Friday trades missing = tester Christmas session table ('Market closed'), not the EA. Not installed, not pushed.
+- 2026-12-24: tradebydata_en reels (14, spoken rules via saveto.ai in Brave). FX `FX Time Of Day Reels Raw 2026-12-24/` and gold `Gold Reels Raw 2026-12-24/` (RULES.md frozen first,
+  24 h .exm1 Exness M1 copies, Model 1, 2020 -> 2026-12-19; no-stop rules 1 lot, 1R = 1% move net; stop rules $1,000 = 1R). FX: Monday JPY buy 08-20 UTC GBPJPY +26.8R PF 1.65 361 trades
+  every year positive / EURJPY +21.0R PF 1.56 (random side and Tue-Fri controls all negative) = best; GBPJPY US hours +23.0R PF 1.13, EURUSD Wed-Fri sell +15.8R PF 1.27 (val negative);
+  EURUSD 08-12 UTC sell / USDJPY 11-16:55 NY buy weak; GBPUSD month-end fix +2.0R tiny. Gold: first M5 candle green above prior 16:00 -> buy +36.2R PF 1.39 DD 8.3R (random / every-day
+  controls -28.6 / -6.0 / -21.7R) = best; London first-hour box +137.8R PF 1.10 (+-60 min shifts +42 / +26R, DD ~95R); SMA10/50 always-in +120.4R PF 1.20 (2025-26 heavy);
+  4pm theory, 08:20 straddle, M15 ORB, 30-min 10R, H4 straddle dropped. No MC / cost stress yet. Nothing installed.
+- 2026-12-24: `Reels Robustness 2026-12-24/` (robust.py, RESULTS.json; bars exported read-only with spread): all 4 top reel survivors PASS full-sample MC (resample red 0-3.8%,
+  randomize 0-0.4%), 2x spread (breakeven 17x / 9.5x / 11.7x / 3.4x), random entry (p 0.01 / 0.005 / 0.02 / 0.01) and best-day checks. GBPJPY Monday flagged CLUMPED (real DD worse than
+  97.6% of shuffles; plan DD 6.0R). One-year horizons: resample red 8.1 / 11.4 / 16.1 / 27.3%. Spread cost = M1 bar spread (can understate). Next: protective stops + FTMO profile sim.

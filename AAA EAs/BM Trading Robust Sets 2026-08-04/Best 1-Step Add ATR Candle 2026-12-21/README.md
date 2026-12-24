@@ -17,9 +17,9 @@ CUR = 82.4 trades/month, 3.79/day, +987R, pass <=60/180 d 47.1/89.0%, lost 7.5%,
 | S_OVP | +1057.8 | 1.323 | 51.4 | 92.1 | 4.23 | 44.1% | 82.6% | 15.0% | 57 | $3,814 | $48.3k |
 | S_EMA3 | +1057.8 | 1.324 | 52.2 | 90.9 | 4.18 | 45.4% | 83.0% | 14.1% | 54 | $3,892 | $49.1k |
 | S_GBQL | +989.9 | 1.313 | 55.6 | 81.6 | 3.75 | 40.1% | 79.0% | 16.9% | 59 | $3,418 | $37.9k |
-| S_R3 | +1055.6 | 1.342 | 49.9 | 85.4 | 3.93 | 42.0% | 81.0% | 16.3% | 58 | - | - |
+| S_R3 | +1055.6 | 1.342 | 49.9 | 85.4 | 3.93 | 42.0% | 81.0% | 16.3% | 58 | $3,805 | $43.7k |
 | ADDHOLD | +1282.8 | 1.362 | 56.3 | 94.2 | 4.33 | 45.1% | 83.7% | 13.6% | 54 | - | - |
 | ADDNG | +1083.1 | 1.323 | 53.7 | 94.2 | 4.33 | 49.8% | 66.2% | 33.6% | 38 | - | - |
 
 ADD = 0.5%; ADDH = half risk; BOTH = Donchian instead of 3 Way Gold + ATR half risk; ADDHOLD = holds weekends (challenge only); ADDNG = no guard; S_x = ATR instead of that EA (S_R3 = instead of RSI VWAP and 3 Way Gold).
-S_R3 funded run was still computing when this was written (2026-12-21 20:25); it already fails the challenge rule. Not tested: ATR Candle in the Exness no-guard profile. Nothing built.
+All funded runs complete. Not tested: ATR Candle in the Exness no-guard profile. Nothing built.

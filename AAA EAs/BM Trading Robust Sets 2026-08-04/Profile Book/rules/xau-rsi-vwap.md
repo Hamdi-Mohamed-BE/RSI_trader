@@ -22,7 +22,6 @@ It buys gold when an RSI measured on the daily VWAP crosses up out of a deep ove
 - It failed the 2026-11-05 keep rule on its own (PF 1.06; the development period was negative); it was kept at the owner's request.
 
 ## Audit fix H10: before vs after (native MT5, this EA alone, $100k, 0.5%)
-- Exness prices 2019-01 to 2026-12 (UTC server, as tested): old code 412 trades (4.3 / month, 0.20 / day), +$5,032, PF 1.08, closed DD 8.97%; fixed code 410 trades, +$5,312, PF 1.08, closed DD 8.74%. Only the spread cap acts here (2 losing 2019 entries skipped).
 - FTMO prices 2021-08 to 2026-11 (UTC+2/+3 server, Model 1 from FTMO's own bars): old code (broker-day reset) 294 trades (4.6 / month, 0.21 / day), +$9,371, PF 1.21, closed DD 6.66%; fixed code 286 trades (4.5 / month, 0.21 / day), +$16,401, PF 1.40, closed DD 3.03%. Only 132 entries are the same: the reset day is what changes the trades.
 - The spread cap never triggered on the FTMO bars (they do not hold rollover spread spikes), so its live effect is not measured. One EA, in-sample.
 

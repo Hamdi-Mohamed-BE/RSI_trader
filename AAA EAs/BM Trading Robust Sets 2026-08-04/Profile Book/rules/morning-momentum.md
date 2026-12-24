@@ -16,5 +16,5 @@ It enters on a strong cross of a volatility-normalised oscillator in the first U
 - 0.5% risk.
 
 ## Known weaknesses
-- Only about 3 trades a month. A fixed 75-point stop is about 0.9% of price in 2019 but about 0.3% now, so risk per point changed over time. The validation year had only 34 trades.
+- Only about 3 trades a month. A fixed 75-point stop is about 0.8% of price in early 2020 but about 0.3% now, so risk per point changed over time. The validation year had only 34 trades.
 

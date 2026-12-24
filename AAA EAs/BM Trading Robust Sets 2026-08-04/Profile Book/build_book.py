@@ -449,8 +449,14 @@ def main():
     story.append(P('Challenge roster, all EAs together at 1R per trade (no guard).', 'sub'))
     story.append(table(stats_rows(stream), [30 * mm] + [14.5 * mm] * 10))
     story.append(P(CFG['stream_note'], 'small')); story.append(P(SPL['note'], 'small'))
+    story.append(P('The 12 EAs in this version', 'h2'))
+    rt = [['#', 'EA', 'Chart', 'Trades', '/month', 'R ' + SPAN, 'PF']]
+    for i, e in enumerate(pkg['entries'], 1):
+        k = eacfg.get(e['slug'], {}).get('stream_key'); s0 = stats([x for x in full if x['ea'] == k], WIN[0][1], WIN[0][2])
+        rt.append([f'3.{i}', e['label'] + (' (new 2026-12-21)' if e['slug'] == 'donchian-scalper' else ''), f"{e['symbol']} {e['timeframe']}", f(s0['n'], 0), f(s0['pm']), f(s0['R'], 1, sign=True), f(s0['PF'], 2)])
+    story.append(table(rt, [12 * mm, 70 * mm, 28 * mm, 16 * mm, 16 * mm, 20 * mm, 14 * mm]))
     story.append(P('Contents', 'h2'))
-    roster = [P('1. How the profile works together, and the guard', 'li'), P('2. Profile results: combined trades, Monte Carlo, how this version was chosen, guarded FTMO challenge and funded, pass rate with and without the guard, Relative Strength, earlier-roster evidence', 'li'),
+    roster = [P('1. How the profile works together, and the guard', 'li'), P('2. Profile results: combined trades, Monte Carlo, guarded FTMO challenge and funded, pass rate with and without the guard, starting a new FTMO account, live demo check, Relative Strength', 'li'),
               P('3. One chapter per EA (rules as coded, installed inputs, results, Monte Carlo, alone on FTMO):', 'li')]
     for i, e in enumerate(pkg['entries'], 1):
         roster.append(P(f"   3.{i} {e['label']} · {e['symbol']} {e['timeframe']}" + (' · funded only' if eacfg.get(e['slug'], {}).get('funded_only') else ''), 'li'))
@@ -485,8 +491,9 @@ def main():
     story.append(table(crow, [44 * mm, 13 * mm, 13 * mm, 15 * mm, 15 * mm, 15 * mm, 15 * mm, 15 * mm, 17 * mm, 11 * mm]))
     story.append(P('Share of R is measured against the challenge roster total; the funded-only EA is shown for comparison.', 'small'))
     story.append(corr_chart(pkg, eacfg, full)); story.append(PageBreak())
-    story += audit2_section()
-    story += update_section()
+    if not CFG.get('current_only'):   # 2026-12-22 owner: only the current roster and 2020 data
+        story += audit2_section()
+        story += update_section()
 
     # guarded
     g = CFG['guarded']; story.append(P('Guarded FTMO 1-Step: challenge', 'h1')); story.append(P(g['note'], 'small'))
@@ -505,37 +512,42 @@ def main():
                     '$' + f(m['income_total_p25'], 0) + ' / $' + f(m['income_total_p75'], 0), f(m['first_payout_day_median'], 0) + ' / $' + f(m['first_payout_median'], 0),
                     f(100 * m['ended_by_12m'], 1, True) + ' / ' + f(100 * m['ends_breach'], 1, True), f(m['trades_per_month_alive_median'], 1)])
     story.append(table(rws, [22 * mm, 12 * mm, 17 * mm, 22 * mm, 20 * mm, 26 * mm, 24 * mm, 24 * mm, 15 * mm]))
+    mp = fu.get('mc_payouts')   # 2026-12-22: 30-day payout cycle (owner rule 2026-12-21)
+    if mp: story.append(P(f"Rewards every {fu.get('payout_cycle_days', 30)} days (Monte Carlo): {f(100 * mp['paths_with_payout'], 1, True)} of accounts receive at least one reward; "
+                          f"first reward on day {f(mp['first_payout_day_median'], 0)} of the funded account (median), median {usd(mp['first_payout_median'])} (mean {usd(mp['first_payout_mean'])}); "
+                          f"median {f(mp['payouts_per_path_median'], 0)} rewards per account over 36 months; average reward per 30-day cycle {usd(mp['avg_payout_per_30d_median'])} (median of accounts).", 'body'))
     story.append(P('With floor stop OFF the guard keeps trading down to FTMO\'s floor, so a funded account can be lost (the "lost" column). With floor stop ON the challenge sims showed 0% breaches but more accounts stuck near the floor.', 'small'))
     story += pass_section(g)
     story += fullpath_section()
     story += live_check_section()
 
     story.append(PageBreak())
-    story += noguard_section()
+    if not CFG.get('current_only'): story += noguard_section()
     story += rs_section(full, g)
-    story += loo_section()
+    if not CFG.get('current_only'): story += loo_section()
 
     # live replay
-    lr = json.loads((BASE / CFG['live_replay']).read_text())
-    story.append(P('Previous 13-EA roster: FTMO prices, last two months (guard replay, $10k, 0.5%)', 'h1')); story.append(P(CFG['live_replay_note'], 'small'))
-    rws = [['Mode', 'Trades', '/month', '/day', 'Win %', 'RR', 'R', 'Net $', 'PF', 'Max equity DD $', 'Result']]
-    for mode, m in lr['modes'].items():
-        t = m['total']
-        res = ('passed ' + m['passed']) if m.get('passed') else ('breached ' + m['breached']) if m.get('breached') else '-'
-        rws.append([mode, f(t['taken'], 0), f(t['taken_per_month']), f(t['taken_per_weekday'], 2), f(t['win_rate']), f(t['RR'], 2), f(t['R'], 1, sign=True), f(t['net'], 0, sign=True),
-                    f(t['PF'], 2), f(m['max_equity_dd'], 0), res])
-    story.append(table(rws, [22 * mm, 13 * mm, 13 * mm, 12 * mm, 13 * mm, 11 * mm, 14 * mm, 16 * mm, 11 * mm, 20 * mm, 30 * mm]))
-    for mode in ('CHALLENGE', 'FUNDED'):
-        m = lr['modes'].get(mode)
-        if not m: continue
-        story.append(P(f'{mode.title()} mode, per EA', 'h2'))
-        rws = [['EA', 'Signals', 'Taken', 'Win %', 'RR', 'R', 'Net $', 'Blocked by the guard']]
-        for ea, v in m['per_ea'].items():
-            rws.append([ea, f(v['signals'], 0), f(v['taken'], 0), f(v['win_rate']), f(v['RR'], 2), f(v['R'], 2, sign=True), f(v['net'], 0, sign=True),
-                        '; '.join(f'{k} {n}' for k, n in (v.get('blocked') or {}).items()) or '-'])
-        story.append(table(rws, [45 * mm, 13 * mm, 12 * mm, 12 * mm, 10 * mm, 13 * mm, 14 * mm, 61 * mm]))
-        story.append(P('Guard blocks (all EAs): ' + '; '.join(f'{k} {n}' for k, n in m['total'].get('blocked', {}).items()), 'small'))
-    story.append(PageBreak())
+    lr = json.loads((BASE / CFG['live_replay']).read_text()) if not CFG.get('current_only') else {'modes': {}}
+    if lr['modes']:
+        story.append(P('Previous 13-EA roster: FTMO prices, last two months (guard replay, $10k, 0.5%)', 'h1')); story.append(P(CFG['live_replay_note'], 'small'))
+        rws = [['Mode', 'Trades', '/month', '/day', 'Win %', 'RR', 'R', 'Net $', 'PF', 'Max equity DD $', 'Result']]
+        for mode, m in lr['modes'].items():
+            t = m['total']
+            res = ('passed ' + m['passed']) if m.get('passed') else ('breached ' + m['breached']) if m.get('breached') else '-'
+            rws.append([mode, f(t['taken'], 0), f(t['taken_per_month']), f(t['taken_per_weekday'], 2), f(t['win_rate']), f(t['RR'], 2), f(t['R'], 1, sign=True), f(t['net'], 0, sign=True),
+                        f(t['PF'], 2), f(m['max_equity_dd'], 0), res])
+        story.append(table(rws, [22 * mm, 13 * mm, 13 * mm, 12 * mm, 13 * mm, 11 * mm, 14 * mm, 16 * mm, 11 * mm, 20 * mm, 30 * mm]))
+        for mode in ('CHALLENGE', 'FUNDED'):
+            m = lr['modes'].get(mode)
+            if not m: continue
+            story.append(P(f'{mode.title()} mode, per EA', 'h2'))
+            rws = [['EA', 'Signals', 'Taken', 'Win %', 'RR', 'R', 'Net $', 'Blocked by the guard']]
+            for ea, v in m['per_ea'].items():
+                rws.append([ea, f(v['signals'], 0), f(v['taken'], 0), f(v['win_rate']), f(v['RR'], 2), f(v['R'], 2, sign=True), f(v['net'], 0, sign=True),
+                            '; '.join(f'{k} {n}' for k, n in (v.get('blocked') or {}).items()) or '-'])
+            story.append(table(rws, [45 * mm, 13 * mm, 12 * mm, 12 * mm, 10 * mm, 13 * mm, 14 * mm, 61 * mm]))
+            story.append(P('Guard blocks (all EAs): ' + '; '.join(f'{k} {n}' for k, n in m['total'].get('blocked', {}).items()), 'small'))
+        story.append(PageBreak())
 
     # ---- EA chapters
     for i, e in enumerate(pkg['entries'], 1):
@@ -578,7 +590,7 @@ def main():
             rows, verdict = mc_rows(t)
             if rows:
                 story.append(KeepTogether([P('Three-way Monte Carlo', 'h2'), table(rows, [95 * mm, 40 * mm, 40 * mm]), P('Verdict: ' + verdict, 'small')]))
-        sr = single_rows(c.get('single_key', c['stream_key']), single)
+        sr = None if CFG.get('current_only') else single_rows(c.get('single_key', c['stream_key']), single)
         if sr:
             story.append(KeepTogether([P('Alone on its own FTMO 1-Step $100k account (no guard)', 'h2'), table(sr, [30 * mm] + [24 * mm] * 6), P(CFG['single_note'], 'small')]))
         story.append(PageBreak())
@@ -704,8 +716,10 @@ def rs_section(full, g):
         for sl, m in (('Monte Carlo', ch['mc']), ('History, all starts', ch['hist']['all'])):
             rows.append([lab, sl] + [f(100 * m[x], 1, True) for x in ('pass_30', 'pass_60', 'pass_90', 'pass_180', 'breach')] + [f(m['median_days'], 0)])
     out.append(table(rows, [30 * mm, 30 * mm] + [19 * mm] * 6))
+    if not (BASE / g['funded_rs']).exists():   # 2026-12-22: funded rerun may still be running
+        out.append(P('Funded result with Relative Strength: not available when this report was built.', 'small')); out.append(P(CFG['rs_note'], 'small')); out.append(PageBreak()); return out
     fu0, fu1 = (json.loads((BASE / g[k]).read_text()) for k in ('funded', 'funded_rs'))   # 2026-12-15: headline 'funded' = installed roster
-    out.append(P('Guarded FTMO 1-Step funded, $100k, 0.5% (reward every 14 days, guard re-based after each reward)', 'h2'))
+    out.append(P(CFG.get('rs_funded_label', 'Guarded FTMO 1-Step funded, $100k, 0.5% (reward every 14 days, guard re-based after each reward)'), 'h2'))
     rows = [['Version', 'Starts', '$/month while alive (median)', 'Total median', 'Total p25 / p75', 'First reward day / $', 'Lost by 12 m / end', 'Trades / month']]
     for lab, fu in (('12 EAs', fu0), ('13 EAs (+ RS)', fu1)):
         for sl in ('mc', 'hist'):
@@ -729,7 +743,7 @@ def fullpath_section():
              'Funded lost before reward', 'Day of first reward from start: median (p25-p75)', 'First reward: median (p25-p75)']]
     for size in ('10k', '100k'):
         for gl in ('guard', 'NO guard'):
-            for w, wl in (('all 2019-26', 'all starts'), ('2019-23', 'dev 2019-23'), ('2024', 'validation 2024'), ('last 2y', 'last 2 years')):
+            for w, wl in c.get('windows', (('all 2019-26', 'all starts'), ('2019-23', 'dev 2019-23'), ('2024', 'validation 2024'), ('last 2y', 'last 2 years'))):
                 x = R[f'{size} {gl} {w}']
                 rows.append([f"${size} {'guard' if gl == 'guard' else 'no guard'} - {wl}", f(x['n'], 0),
                              ' / '.join(f(x[k], 1, True) for k in ('pass60', 'pass90', 'pass180')), f(x['pass_any'], 1, True), f(x['ch_breach'], 1, True),
@@ -748,6 +762,7 @@ def live_check_section():
     c = CFG.get('live_check')
     if not c: return []
     wk = json.loads((BASE / c['week']).read_text()); lg = json.loads((BASE / c['since']).read_text())
+    drop = set(c.get('drop_eas', [])); wk = [x for x in wk if x['ea'] not in drop]; lg = [x for x in lg if x['ea'] not in drop]   # 2026-12-22: EAs no longer in the profile
     out = [P('Forward check: live demo account vs the simulation', 'h1'), P(c['sub'], 'sub')]
 
     def summ(r):
@@ -779,7 +794,7 @@ def loo_section():
     if not c: return []
     d = BASE / c['dir']; bd = json.loads((d / 'BREAKDOWN.json').read_text()); lo = json.loads((d / 'LOO.json').read_text()) if (d / 'LOO.json').exists() else None
     lab = dict(CFG.get('ea_labels', {})); lab.update(c.get('labels', {}))
-    out = [P('Each EA\'s share, and what happens if one is removed', 'h1'), P(c['sub'], 'sub'), P('Per-EA breakdown (1R per trade, no guard, 2019-07-16 to 2026-12-15)', 'h2')]
+    out = [P(c.get('title', 'Each EA\'s share, and what happens if one is removed'), 'h1'), P(c['sub'], 'sub'), P('Per-EA breakdown (1R per trade, no guard, 2019-07-16 to 2026-12-15)', 'h2')]
     rows = [['EA', 'Trades', '/month', '/day', 'R', 'PF', 'Win %', 'R dev', 'R val', 'R OOS', 'R last 12 m', 'Corr. with the rest', 'R on the 20 worst days']]
     for k, e in sorted(bd['eas'].items(), key=lambda kv: -kv[1]['windows']['all']['R']):
         w = e['windows']; a = w['all']

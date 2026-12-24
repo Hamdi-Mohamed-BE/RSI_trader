@@ -11,7 +11,7 @@ Every EA in the guarded version is compiled with the same guard. The guard sits 
 7. **Max loss:** FTMO's 10% trailing floor from the highest end-of-day balance. The FTMO install sets **floor stop OFF**: entries continue down to the firm floor (owner choice, "it's okay to lose the account"). With floor stop ON, entries need equity ≥ floor + 2%.
 8. **Withdrawals accepted:** a reward withdrawal re-bases the trailing high-water mark, and the guard keeps trading on the same login. A deposit still fails closed.
 9. **Safety checks:** every entry needs a stop loss; a stop can never be removed or widened; account, server, currency and symbol are locked at install; stale quotes, unknown exposure and broker filling problems refuse the entry.
-10. **Pending orders:** Gold Breakout QL places real buy / sell stop orders, admitted without the guard checks (owner 2026-12-09: "always placed"). Other EAs that normally use pending orders (3 Way Gold) hold the level themselves and enter at market. Pending orders of any EA or manual order with a stop count as open risk; without a stop they are ignored until filled.
+10. **Pending orders:** Gold Breakout QL places real buy / sell stop orders, admitted without the guard checks (owner 2026-12-09: "always placed"). Any other EA that would use a pending order holds the level itself and enters at market. Pending orders of any EA or manual order with a stop count as open risk; without a stop they are ignored until filled.
 
 ## Helpers (all EAs)
 - **Weekend Flat:** closes EA positions and deletes EA pending orders 30 minutes before any session break of 2 hours or more, at 12:00 New York on US holiday halts, and before Good Friday, Christmas and New Year (FTMO Standard funded forbids holding over weekends; challenges are exempt but the profile flattens anyway).
@@ -20,4 +20,4 @@ Every EA in the guarded version is compiled with the same guard. The guard sits 
 
 ## What is NOT modelled in the sims
 - News closes were not simulated. The guard cannot be run in the MT5 tester (it refuses the tester), so guarded numbers come from a Python replay of the guard rules, not from a native run.
-- The since-2019 results replay the guard as installed: 0.5% of the current balance per entry, total open risk ≤ 2.5% of the balance if every stop is hit, 3× per symbol. The older guard model (frozen 2026-11: total 4.5 × the per-entry cap = 2.25%, risk on the saved balance) was re-run on the same trades as a check: 88.0% vs 88.1% pass within 180 days.
+- The results (data from 2020) replay the guard as installed: 0.5% of the current balance per entry, total open risk ≤ 2.5% of the balance if every stop is hit, 3× per symbol.

@@ -12,6 +12,7 @@ input int FTMOAllocationMode=0; // 0=fixed account-currency amount, 1=current eq
 input double FTMOAllocationValue=50.0;
 input double FTMOEntryRiskFactor=1.0; // Best 1-Step 2026-11-18: entry size factor for this chart only (Nasdaq 5M 0.75); total / symbol caps unchanged
 input double FTMORiskCapPercent=0.5; // per-entry cap, % of the saved reference balance; the installer sets it to the chosen risk (2026-10-30). Totals: the two multiples below
+input bool   FTMOCountPendingRisk=false;   // 2026-12-24 owner: false = only OPEN positions count in the open-risk / symbol caps and the daily reserve
 input double FTMOOpenRiskPercent=2.5;   // 2026-12-09 owner: total loss if EVERY stop loss (positions + pending orders) is hit <= this % of the reference balance; 0 = use FTMOTotalRiskMultiple
 input double FTMOTotalRiskMultiple=4.5; // total open stop risk = this x the per-entry cap; 0 = no total cap (installer: 4.5 / 6 / 8 / none, 2026-11-03)
 input double FTMOMinLotMaxMultiple=0.0; // 2026-11-25: if even the broker minimum lot risks more than the budget, trade the minimum lot when it risks at most this x the per-entry cap; 0 = skip (old rule). Every package SET sets 2.0 (owner: "minimum lot up to 2x for all bats")
@@ -250,7 +251,7 @@ ENUM_ORDER_TYPE FTMOMarketType(const ENUM_ORDER_TYPE t){if(t==ORDER_TYPE_BUY_STO
 bool FTMOFreeStop(const MqlTradeRequest &q){return FTMOAllowStopOrders && FTMOStopOrdersNoChecks && q.action==TRADE_ACTION_PENDING && q.position==0 && (q.type==ORDER_TYPE_BUY_STOP || q.type==ORDER_TYPE_SELL_STOP);}
 bool FTMOExposure(const string symbol,double &total,double &same,double &reserve) {
    total=0;same=0;reserve=0;
-   for(int k=0;k<OrdersTotal();k++) {   // 2026-12-09: a STOP order with an SL is counted as open risk; any other pending order fails closed (old rule)
+   for(int k=0;FTMOCountPendingRisk && k<OrdersTotal();k++) {   // 2026-12-24: pending orders skipped unless FTMOCountPendingRisk   // 2026-12-09: a STOP order with an SL is counted as open risk; any other pending order fails closed (old rule)
       ulong o=OrderGetTicket(k);if(o==0)return false;
       if((long)o==ftmo_exclude_order)continue;
       ENUM_ORDER_TYPE ot=(ENUM_ORDER_TYPE)OrderGetInteger(ORDER_TYPE);

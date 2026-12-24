@@ -4,15 +4,15 @@
  "profile_folder": "_00 Live profiles/Best 1-Step",
  "package_json": "_00 Live profiles/Best 1-Step/1-Step/PACKAGE.json",
  "package_dir": "_00 Live profiles/Best 1-Step/1-Step/package",
- "stream": "Best 1-Step 13 Since 2019 2026-12-15/INPUTS-C13.json",
- "stream_note": "Trades = one native MT5 strategy-tester run per EA of the INSTALLED no-guard package (Exness prices, Model 4 every tick: generated ticks before 2026, real ticks from 2026-01-01; 150 ms delay; 2019-01-01 to 2026-12-14). US100 and UK100 price history starts 2019-07-16, so those EAs start then. 1R = the stop loss written on each entry order; floating marks every 5 minutes from M1 bar closes; the profile's weekend / holiday flat applied afterwards, as before. Nasdaq 5M with the DI filter ON (the installers' default); 3 Way Gold with its breakout module only (as installed).",
+ "stream": "Best 1-Step Add Donchian 2026-12-21/INPUTS-S_3WG.json",
+ "stream_note": "Trades = one native MT5 strategy-tester run per EA (Exness prices, Model 4 every tick: generated ticks before 2026, real ticks from 2026-01-01; 150 ms delay), using the installed package's inputs; the report uses the trades from 2020-01-01 to 2026-12-14 (owner rule 2026-12-21: every result starts in 2020). Gold Donchian Scalper = the native run of its research EA, which the profile wrapper reproduces trade for trade (228 of 228). 1R = the stop loss written on each entry order; floating marks every 5 minutes from M1 bar closes; the profile's weekend / holiday flat applied afterwards. Nasdaq 5M and USDJPY London with the DI filter ON (the installers' default).",
  "split": {
-  "start": "2019-01-01",
+  "start": "2020-01-01",
   "dev_end": "2023-12-15",
   "val_end": "2024-12-15",
   "end": "2026-12-15",
-  "label": "since 2019",
-  "note": "Pipeline split (data_split.py, 2019-01-01 to 2026-12-15): out-of-sample = the last two years, validation = the year before, development = before that. Several EAs were chosen or tuned after these years had been seen, so 'out-of-sample' here is out-of-sample for the split, NOT untouched data."
+  "label": "since 2020",
+  "note": "Pipeline split (data_split.py, 2020-01-01 to 2026-12-15): out-of-sample = the last two years, validation = the year before, development = before that. Several EAs were chosen or tuned after these years had been seen, so 'out-of-sample' here is out-of-sample for the split, not untouched data."
  },
  "eas": [
   {
@@ -37,15 +37,17 @@
    ]
   },
   {
-   "slug": "3-way-gold",
-   "stream_key": "3-way-gold#930930101",
-   "rules": "rules/3-way-gold.md",
+   "slug": "donchian-scalper",
+   "stream_key": "donchian-scalper-xau",
+   "rules": "rules/donchian-scalper.md",
    "evidence": [
-    "Best 1-Step 13 Since 2019 2026-12-15/native/3-way-gold",
-    "QuantLab Gold Trio Pipeline 2026-09-30/REPORT.md",
-    "3 Way Gold Deployment 2026-09-30/README.md"
+    "Donchian Scalper Raw 2026-12-20/native/nw-XAUUSD-MAIN-all",
+    "Donchian Scalper Raw 2026-12-20/REPORT.md",
+    "Donchian Scalper Raw 2026-12-20/RULES.md",
+    "Best 1-Step Add Donchian 2026-12-21/README.md",
+    "_00 Live profiles/Best 1-Step/parity/PARITY_DONCHIAN.json"
    ],
-   "single_key": "3-way-gold#930930101"
+   "stream_type": "native MT5 ledger of the research EA (= the profile wrapper, 228 of 228 trades)"
   },
   {
    "slug": "ema3",
@@ -149,19 +151,18 @@
   "Account state": "asked: NEW or CONTINUE (size, highest end-of-day balance, best day)"
  },
  "single_results": "Profile vs Single EA 2026-12-08/RESULTS.json",
- "single_note": "Previous data (2021-10 to 2026-10), not re-run since 2019. Each EA ALONE on its own FTMO 1-Step $100k account, no guard, fixed % risk, buy a new account after a breach, withdraw every 14 days, Monte Carlo 1,000 x 36 months. Nasdaq Efficiency Breakout was not part of that comparison (no single-account row).",
+ "single_note": "Previous data and roster (2021-10 to 2026-10), not re-run since. Each EA ALONE on its own FTMO 1-Step $100k account, no guard, fixed % risk, buy a new account after a breach, withdraw every 14 days, Monte Carlo 1,000 x 36 months. Nasdaq Efficiency Breakout was not part of that comparison (no single-account row).",
  "guarded": {
-  "challenge": "Best 1-Step 13 Since 2019 2026-12-15/F1P-C13-0.50.json",
-  "funded": "Best 1-Step 13 Since 2019 2026-12-15/F1F-C13-0.50-REINSTALL.json",
-  "note": "Python replay of the FTMO 1-Step guard AS INSTALLED (0.5% of the current balance per entry, total open stop risk <= 2.5% of the balance, 3x per symbol, floor stop OFF, withdrawals accepted), FTMO 1-Step rules, $100k. Challenge: every weekday start from 2019-07-16 (first US100 day) + 2,000 Monte Carlo paths built from 28-day blocks. Funded: FTMO 1-Step funded rules, reward every 14 days, guard re-based after each reward. The guard cannot run in the MT5 strategy tester, so these numbers come from a replay of its rules. News closes are not simulated. Challenge and funded = the same 12 EAs (Relative Strength removed from the profile on 2026-12-15).",
-  "challenge_noguard": "Best 1-Step 13 Since 2019 2026-12-15/F1P-C13NG-0.50.json",
-  "challenge_frozen": "Best 1-Step 13 Since 2019 2026-12-15/F1P-C13FZ-0.50.json",
-  "challenge_rs": "Best 1-Step 13 Since 2019 2026-12-15/F1P-F13-0.50.json",
-  "funded_rs": "Best 1-Step 13 Since 2019 2026-12-15/F1F-F13-0.50-REINSTALL.json"
+  "challenge": "Best 1-Step Add Donchian 2026-12-21/F1P-S_3WG-0.50.json",
+  "funded": "Best 1-Step Payout 30 Days 2026-12-21/F1F-CUR-0.50-REINSTALL.json",
+  "challenge_noguard": "Best 1-Step Cut Under 50R 2026-12-21/F1P-CURNG-0.50.json",
+  "challenge_rs": "Best 1-Step Add RS Donchian 2026-12-21/F1P-CURRS-0.50.json",
+  "funded_rs": "Best 1-Step Add RS Donchian 2026-12-21/F1F-CURRS-0.50-REINSTALL.json",
+  "note": "Python replay of the FTMO 1-Step guard AS INSTALLED (0.5% of the current balance per entry, total open stop risk <= 2.5% of the balance, 3x per symbol, floor stop OFF, withdrawals accepted), FTMO 1-Step rules, $100k, trades from 2020-01-01. Challenge: every weekday start + 2,000 Monte Carlo paths built from 28-day blocks. Funded: FTMO 1-Step funded rules, first reward after 30 days and then every 30 days, guard re-based after each reward. The guard cannot run in the MT5 strategy tester, so these numbers come from a replay of its rules. News closes are not simulated. Challenge and funded = the same 12 EAs."
  },
  "noguard_profile": "Profile vs Single EA 2026-12-08/RESULTS.json",
  "live_replay": "Best 1-Step FTMO Two Months 2026-12-04/REPLAY_2M.json",
- "live_replay_note": "Not re-run since 2019. Native MT5 runs on FTMO's own prices (read-only export of the FTMO terminal, real ticks 2026-09-22 to 2026-11-20), then the guard replayed on a $10k account at 0.5%. Roster at the time: 12 EAs, including UK100 Monday Dip (since removed) and without USDJPY Gotobi, Nasdaq Efficiency Breakout and Relative Strength. One period only.",
+ "live_replay_note": "Not re-run. Native MT5 runs on FTMO's own prices (read-only export of the FTMO terminal, real ticks 2026-09-22 to 2026-11-20), then the guard replayed on a $10k account at 0.5%. Roster at the time: 12 EAs, including UK100 Monday Dip (since removed) and without USDJPY Gotobi, Nasdaq Efficiency Breakout and Relative Strength. One period only.",
  "out_dir": "Profile Book/out",
  "pdf_name": "Best 1-Step Profile Report.pdf",
  "audit_dir": "C:/Users/hama101/Desktop/audit/audit 2",
@@ -186,22 +187,39 @@
   "FOMC Gold Presser EA 2026-12-15/EA/FOMC Gold Presser EA.mq5",
   "FOMC Gold Presser EA 2026-12-15/EA/FomcDates.mqh",
   "FOMC Gold Presser EA 2026-12-15/native.py",
-  "Best 1-Step Add Candidates 2026-12-14/RESULTS.md"
+  "Best 1-Step Add Candidates 2026-12-14/RESULTS.md",
+  "Best 1-Step Add Donchian 2026-12-21/README.md",
+  "Best 1-Step Add Donchian 2026-12-21/study.py",
+  "Best 1-Step Add Donchian 2026-12-21/RESULTS.json",
+  "Best 1-Step Payout 30 Days 2026-12-21/study.py",
+  "Best 1-Step Payout 30 Days 2026-12-21/FREEZE_DISCLOSURE.json",
+  "Best 1-Step Cut Under 50R 2026-12-21/study.py",
+  "Best 1-Step 2024 Path 2026-12-21/path.py",
+  "Best 1-Step 2024 Path 2026-12-21/ten_k.py",
+  "Best 1-Step 2024 Path 2026-12-21/hundred_k.py",
+  "Best 1-Step 2024 Path 2026-12-21/fullpath_now.py",
+  "Donchian Scalper Raw 2026-12-20/REPORT.md",
+  "Donchian Scalper Raw 2026-12-20/RULES.md",
+  "_00 Live profiles/Best 1-Step/parity/PARITY_DONCHIAN.json",
+  "MT5 vs Python Ticks 2026-12-21/REPORT.md",
+  "Best 1-Step Nasdaq DI Off vs On 2026-12-22/PATH_10K.json",
+  "Best 1-Step Nasdaq DI Off vs On 2026-12-22/PATH_10K_UJ.json"
  ],
  "_help_audit": "make_audit.py copies the profile package, Profile Book, every 'evidence' path, 'audit_extra' and the engines they load into audit_dir.",
- "rs_note": "Owner decision 2026-12-15: Relative Strength REMOVED from the profile (both phases). Since-2019 data (2019-07-16 to 2026-12-14), guarded FTMO 1-Step $100k, 0.5%: it makes money on its own (+83R since 2019) but its losing days stack on the other Nasdaq New York-open EAs. Challenge Monte Carlo pass <= 180 d 88.7% without it vs 86.8% with it (accounts lost 7.8% vs 10.6%); funded Monte Carlo 3-year median total $84.7k without vs $61.4k with, accounts lost within 12 months 31.1% vs 39.9%, same median income per month while alive ($3,868). In-sample replay, not a forecast. Its research source, rules page and evidence stay on disk; it is no longer in any Best 1-Step installer.",
+ "rs_note": "Owner decision 2026-12-15: Relative Strength REMOVED from the profile (both phases). Re-checked on 2020 data with the current Donchian build (2026-12-21): guarded FTMO 1-Step $100k, 0.5%, challenge Monte Carlo pass <= 180 d 90.1% without it vs 88.6% with it, accounts lost 7.1% vs 9.3%. Its losing days stack on the other Nasdaq New York-open EAs. In-sample replay, not a forecast. Its research source, rules page and evidence stay on disk; it is no longer in any Best 1-Step installer.",
  "verification": [
   "Every EA was compiled from source with 0 errors and 0 warnings, for both the guarded and the no-guard version.",
-  "Parity: each profile build was run in the MT5 strategy tester against the tested research version and produced the same trades (e.g. Nasdaq Efficiency Breakout 128 of 128 trades, identical profit; Relative Strength checked the same way).",
+  "Parity: each profile build was run in the MT5 strategy tester against its tested research version and produced the same trades (e.g. Gold Donchian Scalper 228 of 228, Nasdaq Efficiency Breakout 128 of 128).",
   "No-guard sizing check (native tester, Nasdaq 5M, $104,000 account): budget $520 per trade = 0.5% of the current balance, recalculated after every closed trade.",
   "The installers were validated offline (integrity of every compiled EA and setting checked); no account was touched while building.",
   "Statistical gates per EA (pipeline): profit factor, development / validation split, random-entry control, cost stress, three-way Monte Carlo (reshuffle, resample, randomize).",
-  "Revert (2026-12-15): the profile files (guarded and no-guard EAs, settings, installers) were restored byte for byte from the 13-EA build of 2026-12-15 00:09 (Nasdaq DI default ON); only the installer's open-risk wording was re-applied. All four Best 1-Step installers pass their validation run.",
-  "Since-2019 rebuild (2026-12-15): 13 native MT5 runs of the installed no-guard package, 2019-01-01 to 2026-12-14, Model 4, $100k, 0.5%, Nasdaq 5M DI ON; every run applied its inputs and has no init / history errors except 8 'no history' lines at the start of the Relative Strength run (US500 reference). 10 EAs reproduce the earlier 19-EA-build runs trade for trade; EMA3 and Nasdaq 5M add one trade on 2026-12-14 (newer tester data); 3 Way Gold now runs its breakout module only, as installed. Stopped-out trades average -1.00 to -1.03 R in every EA, so 1R is measured correctly.",
-  "XAU RSI VWAP audit fix H10 (UTC-day VWAP reset + 10% spread cap): the since-2019 run of the installed EA equals the fixed research copy trade for trade (410/410); on FTMO prices the fix changes 154 of 286 entries (PF 1.21 -> 1.40). Details on the EA page.",
-  "Relative Strength removed (2026-12-15, BEST1STEP-20261215-12EA): full rebuild from unchanged sources (only the Relative Strength files left the packages), weekend flat re-added, all four Best 1-Step BATs pass -ValidateOnly with 12 EAs. Native check of every recompiled no-guard EA against the since-2019 runs: see parity/PARITY_NORS.json.",
   "Engine fix (2026-12-20): the FTMO 1-Step challenge engine applied the guard limits even when the guard was switched off, so earlier no-guard challenge results were really guarded. Fixed (no guard = FTMO rules + broker margin only) and the affected runs were re-run; the old results are kept for reference. Guarded results were not affected.",
-  "Forward check (2026-12-20): the last full week on the live Exness demo account matched the simulation on 22 of 22 trades, with the same exit minute on 20 of 21 closed trades and an average difference of 0.013R per trade."
+  "Donchian swap (2026-12-21, BEST1STEP-20261221-DONCHIAN-12EA): Gold Donchian Scalper added to the guarded and the no-guard builds. Native parity of the profile wrapper vs the research EA: 228 of 228 trades identical; restart test 99.9%. All Best 1-Step installers pass their validation run. The guarded wrapper cannot run in the tester.",
+  "Clear order comments (2026-12-20): each EA writes its own name in the order comment; no-guard parity 12 of 12 EAs identical trades.",
+  "DI filters re-checked (2026-12-22): fresh native runs of Nasdaq 5M and USDJPY London with the DI filter ON reproduce the profile's trades exactly (1,377 of 1,377 and 652 of 652). With DI OFF the guarded $10k FTMO 1-Step pass rate falls (Nasdaq 89.0% -> 77.3%, USDJPY 89.3% -> 79.6%), so both stay ON.",
+  "MT5 vs Python real ticks (2026-12-21): the same trades re-run on Dukascopy real ticks from 2020: profile +1,130R in MT5 vs +1,250R in Python, so MT5 is the more cautious of the two. Only XAU RSI VWAP is clearly better in MT5 (+17.5R vs +5.4R).",
+  "XAU RSI VWAP audit fix H10 (UTC-day VWAP reset + 10% spread cap) is in the installed EA; on FTMO prices from 2021-08 it changes 154 of 286 entries (PF 1.21 -> 1.40). Details on the EA page.",
+  "Forward check: live Exness demo vs the simulation, week of 2026-12-14: every trade of the current EAs matched (see the forward-check section)."
  ],
  "limitations": [
   "Several EAs were chosen after the 'out-of-sample' years had been seen. Treat every result here as in-sample evidence, not a forecast.",
@@ -210,10 +228,10 @@
   "News closes, slippage beyond the tester's 150 ms delay, and broker outages are not simulated.",
   "Nasdaq exposure is concentrated: five of the twelve EAs trade the Nasdaq.",
   "Risk stacks: 0.5% is per trade per EA. On the no-guard version there is no shared daily stop.",
-  "Since-2019 results replay the guard as installed (0.5% and 2.5% total open risk of the current balance). Sections marked 2021-2026 used the guard model frozen in 2026-11 (2.25% total open risk on the saved balance).",
+  "Results replay the guard as installed (0.5% and 2.5% total open risk of the current balance).",
   "Before 2026 the MT5 tester generates ticks from M1 bars (real ticks only from 2026-01-01). EAs with tight stops can fill differently on real ticks.",
-  "Some exits fell while the market was closed (3 Way Gold and Overnight Bias ORB time exits): the EA retries and the trade closes at the next open price, as it would live on the same broker.",
-  "Since-2019 finding: XAU RSI VWAP (-7.8R) and ORB VP Volume Confirmed (-1.0R) lose in the 2019-2023 development years and make their money in 2024-2026; 3 Way Gold breakout is flat there (+0.1R). Every other EA is positive in development, validation and out-of-sample. The profile is positive in every calendar year (2019 +6.7R, the weakest; 2022 +257R, the best), but 2022 and 2024-2026 carry most of the result."
+  "Some exits fell while the market was closed (Overnight Bias ORB time exits): the EA retries and the trade closes at the next open price, as it would live on the same broker.",
+  "Data from 2020: XAU RSI VWAP (-7.1R) and ORB VP Volume Confirmed (-2.8R) lose in the 2020-2023 development years and make their money in 2024-2026. Every other EA is positive in development, validation and out-of-sample. The profile is positive in every calendar year (2020 +54.8R, the weakest; 2022 +241.6R, the best), but 2022 and 2024-2026 carry most of the result."
  ],
  "questions": [
   {
@@ -232,7 +250,7 @@
     "Is the breach check realistic? It uses 5-minute floating marks from M1 bar closes, not ticks.",
     "Is the Monte Carlo method (2,000 paths of 28-day blocks from history) sound, or does it overstate the pass rate?",
     "Are costs, swaps, spreads at news and session opens, and slippage modelled well enough? What would a fair cost stress be?",
-    "Are the funded assumptions realistic (reward every 14 days, reinstall after each reward, FTMO 1-Step funded rules)?"
+    "Are the funded assumptions realistic (first reward after 30 days, then every 30 days, reinstall after each reward, FTMO 1-Step funded rules)?"
    ]
   },
   {
@@ -267,7 +285,7 @@
    "items": [
     "What should a demo forward test cover, and for how long, before real money?",
     "What should switch an EA off live (health check, drawdown, losing streak)?",
-    "How much of the result depends on the 2024-2026 gold and Nasdaq trends? Do the 2019-2023 years change your view?",
+    "How much of the result depends on the 2024-2026 gold and Nasdaq trends? Do the 2020-2023 years change your view?",
     "Is anything unclear or missing for an independent review? Is there anything you would not trust at all?"
    ]
   }
@@ -292,17 +310,32 @@
  "update_curves_note": "One 5-year path per version, replayed with the guard rules as installed (with guard = FTMO funded account, rewards withdrawn every 14 days, totals include rewards) or margin only (no guard = one compounding account). The account keeps trading after an FTMO limit touch only to show the rest of the path: a real FTMO account would be LOST at the first touch, so these totals are not FTMO income. Use the Monte Carlo tables above to compare versions. Best / worst day here = change of total equity from the previous day (with guard: % of $100k), so the current profile shows +7.59% / -2.21% instead of the +7.94% / -2.01% (closed P&L basis) in the earlier section; trades and totals are identical.",
  "update_screen_note": "Base = current challenge roster minus US100 Selective ORB V3, Nasdaq DI OFF. Rule (fixed before the runs): a candidate may lower Monte Carlo pass <= 180 d by at most 1.0 point, raise accounts lost by at most 1.0 point, and must not lower pass <= 60 d. Lanes: Full EA portfolio members (website settings), Turnaround Tuesday and Noise Band (research), Noise Area and UK100 Monday dip, FOMC gold (XAU News Rebuild S4). All with the profile's weekend / holiday flat applied. Selection bias: 26 EAs screened on the same years.",
  "update_corr_note": "Correlation of daily and monthly R per EA (each trade counted on its close day), native ledgers 2021-10 to 2026-10. The profile is well diversified on average; the Nasdaq New York open EAs (Nasdaq 5M, Nasdaq Efficiency Breakout, Morning Momentum, Overnight Bias ORB, Relative Strength) form one cluster and cause the worst days. Correlations usually rise in market stress.",
- "data_start": {
-  "USTEC": "2019-07-16",
-  "UK100": "2019-07-16"
- },
- "pass_note": "FTMO 1-Step $100k challenge, 0.5% per trade, Monte Carlo 2,000 paths from the 2019-07-16 to 2026-12-14 history; the 12-EA profile. Without guard = FTMO rules only, same trades. The last row re-runs the same trades with the guard model used by every earlier Best 1-Step result (cap on the starting balance, total 4.5 x the per-entry cap). Corrected 2026-12-20: the earlier no-guard row still applied the guard limits (engine bug, only lot sizing changed); this row is the true no-guard result.",
- "rs_stream": "Best 1-Step 13 Since 2019 2026-12-15/INPUTS-F13.json",
+ "data_start": {},
+ "pass_note": "FTMO 1-Step $100k challenge, 0.5% per trade, Monte Carlo 2,000 paths from the 2020-01-01 to 2026-12-14 history; the 12-EA profile. Without guard = FTMO rules only, same trades, lots rounded up.",
+ "rs_stream": "Best 1-Step Add RS Donchian 2026-12-21/INPUTS-CURRS.json",
  "fullpath": {
-  "summary": "Best 1-Step Last Week 2026-12-20/FULLPATH_SUMMARY.json",
-  "sub": "A new FTMO 1-Step account started on every weekday from 2019-07-16 to 2026-04-19 (240 days of data after each start), followed through the challenge, the funded account and the first reward. 12-EA profile, 0.5% of the current balance per trade, weekend / holiday flat ON.",
-  "note": "Replay of the native MT5 trade ledgers (Exness, 2019-07-16 to 2026-12-14, 5-minute marks). Challenge: +10% with the best day at most 50% of the profit, no open trade; new entries stop once that is reached (you turn the EAs off). Losses: 3% of the account size from the Prague-midnight balance, 10% below the highest end-of-day balance. Funded account starts 3 days after the pass; first reward can be requested 14 days later, when flat, in profit and with the best day at most 50% of the cycle profit; reward = 90% of the profit. With guard = the installed guard (Ready for FTMO, floor stop OFF; lots rounded down, minimum lot allowed up to 1.5x the budget). No guard = FTMO rules only, lots rounded up (broker minimum if smaller). The guard results reproduce the frozen engine (pass <= 180 d at $100k 80.4 / 93.1 / 100% vs 78.6 / 93.1 / 100% for dev / validation / OOS). Not modelled: challenge fee, news closes, FTMO verification time beyond 3 days.",
-  "reading": "Reading: the guard roughly doubles the chance of ever receiving a first reward (about 80% vs 48-56% of starts over all history). No guard passes a few weeks faster and pays a slightly bigger first reward when it gets there, but loses the challenge or the funded account far more often. On $10k the no-guard version is worse than on $100k because the broker minimum lot (US100 0.05) forces some trades above 0.5%. The last two years were the best period; use the all-starts rows as the safer expectation."
+  "summary": "Best 1-Step 2024 Path 2026-12-21/FULLPATH_NOW.json",
+  "windows": [
+   [
+    "all 2020-25",
+    "all starts"
+   ],
+   [
+    "2020-23",
+    "dev 2020-23"
+   ],
+   [
+    "2024",
+    "validation 2024"
+   ],
+   [
+    "last 2y",
+    "last 2 years"
+   ]
+  ],
+  "sub": "A new FTMO 1-Step account started on every weekday from 2020-01-01 to 2025-11-28 (up to 400 days followed after each start), through the challenge, the funded account and the first reward. Current 12-EA profile, 0.5% of the current balance per trade, weekend / holiday flat ON.",
+  "note": "Replay of the native MT5 trade ledgers (Exness, 2020-01-01 to 2026-12-14, 5-minute marks). Challenge: +10% with the best day at most 50% of the profit, no open trade; new entries stop once that is reached. Losses: 3% of the account size from the Prague-midnight balance, 10% below the highest end-of-day balance. Funded account starts 3 days after the pass; first reward 30 days later, when flat, in profit and with the best day at most 50% of the cycle profit; reward = 90% of the profit. With guard = the installed guard (Ready for FTMO, floor stop OFF; lots rounded down, minimum lot allowed up to 1.5x the budget). No guard = FTMO rules only, lots rounded up (broker minimum if smaller). Starts in the last year have less than 400 days of data. Not modelled: challenge fee, news closes, FTMO verification time beyond 3 days.",
+  "reading": "Reading: with the guard about 85% of starts reach a first reward (median day 106-109 from the start; about $856 on $10k, $8,773 on $100k). No guard passes about 10 days faster and pays a bigger first reward, but loses the challenge about twice as often (22% vs 11-12%) and reaches a first reward in only 68% of starts. Use the all-starts rows as the expectation; the last two years were the best period."
  },
  "live_check": {
   "week": "Best 1-Step Last Week 2026-12-20/COMPARE-2026-12-14.json",
@@ -310,14 +343,11 @@
   "week_label": "Last full week 2026-12-14 to 12-18",
   "since_label": "Since 2026-11-24",
   "labels": {
-   "magic 290729": "Asia Breakout (removed)",
-   "relative-strength (removed 12-15)": "Relative Strength (removed)",
    "viewer-ndq-nx": "Nasdaq Efficiency Breakout",
    "twin-mom": "Morning Momentum",
-   "gold-breakout-ql-a": "Gold Breakout QL",
-   "3-way-gold#930930101": "3 Way Gold (breakout)"
+   "gold-breakout-ql-a": "Gold Breakout QL"
   },
-  "sub": "Exness demo account (no guard version, older install) compared with the native backtest of the installed package, trade by trade. A trade matches when the same EA opens on the same side within 15 minutes. Account details are not shown.",
+  "sub": "Exness demo account (no guard version) compared with the native backtest, trade by trade, for the EAs in the current profile. The demo still ran an older install, so trades of EAs that are no longer in the profile are left out. A trade matches when the same EA opens on the same side within 15 minutes. Account details are not shown.",
   "note": "Read only: deals were read from the running MT5 terminal; nothing on the account was changed. Live R = live net profit / (live lots x the backtest stop risk per lot). Live entries were within 0.4 pip on USDJPY, 0.15 on gold and mostly under 1 point on US100 (worst 3.7 points).",
   "differences": [
    "From 2026-12-10, when the current EAs were installed, every simulated trade was found on the live account (32 of 32).",
@@ -326,6 +356,12 @@
    "Manual closes (recorded as desktop / mobile in MT5) on 8, 9, 10, 11 and 14 December changed results by about +1.5R in total.",
    "The weekend / holiday close was not active on the live account: RSI VWAP was held through Thanksgiving and over a weekend, and two positions were open over the 19-20 December weekend.",
    "An EMA3 stop at a round 3650.00 and a USDJPY London stop hit at +0.49R suggest stops moved by hand (MT5 history does not record stop changes)."
+  ],
+  "drop_eas": [
+   "3-way-gold#930930101",
+   "magic 290729",
+   "relative-strength (removed 12-15)",
+   "magic 0"
   ]
  },
  "loo": {
@@ -336,15 +372,15 @@
    "gold-breakout-ql-a": "Gold Breakout QL",
    "3-way-gold#930930101": "3 Way Gold (breakout)"
   },
-  "sub": "Each EA's contribution to the 12-EA profile (native trades at 1R each) and the guarded FTMO 1-Step result when that EA is removed. Rule fixed before the results: a removal is recommended only if it does not lower the challenge pass rate or raise the lost rate, raises the 3-year funded median, does not raise the 12-month loss rate, and holds in the all / dev / OOS history starts.",
+  "sub": "Each EA's contribution to the 12-EA profile as it was on 2026-12-15 (3 Way Gold, since 2019) (native trades at 1R each) and the guarded FTMO 1-Step result when that EA is removed. Rule fixed before the results: a removal is recommended only if it does not lower the challenge pass rate or raise the lost rate, raises the 3-year funded median, does not raise the 12-month loss rate, and holds in the all / dev / OOS history starts.",
   "breakdown_note": "R per EA at 1R per trade, 2019-07-16 to 2026-12-15. Correlation = daily R correlation with the other 11 EAs. Worst 20 days = the profile's 20 worst days.",
   "rule_note": "Guarded FTMO 1-Step $100k at 0.5%, same engine and Monte Carlo seed as the profile results.",
-  "result_note": "Result: removing Nasdaq Efficiency Breakout or Overnight Bias ORB passes the rule on its own; every other removal lowers income or the pass rate. A follow-up (both removed, and all 12 at 0.40% / 0.35%) was not finished when this report was built, so no removal is made."
+  "result_note": "Result: removing Nasdaq Efficiency Breakout or Overnight Bias ORB passes the rule on its own; every other removal lowers income or the pass rate. A follow-up (both removed, and all 12 at 0.40% / 0.35%) was not finished when this report was built, so no removal is made.",
+  "title": "Previous roster (with 3 Way Gold, 2019 data): each EA's share, and what happens if one is removed"
  },
  "ea_labels": {
   "nasdaq-5m-candle-momentum": "Nasdaq 5M",
   "usdjpy-london-open-momentum": "USDJPY London",
-  "3-way-gold#930930101": "3 Way Gold (breakout)",
   "ema3": "EMA3",
   "us100-selective-orb-v3": "US100 Selective ORB V3",
   "xau-rsi-vwap": "XAU RSI VWAP",
@@ -353,6 +389,9 @@
   "gold-breakout-ql-a": "Gold Breakout QL",
   "twin-mom": "Morning Momentum",
   "usdjpy-gotobi": "USDJPY Gotobi",
-  "viewer-ndq-nx": "Nasdaq Efficiency Breakout"
- }
+  "viewer-ndq-nx": "Nasdaq Efficiency Breakout",
+  "donchian-scalper-xau": "Gold Donchian Scalper"
+ },
+ "rs_funded_label": "Guarded FTMO 1-Step funded, $100k, 0.5% (first reward after 30 days, then every 30 days, guard re-based after each reward)",
+ "current_only": true
 }

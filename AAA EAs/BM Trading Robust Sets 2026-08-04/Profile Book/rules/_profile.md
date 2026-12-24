@@ -6,9 +6,9 @@ Twelve small, mostly unrelated edges run on one account at the same small risk (
 
 ## Markets and timing
 - Asia / Tokyo: USDJPY Gotobi (00:55 UTC).
-- London: USDJPY London (08:00-16:00 London). (Asia Breakout removed 2026-12-11: it failed on its documented UTC session.)
+- London: USDJPY London (08:00-16:00 London).
 - New York open: Nasdaq 5M (09:35), Overnight Bias ORB, Selective ORB V3, ORB VP Volume Confirmed (gold), Morning Momentum, Nasdaq Efficiency Breakout (09:40-15:55 NY).
-- All day / swing: EMA3 (H4), 3 Way Gold breakout (12-16 UTC), Gold Breakout QL A, XAU RSI VWAP.
+- All day / swing (gold): EMA3 (H4), Gold Donchian Scalper (any time, M1 close beyond the 175-hour channel), Gold Breakout QL, XAU RSI VWAP.
 
 ## Two ways the profile runs
 - **Guarded (prop accounts):** every EA is built with the FTMO 1-Step guard described on the next page. Challenge or funded is chosen at install; the funded install asks the risk (default 0.5%).
@@ -16,11 +16,12 @@ Twelve small, mostly unrelated edges run on one account at the same small risk (
 - Both versions share three helpers: Weekend Flat (closes EA trades before weekends, long breaks and US holidays), News Guard (blocks entries and closes EA trades around high-impact news) and No Opposite (optional; refuses a trade opposite an open position on the same symbol).
 
 ## Changes in this version
-- 2026-12-15: restored to this 13-EA version (the 19-EA "all 8" test build was withdrawn). Nasdaq 5M DI filter ON by default since 2026-12-14. All numbers in this report are rebuilt from 2019 to now.
-- UK100 Monday dip removed (owner decision).
-- 2026-12-15: Relative Strength removed (owner) - on the since-2019 data it stacked losing days on the other Nasdaq New York-open EAs (funded 3-year median $61k with it vs $85k without).
-- Added: Nasdaq Efficiency Breakout (intraday Nasdaq breakout, both phases) and Relative Strength (funded phase only).
-- No-guard sizing fixed to 0.5% of the current balance on every EA (before, a fixed-dollar answer at install times the 0.75 Nasdaq factor gave $75 per Nasdaq trade on a $104k account).
+- 2026-12-21: **Gold Donchian Scalper added** (XAUUSD M1, EA 12 in this report). It replaced 3 Way Gold, which is no longer installed. Pass within 180 days 89.0% -> 90.1%, accounts lost 7.5% -> 7.1%.
+- 2026-12-22: Nasdaq 5M and USDJPY London DI filters re-tested ON vs OFF on fresh native runs: both stay ON.
+- 2026-12-15: Relative Strength removed: its losing days stacked on the other Nasdaq New York-open EAs (data from 2020: pass within 180 days 90.1% without vs 88.6% with it; funded 3-year median $105.4k vs $78.7k).
+- Earlier: Nasdaq Efficiency Breakout added; Asia Breakout and UK100 Monday dip removed.
+- No-guard sizing: 0.5% of the current balance on every EA, Nasdaq 5M included.
+- All numbers in this report use trades from 2020-01-01 to 2026-12-14; funded rewards every 30 days.
 
 ## How to read the numbers
 - Native MT5 = the strategy tester (every tick, Exness prices). Python replay = the same trades replayed through the prop rules and the guard. Monte Carlo = thousands of reshuffled histories. They are different kinds of evidence and each table says which one it is.

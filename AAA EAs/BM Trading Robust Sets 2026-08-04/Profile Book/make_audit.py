@@ -127,88 +127,83 @@ def main():
     for f in ('Install-Best1Step-1Step.ps1', 'Account-Helpers.ps1', 'PACKAGE.json'): put(LP / 'Best 1-Step' / '1-Step' / f, D / 'installers' / 'guarded' / f)
     for f in ('Install-Portfolio.ps1', 'Installer-Helpers.ps1', 'Package.json', 'Checksums.json'): put(ng_dir / f, D / 'installers' / 'no guard' / f)
     for f in ('Calyx-InstallChoices.ps1', 'Calyx-SelectEAs.ps1'): put(LP / f, D / 'installers' / f)
-    # simulation inputs / results
-    for k in ('stream', 'single_results', 'live_replay'): put(BASE / CFG[k], D / 'simulation results' / Path(CFG[k]).name)
-    if CFG.get('rs_stream'): put(BASE / CFG['rs_stream'], D / 'simulation results' / ('with relative strength ' + Path(CFG['rs_stream']).name))   # 2026-12-15 RS removed
-    for k in ('challenge', 'funded', 'challenge_noguard', 'challenge_frozen', 'funded_frozen', 'challenge_rs', 'funded_rs', 'funded_no_rs'):   # 2026-12-15: keys present in book.json only
-        if k in CFG['guarded']: put(BASE / CFG['guarded'][k], D / 'simulation results' / Path(CFG['guarded'][k]).name)
-    fin = BASE / 'Best 1-Step Final 13 2026-12-08'
-    for k in ('f13', 'f14', 'f13_cost', 'f14_cost'): put(BASE / CFG['noguard'][k], D / 'simulation results' / ('no guard ' + Path(CFG['noguard'][k]).name))
-    for f in ('INPUTS-F13.json', 'INPUTS-F14.json', 'FREEZE_DISCLOSURE.json'): put(fin / f, D / 'simulation results' / ('final 13 2026-12-08 ' + f))   # 2026-12-15: name clash with the since-2019 INPUTS-F13.json
-    # 2026-12-11 CoTrader audit step 8: corrected streams + the scripts that rebuild them
-    fix = BASE / 'Best 1-Step Audit Fixes 2026-12-11'
-    for f in ('INPUTS-A12.json', 'INPUTS-A13.json', 'CHECK.json', 'RESULTS.md', 'streams.py', 'guard_a.py', 'native.py', 'NATIVE_PLAN.json', 'RUN_STATUS.json'): put(fix / f, D / 'simulation results' / 'audit fixes' / f)
-    # 2026-12-14 audit 2: with / without the guard (current-balance risk), tester checks of the fixes, charts
-    a2 = D / 'audit 2 results'
-    for f in ('curves.py', 'audit2.py', 'CURVES.json', 'AUDIT2_RESULTS.json', 'compare.py', 'guard_a.py'): put(fix / f, a2 / f)
-    for f in sorted((BASE / CFG['out_dir'] / 'charts').glob('audit2_*.png')): put(f, a2 / 'charts' / f.name)
-    up = D / 'update 2026-12-15 results'; cand = BASE / 'Best 1-Step Add Candidates 2026-12-14'   # DI ON default, roster cuts, add-on screen
-    for f in ('UPDATE_RESULTS.json', 'TABLE.json', 'TABLE.md', 'LANES.json', 'RESULTS.md', 'study.py', 'table.py', 'combo.py', 'nog.py', 'curves_all.py', 'update.py'): put(cand / f, up / f)
-    for f in sorted(cand.glob('F1[PF]-*.json')) + sorted(cand.glob('CURVES-*.json')): put(f, up / 'sims' / f.name)
-    for sub in ('Best 1-Step Nasdaq DI ON 2026-12-14', 'Best 1-Step Roster Cut 2026-12-14'):
-        for f in sorted((BASE / sub).glob('*')):
-            if f.is_file() and not f.name.startswith('INPUTS-'): put(f, up / sub / f.name)
-    for f in sorted((BASE / CFG['out_dir'] / 'charts').glob('update_*.png')): put(f, up / 'charts' / f.name)
-    s19 = BASE / 'Best 1-Step 13 Since 2019 2026-12-15'; d19 = D / 'since 2019 results'   # 2026-12-15 revert: 13-EA native runs 2019 -> now + FTMO sims
-    put(BASE / 'Best 1-Step Since 2019 2026-12-15' / 'export_bars.py', d19 / 'export_bars.py')
-    for f in ('run.py', 'build.py', 'sims.py', 'LANES.json'): put(s19 / f, d19 / f)
-    for f in sorted(s19.glob('F1[PF]-*.json')): put(f, d19 / 'sims' / f.name)
-    for sub in sorted(x for x in (s19 / 'native').iterdir() if x.is_dir()):
+    # simulation inputs / results (2026-12-22 owner: current 12-EA roster only, every result from 2020)
+    sr = D / 'simulation results'
+    put(BASE / CFG['stream'], sr / 'trade stream 12 EAs from 2020.json')
+    if CFG.get('rs_stream'): put(BASE / CFG['rs_stream'], sr / 'trade stream with relative strength (removed) from 2020.json')
+    names = dict(challenge='FTMO 1-Step challenge guarded.json', funded='FTMO 1-Step funded guarded 30-day rewards.json', challenge_noguard='FTMO 1-Step challenge no guard.json',
+                 challenge_rs='with relative strength - challenge guarded.json', funded_rs='with relative strength - funded guarded 30-day rewards.json')
+    for k, n in names.items():
+        if k in CFG['guarded']: put(BASE / CFG['guarded'][k], sr / n)
+    fp = BASE / 'Best 1-Step 2024 Path 2026-12-21'; dp = D / 'new account replay'
+    for f in ('path.py', 'ten_k.py', 'hundred_k.py', 'fullpath_now.py', 'TEN_K.json', 'HUNDRED_K.json', 'NOGUARD_10K.json', 'NOGUARD_100K.json', 'FULLPATH_NOW.json'): put(fp / f, dp / f)
+    st = D / 'study scripts'
+    for sub, fs in (('Best 1-Step Add Donchian 2026-12-21', ('study.py', 'README.md', 'FREEZE_DISCLOSURE.json')), ('Best 1-Step Payout 30 Days 2026-12-21', ('study.py', 'FREEZE_DISCLOSURE.json')),
+                    ('Best 1-Step Cut Under 50R 2026-12-21', ('study.py',)), ('Best 1-Step Add RS Donchian 2026-12-21', ('study.py', 'STREAMS.json')),
+                    ('Best 1-Step 13 Since 2019 2026-12-15', ('build.py', 'sims.py', 'run.py'))):
+        for f in fs: put(BASE / sub / f, st / clean(sub.split(' 2026')[0]) / f)
+    di = BASE / 'Best 1-Step Nasdaq DI Off vs On 2026-12-22'; dd = D / 'DI filter check 2026-12-22'
+    for f in ('run.py', 'run_uj.py', 'study.py', 'uj_profile.py', 'path10k.py', 'path10k_uj.py', 'STREAMS.json', 'UJ_PROFILE.json', 'UJ_DI.json', 'PATH_10K.json', 'PATH_10K_UJ.json', 'UJ_DI.png', 'N5_NOW_DI.png'):
+        put(di / f, dd / f)
+    # native MT5 runs behind the stream (current EAs only; the report uses their trades from 2020-01-01)
+    nm = D / 'native MT5 runs'; s19 = BASE / 'Best 1-Step 13 Since 2019 2026-12-15' / 'native'
+    keep = {e['slug'] for e in CFG['eas']}
+    for sub in sorted(x for x in s19.iterdir() if x.is_dir()):
+        if sub.name not in keep: excluded.append(f'native run {sub.name}: EA not in the profile'); continue
         for f in sorted(sub.iterdir()):
-            if f.is_file(): put(f, d19 / 'native MT5 runs' / sub.name / f.name)
-    vw = BASE / 'XAU RSI VWAP Audit Fix Diff 2026-12-15'; dv = D / 'xau rsi vwap audit fix diff'   # 2026-12-15: before / after audit fix H10
-    for f in ('README.md', 'RESULTS.json', 'run.py', 'EA/Sources/rsi/Calyx RSI VWAP Audit Diff Research.mq5', 'EA/Sources/rsi/src_6f70cb4a7f2f.mqh'): put(vw / f, dv / Path(f).name)
-    for sub in sorted(x for x in (vw / 'native').iterdir() if x.is_dir()):
-        for f in sorted(sub.iterdir()):
-            if f.is_file(): put(f, dv / 'native MT5 runs' / sub.name / f.name)
+            if f.is_file(): put(f, nm / sub.name / f.name)
+    dn = BASE / 'Donchian Scalper Raw 2026-12-20' / 'native' / 'nw-XAUUSD-MAIN-all'
+    for f in sorted(dn.iterdir()):
+        if f.is_file(): put(f, nm / 'donchian-scalper' / f.name)
+    vw = BASE / 'XAU RSI VWAP Audit Fix Diff 2026-12-15'; dv = D / 'xau rsi vwap audit fix diff'
+    for f in ('README.md', 'RESULTS.json', 'run.py'): put(vw / f, dv / f)
     sc = LP / 'Best 1-Step' / 'parity' / 'step-checks'
     for f in ('GuardHarness.mq5', 'step_checks.py', 'STEP_CHECKS.json', 'STEP_CHECKS_GUARD2.json', 'STEP_CHECKS_RUN1.json', 'step_checks.log', 'step_checks_run1.log'):
-        if (sc / f).exists(): put(sc / f, a2 / 'tester checks' / f)
-    for f in ('audit_fixes.py', 'gbql_stop.py', 'risk_preview.py', 'build.py'): put(LP / 'Best 1-Step' / f, a2 / 'build scripts' / f)
+        if (sc / f).exists(): put(sc / f, D / 'guard tester checks' / f)
+    for f in ('audit_fixes.py', 'gbql_stop.py', 'risk_preview.py', 'donchian.py', 'clear_comments.py', 'build.py'): put(LP / 'Best 1-Step' / f, D / 'build scripts' / f)
     # parity / sizing checks
-    for f in sorted((LP / 'Best 1-Step' / 'parity').glob('*.json')): put(f, D / 'parity checks' / f.name)
+    for f in sorted((LP / 'Best 1-Step' / 'parity').glob('*.json')):
+        t = f.read_text(encoding='utf-8', errors='ignore')
+        if re.search(r'3-way-gold|3 Way Gold|3WG|rel-strength|relative-strength|ALL8|uk100', t, re.I) and 'DONCHIAN' not in f.name.upper(): excluded.append(f'parity {f.name}: about EAs no longer in the profile'); continue
+        put(f, D / 'parity checks' / f.name)
     # simulation engines (scripts that produced the numbers)
     # the guard replay engine guard_f13.py / guard_a.py load (MOMD / 'guard.py') and the no-guard engine (CoTrader audit step 8: they were missing)
-    for f in engines(fin / 'guard_f13.py') + engines(BASE / 'Best 1-Step Add Morning Momentum 2026-12-04' / 'guard.py') + engines(BASE / 'Multi Firm Funded 2026-11-17' / 'sim_crb.py'): put(f, D / 'simulation engines' / f.name)
+    for f in sorted(set(engines(BASE / 'Best 1-Step Add Donchian 2026-12-21' / 'study.py') + engines(BASE / 'Best 1-Step Payout 30 Days 2026-12-21' / 'study.py') + engines(BASE / 'Best 1-Step Cut Under 50R 2026-12-21' / 'study.py')
+                        + engines(BASE / 'Best 1-Step 2024 Path 2026-12-21' / 'path.py'))): put(f, D / 'simulation engines' / clean(f.parent.name.split(' 2026')[0] + ' - ' + f.name))
     put(BASE.parent / 'Calyx Research Pipeline' / 'robustness.py', D / 'simulation engines' / 'robustness.py')
     for f in ('build_book.py', 'book.json'): put(HERE / f, D / 'report generator' / f)
-    for f in sorted((HERE / 'rules').glob('*.md')): put(f, D / 'report generator' / 'rules' / f.name)
+    for f in [HERE / 'rules' / '_profile.md', HERE / 'rules' / '_guard.md'] + [HERE / e['rules'] for e in CFG['eas']]: put(f, D / 'report generator' / 'rules' / f.name)
     (AUDIT / 'README.md').write_text(f"""# Best 1-Step profile: audit files
 
 Start with **{CFG['pdf_name']}** (the report). Everything it shows comes from the files here.
 
-## New: 13-EA version restored + since-2019 rebuild (2026-12-15)
-- The profile is back to the 13-EA version of 2026-12-15 00:09 (challenge 12 EAs, Relative Strength funded only), Nasdaq 5M DI filter ON by default. The 19-EA "all 8" test build was withdrawn; its evidence stays in `data/update 2026-12-15 results/`.
-- Every EA re-run natively in MT5 from 2019-01-01 to 2026-12-14 (installed no-guard package, Model 4, $100k, 0.5%): `data/since 2019 results/native MT5 runs/` (report, trades, journal, inputs per EA).
-- The report's numbers, per-EA trades and year tables now come from these runs (`simulation results/INPUTS-F13.json`); FTMO sims replay the guard as installed, plus the old guard model as a check (`since 2019 results/sims/`).
+## This version
+- Profile BEST1STEP-20261221-DONCHIAN-12EA: 12 EAs, the same in the challenge and once funded, for FTMO 1-Step (guarded build) and own accounts (no-guard build).
+- New in this version: **Gold Donchian Scalper** (XAUUSD M1, folder `EAs/12 Gold Donchian Scalper`). It replaced 3 Way Gold, which is not installed any more and is not in this pack.
+- Nasdaq 5M and USDJPY London run with their DI filters ON (re-checked 2026-12-22 in `data/DI filter check 2026-12-22/`).
+- Every result uses trades from **2020-01-01** to 2026-12-14. Funded results pay the first reward after 30 days and then every 30 days.
 - Questions for the reviewer are at the end of the report.
 
-## New in audit 2 (2026-12-14)
-- All CoTrader fixes (steps 1-8) built into both packages, plus the Gold Breakout QL rejected-entry retry (step 7) and one guard bug found by the tester checks (H3: trailing high-water mark after a reward).
-- Risk is now 0.5% of the CURRENT balance per trade in BOTH builds (guarded: per-trade, 2.5% open-risk and per-symbol caps scale with the balance; FTMO limits stay % of the account size).
-- `data/update 2026-12-15 results/`: Nasdaq DI ON default, roster cuts (11 / 9 EAs), every website / research EA added alone, sets of the 8 that passed (FTMO 1-Step with and without the guard, funded), 5-year backtests of every version, correlation (UPDATE_RESULTS.json; replay streams are not included, rebuild them with study.py / combo.py `build`).
-- `data/audit 2 results/`: the with / without guard replay (CURVES.json, AUDIT2_RESULTS.json, scripts, charts) and `tester checks/` (harness EA, script, logs; 21/21 PASS on the final run, first run kept).
-- Report section "Profile results with and without the guard" (best / worst days, equity charts, equity of every EA, tester checks).
-
 ## EAs (one folder each)
-| # | EA | Chart | Magic | Phase | Trades in results |
+| # | EA | Chart | Magic | Phase | Trades from 2020 |
 |---|---|---|---|---|---|
 {chr(10).join(rows)}
 
 Each EA folder holds:
 - `guarded/`: the prop-account build (FTMO 1-Step guard compiled in): wrapper source, the strategy source it includes, the shared guard files, compiled EX5, settings (.set), compile log.
 - `no guard/`: the own-account build (0.5% of the current balance per trade): same layout.
-- `original/`: the tested research version the build starts from (where one exists; older EAs start from the production source shown in `guarded/`).
-- `results/`: `trades.csv` (every trade in the 2019-2026 tester ledger, 1R = planned loss to the initial stop), `stats.json` (per window and per year), `equity.png`.
+- `original/`: the tested research version the build starts from (where one exists).
+- `results/`: `trades.csv` (every trade from 2020-01-01, 1R = planned loss to the initial stop), `stats.json` (per window and per year), `equity.png`.
 
 ## data/
-- `guard and sizing/`: FTMO 1-Step guard, order layer, no-opposite rule, no-guard risk sizing.
-- `helpers/`: Weekend Flat and News Guard helper EAs.
-- `installers/`: install scripts for both versions (validated offline; they ask for confirmation before touching MT5).
-- `simulation results/`: the combined trade stream and the FTMO challenge / funded results used in the report (13 EAs and 13 + Relative Strength).
-- `parity checks/`: tester comparisons of each profile build against its tested research version, and the $104k sizing check.
-- `simulation engines/`: the Python scripts that replay the guard and the FTMO rules.
-- `report generator/`: the report builder and the rules pages (every [Input=value] in a rules page is checked against the installed settings).
+- `simulation results/`: the combined trade stream from 2020 and the FTMO 1-Step results used in the report (guarded challenge, guarded funded with 30-day rewards, no-guard challenge, and the Relative Strength comparison).
+- `new account replay/`: a new FTMO account started on every weekday from 2020 ($10k and $100k, with and without the guard).
+- `native MT5 runs/`: the strategy-tester runs behind the trade stream (report, trades, journal, inputs per EA). The runs start earlier for indicator history; the report uses only their trades from 2020-01-01.
+- `DI filter check 2026-12-22/`: Nasdaq 5M and USDJPY London with DI ON vs OFF.
+- `guard and sizing/`, `helpers/`, `installers/`: FTMO 1-Step guard, order layer, no-opposite rule, no-guard sizing, Weekend Flat and News Guard helpers, install scripts.
+- `parity checks/`, `guard tester checks/`: tester comparisons of each profile build against its research version, and the guard harness checks.
+- `simulation engines/`, `study scripts/`, `build scripts/`, `report generator/`: the scripts that produced the numbers, the builds and this report.
+- `xau rsi vwap audit fix diff/`: before / after the H10 fix of XAU RSI VWAP.
 
 `MANIFEST.json` = SHA-256 of every file. `EXCLUDED.txt` = what was left out and why.
 Research only: backtests and simulations, not a forecast and not investment advice.

@@ -19,5 +19,5 @@ It places a buy stop at the recent M30 high and a sell stop at the recent M30 lo
 - 0.5% risk.
 
 ## Known weaknesses
-- Optimised long only on 2019-23 (walk-forward check failed, p 0.45). The deployed Together version is an owner choice, not pipeline-qualified: native 2019-26 +201% PF 1.52, about 12.6 trades a month; shorts lost in 2019 and 2023.
+- Optimised long only on data before 2024 (walk-forward check failed, p 0.45). The deployed Together version (buy and sell stops at once) is an owner choice, not pipeline-qualified; the short side lost in 2023.
 
