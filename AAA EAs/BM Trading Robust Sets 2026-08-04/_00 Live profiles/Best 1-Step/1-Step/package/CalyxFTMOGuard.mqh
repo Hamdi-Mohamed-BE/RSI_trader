@@ -12,7 +12,7 @@ input int FTMOAllocationMode=0; // 0=fixed account-currency amount, 1=current eq
 input double FTMOAllocationValue=50.0;
 input double FTMOEntryRiskFactor=1.0; // Best 1-Step 2026-11-18: entry size factor for this chart only (Nasdaq 5M 0.75); total / symbol caps unchanged
 input double FTMORiskCapPercent=0.5; // per-entry cap, % of the saved reference balance; the installer sets it to the chosen risk (2026-10-30). Totals: the two multiples below
-input double FTMOOpenRiskPercent=2.5;   // 2026-12-09 owner: total loss if EVERY stop loss (positions + pending orders) is hit <= this % of the reference balance; 0 = use FTMOTotalRiskMultiple
+input double FTMOOpenRiskPercent=2.8;   // 2026-12-24 owner: 2.5 -> 2.8   // 2026-12-09 owner: total loss if EVERY stop loss (positions + pending orders) is hit <= this % of the reference balance; 0 = use FTMOTotalRiskMultiple
 input double FTMOTotalRiskMultiple=4.5; // total open stop risk = this x the per-entry cap; 0 = no total cap (installer: 4.5 / 6 / 8 / none, 2026-11-03)
 input double FTMOMinLotMaxMultiple=0.0; // 2026-11-25: if even the broker minimum lot risks more than the budget, trade the minimum lot when it risks at most this x the per-entry cap; 0 = skip (old rule). Every package SET sets 2.0 (owner: "minimum lot up to 2x for all bats")
 input double FTMOSymbolRiskMultiple=3.0; // same-symbol open stop risk = this x the per-entry cap; 0 = no per-symbol cap (installer: 3 / none)
@@ -27,7 +27,7 @@ input double FTMO1TargetPercent=10.0;      // 1-Step profit target, % of the ini
 input double FTMO1MaxLossPercent=10.0;     // firm max loss, % of the initial capital below the highest end-of-day balance
 input double FTMO1DailyLossPercent=3.0;    // firm max daily loss, % of the initial capital from the midnight balance
 input double FTMO1FloorBufferPercent=2.0;  // guard: new entries need projected equity >= trailing floor + this
-input double FTMO1DailyReservePercent=2.5; // guard: projected daily loss <= this; the day latches here
+input double FTMO1DailyReservePercent=2.8;   // 2026-12-24 owner: 2.5 -> 2.8 // guard: projected daily loss <= this; the day latches here
 input double FTMO1BestDayCapPercent=4.5;   // guard: no new entries today once today P&L >= this (0 = off)
 input bool   FTMO1FloorStop=true;        // 2026-12-04: false = no floor-buffer entry stop (equity may fall to the firm floor; the account can be lost). Installer: -FloorStop
 input double FTMOInitialBalance=0.0;   // 2026-12-08: firm account size when CONTINUING an account (0 = FTMOReferenceBalance); FTMO limits are % of this

@@ -3,10 +3,10 @@
 # 2026-12-04 owner: "keep trading even if we reach the guard floor, it's okay to lose the account; all EAs 0.5% (even Nasdaq 5M); lowest broker lot if the risk
 # is over 0.5%, up to 0.75%, else skip; add Morning Momentum". Fixed answers now:
 #   * FTMO 1-Step guard (3% daily, 10% trailing max loss, +10% target with best day <= 50%), all 12 EAs, risk 0.5% per trade on EVERY EA (Nasdaq 5M factor 1)
-#   * floor buffer OFF (entries continue down to the FTMO floor; the 2.5% daily stop stays); FTMO reward withdrawals accepted (trailing floor re-based)
+#   * floor buffer OFF (entries continue down to the FTMO floor; the 2.8% daily stop stays); FTMO reward withdrawals accepted (trailing floor re-based)
 #   * minimum lot used when it risks <= 1.5x the budget (0.5% -> at most 0.75%), otherwise the trade is skipped
 #   * Nasdaq 5M DI ON (default since 2026-12-14); USDJPY London DI stays ON (its tested setting); Nasdaq 5M stop = ATR x6 (current)
-#   * open risk: total <= 2.5% of the balance if every stop is hit, 3x per symbol
+#   * open risk: total <= 2.8% of the balance if every stop is hit, 3x per symbol
 #   * Weekend / holiday flat ON (FTMO funded: no weekend holds or breaks > 2 h)
 #   * News guard: Funded = +-2 min (FTMO funded Standard rule), Challenge = OFF (evaluations are exempt)
 #   * No-opposite rule OFF (FTMO only forbids opposite trades ACROSS accounts: run the same EAs on every FTMO account)

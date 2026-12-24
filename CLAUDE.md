@@ -1789,6 +1789,12 @@ of what is currently attached to a live terminal.
   in the 2.5% total cap, the symbol cap and the daily reserve (0 = old sum). Everything else unchanged. Rebuilt guarded Best 1-Step, Firm Current 12, Profile A, Profile B (no-guard builds
   have no such cap). Tester proof `Best 1-Step/parity/oco-check/` (OcoHarness.mq5 drives the real package guard, OCO_CHECK.json): 3/3 PASS (pair 900 vs old 1,400; other pending still
   sums; $500 gold entry OLD blocked / NEW admitted). 47 BATs -ValidateOnly PASS.
+- 2026-12-24 FTMO RISK LIMITS 2.8% (owner: "count the risk on the trade, dynamic based on open and pending orders ... fine if all goes up to 2.7%, at max 2.8% risk per day"):
+  guard already counts each order's real loss at its stop (0.5% = per-entry max only). `Best 1-Step/risk_limits.py` (hooked in build.py, backup build.before-risk28.py; VERSION
+  BEST1STEP-20261224-EMA120-OCO-RISK28-12EA): FTMOOpenRiskPercent 2.5 -> 2.8, FTMO1DailyReservePercent 2.5 -> 2.8 (installer passes 2.8; texts updated; Ready-For-FTMO comments).
+  FTMO's daily limit is 3% -> 0.2% left for slippage / gaps. Firm Profiles/build.py: FTMO_2S presets with open risk 2.5 -> 2.8 (Current 12; A / B FTMO_2S have no open-risk cap);
+  other firms unchanged. Rebuilt guarded Best 1-Step, Firm Current 12, A, B; oco-check 3/3 PASS on the new guard; 47 BATs PASS. Not simulated at 2.8% (sims used 2.5%).
+  `Top EAs Nasdaq USDJPY Gold 2026-12-24/top.py` (RESULTS.json, TOP8.png; `top.py all100` -> RESULTS_ALL.json, ALL100R.png): 15 EAs >= 100R 2020-26, best NEB +234.5R, G7 +227.1R.
 - Active portfolio: `AAA EAs/BM Trading Robust Sets 2026-08-04`
 - Canonical installer: `_Auto Deploy/Install-BMTradingPortfolio.ps1` inside that folder
 - Shared governor: `_Shared/CalyxAdaptivePortfolio.mqh`

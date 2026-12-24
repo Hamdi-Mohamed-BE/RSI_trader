@@ -370,7 +370,7 @@ function Read-CalyxFloorStop([string]$Current, [bool]$NoPrompt) {
     Write-Host ''
     Write-Host 'FLOOR BUFFER - stop new trades when equity is within 2% of the FTMO max-loss floor?' -ForegroundColor Cyan
     Write-Host '  ON  (default) = no new entries that could take equity below floor + 2% (protects the account, can leave it stuck near the floor)'
-    Write-Host '  OFF = keep trading down to the floor; the account can be lost (owner 2026-12-04: "it is okay to lose the account"). The 2.5% daily stop stays.'
+    Write-Host '  OFF = keep trading down to the floor; the account can be lost (owner 2026-12-04: "it is okay to lose the account"). The 2.8% daily stop stays.'
     $answer = (Read-Host 'Floor buffer ON or OFF [ON]').Trim().ToUpperInvariant()
     if (-not $answer) { $answer = 'ON' }
     if ($answer -notin @('ON','OFF')) { throw 'Answer ON or OFF.' }
@@ -391,16 +391,16 @@ $selectedEntries=@(Select-CalyxEntries @($manifest.entries) $SkipEAs ([bool]($Va
 if($false -and $Phase -eq 'Challenge' -and @($selectedEntries | Where-Object {[string]$_.slug -eq 'relative-strength'}).Count){$selectedEntries=@($selectedEntries | Where-Object {[string]$_.slug -ne 'relative-strength'});Write-Host 'Relative Strength skipped: funded only (it is not in the simulated challenge roster).' -ForegroundColor Yellow}   # H8 CoTrader audit 2026-12-11
 Write-Host ("Final roster ({0} EAs, phase {1}): {2}" -f $selectedEntries.Count,$Phase,((@($selectedEntries | ForEach-Object {[string]$_.label})) -join ', ')) -ForegroundColor Cyan   # H8
 Write-Host ('Nasdaq 5M: '+(Get-CalyxNasdaqVersionText $NasdaqStopVersion))
-$TotalRiskCap='4.5'   # 2026-12-15: not asked; the guard's 2.5% open-risk cap (FTMOOpenRiskPercent) overrides this multiple
+$TotalRiskCap='4.5'   # 2026-12-15: not asked; the guard's 2.8% open-risk cap (FTMOOpenRiskPercent) overrides this multiple
 if(-not $SymbolRiskCap -and $Firm -ne 'FTMO_1S'){$SymbolRiskCap='NONE'}   # firm simulations: no symbol cap
 $SymbolRiskCap=Read-CalyxSymbolRiskCap $SymbolRiskCap ([bool]$ValidateOnly)
-Write-Host ("Open-risk caps: total 2.5% of the current balance if every stop loss is hit (Gold Breakout buy + sell stop pair counted once); per symbol "+$(if($SymbolRiskCap -eq 'NONE'){'no cap'}else{"$SymbolRiskCap R"}))
+Write-Host ("Open-risk caps: total 2.8% of the current balance if every stop loss is hit (Gold Breakout buy + sell stop pair counted once); per symbol "+$(if($SymbolRiskCap -eq 'NONE'){'no cap'}else{"$SymbolRiskCap R"}))
 if([double]::IsNaN($RiskValue) -or [double]::IsInfinity($RiskValue) -or $RiskValue -le 0 -or ($RiskMode -eq 'PERCENT' -and $RiskValue -gt 10)){throw 'Invalid risk selection.'}
 Write-Host 'BEST 1-STEP, FTMO 1-STEP: ten EAs / Gold Donchian Scalper / Overnight Bias ORB + Gold Breakout QL + Morning Momentum + USDJPY Gotobi + Nasdaq Efficiency Breakout / Nasdaq 5M risk factor asked / any MT5 hedging account (built for FTMO 1-Step).' -ForegroundColor Cyan
 Write-Host 'Each trade risks the amount you chose (at most 2% of the saved starting balance) and never more than the strategy request; lots round DOWN.' -ForegroundColor Yellow
 if($ValidateOnly){
     foreach($entry in $manifest.entries){$null=Get-PropReadyPresetInputs $entry}
-    Write-Host 'PASS: 11 integrity-checked guarded EAs (Profile A, firm presets for $Firm in FIRM_PRESETS.json; default 0.5% risk, total open risk <= 2.5% of the balance, 3x per symbol); Nasdaq DI default ON. No account accessed.';exit 0
+    Write-Host 'PASS: 11 integrity-checked guarded EAs (Profile A, firm presets for $Firm in FIRM_PRESETS.json; default 0.5% risk, total open risk <= 2.8% of the balance, 3x per symbol); Nasdaq DI default ON. No account accessed.';exit 0
 }
 
 $candidates=@(Get-Mt5Candidates | Where-Object {
@@ -516,7 +516,7 @@ foreach($entry in $selectedEntries){
     $inputs['FTMO1MaxLossPercent']='10.0'
     $inputs['FTMO1DailyLossPercent']='3.0'
     $inputs['FTMO1FloorBufferPercent']='2.0'
-    $inputs['FTMO1DailyReservePercent']='2.5'
+    $inputs['FTMO1DailyReservePercent']='2.8'   # 2026-12-24 owner: 2.5 -> 2.8
     $inputs['FTMO1BestDayCapPercent']='4.5'
     foreach($fpi in (Get-FirmPhasePreset).inputs.PSObject.Properties){$inputs[$fpi.Name]=[string]$fpi.Value}   # firm limits + simulated guard rules for this phase
     $inv=[Globalization.CultureInfo]::InvariantCulture;$inputs['FTMOInitialBalance']=([double]$firm.Size).ToString('G17',$inv);$inputs['FTMO1HighWaterSeed']=([double]$firm.HighWater).ToString('G17',$inv);$inputs['FTMO1BestDaySeed']=([double]$firm.BestDay).ToString('G17',$inv)   # 2026-12-08 (A5)
@@ -534,7 +534,7 @@ Write-Host "Broker: $($probe.account.company) / login $login / $server / balance
 Write-Host "Saved risk reference: $initial $currency; phase $Phase."
 Write-Host "Requested risk: $RiskValue $RiskMode = $capPercent% of the saved starting balance; per-entry maximum: $([math]::Round($initial*$capPercent/100,2)) $currency."
 Write-Host "FTMO 1-Step rules: target $($initial*1.10) (+10%); daily loss $($initial*0.03) (3%) from each midnight balance; max loss 10% below the highest end-of-day balance (floor starts at $($initial*0.90) and only rises); best day <= 50% of total profit."
-Write-Host "Guard: total open risk <= 2.5% of the current balance if every stop loss is hit ($([math]::Round([double]$probe.account.balance*0.025,2)) now); per symbol $(Get-CalyxCapText $SymbolRiskCap ($initial*$capPercent/100)); new entries stop $($initial*0.02) above the trailing floor (starts at $($initial*0.92)) and at a $($initial*0.025) daily loss (2.5%); no new entries after a $($initial*0.045) (4.5%) day; Challenge stops at +10% once the best-day rule holds."
+Write-Host "Guard: total open risk <= 2.8% of the current balance if every stop loss is hit ($([math]::Round([double]$probe.account.balance*0.028,2)) now); per symbol $(Get-CalyxCapText $SymbolRiskCap ($initial*$capPercent/100)); new entries stop $($initial*0.02) above the trailing floor (starts at $($initial*0.92)) and at a $($initial*0.028) daily loss (2.8%); no new entries after a $($initial*0.045) (4.5%) day; Challenge stops at +10% once the best-day rule holds."
 Write-Host 'Admission guard only: it never closes trades. A gap or a run of open losers can still breach FTMO limits.' -ForegroundColor Yellow
 Write-Host 'Seven entries / three losing positions maximum per Prague day; 80% protected-equity margin cap.'
 Write-Host "Nasdaq DI: $NasdaqDIFilter / USDJPY DI: $UsdJpyDIFilter (ADX20 kept). News and hourly EAs are not included."
@@ -544,7 +544,7 @@ Write-Host ''
 Write-Host ("RISK PER TRADE (approx. loss if the stop loss is hit) = {0}% of the CURRENT balance (now about {1:N2} {2}; grows / shrinks with the balance)" -f $capPercent,$initial,$currency) -ForegroundColor Cyan
 $portfolio | ForEach-Object { [pscustomobject]@{EA=$_.Label;Symbol=$_.BrokerSymbol;Minutes=$_.Period;'Approx risk / trade'=('{0:N2} {1}' -f ($perEntry*[double]$_.Factor),$currency)} } | Format-Table -AutoSize
 $mlText=if($MinLot -eq 'OFF'){'skipped'}else{'traded only if it risks at most {0:N2} {1} ({2} x), else skipped' -f ($perEntry*[double]$MinLot),$currency,$MinLot}
-Write-Host ("Lots round DOWN. If even the broker minimum lot risks more: {0}. Gold Breakout always places its order (selected risk, else the minimum lot). Total open risk if every stop is hit: at most {1:N2} {2} (2.5%)." -f $mlText,($initial*0.025),$currency) -ForegroundColor Yellow
+Write-Host ("Lots round DOWN. If even the broker minimum lot risks more: {0}. Gold Breakout always places its order (selected risk, else the minimum lot). Total open risk if every stop is hit: at most {1:N2} {2} (2.8%)." -f $mlText,($initial*0.028),$currency) -ForegroundColor Yellow
 Write-Host 'To use another risk: do NOT type the confirmation below (close this window) and run the BAT again; it asks the risk first.' -ForegroundColor Yellow
 if($PreflightOnly){Write-Host 'Preflight complete. Nothing installed or restarted.';exit 0}
 Write-Host 'Use one terminal/copy for this account. Stop other VPS/manual trading before confirming.'
@@ -588,7 +588,7 @@ Set-IniValue $commonIni 'Experts' 'Enabled' '0'
 Set-IniValue $commonIni 'Experts' 'Account' '1'
 Set-IniValue $commonIni 'Charts' 'ProfileLast' $ProfileName
 [IO.File]::WriteAllText((Join-Path $profile 'DEPLOYMENT.txt'),
-    "Portfolio: Best 1-Step (ten EAs, FTMO 1-Step guard)`r`nAccount: $login / $server / $currency`r`nFirm: $Firm; phase: $Phase $Step; guard rules: $((Get-FirmPhasePreset).rules)`r`nReference: $initial; start UTC: $($reference.start_utc)`r`nRequested allocation: $RiskMode $RiskValue (per-entry cap $capPercent% of reference); open-risk caps total 2.5% of balance (all stops hit) / symbol $SymbolRiskCap R`r`nNasdaq DI: $NasdaqDIFilter; USDJPY DI: $UsdJpyDIFilter`r`nNo-opposite rule: $NoOpposite`r`nNews guard: $NewsGuard; Nasdaq 5M risk factor: $NasdaqRiskFactor`r`nMinimum-lot fallback: $MinLot`r`nFloor buffer: $FloorStop; reward withdrawals accepted (trailing floor re-based)`r`nAccount state: $($firm.Mode); firm size $($firm.Size); highest EOD balance $($firm.HighWater); best day $($firm.BestDay)`r`nNews: OFF; five ORBs: 0.5R; Algo Trading: OFF`r`n",[Text.UTF8Encoding]::new($false))
+    "Portfolio: Best 1-Step (ten EAs, FTMO 1-Step guard)`r`nAccount: $login / $server / $currency`r`nFirm: $Firm; phase: $Phase $Step; guard rules: $((Get-FirmPhasePreset).rules)`r`nReference: $initial; start UTC: $($reference.start_utc)`r`nRequested allocation: $RiskMode $RiskValue (per-entry cap $capPercent% of reference); open-risk caps total 2.8% of balance (all stops hit) / symbol $SymbolRiskCap R`r`nNasdaq DI: $NasdaqDIFilter; USDJPY DI: $UsdJpyDIFilter`r`nNo-opposite rule: $NoOpposite`r`nNews guard: $NewsGuard; Nasdaq 5M risk factor: $NasdaqRiskFactor`r`nMinimum-lot fallback: $MinLot`r`nFloor buffer: $FloorStop; reward withdrawals accepted (trailing floor re-based)`r`nAccount state: $($firm.Mode); firm size $($firm.Size); highest EOD balance $($firm.HighWater); best day $($firm.BestDay)`r`nNews: OFF; five ORBs: 0.5R; Algo Trading: OFF`r`n",[Text.UTF8Encoding]::new($false))
 Start-Process -FilePath $terminalPath -ArgumentList ('/profile:"'+$ProfileName+'"') -WindowStyle Hidden
 Write-Host "Installed $ProfileName. Review all ten charts and inputs; Algo Trading remains OFF."
 Write-Host 'Turn Algo Trading ON yourself when satisfied. No orders were placed by this installer.'
