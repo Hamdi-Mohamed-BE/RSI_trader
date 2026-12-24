@@ -55,7 +55,8 @@ def rules_inputs(p, firm, phase):
              FirmBestDayRule=False, FTMO1BestDayCapPercent=0.0, FirmMinTradingDays=f['mind'], FirmMinProfitableDays=f['minp'], FirmProfitableDayPercent=0.5,
              FTMO1DailyReservePercent=round(Dr * 100, 4), FirmDayLatchPercent=round(Ld * 100, 4), FirmHardDayClosePercent=round(Hc * 100, 4),
              FirmCloseAtTarget=bool(Tg > 0 and phase != 'fu'), FTMOOpenRiskPercent=round(Oc * 100, 4), FTMO1FloorStop=bool(B > 0), FTMO1FloorBufferPercent=round(B * 100, 4) if B > 0 else 2.0,
-             FTMOSymbolRiskMultiple=0.0, FirmMaxEntriesPerDay=0, FirmMaxLossesPerDay=0)
+             FTMOSymbolRiskMultiple=0.0, FirmMaxEntriesPerDay=0, FirmMaxLossesPerDay=0,
+             FTMOShrinkToFit=firm.startswith('FTMO'))   # 2026-12-24 owner: shrink-to-fit on FTMO accounts; other firms keep their searched (refuse) rules
     if Oc == 0: v['FTMOTotalRiskMultiple'] = 0.0
     return {k: (('true' if x else 'false') if isinstance(x, bool) else str(x)) for k, x in v.items()}
 
@@ -65,7 +66,7 @@ def presets(prof):
     for firm, f in FIRMS.items():
         if prof == 'AGG' and not firm.startswith('FTMO'): continue   # owner: FTMO 1-Step / 2-Step only for now
         if firm == 'FTMO_1S':   # the installed FTMO 1-Step guard settings (guarded.py / the Best 1-Step simulations)
-            phase = lambda n: dict(target=10.0, inputs={}, news=f['news'][n], rules='installed FTMO 1-Step guard (2.5% open risk, 2.5% daily reserve, best-day cap 4.5%, 3x symbol cap, 7 entries / 3 losses a day)')  # noqa: E731
+            phase = lambda n: dict(target=10.0, inputs={}, news=f['news'][n], rules='installed FTMO 1-Step guard (2.5% open risk, 2.5% daily reserve, best-day cap 4.9%, symbol cap 1.5% (USTEC 2%), shrink-to-fit, 7 entries / 3 losses a day)')  # noqa: E731
             out[firm] = dict(name=f['name'], steps=1, note=NOTES[firm], phase1=phase('ch'), funded=phase('fu')); continue
         ch = S[firm]['challenge_pick']; fu = S[firm]['funded_pick']; e = dict(name=f['name'], steps=f['steps'], note=NOTES[firm])
         for i, t in enumerate(f['targets']):

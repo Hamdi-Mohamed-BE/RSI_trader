@@ -1812,6 +1812,17 @@ of what is currently attached to a live terminal.
   2-Step 2 challenges +$62.0k vs +$63.0k; no guard 1-Step 8 challenges +$80.7k. 24 wrappers compiled; 47 BATs -ValidateOnly PASS. NOT natively tested: the G7-only / G8-only USDJPY instances
   (components parity-tested in A / B). Not installed.
 
+- 2026-12-24 GUARD FIT RULES (owner: "build new rules + ustec 2% for both phases and UPDATE ALL BATS and push"; evidence `Guard Fit Instead Of Block 2026-12-24/`, NEW_US2 variant):
+  `_00 Live profiles/Best 1-Step/fit_rules.py` (hooked in build.py, backup build.before-fitrules.py; VERSION BEST1STEP-20261224-EMA120-OCO-R25-FIT-12EA). New guard inputs (defaults = old behaviour):
+  FTMOShrinkToFit (an entry that does not fit the 2.5% total / symbol cap / 2.5% daily reserve / floor buffer opens SMALLER to the room left, lots rounded down; refused below the minimum lot or
+  below FTMOShrinkMinPercent 0.1% of the balance), FTMOSymbolRiskPercent (> 0 = this chart's same-symbol cap as % of the balance). Installer (both phases): shrink ON, USTEC charts symbol cap 2.0%
+  (gold / USDJPY stay 1.5%), FTMO1BestDayCapPercent 4.5 -> 4.9. The replay's "3 s refusal" needed no code change (live guard already waits out the 3 s, H5). 3 losses / 7 entries / 2.5% latch / OCO pair unchanged.
+  BLOCKED-ENTRY LOG: every blocked or shrunk entry writes a row to %APPDATA%\MetaQuotes\Terminal\Common\Files\Calyx Blocked Entries\<login>.csv (same EA + reason max once a minute);
+  `Show Blocked Entries.bat` (Best 1-Step + `AAA EAs/New Profiles`) opens it. MT5's Alerts tab cannot be written by EAs.
+  Firm Profiles/build.py: FTMO 1-Step / 2-Step presets shrink ON; other firms keep their searched (refuse) rules. Rebuilt Best 1-Step guarded, Firm Current 12 / A / B / Aggressive (all 0/0).
+  Tester proof `Best 1-Step/parity/fit-check/` (FitHarness.mq5 drives the real package guard): 7/7 PASS (shrink OFF refuses, ON fits $300 room, 1.5% symbol full, 2% override admits, total-cap
+  shrink, refusals) + BLOCKED_LOG_SAMPLE.csv. 46 BATs -ValidateOnly OK. Sims (in-sample): history all starts pass <=60 d 55.2 -> 57.1%, lost 10.7 -> 10.5%, 3 y mean $51.4k -> $54.0k;
+  2026 path $74.6k -> $76.7k; 17 Dec $10k +$437 -> +$635 (Morning Momentum admitted), $100k identical (2.5% total full). Not installed; VPS needs pull + reinstall while flat (CONTINUE).
 - Active portfolio: `AAA EAs/BM Trading Robust Sets 2026-08-04`
 - Canonical installer: `_Auto Deploy/Install-BMTradingPortfolio.ps1` inside that folder
 - Shared governor: `_Shared/CalyxAdaptivePortfolio.mqh`

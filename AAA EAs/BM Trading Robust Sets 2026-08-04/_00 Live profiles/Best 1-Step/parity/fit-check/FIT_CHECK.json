@@ -1,0 +1,14 @@
+[
+ "SETUP buy magic 111 vol 0.60 sl -20.0 -> ok 10009",
+ "CHECK shrink-off-refuses PASS | shrink OFF, $500 entry with $300 room: REFUSED (FTMO 1-Step: aggregate/symbol risk cap)",
+ "Calyx guard: entry shrunk to fit the risk caps, 0.24 -> 0.14 lots, risk 480.00 -> 280.00",
+ "CHECK shrink-on-fits-room PASS | shrink ON, same entry: ADMITTED at 0.14 lots (expected 0.15 = $300 room)",
+ "CHECK symbol-cap-1.5-full PASS | symbol now $1,500 = 1.5% cap, shrink ON, no override: REFUSED (FTMO 1-Step: no room left under the risk caps (shrink))",
+ "CHECK symbol-override-2pct PASS | FTMOSymbolRiskPercent 2.0 -> symbol room $500: ADMITTED at 0.24 lots (expected full 0.25)",
+ "CHECK no-room-refused PASS | symbol now $2,000 = 2% cap: REFUSED (FTMO 1-Step: no room left under the risk caps (shrink))",
+ "SETUP buy magic 112 vol 0.20 sl -20.0 -> ok 10009",
+ "Calyx guard: entry shrunk to fit the risk caps, 0.24 -> 0.06 lots, risk 480.00 -> 120.00",
+ "CHECK total-cap-shrink-min PASS | total $2,400 of the 2.5% cap: ADMITTED at 0.06 lots (expected 0.05 = $100)",
+ "CHECK below-min-refused PASS | total $2,500 = full: REFUSED (FTMO 1-Step: no room left under the risk caps (shrink))",
+ "HARNESS DONE"
+]

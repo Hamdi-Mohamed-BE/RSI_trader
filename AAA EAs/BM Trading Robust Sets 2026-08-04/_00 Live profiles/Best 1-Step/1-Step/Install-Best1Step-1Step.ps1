@@ -495,7 +495,8 @@ foreach($entry in $selectedEntries){
     $inputs['FTMO1DailyLossPercent']='3.0'
     $inputs['FTMO1FloorBufferPercent']='2.0'
     $inputs['FTMO1DailyReservePercent']='2.5'
-    $inputs['FTMO1BestDayCapPercent']='4.5'
+    $inputs['FTMO1BestDayCapPercent']='4.9'   # 2026-12-24 owner: best-day stop 4.9% (was 4.5%)
+    $inputs['FTMOShrinkToFit']='true';$inputs['FTMOShrinkMinPercent']='0.1';$inputs['FTMOSymbolRiskPercent']=if([string]$entry.symbol -eq 'USTEC'){'2.0'}else{'0.0'}   # 2026-12-24 owner: shrink-to-fit + USTEC 2%
     $inv=[Globalization.CultureInfo]::InvariantCulture;$inputs['FTMOInitialBalance']=([double]$firm.Size).ToString('G17',$inv);$inputs['FTMO1HighWaterSeed']=([double]$firm.HighWater).ToString('G17',$inv);$inputs['FTMO1BestDaySeed']=([double]$firm.BestDay).ToString('G17',$inv)   # 2026-12-08 (A5)
     # 2026-11-03 fix: the guard never sends more than the strategy's own volume, so the strategy must ask for MORE than the chosen risk
     # (1.5x, max 5%, as funded_v1); the guard then cuts every entry to exactly the chosen risk. Nasdaq 5M keeps its own 1% code cap.

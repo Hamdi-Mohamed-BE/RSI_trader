@@ -45,13 +45,14 @@ GS = load('gbql_stop', HERE / 'gbql_stop.py')   # 2026-12-09 owner: "use old ver
 RP = load('risk_preview', HERE / 'risk_preview.py')   # 2026-12-09 owner: risk question + approximate risk per EA in the installers
 AF = load('audit_fixes', HERE / 'audit_fixes.py')
 OP = load('oco_pair', HERE / 'oco_pair.py')   # 2026-12-24 owner: Gold Breakout buy + sell stop pair counts once in the open-risk caps
+FR = load('fit_rules', HERE / 'fit_rules.py')   # 2026-12-24 owner: shrink-to-fit + USTEC symbol cap 2% + best-day stop 4.9% (Guard Fit Instead Of Block 2026-12-24, NEW_US2)
 # 2026-12-24 (later) owner: 'revert guard changes from today' -> active_risk.py unhooked (pending orders count again, per-symbol cap 3x)   # 2026-12-11 CoTrader audit fixes (H1-H12; owner: "do his changes as he says")
 NB = load('noiseband', HERE / 'noiseband.py')   # Nasdaq Noise Band code (2026-12-24 later, owner: NOT in Best 1-Step, only in Profiles A / B; the guarded branch below is used by those rosters)
 DC = load('donchian', HERE / 'donchian.py')   # 2026-12-21 owner: Gold Donchian Scalper replaces 3 Way Gold (Best 1-Step Add Donchian 2026-12-21, S_3WG)
 CC = load('clear_comments', HERE / 'clear_comments.py')   # 2026-12-20 owner: clear order comments on every EA (presentation only)
 BL = C9.BL; read, write, sub1, sha, compile_ea, set_values = C9.read, C9.write, C9.sub1, C9.sha, CC.hook(C9.compile_ea), C9.set_values
 ANY, F1S, EDGE = C9.ANY, C9.F1S, C9.EDGE; NOGUARD = LIVE / 'Packages/Best1Step'; CORE9_NG = LIVE / 'Packages/Core9'; P4_NG = LIVE / 'Packages/P4'
-VERSION = 'BEST1STEP-20261224-EMA120-OCO-R25-12EA'; TAG = 'B1O'; SCRIPT = 'Install-Best1Step-1Step.ps1'   # 2026-12-24 owner: guard back to 2.5% (risk_limits.py unhooked; 2.8% lowered the 2026 path)
+VERSION = 'BEST1STEP-20261224-EMA120-OCO-R25-FIT-12EA'; TAG = 'B1O'; SCRIPT = 'Install-Best1Step-1Step.ps1'   # 2026-12-24 owner: guard back to 2.5% (risk_limits.py unhooked; 2.8% lowered the 2026 path)
 RESEARCH = ['overnight-bias-orb']   # 2026-12-08 owner: "remove uk dip from profile" (UK100 Monday dip removed; code kept below, unused while not in SLUGS)
 AAA_NEW = []   # 2026-12-11 C2 (CoTrader audit): Asia Breakout REMOVED - on the documented UTC session (InpTesterServerClockMode=0) 5y -9.8% PF 0.91 (was +46.2% PF 1.33 on the 2-3 h late tester session). Was ['asia-breakout']   # 2026-11-18 owner: Asia Breakout added (Best 1-Step Add Gold 2026-11-18)
 DROPPED = ['xau-squeeze-momentum-standard', 'gold-band-wave', '3-way-gold']   # Noise Band swap reverted 2026-12-24 (owner: keep Selective ORB V3 here)   # 3 Way Gold removed 2026-12-21 (owner: Donchian swap)   # owner 2026-11-17: "keep EMA3 and RSI VWAP, remove Gold Band Wave and XAU Squeeze Momentum"
@@ -530,10 +531,10 @@ def guard_text():
     g = sub1(g, 'equity-anchor>=FTMOReferenceBalance*FTMO1BestDayCapPercent/100.0', 'equity-anchor>=FTMOInitial()*FTMO1BestDayCapPercent/100.0')
     g = sub1(g, 'initial balance %.2f; Prague daily reset; news OFF. Gaps/broker failures remain possible.",FTMORiskCap(),FTMOExpectedCurrency,FTMOReferenceBalance);',
              'initial balance %.2f (firm size %.2f, floor %.2f); Prague daily reset; news OFF. Gaps/broker failures remain possible.",FTMORiskCap(),FTMOExpectedCurrency,FTMOReferenceBalance,FTMOInitial(),FTMOHardFloor());')
-    return OP.guard(AF.guard(GS.guard(sub1(g, '   if(entry && !FTMOAdmit(r,result)){FileClose(lock);return false;}',
+    return FR.guard(OP.guard(AF.guard(GS.guard(sub1(g, '   if(entry && !FTMOAdmit(r,result)){FileClose(lock);return false;}',
                 '   if(entry && InpCalyxNewsBlock && CNO_NewsBlocked(r.symbol)){FileClose(lock);return FTMOReject(result,"news window on "+r.symbol);}\n'
                 '   if(entry && InpCalyxNoOpposite && CNO_OppositeOpen(r.symbol,CNO_Dir(r.type))){FileClose(lock);return FTMOReject(result,"no-opposite rule: opposite position open on "+r.symbol);}\n'
-                '   if(entry && !FTMOAdmit(r,result)){FileClose(lock);return false;}'))))
+                '   if(entry && !FTMOAdmit(r,result)){FileClose(lock);return false;}')))))
 
 
 def build_guarded(anyb, edge):
@@ -736,7 +737,7 @@ def cap_text(s):
 
 def write_installers():
     root = HERE / '1-Step'; root.mkdir(exist_ok=True)
-    (root / SCRIPT).write_bytes(cap_text(AF.installer(RP.guarded(installer()))).encode('utf-8'))
+    (root / SCRIPT).write_bytes(cap_text(FR.installer(AF.installer(RP.guarded(installer())))).encode('utf-8'))
     h = sub1(read(F1S / 'Account-Helpers.ps1'), "throw 'FTMO 1-Step requires a hedging MT5 account", "throw 'Best 1-Step requires a hedging MT5 account")
     # 2026-11-25 owner: "make it apply no matter what is open or not". Open positions / pending orders are allowed: nothing is closed, they keep
     # their server-side SL/TP, the reinstalled EAs (same magics) manage them again, and the guard counts their original stop risk.

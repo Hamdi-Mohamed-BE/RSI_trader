@@ -15,6 +15,9 @@ input double FTMORiskCapPercent=0.5; // per-entry cap, % of the saved reference 
 input double FTMOOpenRiskPercent=2.5;   // 2026-12-09 owner: total loss if EVERY stop loss (positions + pending orders) is hit <= this % of the reference balance; 0 = use FTMOTotalRiskMultiple
 input double FTMOTotalRiskMultiple=4.5; // total open stop risk = this x the per-entry cap; 0 = no total cap (installer: 4.5 / 6 / 8 / none, 2026-11-03)
 input double FTMOMinLotMaxMultiple=0.0; // 2026-11-25: if even the broker minimum lot risks more than the budget, trade the minimum lot when it risks at most this x the per-entry cap; 0 = skip (old rule). Every package SET sets 2.0 (owner: "minimum lot up to 2x for all bats")
+input double FTMOSymbolRiskPercent=0.0;   // 2026-12-24 owner: > 0 = this chart's same-symbol cap is this % of the balance (USTEC charts 2.0); needs the symbol cap ON
+input bool   FTMOShrinkToFit=false;       // 2026-12-24 owner: an entry that does not fit the open-risk / symbol / daily-reserve room is opened smaller to the room left instead of refused
+input double FTMOShrinkMinPercent=0.1;    // 2026-12-24: smallest shrunk entry, % of the balance (below it, or below the minimum lot, the entry is refused)
 input double FTMOSymbolRiskMultiple=3.0; // same-symbol open stop risk = this x the per-entry cap; 0 = no per-symbol cap (installer: 3 / none)
 input long   FTMOExpectedLogin=0;
 input string FTMOExpectedServer="";
@@ -43,7 +46,7 @@ input bool   FTMOAcceptWithdrawals=true;  // 2026-12-04: a balance WITHDRAWAL af
 double FTMORiskBase(){double b=AccountInfoDouble(ACCOUNT_BALANCE);return MathIsValidNumber(b)&&b>0?b:FTMOReferenceBalance;}   // owner 2026-12-14: risk = % of the CURRENT balance
 double FTMORiskCap(){return FTMORiskBase()*FTMORiskCapPercent/100.0*MathMax(0.05,MathMin(1.0,FTMOEntryRiskFactor));}
 double FTMOTotalRiskCap(){if(FTMOOpenRiskPercent>0)return FTMORiskBase()*FTMOOpenRiskPercent/100.0;return FTMOTotalRiskMultiple<=0?DBL_MAX:FTMORiskBase()*FTMORiskCapPercent*(FTMOTotalRiskMultiple/100.0);}
-double FTMOSymbolRiskCap(){return FTMOSymbolRiskMultiple<=0?DBL_MAX:FTMORiskBase()*FTMORiskCapPercent*(FTMOSymbolRiskMultiple/100.0);}
+double FTMOSymbolRiskCap(){if(FTMOSymbolRiskMultiple<=0)return DBL_MAX;if(FTMOSymbolRiskPercent>0)return FTMORiskBase()*FTMOSymbolRiskPercent/100.0;return FTMORiskBase()*FTMORiskCapPercent*(FTMOSymbolRiskMultiple/100.0);}   // 2026-12-24: per-chart % override (USTEC 2%)
 double FTMODailyReserve(){return FTMOInitial()*FTMO1DailyReservePercent/100.0;}
 // Highest Prague-midnight balance since this install (FTMOLedger stores it); never below the initial capital.
 double FTMO1HighWater(){string k=FTMOKey("HWM_"+IntegerToString(FTMOStartUtcTime));
@@ -296,7 +299,25 @@ bool FTMOExposure(const string symbol,double &total,double &same,double &reserve
    }
    return true;
 }
+string ftmo_log_sym="";long ftmo_log_magic=0;double ftmo_log_vol=0;bool ftmo_log_on=false;   // 2026-12-24 owner: blocked-entry log
+void FTMOLogEntry(const string what,const string why) {   // one CSV row per blocked / shrunk entry: Common\Files\Calyx Blocked Entries\<login>.csv
+   if(ftmo_dry || !ftmo_log_on)return;
+   string dk="CBL_"+IntegerToString(ftmo_log_magic)+"_"+IntegerToString((long)FTMOHash(what+why));   // the same EA + reason is written at most once a minute (EAs retry every few seconds)
+   if(GlobalVariableCheck(dk) && TimeLocal()<GlobalVariableGet(dk))return;
+   GlobalVariableSet(dk,(double)(TimeLocal()+60));
+   string fn="Calyx Blocked Entries\\"+IntegerToString(AccountInfoInteger(ACCOUNT_LOGIN))+".csv";
+   bool fresh=!FileIsExist(fn,FILE_COMMON);
+   int h=FileOpen(fn,FILE_READ|FILE_WRITE|FILE_TXT|FILE_ANSI|FILE_COMMON|FILE_SHARE_READ|FILE_SHARE_WRITE);
+   if(h==INVALID_HANDLE)return;
+   FileSeek(h,0,SEEK_END);
+   if(fresh)FileWriteString(h,"server_time,utc_time,ea,magic,symbol,lots,result,reason,balance,equity\r\n");
+   string r=why;StringReplace(r,",",";");
+   FileWriteString(h,StringFormat("%s,%s,%s,%I64d,%s,%.2f,%s,%s,%.2f,%.2f\r\n",TimeToString(TimeTradeServer(),TIME_DATE|TIME_SECONDS),TimeToString(TimeGMT(),TIME_DATE|TIME_SECONDS),
+                   MQLInfoString(MQL_PROGRAM_NAME),ftmo_log_magic,ftmo_log_sym,ftmo_log_vol,what,r,AccountInfoDouble(ACCOUNT_BALANCE),AccountInfoDouble(ACCOUNT_EQUITY)));
+   FileClose(h);
+}
 bool FTMOReject(MqlTradeResult &result,const string why) {
+   FTMOLogEntry("BLOCKED",why);
    ZeroMemory(result);result.retcode=TRADE_RETCODE_REJECT;result.comment="FTMO 1-Step: "+why;
    FTMONote(why);
    if(!ftmo_dry && FTMOBlockWorthAlert(why))FTMOAlertOnce(StringFormat("B%d_%08X",FTMODay(TimeGMT()),FTMOHash(why)),"entries blocked: "+why);   // H6 2026-12-11
@@ -351,6 +372,18 @@ bool FTMOAdmit(MqlTradeRequest &r,MqlTradeResult &result) {
    if(FTMO1BestDayCapPercent>0 && equity-anchor>=FTMOInitial()*FTMO1BestDayCapPercent/100.0)return FTMOReject(result,"best-day cap reached today");
    double total=0,same=0,reserve=0;
    if(!FTMOExposure(r.symbol,total,same,reserve))return FTMOReject(result,"unprotected/unknown exposure or pending order");
+   if(FTMOShrinkToFit) {   // 2026-12-24 owner: open smaller to the room left under the caps instead of refusing (stop distance unchanged)
+      double base0=MathMin(equity,balance-reserve);
+      double room=MathMin(FTMOTotalRiskCap()-total,MathMin(FTMOSymbolRiskCap()-same,FTMODailyReserve()-(anchor-base0)));
+      if(FTMO1FloorStop)room=MathMin(room,base0-FTMOEquityBuffer());
+      if(risk>room+1e-7) {
+         double v2=(room>0 && unit>0)?FTMOLotsDown(room/unit,step):0;
+         if(v2<vmin-1e-9 || unit*v2<FTMORiskBase()*FTMOShrinkMinPercent/100.0-1e-7)return FTMOReject(result,"no room left under the risk caps (shrink)");
+         PrintFormat("Calyx guard: entry shrunk to fit the risk caps, %.2f -> %.2f lots, risk %.2f -> %.2f",volume,v2,risk,unit*v2);
+         FTMOLogEntry("SHRUNK",StringFormat("%.2f -> %.2f lots to fit the risk caps (risk %.2f -> %.2f)",volume,v2,risk,unit*v2));
+         volume=v2;risk=unit*v2;
+      }
+   }
    if(total+risk>FTMOTotalRiskCap()+1e-7 || same+risk>FTMOSymbolRiskCap()+1e-7)return FTMOReject(result,"aggregate/symbol risk cap");
    double projected=MathMin(equity,balance-reserve)-risk;   // 2026-12-09 owner: exact loss if every stop is hit
    if((FTMO1FloorStop && projected<FTMOEquityBuffer()) || anchor-projected>FTMODailyReserve())return FTMOReject(result,"floating/reserved loss budget");
@@ -367,6 +400,7 @@ bool FTMOAdmit(MqlTradeRequest &r,MqlTradeResult &result) {
 bool FTMOOrderSend(const MqlTradeRequest &request,MqlTradeResult &result) {
    MqlTradeRequest r=request;
    CalyxApplyComment(r);   // CalyxComment 2026-12-20
+   ftmo_log_sym=r.symbol;ftmo_log_magic=(long)r.magic;ftmo_log_vol=r.volume;ftmo_log_on=!(r.action==TRADE_ACTION_DEAL && r.position>0) && r.action!=TRADE_ACTION_SLTP && r.action!=TRADE_ACTION_REMOVE;   // 2026-12-24 blocked-entry log: entries only
    bool closing=(r.action==TRADE_ACTION_DEAL && r.position>0);
    bool protection=r.action==TRADE_ACTION_SLTP;
    bool removing=r.action==TRADE_ACTION_REMOVE;

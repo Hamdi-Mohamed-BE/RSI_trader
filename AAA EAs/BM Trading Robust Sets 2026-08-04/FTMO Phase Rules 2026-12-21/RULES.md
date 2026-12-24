@@ -24,3 +24,10 @@ hedging to spread profit and get around the best-day rule is forbidden in both. 
 | CUR (weekend flat) | 20.0% | 48.6% | 69.6% | 88.7% | 7.9% | 54 | 100% / 0% |
 | HOLD (no weekend flat) | 16.3% | 46.5% | 65.5% | 87.0% | 8.9% | 58 | 100% / 0% |
 Holding is WORSE for passing (weekend gaps hit the 3% daily / trailing limits) -> challenge keeps weekend flat ON. No-guard HOLDNG run not done (stopped by the owner).
+
+## Update 2026-12-24 (read on ftmo.com/en/trading-objectives/#1-step)
+"Consistency replaces the Best Day Rule" for accounts initiated from orders created on or after 12 Oct 2026 (older orders keep the legacy Best Day Rule).
+1-Step Challenge and FTMO Account (1-Step): Best Day <= 50% of total profit; total profit = cumulative closed P&L across ALL trading days (losing days included);
+Best Day = highest closed profit in one day, measured at 00:00 CE(S)T or when the other objectives are met. Exceeding it is NOT a breach: keep trading until the best day
+is <= 50% of total profit; shown in Account MetriX. Our sims / guard already use net total profit (bal - initial), i.e. the new definition.
+The page also shows a 30% example for another account type (text could not be extracted; check before using a 2-Step / Instant account).
