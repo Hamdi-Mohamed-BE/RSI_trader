@@ -1,0 +1,6 @@
+[
+ "CHECK exposure-pair-once PASS | 1 open trade $400 + Gold Breakout buy stop $500 + sell stop $500: total at the stops NEW 900.00 (pair once) vs OLD 1400.00 (sum); symbol 900.00 vs 1400.00; reserve 900.00 vs 1400.00",
+ "CHECK exposure-other-pending-sums PASS | + a buy stop of another EA ($500): total 1400.00 (= 900 + 500)",
+ "CHECK entry-old-blocked-new-allowed PASS | balance 100000.00, total cap 2.5% = 2500.00, gold cap 1.5%; new $500 sell entry: OLD rule BLOCKED (10006 FTMO 1-Step: aggregate/symbol risk cap), NEW rule ADMITTED (10009 Request executed)",
+ "HARNESS DONE"
+]

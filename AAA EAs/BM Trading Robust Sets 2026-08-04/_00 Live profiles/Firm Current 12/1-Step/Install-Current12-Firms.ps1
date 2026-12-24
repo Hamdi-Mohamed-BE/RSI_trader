@@ -394,7 +394,7 @@ Write-Host ('Nasdaq 5M: '+(Get-CalyxNasdaqVersionText $NasdaqStopVersion))
 $TotalRiskCap='4.5'   # 2026-12-15: not asked; the guard's 2.5% open-risk cap (FTMOOpenRiskPercent) overrides this multiple
 if(-not $SymbolRiskCap -and $Firm -ne 'FTMO_1S'){$SymbolRiskCap='NONE'}   # firm simulations: no symbol cap
 $SymbolRiskCap=Read-CalyxSymbolRiskCap $SymbolRiskCap ([bool]$ValidateOnly)
-Write-Host ("Open-risk caps: total 2.5% of the current balance if every stop loss is hit; per symbol "+$(if($SymbolRiskCap -eq 'NONE'){'no cap'}else{"$SymbolRiskCap R"}))
+Write-Host ("Open-risk caps: total 2.5% of the current balance if every stop loss is hit (Gold Breakout buy + sell stop pair counted once); per symbol "+$(if($SymbolRiskCap -eq 'NONE'){'no cap'}else{"$SymbolRiskCap R"}))
 if([double]::IsNaN($RiskValue) -or [double]::IsInfinity($RiskValue) -or $RiskValue -le 0 -or ($RiskMode -eq 'PERCENT' -and $RiskValue -gt 10)){throw 'Invalid risk selection.'}
 Write-Host 'BEST 1-STEP, FTMO 1-STEP: twelve EAs / Gold Donchian Scalper / Overnight Bias ORB + Gold Breakout QL + Morning Momentum + USDJPY Gotobi + Nasdaq Efficiency Breakout / Nasdaq 5M risk factor asked / any MT5 hedging account (built for FTMO 1-Step).' -ForegroundColor Cyan
 Write-Host 'Each trade risks the amount you chose (at most 2% of the saved starting balance) and never more than the strategy request; lots round DOWN.' -ForegroundColor Yellow

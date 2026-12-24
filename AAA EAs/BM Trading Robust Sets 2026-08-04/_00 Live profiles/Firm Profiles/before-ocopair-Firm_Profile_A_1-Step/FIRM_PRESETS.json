@@ -1,0 +1,549 @@
+{
+ "FTMO_1S": {
+  "name": "FTMO 1-Step",
+  "steps": 1,
+  "note": "FTMO 1-Step: 10% target, 3% daily, 10% max loss trailing the highest end-of-day balance, best day <= 50%. Funded: news +-2 min and no holding through breaks > 2 h (weekend flat ON).",
+  "phase1": {
+   "target": 10.0,
+   "inputs": {},
+   "news": "OFF",
+   "rules": "installed FTMO 1-Step guard (2.5% open risk, 2.5% daily reserve, best-day cap 4.5%, 3x symbol cap, 7 entries / 3 losses a day)"
+  },
+  "funded": {
+   "target": 10.0,
+   "inputs": {},
+   "news": "2",
+   "rules": "installed FTMO 1-Step guard (2.5% open risk, 2.5% daily reserve, best-day cap 4.5%, 3x symbol cap, 7 entries / 3 losses a day)"
+  }
+ },
+ "FTMO_2S": {
+  "name": "FTMO 2-Step",
+  "steps": 2,
+  "note": "FTMO 2-Step: 10% / 5% targets, 4 trading days per phase, 5% daily from the Prague-midnight balance, 10% static max loss. Funded: news +-2 min, no holding through breaks > 2 h.",
+  "phase1": {
+   "target": 10.0,
+   "inputs": {
+    "FTMO1MaxLossPercent": "10.0",
+    "FTMO1DailyLossPercent": "5.0",
+    "FirmFloorStatic": "true",
+    "FirmDailyEquityBasis": "false",
+    "FirmServerDay": "false",
+    "FirmBestDayRule": "false",
+    "FTMO1BestDayCapPercent": "0.0",
+    "FirmMinTradingDays": "4",
+    "FirmMinProfitableDays": "0",
+    "FirmProfitableDayPercent": "0.5",
+    "FTMO1DailyReservePercent": "0.0",
+    "FirmDayLatchPercent": "0.0",
+    "FirmHardDayClosePercent": "0.0",
+    "FirmCloseAtTarget": "true",
+    "FTMOOpenRiskPercent": "0.0",
+    "FTMO1FloorStop": "false",
+    "FTMO1FloorBufferPercent": "2.0",
+    "FTMOSymbolRiskMultiple": "0.0",
+    "FirmMaxEntriesPerDay": "0",
+    "FirmMaxLossesPerDay": "0",
+    "FTMOTotalRiskMultiple": "0.0",
+    "FTMO1TargetPercent": "10.0"
+   },
+   "news": "OFF",
+   "rules": "close all at target",
+   "sim": {
+    "pass_180": 91.93,
+    "lost": 0.0,
+    "median_days": 98.0
+   }
+  },
+  "phase2": {
+   "target": 5.0,
+   "inputs": {
+    "FTMO1MaxLossPercent": "10.0",
+    "FTMO1DailyLossPercent": "5.0",
+    "FirmFloorStatic": "true",
+    "FirmDailyEquityBasis": "false",
+    "FirmServerDay": "false",
+    "FirmBestDayRule": "false",
+    "FTMO1BestDayCapPercent": "0.0",
+    "FirmMinTradingDays": "4",
+    "FirmMinProfitableDays": "0",
+    "FirmProfitableDayPercent": "0.5",
+    "FTMO1DailyReservePercent": "0.0",
+    "FirmDayLatchPercent": "0.0",
+    "FirmHardDayClosePercent": "0.0",
+    "FirmCloseAtTarget": "true",
+    "FTMOOpenRiskPercent": "0.0",
+    "FTMO1FloorStop": "false",
+    "FTMO1FloorBufferPercent": "2.0",
+    "FTMOSymbolRiskMultiple": "0.0",
+    "FirmMaxEntriesPerDay": "0",
+    "FirmMaxLossesPerDay": "0",
+    "FTMOTotalRiskMultiple": "0.0",
+    "FTMO1TargetPercent": "5.0"
+   },
+   "news": "OFF",
+   "rules": "close all at target",
+   "sim": {
+    "pass_180": 91.93,
+    "lost": 0.0,
+    "median_days": 98.0
+   }
+  },
+  "funded": {
+   "target": null,
+   "inputs": {
+    "FTMO1MaxLossPercent": "10.0",
+    "FTMO1DailyLossPercent": "5.0",
+    "FirmFloorStatic": "true",
+    "FirmDailyEquityBasis": "false",
+    "FirmServerDay": "false",
+    "FirmBestDayRule": "false",
+    "FTMO1BestDayCapPercent": "0.0",
+    "FirmMinTradingDays": "4",
+    "FirmMinProfitableDays": "0",
+    "FirmProfitableDayPercent": "0.5",
+    "FTMO1DailyReservePercent": "0.0",
+    "FirmDayLatchPercent": "0.0",
+    "FirmHardDayClosePercent": "0.0",
+    "FirmCloseAtTarget": "false",
+    "FTMOOpenRiskPercent": "0.0",
+    "FTMO1FloorStop": "false",
+    "FTMO1FloorBufferPercent": "2.0",
+    "FTMOSymbolRiskMultiple": "0.0",
+    "FirmMaxEntriesPerDay": "0",
+    "FirmMaxLossesPerDay": "0",
+    "FTMOTotalRiskMultiple": "0.0",
+    "FTMO1TargetPercent": "10.0"
+   },
+   "news": "2",
+   "rules": "firm limits only (no extra guard rule)",
+   "sim": {
+    "median_3y": 133482,
+    "lost_36m": 0.0
+   }
+  }
+ },
+ "FP_STD": {
+  "name": "FundingPips 2-Step Standard",
+  "steps": 2,
+  "note": "FundingPips Standard: 8% / 5%, 3 trading days, 5% daily from the higher of day-start balance / equity, 10% static. Master: trades are AUTO-CLOSED daily unless the Swing add-on is bought; news +-5 min. VPS NOT permitted (FundingPips email 2026-12-24): run the EAs on your own PC. Swing add-on = +10% of the price, $10 / lot on FX and metals, leverage 1:5 on metals and indices (not in the simulation).",
+  "phase1": {
+   "target": 8.0,
+   "inputs": {
+    "FTMO1MaxLossPercent": "10.0",
+    "FTMO1DailyLossPercent": "5.0",
+    "FirmFloorStatic": "true",
+    "FirmDailyEquityBasis": "true",
+    "FirmServerDay": "true",
+    "FirmBestDayRule": "false",
+    "FTMO1BestDayCapPercent": "0.0",
+    "FirmMinTradingDays": "3",
+    "FirmMinProfitableDays": "0",
+    "FirmProfitableDayPercent": "0.5",
+    "FTMO1DailyReservePercent": "0.0",
+    "FirmDayLatchPercent": "2.0",
+    "FirmHardDayClosePercent": "0.0",
+    "FirmCloseAtTarget": "true",
+    "FTMOOpenRiskPercent": "0.0",
+    "FTMO1FloorStop": "false",
+    "FTMO1FloorBufferPercent": "2.0",
+    "FTMOSymbolRiskMultiple": "0.0",
+    "FirmMaxEntriesPerDay": "0",
+    "FirmMaxLossesPerDay": "0",
+    "FTMOTotalRiskMultiple": "0.0",
+    "FTMO1TargetPercent": "8.0"
+   },
+   "news": "OFF",
+   "rules": "day latch at -2%, close all at target",
+   "sim": {
+    "pass_180": 98.08,
+    "lost": 0.0,
+    "median_days": 84.0
+   }
+  },
+  "phase2": {
+   "target": 5.0,
+   "inputs": {
+    "FTMO1MaxLossPercent": "10.0",
+    "FTMO1DailyLossPercent": "5.0",
+    "FirmFloorStatic": "true",
+    "FirmDailyEquityBasis": "true",
+    "FirmServerDay": "true",
+    "FirmBestDayRule": "false",
+    "FTMO1BestDayCapPercent": "0.0",
+    "FirmMinTradingDays": "3",
+    "FirmMinProfitableDays": "0",
+    "FirmProfitableDayPercent": "0.5",
+    "FTMO1DailyReservePercent": "0.0",
+    "FirmDayLatchPercent": "2.0",
+    "FirmHardDayClosePercent": "0.0",
+    "FirmCloseAtTarget": "true",
+    "FTMOOpenRiskPercent": "0.0",
+    "FTMO1FloorStop": "false",
+    "FTMO1FloorBufferPercent": "2.0",
+    "FTMOSymbolRiskMultiple": "0.0",
+    "FirmMaxEntriesPerDay": "0",
+    "FirmMaxLossesPerDay": "0",
+    "FTMOTotalRiskMultiple": "0.0",
+    "FTMO1TargetPercent": "5.0"
+   },
+   "news": "OFF",
+   "rules": "day latch at -2%, close all at target",
+   "sim": {
+    "pass_180": 98.08,
+    "lost": 0.0,
+    "median_days": 84.0
+   }
+  },
+  "funded": {
+   "target": null,
+   "inputs": {
+    "FTMO1MaxLossPercent": "10.0",
+    "FTMO1DailyLossPercent": "5.0",
+    "FirmFloorStatic": "true",
+    "FirmDailyEquityBasis": "true",
+    "FirmServerDay": "true",
+    "FirmBestDayRule": "false",
+    "FTMO1BestDayCapPercent": "0.0",
+    "FirmMinTradingDays": "3",
+    "FirmMinProfitableDays": "0",
+    "FirmProfitableDayPercent": "0.5",
+    "FTMO1DailyReservePercent": "0.0",
+    "FirmDayLatchPercent": "0.0",
+    "FirmHardDayClosePercent": "0.0",
+    "FirmCloseAtTarget": "false",
+    "FTMOOpenRiskPercent": "0.0",
+    "FTMO1FloorStop": "false",
+    "FTMO1FloorBufferPercent": "2.0",
+    "FTMOSymbolRiskMultiple": "0.0",
+    "FirmMaxEntriesPerDay": "0",
+    "FirmMaxLossesPerDay": "0",
+    "FTMOTotalRiskMultiple": "0.0",
+    "FTMO1TargetPercent": "10.0"
+   },
+   "news": "5",
+   "rules": "firm limits only (no extra guard rule)",
+   "sim": {
+    "median_3y": 132913,
+    "lost_36m": 0.0
+   }
+  }
+ },
+ "FP_PRO": {
+  "name": "FundingPips 2-Step Pro",
+  "steps": 2,
+  "note": "FundingPips Pro: 6% / 6%, 3% daily (higher of balance / equity), 6% static. Master: Swing add-on needed to hold overnight (+10% of the price, $10 / lot FX and metals, leverage 1:5); news +-5 min. VPS NOT permitted (email 2026-12-24): own PC only.",
+  "phase1": {
+   "target": 6.0,
+   "inputs": {
+    "FTMO1MaxLossPercent": "6.0",
+    "FTMO1DailyLossPercent": "3.0",
+    "FirmFloorStatic": "true",
+    "FirmDailyEquityBasis": "true",
+    "FirmServerDay": "true",
+    "FirmBestDayRule": "false",
+    "FTMO1BestDayCapPercent": "0.0",
+    "FirmMinTradingDays": "0",
+    "FirmMinProfitableDays": "0",
+    "FirmProfitableDayPercent": "0.5",
+    "FTMO1DailyReservePercent": "0.0",
+    "FirmDayLatchPercent": "1.2",
+    "FirmHardDayClosePercent": "2.1",
+    "FirmCloseAtTarget": "true",
+    "FTMOOpenRiskPercent": "0.0",
+    "FTMO1FloorStop": "false",
+    "FTMO1FloorBufferPercent": "2.0",
+    "FTMOSymbolRiskMultiple": "0.0",
+    "FirmMaxEntriesPerDay": "0",
+    "FirmMaxLossesPerDay": "0",
+    "FTMOTotalRiskMultiple": "0.0",
+    "FTMO1TargetPercent": "6.0"
+   },
+   "news": "OFF",
+   "rules": "day latch at -1.2%, close all at -2.1% today, close all at target",
+   "sim": {
+    "pass_180": 98.22,
+    "lost": 1.1,
+    "median_days": 78.0
+   }
+  },
+  "phase2": {
+   "target": 6.0,
+   "inputs": {
+    "FTMO1MaxLossPercent": "6.0",
+    "FTMO1DailyLossPercent": "3.0",
+    "FirmFloorStatic": "true",
+    "FirmDailyEquityBasis": "true",
+    "FirmServerDay": "true",
+    "FirmBestDayRule": "false",
+    "FTMO1BestDayCapPercent": "0.0",
+    "FirmMinTradingDays": "0",
+    "FirmMinProfitableDays": "0",
+    "FirmProfitableDayPercent": "0.5",
+    "FTMO1DailyReservePercent": "0.0",
+    "FirmDayLatchPercent": "1.2",
+    "FirmHardDayClosePercent": "2.1",
+    "FirmCloseAtTarget": "true",
+    "FTMOOpenRiskPercent": "0.0",
+    "FTMO1FloorStop": "false",
+    "FTMO1FloorBufferPercent": "2.0",
+    "FTMOSymbolRiskMultiple": "0.0",
+    "FirmMaxEntriesPerDay": "0",
+    "FirmMaxLossesPerDay": "0",
+    "FTMOTotalRiskMultiple": "0.0",
+    "FTMO1TargetPercent": "6.0"
+   },
+   "news": "OFF",
+   "rules": "day latch at -1.2%, close all at -2.1% today, close all at target",
+   "sim": {
+    "pass_180": 98.22,
+    "lost": 1.1,
+    "median_days": 78.0
+   }
+  },
+  "funded": {
+   "target": null,
+   "inputs": {
+    "FTMO1MaxLossPercent": "6.0",
+    "FTMO1DailyLossPercent": "3.0",
+    "FirmFloorStatic": "true",
+    "FirmDailyEquityBasis": "true",
+    "FirmServerDay": "true",
+    "FirmBestDayRule": "false",
+    "FTMO1BestDayCapPercent": "0.0",
+    "FirmMinTradingDays": "0",
+    "FirmMinProfitableDays": "0",
+    "FirmProfitableDayPercent": "0.5",
+    "FTMO1DailyReservePercent": "0.0",
+    "FirmDayLatchPercent": "0.0",
+    "FirmHardDayClosePercent": "2.1",
+    "FirmCloseAtTarget": "false",
+    "FTMOOpenRiskPercent": "0.0",
+    "FTMO1FloorStop": "false",
+    "FTMO1FloorBufferPercent": "2.0",
+    "FTMOSymbolRiskMultiple": "0.0",
+    "FirmMaxEntriesPerDay": "0",
+    "FirmMaxLossesPerDay": "0",
+    "FTMOTotalRiskMultiple": "0.0",
+    "FTMO1TargetPercent": "10.0"
+   },
+   "news": "5",
+   "rules": "close all at -2.1% today",
+   "sim": {
+    "median_3y": 131456,
+    "lost_36m": 23.0
+   }
+  }
+ },
+ "T5_HS": {
+  "name": "The5ers High Stakes",
+  "steps": 2,
+  "note": "The5ers High Stakes $100k: 10% / 5%, 3 profitable days (>= 0.5%), 4% daily (higher of balance / equity, server time), 8% max loss (static assumed, asked). News +-2 min in every phase. Funded payout cap $4,000 shown on their page (asked).",
+  "phase1": {
+   "target": 10.0,
+   "inputs": {
+    "FTMO1MaxLossPercent": "8.0",
+    "FTMO1DailyLossPercent": "4.0",
+    "FirmFloorStatic": "true",
+    "FirmDailyEquityBasis": "true",
+    "FirmServerDay": "true",
+    "FirmBestDayRule": "false",
+    "FTMO1BestDayCapPercent": "0.0",
+    "FirmMinTradingDays": "0",
+    "FirmMinProfitableDays": "3",
+    "FirmProfitableDayPercent": "0.5",
+    "FTMO1DailyReservePercent": "0.0",
+    "FirmDayLatchPercent": "1.6",
+    "FirmHardDayClosePercent": "0.0",
+    "FirmCloseAtTarget": "true",
+    "FTMOOpenRiskPercent": "0.0",
+    "FTMO1FloorStop": "false",
+    "FTMO1FloorBufferPercent": "2.0",
+    "FTMOSymbolRiskMultiple": "0.0",
+    "FirmMaxEntriesPerDay": "0",
+    "FirmMaxLossesPerDay": "0",
+    "FTMOTotalRiskMultiple": "0.0",
+    "FTMO1TargetPercent": "10.0"
+   },
+   "news": "2",
+   "rules": "day latch at -1.6%, close all at target",
+   "sim": {
+    "pass_180": 95.9,
+    "lost": 0.0,
+    "median_days": 96.0
+   }
+  },
+  "phase2": {
+   "target": 5.0,
+   "inputs": {
+    "FTMO1MaxLossPercent": "8.0",
+    "FTMO1DailyLossPercent": "4.0",
+    "FirmFloorStatic": "true",
+    "FirmDailyEquityBasis": "true",
+    "FirmServerDay": "true",
+    "FirmBestDayRule": "false",
+    "FTMO1BestDayCapPercent": "0.0",
+    "FirmMinTradingDays": "0",
+    "FirmMinProfitableDays": "3",
+    "FirmProfitableDayPercent": "0.5",
+    "FTMO1DailyReservePercent": "0.0",
+    "FirmDayLatchPercent": "1.6",
+    "FirmHardDayClosePercent": "0.0",
+    "FirmCloseAtTarget": "true",
+    "FTMOOpenRiskPercent": "0.0",
+    "FTMO1FloorStop": "false",
+    "FTMO1FloorBufferPercent": "2.0",
+    "FTMOSymbolRiskMultiple": "0.0",
+    "FirmMaxEntriesPerDay": "0",
+    "FirmMaxLossesPerDay": "0",
+    "FTMOTotalRiskMultiple": "0.0",
+    "FTMO1TargetPercent": "5.0"
+   },
+   "news": "2",
+   "rules": "day latch at -1.6%, close all at target",
+   "sim": {
+    "pass_180": 95.9,
+    "lost": 0.0,
+    "median_days": 96.0
+   }
+  },
+  "funded": {
+   "target": null,
+   "inputs": {
+    "FTMO1MaxLossPercent": "8.0",
+    "FTMO1DailyLossPercent": "4.0",
+    "FirmFloorStatic": "true",
+    "FirmDailyEquityBasis": "true",
+    "FirmServerDay": "true",
+    "FirmBestDayRule": "false",
+    "FTMO1BestDayCapPercent": "0.0",
+    "FirmMinTradingDays": "0",
+    "FirmMinProfitableDays": "3",
+    "FirmProfitableDayPercent": "0.5",
+    "FTMO1DailyReservePercent": "0.0",
+    "FirmDayLatchPercent": "0.0",
+    "FirmHardDayClosePercent": "0.0",
+    "FirmCloseAtTarget": "false",
+    "FTMOOpenRiskPercent": "0.0",
+    "FTMO1FloorStop": "false",
+    "FTMO1FloorBufferPercent": "2.0",
+    "FTMOSymbolRiskMultiple": "0.0",
+    "FirmMaxEntriesPerDay": "0",
+    "FirmMaxLossesPerDay": "0",
+    "FTMOTotalRiskMultiple": "0.0",
+    "FTMO1TargetPercent": "10.0"
+   },
+   "news": "2",
+   "rules": "firm limits only (no extra guard rule)",
+   "sim": {
+    "median_3y": 133261,
+    "lost_36m": 0.0
+   }
+  }
+ },
+ "FN_2S25": {
+  "name": "FundedNext Stellar 2-Step 25K",
+  "steps": 2,
+  "note": "FundedNext Stellar 2-Step $25k: 8% / 5%, 5 trading days, 5% daily, 10% static. EAs only below $50k with the paid EA add-on; one account per strategy (no identical trades across FundedNext accounts).",
+  "phase1": {
+   "target": 8.0,
+   "inputs": {
+    "FTMO1MaxLossPercent": "10.0",
+    "FTMO1DailyLossPercent": "5.0",
+    "FirmFloorStatic": "true",
+    "FirmDailyEquityBasis": "false",
+    "FirmServerDay": "true",
+    "FirmBestDayRule": "false",
+    "FTMO1BestDayCapPercent": "0.0",
+    "FirmMinTradingDays": "5",
+    "FirmMinProfitableDays": "0",
+    "FirmProfitableDayPercent": "0.5",
+    "FTMO1DailyReservePercent": "0.0",
+    "FirmDayLatchPercent": "2.0",
+    "FirmHardDayClosePercent": "0.0",
+    "FirmCloseAtTarget": "true",
+    "FTMOOpenRiskPercent": "0.0",
+    "FTMO1FloorStop": "false",
+    "FTMO1FloorBufferPercent": "2.0",
+    "FTMOSymbolRiskMultiple": "0.0",
+    "FirmMaxEntriesPerDay": "0",
+    "FirmMaxLossesPerDay": "0",
+    "FTMOTotalRiskMultiple": "0.0",
+    "FTMO1TargetPercent": "8.0"
+   },
+   "news": "OFF",
+   "rules": "day latch at -2%, close all at target",
+   "sim": {
+    "pass_180": 96.03,
+    "lost": 0.0,
+    "median_days": 84.0
+   }
+  },
+  "phase2": {
+   "target": 5.0,
+   "inputs": {
+    "FTMO1MaxLossPercent": "10.0",
+    "FTMO1DailyLossPercent": "5.0",
+    "FirmFloorStatic": "true",
+    "FirmDailyEquityBasis": "false",
+    "FirmServerDay": "true",
+    "FirmBestDayRule": "false",
+    "FTMO1BestDayCapPercent": "0.0",
+    "FirmMinTradingDays": "5",
+    "FirmMinProfitableDays": "0",
+    "FirmProfitableDayPercent": "0.5",
+    "FTMO1DailyReservePercent": "0.0",
+    "FirmDayLatchPercent": "2.0",
+    "FirmHardDayClosePercent": "0.0",
+    "FirmCloseAtTarget": "true",
+    "FTMOOpenRiskPercent": "0.0",
+    "FTMO1FloorStop": "false",
+    "FTMO1FloorBufferPercent": "2.0",
+    "FTMOSymbolRiskMultiple": "0.0",
+    "FirmMaxEntriesPerDay": "0",
+    "FirmMaxLossesPerDay": "0",
+    "FTMOTotalRiskMultiple": "0.0",
+    "FTMO1TargetPercent": "5.0"
+   },
+   "news": "OFF",
+   "rules": "day latch at -2%, close all at target",
+   "sim": {
+    "pass_180": 96.03,
+    "lost": 0.0,
+    "median_days": 84.0
+   }
+  },
+  "funded": {
+   "target": null,
+   "inputs": {
+    "FTMO1MaxLossPercent": "10.0",
+    "FTMO1DailyLossPercent": "5.0",
+    "FirmFloorStatic": "true",
+    "FirmDailyEquityBasis": "false",
+    "FirmServerDay": "true",
+    "FirmBestDayRule": "false",
+    "FTMO1BestDayCapPercent": "0.0",
+    "FirmMinTradingDays": "5",
+    "FirmMinProfitableDays": "0",
+    "FirmProfitableDayPercent": "0.5",
+    "FTMO1DailyReservePercent": "0.0",
+    "FirmDayLatchPercent": "0.0",
+    "FirmHardDayClosePercent": "0.0",
+    "FirmCloseAtTarget": "false",
+    "FTMOOpenRiskPercent": "0.0",
+    "FTMO1FloorStop": "false",
+    "FTMO1FloorBufferPercent": "2.0",
+    "FTMOSymbolRiskMultiple": "0.0",
+    "FirmMaxEntriesPerDay": "0",
+    "FirmMaxLossesPerDay": "0",
+    "FTMOTotalRiskMultiple": "0.0",
+    "FTMO1TargetPercent": "10.0"
+   },
+   "news": "OFF",
+   "rules": "firm limits only (no extra guard rule)",
+   "sim": {
+    "median_3y": 33214,
+    "lost_36m": 0.0
+   }
+  }
+ }
+}

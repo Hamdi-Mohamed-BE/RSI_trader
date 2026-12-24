@@ -48,6 +48,7 @@ input double FTMO1HighWaterSeed=0.0;   // 2026-12-08: FTMO highest end-of-day ba
 input double FTMO1BestDaySeed=0.0;     // 2026-12-08: best single-day profit before this install (0 = none)
 double FTMOInitial(){return FTMOInitialBalance>0?FTMOInitialBalance:FTMOReferenceBalance;}
 input bool   FTMOAllowStopOrders=false; // 2026-12-09: true on the Gold Breakout chart only: BUY / SELL STOP orders with an SL pass every entry check at placement and count as open risk
+input long   FTMOOcoPairMagic=26120301;   // 2026-12-24 owner: this magic's buy + sell stop pair counts ONCE (larger side) in the open-risk caps; 0 = sum (old)
 input long   FTMOStopOrderMagic=0;      // 2026-12-09: that chart deletes its own stop orders (this magic) when latched / at the daily reserve / at the best-day cap
 input bool   FTMOStopOrdersNoChecks=false; // 2026-12-09 owner "always placed no matter what": that chart's stop orders skip EVERY guard check (size = selected risk, else the broker minimum lot) and are never deleted by the guard
 input bool   FTMOAcceptWithdrawals=true;  // 2026-12-04: a balance WITHDRAWAL after deployment (FTMO reward) re-bases the trailing high-water mark instead of failing closed; deposits still fail closed
@@ -267,6 +268,7 @@ ENUM_ORDER_TYPE FTMOMarketType(const ENUM_ORDER_TYPE t){if(t==ORDER_TYPE_BUY_STO
 bool FTMOFreeStop(const MqlTradeRequest &q){return FTMOAllowStopOrders && FTMOStopOrdersNoChecks && q.action==TRADE_ACTION_PENDING && q.position==0 && (q.type==ORDER_TYPE_BUY_STOP || q.type==ORDER_TYPE_SELL_STOP);}
 bool FTMOExposure(const string symbol,double &total,double &same,double &reserve) {
    total=0;same=0;reserve=0;
+   string pk_s[];double pk_b[],pk_x[];   // 2026-12-24: per symbol buy / sell pending risk of the FTMOOcoPairMagic pair
    for(int k=0;k<OrdersTotal();k++) {   // 2026-12-09: a STOP order with an SL is counted as open risk; any other pending order fails closed (old rule)
       ulong o=OrderGetTicket(k);if(o==0)return false;
       if((long)o==ftmo_exclude_order)continue;
@@ -276,8 +278,16 @@ bool FTMOExposure(const string symbol,double &total,double &same,double &reserve
       string os=OrderGetString(ORDER_SYMBOL);double ov=OrderGetDouble(ORDER_VOLUME_CURRENT),ou=0;
       double opx=(ot==ORDER_TYPE_BUY_STOP_LIMIT || ot==ORDER_TYPE_SELL_STOP_LIMIT)?OrderGetDouble(ORDER_PRICE_STOPLIMIT):OrderGetDouble(ORDER_PRICE_OPEN);
       if(ov<=0 || !FTMOUnitRisk(os,omt,opx,OrderGetDouble(ORDER_SL),ou))continue;   // SL not on the loss side: no loss at the stop
-      double ol=ou*ov;total+=ol;if(os==symbol)same+=ol;reserve+=ol;   // exact loss at the stop
+      double ol=ou*ov;
+      if(FTMOOcoPairMagic>0 && OrderGetInteger(ORDER_MAGIC)==FTMOOcoPairMagic) {   // 2026-12-24: only one side of the pair can fill
+         int j=-1;for(int q=0;q<ArraySize(pk_s);q++)if(pk_s[q]==os){j=q;break;}
+         if(j<0){j=ArraySize(pk_s);ArrayResize(pk_s,j+1);ArrayResize(pk_b,j+1);ArrayResize(pk_x,j+1);pk_s[j]=os;pk_b[j]=0;pk_x[j]=0;}
+         if(omt==ORDER_TYPE_BUY)pk_b[j]+=ol;else pk_x[j]+=ol;
+         continue;
+      }
+      total+=ol;if(os==symbol)same+=ol;reserve+=ol;   // exact loss at the stop
    }
+   for(int q=0;q<ArraySize(pk_s);q++){double ol=MathMax(pk_b[q],pk_x[q]);total+=ol;if(pk_s[q]==symbol)same+=ol;reserve+=ol;}   // 2026-12-24: the pair counts once
    for(int i=0;i<PositionsTotal();i++) {
       ulong ticket=PositionGetTicket(i);if(ticket==0)return false;
       string s=PositionGetString(POSITION_SYMBOL);

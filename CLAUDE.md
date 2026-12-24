@@ -1784,6 +1784,11 @@ of what is currently attached to a live terminal.
   main 1-Step +$74.6k (old +$65.5k), 2-Step +$80.6k (old +$74.7k); A 1-Step +$32.6k / 2-Step +$47.9k (old +$28.8k / +$44.6k); B 1-Step +$17.3k (funded lost 06-24, 2 fees) / 2-Step +$20.6k
   (old +$22.3k / +$16.2k). Recommendation: main profile on FTMO 1-Step, add 2-Step with the same profile to scale; A / B only on other firms (opposite positions vs main).
   Christmas: weekend-flat helper closed all EA trades / pendings 12-24 12:00 NY (full-closure rule), back Mon 12-28. Not installed; VPS needs pull + reinstall while flat.
+- 2026-12-24 GOLD BREAKOUT PAIR COUNTS ONCE (owner: "change only this rule to count them as 1 not 2"): `_00 Live profiles/Best 1-Step/oco_pair.py` (hooked in build.py, backup
+  build.before-ocopair.py; VERSION BEST1STEP-20261224-EMA120-OCO-12EA). Guard input FTMOOcoPairMagic=26120301: that magic's pending buy + sell stops count per symbol as max(buy side, sell side)
+  in the 2.5% total cap, the symbol cap and the daily reserve (0 = old sum). Everything else unchanged. Rebuilt guarded Best 1-Step, Firm Current 12, Profile A, Profile B (no-guard builds
+  have no such cap). Tester proof `Best 1-Step/parity/oco-check/` (OcoHarness.mq5 drives the real package guard, OCO_CHECK.json): 3/3 PASS (pair 900 vs old 1,400; other pending still
+  sums; $500 gold entry OLD blocked / NEW admitted). 47 BATs -ValidateOnly PASS.
 - Active portfolio: `AAA EAs/BM Trading Robust Sets 2026-08-04`
 - Canonical installer: `_Auto Deploy/Install-BMTradingPortfolio.ps1` inside that folder
 - Shared governor: `_Shared/CalyxAdaptivePortfolio.mqh`

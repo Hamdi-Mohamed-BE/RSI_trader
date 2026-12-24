@@ -44,13 +44,14 @@ C9 = load('core9_build', LIVE / 'Core 9/build.py'); P4 = load('p4_build', LIVE /
 GS = load('gbql_stop', HERE / 'gbql_stop.py')   # 2026-12-09 owner: "use old version but with buy stops" (guarded Gold Breakout: real stop orders through the guard)
 RP = load('risk_preview', HERE / 'risk_preview.py')   # 2026-12-09 owner: risk question + approximate risk per EA in the installers
 AF = load('audit_fixes', HERE / 'audit_fixes.py')
+OP = load('oco_pair', HERE / 'oco_pair.py')   # 2026-12-24 owner: Gold Breakout buy + sell stop pair counts once in the open-risk caps
 # 2026-12-24 (later) owner: 'revert guard changes from today' -> active_risk.py unhooked (pending orders count again, per-symbol cap 3x)   # 2026-12-11 CoTrader audit fixes (H1-H12; owner: "do his changes as he says")
 NB = load('noiseband', HERE / 'noiseband.py')   # Nasdaq Noise Band code (2026-12-24 later, owner: NOT in Best 1-Step, only in Profiles A / B; the guarded branch below is used by those rosters)
 DC = load('donchian', HERE / 'donchian.py')   # 2026-12-21 owner: Gold Donchian Scalper replaces 3 Way Gold (Best 1-Step Add Donchian 2026-12-21, S_3WG)
 CC = load('clear_comments', HERE / 'clear_comments.py')   # 2026-12-20 owner: clear order comments on every EA (presentation only)
 BL = C9.BL; read, write, sub1, sha, compile_ea, set_values = C9.read, C9.write, C9.sub1, C9.sha, CC.hook(C9.compile_ea), C9.set_values
 ANY, F1S, EDGE = C9.ANY, C9.F1S, C9.EDGE; NOGUARD = LIVE / 'Packages/Best1Step'; CORE9_NG = LIVE / 'Packages/Core9'; P4_NG = LIVE / 'Packages/P4'
-VERSION = 'BEST1STEP-20261224-EMA120-12EA'; TAG = 'B1O'; SCRIPT = 'Install-Best1Step-1Step.ps1'
+VERSION = 'BEST1STEP-20261224-EMA120-OCO-12EA'; TAG = 'B1O'; SCRIPT = 'Install-Best1Step-1Step.ps1'
 RESEARCH = ['overnight-bias-orb']   # 2026-12-08 owner: "remove uk dip from profile" (UK100 Monday dip removed; code kept below, unused while not in SLUGS)
 AAA_NEW = []   # 2026-12-11 C2 (CoTrader audit): Asia Breakout REMOVED - on the documented UTC session (InpTesterServerClockMode=0) 5y -9.8% PF 0.91 (was +46.2% PF 1.33 on the 2-3 h late tester session). Was ['asia-breakout']   # 2026-11-18 owner: Asia Breakout added (Best 1-Step Add Gold 2026-11-18)
 DROPPED = ['xau-squeeze-momentum-standard', 'gold-band-wave', '3-way-gold']   # Noise Band swap reverted 2026-12-24 (owner: keep Selective ORB V3 here)   # 3 Way Gold removed 2026-12-21 (owner: Donchian swap)   # owner 2026-11-17: "keep EMA3 and RSI VWAP, remove Gold Band Wave and XAU Squeeze Momentum"
@@ -529,10 +530,10 @@ def guard_text():
     g = sub1(g, 'equity-anchor>=FTMOReferenceBalance*FTMO1BestDayCapPercent/100.0', 'equity-anchor>=FTMOInitial()*FTMO1BestDayCapPercent/100.0')
     g = sub1(g, 'initial balance %.2f; Prague daily reset; news OFF. Gaps/broker failures remain possible.",FTMORiskCap(),FTMOExpectedCurrency,FTMOReferenceBalance);',
              'initial balance %.2f (firm size %.2f, floor %.2f); Prague daily reset; news OFF. Gaps/broker failures remain possible.",FTMORiskCap(),FTMOExpectedCurrency,FTMOReferenceBalance,FTMOInitial(),FTMOHardFloor());')
-    return AF.guard(GS.guard(sub1(g, '   if(entry && !FTMOAdmit(r,result)){FileClose(lock);return false;}',
+    return OP.guard(AF.guard(GS.guard(sub1(g, '   if(entry && !FTMOAdmit(r,result)){FileClose(lock);return false;}',
                 '   if(entry && InpCalyxNewsBlock && CNO_NewsBlocked(r.symbol)){FileClose(lock);return FTMOReject(result,"news window on "+r.symbol);}\n'
                 '   if(entry && InpCalyxNoOpposite && CNO_OppositeOpen(r.symbol,CNO_Dir(r.type))){FileClose(lock);return FTMOReject(result,"no-opposite rule: opposite position open on "+r.symbol);}\n'
-                '   if(entry && !FTMOAdmit(r,result)){FileClose(lock);return false;}')))
+                '   if(entry && !FTMOAdmit(r,result)){FileClose(lock);return false;}'))))
 
 
 def build_guarded(anyb, edge):
@@ -723,7 +724,7 @@ def cap_text(s):
     for a, b in [("$TotalRiskCap=Read-CalyxTotalRiskCap $TotalRiskCap ([bool]$ValidateOnly)",
                   "$TotalRiskCap='4.5'   # 2026-12-15: not asked; the guard's 2.5% open-risk cap (FTMOOpenRiskPercent) overrides this multiple"),
                  ('Write-Host ("Open-risk caps: total "+$(if($TotalRiskCap -eq \'NONE\'){\'no cap\'}else{"$TotalRiskCap R"})+"; per symbol "',
-                  'Write-Host ("Open-risk caps: total 2.5% of the current balance if every stop loss is hit; per symbol "'),
+                  'Write-Host ("Open-risk caps: total 2.5% of the current balance if every stop loss is hit (Gold Breakout buy + sell stop pair counted once); per symbol "'),
                  ("default 0.5% risk, 4.5x total, 3x per symbol)", "default 0.5% risk, total open risk <= 2.5% of the balance, 3x per symbol)"),
                  ("Write-Host \"Guard: total open risk $(Get-CalyxCapText $TotalRiskCap ($initial*$capPercent/100));",
                   "Write-Host \"Guard: total open risk <= 2.5% of the current balance if every stop loss is hit ($([math]::Round([double]$probe.account.balance*0.025,2)) now);"),
