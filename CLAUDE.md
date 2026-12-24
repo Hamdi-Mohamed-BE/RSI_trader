@@ -1774,16 +1774,16 @@ of what is currently attached to a live terminal.
   MT5 Model 1 USTEC.exm1 2020 -> 2026-12-19: 807 trades (9.7/month) +118.4R PF 1.33 DD 11.9R, every year positive, random direction +0.2 / +15.6R, MC 0%, 2x cost +86.5R, random entry
   p 0.005 = PASS, tagged LIGHT GREEN. S&P (PF 1.14) and DAX FAIL; DAX Addendum 1 deduced the video's DAX settings from its 2026-11-20 example (band 0.95, stop 1.4 x band): trade count
   matches (1,317 vs 1,339) and the example trade reproduces, but +19.2R PF 1.03, 2023 -30.6R (video claims +586%, 2023 -1%) -> rejected.
-- 2026-12-24 NOISE BAND REPLACES SELECTIVE ORB V3 (owner: "remove selective orb completely from the profiles and replace with the new noise band one now"): `_00 Live profiles/Best 1-Step/noiseband.py`
-  (hooked in build.py; DROPPED + NB_NEW, VERSION BEST1STEP-20261224-NOISEBAND-12EA; backups build.before-noiseband.py, before-noiseband-*/). Slug noise-band-nasdaq, USTEC H1, magic 26122402,
-  comment 'Nasdaq Noise Band'. Live edits: one trade a day rebuilt from deal history, lots rounded DOWN (no guard: min lot fallback; guarded: guard decides), RiskSupport budget.
-  Rebuilt Best 1-Step guarded + no guard (weekend flat re-added), Firm Current 12, Profile A (profile_a.py, backup profile_a.before-noiseband.py). Native parity no-guard wrapper vs NQ_MAIN
-  807/807 identical entries + exits (`Best 1-Step/parity/PARITY_NOISEBAND.json`). 47 BATs -ValidateOnly PASS. Guarded wrapper not natively testable. Sims
-  `Best 1-Step Add Noise Band QL 2026-12-24/` (S_SEL = this swap, on the EMA120 base); table `Best 1-Step Active Risk 2026-12-24/table.py`. Guard-change sim: pass <=180 d 90.1 -> 89.3%,
-  failed 7.1 -> 7.9%, funded 3 y median $103.9k -> $99.7k (engine never modelled pending orders). Not installed; VPS needs pull + reinstall while flat.
-
-## Main locations
-
+- 2026-12-24 (FINAL, supersedes the Noise Band swap and the ACTIVE-RISK GUARD entries above; owner: "revert guard changes from today ... nasdaq 5m new version PF 1.26 ... don't add the
+  noise band here, add it in profiles A, B" + "apply the best options"): Best 1-Step (guarded FTMO + no guard) and Firm Current 12 = 12 EAs WITH US100 Selective ORB V3, Nasdaq 5M EMA120
+  +0.5R DI ON (PF 1.26), guard as on the morning of 12-24 (active_risk.py unhooked: pending orders count in the 2.5% cap, per-symbol cap 3x; Ready-For-FTMO / Setup pass -SymbolRiskCap 3).
+  VERSION BEST1STEP-20261224-EMA120-12EA; build.py keeps the Noise Band code (guarded branch for A/B rosters, no-guard block gated). Profile A = 11 EAs (original 10 incl. Selective + Noise Band),
+  Profile B = 7 EAs (+ Noise Band); Firm Profiles/build.py counts 11 / 7. Backups *.before-revert1224.*, profile_a.swap1224.py, Firm Profiles/before-revert1224-*/. 47 BATs -ValidateOnly PASS.
+  Noise Band in A / B = the same source as the parity-tested Best 1-Step wrapper (807/807, PARITY_NOISEBAND.json); A / B wrappers not separately run natively.
+  2026 path (`Profiles 2026 FTMO 2026-12-24/prof2026.py`, RESULTS.json; challenge 2026-01-01, payouts every 30 d, fees 1-Step EUR 399 = $463 / 2-Step EUR 439 = $509 refundable):
+  main 1-Step +$74.6k (old +$65.5k), 2-Step +$80.6k (old +$74.7k); A 1-Step +$32.6k / 2-Step +$47.9k (old +$28.8k / +$44.6k); B 1-Step +$17.3k (funded lost 06-24, 2 fees) / 2-Step +$20.6k
+  (old +$22.3k / +$16.2k). Recommendation: main profile on FTMO 1-Step, add 2-Step with the same profile to scale; A / B only on other firms (opposite positions vs main).
+  Christmas: weekend-flat helper closed all EA trades / pendings 12-24 12:00 NY (full-closure rule), back Mon 12-28. Not installed; VPS needs pull + reinstall while flat.
 - Active portfolio: `AAA EAs/BM Trading Robust Sets 2026-08-04`
 - Canonical installer: `_Auto Deploy/Install-BMTradingPortfolio.ps1` inside that folder
 - Shared governor: `_Shared/CalyxAdaptivePortfolio.mqh`

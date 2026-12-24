@@ -24,8 +24,8 @@ def load(name, path):
 
 FR = load('firm_rules', HERE / 'firm_rules.py')
 PROFILES = {'CUR': dict(name='Current 12', folder='Firm Current 12', tag='C12', token='Current12', script='Install-Current12-Firms.ps1', ng=LIVE / 'Packages/Best1Step', word='twelve', n=12),
-            'PA': dict(name='Profile A', folder='Firm Profile A', tag='PAF', token='ProfileA', script='Install-ProfileA-Firms.ps1', ng=LIVE / 'Packages/ProfileA', word='ten', n=10),
-            'PB': dict(name='Profile B', folder='Firm Profile B', tag='PBF', token='ProfileB', script='Install-ProfileB-Firms.ps1', ng=LIVE / 'Packages/ProfileB', word='six', n=6)}   # profile_b.py   # profile_a.py
+            'PA': dict(name='Profile A', folder='Firm Profile A', tag='PAF', token='ProfileA', script='Install-ProfileA-Firms.ps1', ng=LIVE / 'Packages/ProfileA', word='eleven', n=11),
+            'PB': dict(name='Profile B', folder='Firm Profile B', tag='PBF', token='ProfileB', script='Install-ProfileB-Firms.ps1', ng=LIVE / 'Packages/ProfileB', word='seven', n=7)}   # profile_b.py   # profile_a.py
 # firm limits (p values of the simulations) + install defaults per phase
 FIRMS = {
     'FTMO_1S': dict(name='FTMO 1-Step', steps=1, targets=[10.0], ml=10.0, dl=3.0, static=False, eq=False, server=False, mind=0, minp=0, news={'ch': 'OFF', 'fu': '2'}),

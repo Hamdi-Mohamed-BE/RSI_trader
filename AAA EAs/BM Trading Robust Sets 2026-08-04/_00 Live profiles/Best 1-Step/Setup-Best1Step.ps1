@@ -78,7 +78,7 @@ if (-not $t) {
 } elseif ($t.Guard) {
     $script = $guarded
     $args2 = @('-Interactive', '-Phase', $t.Phase, '-RiskMode', 'PERCENT', '-RiskValue', $risk.ToString($inv), '-NasdaqDIFilter', 'ON', '-UsdJpyDIFilter', 'ON',
-               '-NasdaqStopVersion', 'NEW', '-TotalRiskCap', '4.5', '-SymbolRiskCap', 'NONE', '-WeekendFlat', $t.Weekend, '-NoOpposite', $t.NoOpp, '-NewsGuard', $t.News)
+               '-NasdaqStopVersion', 'NEW', '-TotalRiskCap', '4.5', '-SymbolRiskCap', '3', '-WeekendFlat', $t.Weekend, '-NoOpposite', $t.NoOpp, '-NewsGuard', $t.News)
 } else {
     $script = $noguard
     $args2 = @('-RiskMode', 'PERCENT', '-RiskValue', $risk.ToString($inv), '-NasdaqDIFilter', 'ON', '-UsdJpyDIFilter', 'ON', '-NasdaqStopVersion', 'NEW',

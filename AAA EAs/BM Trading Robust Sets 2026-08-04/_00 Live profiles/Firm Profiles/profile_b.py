@@ -18,7 +18,7 @@ def load(name, path):
 
 PA = load('profile_a_for_b', HERE / 'profile_a.py'); B1 = PA.B1; MG = load('merged_ng_pb', LIVE / 'Best 1-Step/merged_ng.py')
 read, write, sub1, sha = B1.read, B1.write, B1.sub1, B1.sha
-ROSTER = ['gold-breakout-ql', 'relative-strength', 'fomc-gold', 'dax-5am-box', 'nq-box-a1', 'usdjpy-breakout-daily']
+ROSTER = ['gold-breakout-ql', 'relative-strength', 'fomc-gold', 'dax-5am-box', 'nq-box-a1', 'usdjpy-breakout-daily', 'noise-band-nasdaq']   # 2026-12-24 owner: Noise Band added
 TAG = 'PBF'; VERSION = 'FIRM-PROFILEB-20261224'; SCRIPT = 'Install-ProfileB-Firms.ps1'; NG = LIVE / 'Packages/ProfileB'
 FOMC_SRC = ROOT / 'FOMC Gold Presser EA 2026-12-15/EA/FOMC Gold Presser EA.mq5'
 DAX_SRC = ROOT / 'DAX 5am Box Raw 2026-12-23/EA/DAX 5am Box Research EA.mq5'
@@ -143,6 +143,7 @@ def build_noguard():
     research('dax-5am-box', 'dax', dax_text(True), dax_inputs(), EXTRA['dax-5am-box']['label'], 'DE30', 15, DAX_SRC)
     research('nq-box-a1', 'nqb', nqa1_text(True), nqa1_inputs(), EXTRA['nq-box-a1']['label'], 'USTEC', 1, PA.NQB_SRC)
     ui = ujd_inputs(False); research('usdjpy-breakout-daily', 'ujd', ujd_text(True), ui, EXTRA['usdjpy-breakout-daily']['label'], 'USDJPY', 1, MG.SRC, second_magic=int(ui['InpMagic']) + 1)
+    research(B1.NB.SLUG, 'noiseband', B1.NB.text(True), B1.NB.inputs(), B1.NB.INFO['label'], 'USTEC', 60, B1.NB.SRC)   # 2026-12-24 owner: added
     assert [e['key'] for e in entries] == ROSTER and len({e['magic'] for e in entries}) == len(ROSTER)
     b1ng = LIVE / 'Packages/Best1Step'
     for name in ('Installer-Helpers.ps1', 'Probe-MT5.py', 'Calyx Weekend Flat.ex5'): shutil.copy2(b1ng / name, NG / name)

@@ -56,9 +56,9 @@ function Assert-BestPropPackage {
        $manifest.risk_cap_fraction -ne 0.005 -or $manifest.total_risk_fraction -ne 0.0225 -or $manifest.symbol_risk_fraction -ne 0.015 -or
        $manifest.ruleset -ne 'FTMO_1STEP' -or
        -not $manifest.hedging_required){throw 'Unexpected Best Prop package policy.'}
-    $expected=@('nasdaq-5m-candle-momentum', 'usdjpy-london-open-momentum', 'ema3', 'xau-rsi-vwap',
-        'orb-volume-profile-volume-confirmed', 'overnight-bias-orb', 'gold-breakout-ql', 'morning-momentum',
-        'usdjpy-gotobi', 'nasdaq-efficiency-breakout', 'donchian-scalper', 'noise-band-nasdaq')
+    $expected=@('nasdaq-5m-candle-momentum', 'usdjpy-london-open-momentum', 'ema3', 'us100-selective-orb-v3',
+        'xau-rsi-vwap', 'orb-volume-profile-volume-confirmed', 'overnight-bias-orb', 'gold-breakout-ql',
+        'morning-momentum', 'usdjpy-gotobi', 'nasdaq-efficiency-breakout', 'donchian-scalper')
     if(@($manifest.entries | Group-Object slug | Where-Object Count -ne 1).Count -or
        @($manifest.entries | Where-Object slug -notin $expected).Count){throw 'Best 1-Step roster changed.'}
     if((Get-BestPropHash (Join-Path $PSScriptRoot 'CalyxFTMOGuard.mqh')) -ine $manifest.guard_sha){throw 'Guard changed; rebuild the package first (python build.py).'}
@@ -371,9 +371,8 @@ if($Phase -eq 'Challenge' -and @($selectedEntries | Where-Object {[string]$_.slu
 Write-Host ("Final roster ({0} EAs, phase {1}): {2}" -f $selectedEntries.Count,$Phase,((@($selectedEntries | ForEach-Object {[string]$_.label})) -join ', ')) -ForegroundColor Cyan   # H8
 Write-Host ('Nasdaq 5M: '+(Get-CalyxNasdaqVersionText $NasdaqStopVersion))
 $TotalRiskCap='4.5'   # 2026-12-15: not asked; the guard's 2.5% open-risk cap (FTMOOpenRiskPercent) overrides this multiple
-$SymbolRiskCap='NONE'   # 2026-12-24 owner: no per-symbol cap; only open trades count toward the 2.5% total
 $SymbolRiskCap=Read-CalyxSymbolRiskCap $SymbolRiskCap ([bool]$ValidateOnly)
-Write-Host ("Open-risk caps: total 2.5% of the current balance if every OPEN trade's stop loss is hit (pending orders not counted); per symbol "+$(if($SymbolRiskCap -eq 'NONE'){'no cap'}else{"$SymbolRiskCap R"}))
+Write-Host ("Open-risk caps: total 2.5% of the current balance if every stop loss is hit; per symbol "+$(if($SymbolRiskCap -eq 'NONE'){'no cap'}else{"$SymbolRiskCap R"}))
 if([double]::IsNaN($RiskValue) -or [double]::IsInfinity($RiskValue) -or $RiskValue -le 0 -or ($RiskMode -eq 'PERCENT' -and $RiskValue -gt 10)){throw 'Invalid risk selection.'}
 Write-Host 'BEST 1-STEP, FTMO 1-STEP: twelve EAs / Gold Donchian Scalper / Overnight Bias ORB + Gold Breakout QL + Morning Momentum + USDJPY Gotobi + Nasdaq Efficiency Breakout / Nasdaq 5M risk factor asked / any MT5 hedging account (built for FTMO 1-Step).' -ForegroundColor Cyan
 Write-Host 'Each trade risks the amount you chose (at most 2% of the saved starting balance) and never more than the strategy request; lots round DOWN.' -ForegroundColor Yellow

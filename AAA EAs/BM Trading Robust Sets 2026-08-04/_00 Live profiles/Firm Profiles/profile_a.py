@@ -1,4 +1,4 @@
-"""2026-12-24 owner: "remove selective orb completely from the profiles and replace with the new noise band one now" -> noise-band-nasdaq replaces us100-selective-orb-v3 (Best 1-Step noiseband.py code).
+"""2026-12-24 owner: "don't add the noise band here [Best 1-Step] add it in the other profiles A,B" -> noise-band-nasdaq ADDED (11 EAs, Best 1-Step noiseband.py code).
 Profile A (Three Profiles 2026-12-24, INPUTS-PA / PANG): 10 EAs, built for every firm (owner 2026-12-24 "build profile A for all firms now").
 Roster = the lanes of the profile-A simulation:
   donchian-scalper, overnight-bias-orb, morning-momentum, usdjpy-gotobi, usdjpy-london-open-momentum, us100-selective-orb-v3  -> Best 1-Step code (same edits)
@@ -20,8 +20,8 @@ def load(name, path):
 
 B1 = load('best1step_build_pa', LIVE / 'Best 1-Step/build.py'); FR = load('firm_rules_pa', HERE / 'firm_rules.py')
 read, write, sub1, sha = B1.read, B1.write, B1.sub1, B1.sha
-ROSTER = ['donchian-scalper', 'overnight-bias-orb', 'morning-momentum', 'uk100-monday-dip', 'noise-band-nasdaq', 'usdjpy-gotobi', 'usdjpy-london-open-momentum',
-          'us100-orb-new-york-m30', 'eth-30d-trend', 'nq-box-b2']
+ROSTER = ['donchian-scalper', 'overnight-bias-orb', 'morning-momentum', 'uk100-monday-dip', 'us100-selective-orb-v3', 'usdjpy-gotobi', 'usdjpy-london-open-momentum',
+          'us100-orb-new-york-m30', 'eth-30d-trend', 'nq-box-b2', 'noise-band-nasdaq']
 TAG = 'PAF'; VERSION = 'FIRM-PROFILEA-20261224'; SCRIPT = 'Install-ProfileA-Firms.ps1'; NG = LIVE / 'Packages/ProfileA'
 ETH_SRC = HERE / 'EA/ETH 30D Trend.mq5'
 NQB_SRC = ROOT / 'NQ Box Optimization 2026-12-23/EA/NQ Box Research EA.mq5'
@@ -149,9 +149,9 @@ def build_noguard():
                             research_source=str(src), research_sha256=sha(src)))
 
     # package entries (inputs / sets exactly as Best 1-Step no guard: Core 9 for Selective + USDJPY, P4 for ONB; Current14 for US100 ORB NY M30 as in the all-8 build)
-    pick = [(B1.CORE9_NG, e) for e in c9['entries'] if e['key'] in ('usdjpy-london-open-momentum',)] + [(B1.P4_NG, e) for e in p4['entries'] if e['key'] == 'overnight-bias-orb'] \
+    pick = [(B1.CORE9_NG, e) for e in c9['entries'] if e['key'] in ('us100-selective-orb-v3', 'usdjpy-london-open-momentum')] + [(B1.P4_NG, e) for e in p4['entries'] if e['key'] == 'overnight-bias-orb'] \
         + [(B1.BL.CURRENT, e) for e in cur['entries'] if e['key'] == 'us100-orb-new-york-m30']
-    assert sorted(e['key'] for _, e in pick) == sorted(['usdjpy-london-open-momentum', 'overnight-bias-orb', 'us100-orb-new-york-m30'])
+    assert sorted(e['key'] for _, e in pick) == sorted(['us100-selective-orb-v3', 'usdjpy-london-open-momentum', 'overnight-bias-orb', 'us100-orb-new-york-m30'])
     for root, e in pick:
         slug = e['key']
         if slug == 'overnight-bias-orb':
@@ -169,14 +169,14 @@ def build_noguard():
     B1.build_uk_noguard(entries, compile_wrapper, flat)
     research('morning-momentum', 'mom', 'src_b1_morning-momentum.mqh', B1.mom_text(True), B1.mom_inputs(), B1.MOM['label'], 'USTEC', 10, B1.MOM_SRC)
     research('usdjpy-gotobi', 'gotobi', 'src_b1_usdjpy-gotobi.mqh', B1.gt_text(True), B1.gt_inputs(), B1.GT['label'], 'USDJPY', 1, B1.GT_SRC, [B1.GT_SRC.parent / 'GotobiDates.mqh'])
-    research(B1.NB.SLUG, 'noiseband', 'src_b1_noise-band-nasdaq.mqh', B1.NB.text(True), B1.NB.inputs(), B1.NB.INFO['label'], 'USTEC', 60, B1.NB.SRC)   # 2026-12-24 owner: replaces Selective ORB V3
+    research(B1.NB.SLUG, 'noiseband', 'src_b1_noise-band-nasdaq.mqh', B1.NB.text(True), B1.NB.inputs(), B1.NB.INFO['label'], 'USTEC', 60, B1.NB.SRC)   # 2026-12-24 owner: added
     research(B1.DC.SLUG, 'donchian', 'src_b1_donchian-scalper.mqh', B1.DC.text(True), B1.DC.inputs(), B1.DC.INFO['label'], 'XAUUSD', 1, B1.DC.SRC)
     research('eth-30d-trend', 'eth', 'src_pa_eth-30d-trend.mqh', eth_text(True), eth_inputs(), EXTRA['eth-30d-trend']['label'], 'ETHUSD', 60, ETH_SRC)
     research('nq-box-b2', 'nqb', 'src_pa_nq-box-b2.mqh', nqb_text(True), nqb_inputs(), EXTRA['nq-box-b2']['label'], 'USTEC', 1, NQB_SRC)
     entries.sort(key=lambda e: ROSTER.index(e['key']))
     assert [e['key'] for e in entries] == ROSTER and len({e['magic'] for e in entries}) == len(ROSTER)
     assert next(e for e in entries if e['key'] == 'usdjpy-london-open-momentum')['inputs']['InpRequireDIAgreement'] == 'true'
-    orb = ['us100-orb-new-york-m30']   # 2026-12-24: Selective ORB V3 replaced by the Nasdaq Noise Band
+    orb = ['us100-selective-orb-v3', 'us100-orb-new-york-m30']
     for k in orb: assert float(next(e for e in entries if e['key'] == k)['inputs']['InpRewardRisk']) == 0.5, k
     b1ng = LIVE / 'Packages/Best1Step'
     for name in ('Installer-Helpers.ps1', 'Probe-MT5.py', 'Calyx Weekend Flat.ex5'): shutil.copy2(b1ng / name, NG / name)

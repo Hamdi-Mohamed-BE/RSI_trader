@@ -574,13 +574,13 @@ function Test-Package {
         if ($digest -ine $property.Value) { throw "Package integrity check failed: $($property.Name). Extract the complete ZIP again." }
     }
     $package = Get-Content -LiteralPath (Join-Path $PackageRoot 'Package.json') -Raw | ConvertFrom-Json
-    if ($package.entries.Count -ne 6 -or @($package.entries.key | Sort-Object -Unique).Count -ne 6) { throw 'Portfolio roster is incomplete or duplicated.' }
+    if ($package.entries.Count -ne 7 -or @($package.entries.key | Sort-Object -Unique).Count -ne 7) { throw 'Portfolio roster is incomplete or duplicated.' }
     if (@($package.entries | Where-Object { $_.key -in $package.orb_keys -and [double]$_.inputs.InpRewardRisk -ne 0.5 }).Count -ne 0) { throw 'An ORB target is not 0.5R.' }
     foreach ($entry in $package.entries) {
         [void](Assert-ChildPath $PackageRoot (Join-Path $PackageRoot $entry.expert))
         [void](Assert-ChildPath $PackageRoot (Join-Path $PackageRoot $entry.settings))
     }
-    if (@($package.entries.magic | Sort-Object -Unique).Count -ne 6) { throw 'Duplicate portfolio magic numbers.' }
+    if (@($package.entries.magic | Sort-Object -Unique).Count -ne 7) { throw 'Duplicate portfolio magic numbers.' }
     return $package
 }
 function Assert-Risk([string]$Mode, [double]$Amount) {

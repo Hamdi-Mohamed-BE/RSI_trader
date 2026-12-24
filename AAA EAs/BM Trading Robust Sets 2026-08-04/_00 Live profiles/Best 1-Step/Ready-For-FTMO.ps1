@@ -91,7 +91,7 @@ if (-not $ValidateOnly) {
 # 2. installer with every answer filled in (non-interactive: all 12 EAs, no per-EA questions)
 Write-Host ''; Write-Host 'STEP 3/3 - install' -ForegroundColor Cyan
 $args2 = @('-Phase', $Phase, '-RiskMode', 'PERCENT', '-RiskValue', $riskText, '-NasdaqDIFilter', 'ON', '-UsdJpyDIFilter', 'ON', '-NasdaqStopVersion', 'NEW',
-           '-TotalRiskCap', '4.5', '-SymbolRiskCap', 'NONE', '-WeekendFlat', $weekendFlat, '-NoOpposite', 'OFF', '-NewsGuard', $newsMode, '-NasdaqRiskFactor', '1', '-MinLot', '1.5', '-FloorStop', 'OFF',
+           '-TotalRiskCap', '4.5', '-SymbolRiskCap', '3', '-WeekendFlat', $weekendFlat, '-NoOpposite', 'OFF', '-NewsGuard', $newsMode, '-NasdaqRiskFactor', '1', '-MinLot', '1.5', '-FloorStop', 'OFF',
            '-AccountState', $AccountState, '-FirmAccountSize', $FirmAccountSize.ToString('G17', $inv), '-FirmHighWater', $FirmHighWater.ToString('G17', $inv), '-FirmBestDay', $FirmBestDay.ToString('G17', $inv))   # 2026-12-04 owner: all EAs 0.5%, min lot up to 1.5x (0.75%), keep trading near the floor
 if ($ValidateOnly) { $args2 += '-ValidateOnly' }
 & powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -File $guarded @args2
