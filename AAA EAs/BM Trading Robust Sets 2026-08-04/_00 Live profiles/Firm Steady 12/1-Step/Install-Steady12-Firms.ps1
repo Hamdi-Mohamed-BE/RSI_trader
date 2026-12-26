@@ -58,9 +58,9 @@ function Assert-BestPropPackage {
        $manifest.risk_cap_fraction -ne 0.005 -or $manifest.total_risk_fraction -ne 0.0225 -or $manifest.symbol_risk_fraction -ne 0.015 -or
        $manifest.ruleset -ne 'FTMO_1STEP' -or
        -not $manifest.hedging_required){throw 'Unexpected Best Prop package policy.'}
-    $expected=@('usdjpy-london-open-momentum', 'ema3', 'us100-selective-orb-v3', 'xau-rsi-vwap',
-        'orb-volume-profile-volume-confirmed', 'overnight-bias-orb', 'gold-breakout-ql', 'morning-momentum',
-        'usdjpy-gotobi', 'nasdaq-efficiency-breakout', 'donchian-scalper', 'nq-box-b2',
+    $expected=@('usdjpy-london-open-momentum', 'us100-selective-orb-v3', 'xau-rsi-vwap', 'orb-volume-profile-volume-confirmed',
+        'overnight-bias-orb', 'gold-breakout-ql', 'morning-momentum', 'usdjpy-gotobi',
+        'nasdaq-efficiency-breakout', 'donchian-scalper', 'range-breakout-gold', 'nq-box-b2',
         'btc-gold-breakout')
     if(@($manifest.entries | Group-Object slug | Where-Object Count -ne 1).Count -or
        @($manifest.entries | Where-Object slug -notin $expected).Count){throw 'Best 1-Step roster changed.'}

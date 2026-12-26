@@ -1,7 +1,7 @@
 # Steady 12 (built 2026-12-25, owner: "add this profile here, do not replace current")
 
 12 strategies on 13 charts, every chart 0.5% risk, same guard and rules as the current Best 1-Step profile:
-USDJPY London, EMA3 (gold), US100 Selective ORB V3, XAU RSI VWAP, ORB Volume Profile VC (gold), Overnight Bias ORB, Gold Breakout QL (gold), Morning Momentum,
+USDJPY London, Gold Range Breakout (gold; replaced EMA3 on 2026-12-26), US100 Selective ORB V3, XAU RSI VWAP, ORB Volume Profile VC (gold), Overnight Bias ORB, Gold Breakout QL (gold), Morning Momentum,
 USDJPY Gotobi, Nasdaq Efficiency Breakout, Gold Donchian Scalper, **NQ Box B2 (new)**, **Gold Breakout QL on BTCUSD (new, own magic 26122531)**. **Nasdaq 5M removed.**
 
 | Folder | BAT | What it runs |

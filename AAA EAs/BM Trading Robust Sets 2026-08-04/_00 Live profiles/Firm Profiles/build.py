@@ -196,7 +196,7 @@ def build(prof, compile_=True):
         PB = load('profile_b', HERE / 'profile_b.py'); PB.build_noguard(); PB.build_guarded()
     elif compile_:
         B1 = load('best1step_build', LIVE / 'Best 1-Step/build.py')
-        B1.HERE = LIVE / P['folder']; B1.TAG = P['tag']; B1.VERSION = 'FIRM-' + P['token'].upper() + '-20261224'; B1.SCRIPT = P['script']
+        B1.HERE = LIVE / P['folder']; B1.TAG = P['tag']; B1.VERSION = 'FIRM-' + P['token'].upper() + '-20261226'; B1.SCRIPT = P['script']   # 2026-12-26: Range Breakout Gold replaces EMA3 (Best 1-Step roster)
         orig = B1.guard_text; B1.guard_text = lambda: FR.guard(orig())
         anyb = json.loads(B1.read(B1.ANY / 'PACKAGE.json')); edge = json.loads(B1.read(B1.EDGE / 'Package.json'))
         B1.build_guarded(anyb, edge); B1.write_installers()

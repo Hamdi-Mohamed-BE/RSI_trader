@@ -1948,6 +1948,18 @@ of what is currently attached to a live terminal.
   before 12-10); EMA3 5 live-only (live closes at the round-number SL then re-enters; no weekend flat live). 19-24 Dec live trades not simulated yet (tester Christmas session table).
   Website live table names: app/mt5_live.py PROFILE_MAGICS fallback (local only, site not restarted). Nasdaq 5M tester-settings check (`Nasdaq 5M Tester Settings Check 2026-12-26/`): delay has
   no effect in Model 1; broker-symbol Model 4 runs distorted by the Christmas session table (no Fridays, 8.6M 'market closed' modify retries, 6.8 GB logs) -> random-delay test postponed.
+- 2026-12-26: `Range Breakout Gold Since 2020 2026-12-26/` (CRB rebuild of BM's Range Breakout, first breakout only, no target, XAUUSD.exm1 native Model 1 2020 -> 2026-12-19, EET stitched):
+  1,764 trades (21/month) +134.2R PF 1.30 win 51.6% RR 1.22 DD 22.6R, dev/val/OOS +52.7/+18.4/+63.1R, 2023 -15.5R, MC 0/0%, best-day PASS. `Best 1-Step Add Range Breakout 2026-12-26/`
+  (study.py, SUMMARY.json; guarded 1-Step $100k, pending stops NOT reserved = optimistic): Current 12 now pass <=180 89.2% lost 10.2% 3 y median $31.2k / 2026 $79.7k; best swap = instead of
+  EMA3 89.4% / 10.4% / $29.6k / $93.5k (instead of RSI VWAP 85.4% / 14.5%). Steady 12 now 96.6% / 0% / $193.4k / $49.4k; instead of EMA3 99.5% / 0% / $180.6k / $76.7k. No version beats both
+  profiles on every metric; nothing built (needs a guarded wrapper + OCO pair reservation).
+- 2026-12-26 BUILT (owner: "swap it with EMA3 and build the new profiles ... push"): Gold Range Breakout REPLACES EMA3 in Best 1-Step (guarded + no guard) BEST1STEP-20261226-RANGEBREAK-12EA,
+  Firm Current 12 (FIRM-CURRENT12-20261226) and Steady 12 (FIRM-STEADY12-20261226, guarded + Packages/Steady12). XAUUSD M5, magic 26122601. Source `Range Breakout Gold Since 2020 2026-12-26/EA/
+  Range Breakout Gold Live.mq5` + `_00 Live profiles/Best 1-Step/rangebreak.py` (EET clock UTC+3 in US DST else UTC+2 from the broker clock; restart-safe; guarded = market entry at the break
+  through all guard checks, no guard = real stops). Parity: live source = research 1,764/1,764; no-guard package EX5 1,764/1,764 paths; real-tick entry cost 0.003R/trade. Backups *.before-rangebreak.*,
+  before-rangebreak-*. 57 BATs -ValidateOnly PASS. Best Plus 16 / Aggressive / Profiles A-B NOT changed (Plus 16 still has EMA3). Paths (`Best 1-Step Add Range Breakout 2026-12-26/PATHS.json`, guarded
+  1-Step $100k): 2026 Current old/new net $79.7k/$93.5k (6 payouts, pass 02-27), Steady $49.4k/$76.7k; 2024 path Current $227.2k/$251.3k, Steady $175.0k/$203.0k; 2026 weekday starts pass
+  Current 93.7/93.7%, Steady 87.4/93.7%, 0 failed. Guarded wrapper not natively tested; VPS needs pull + reinstall while flat.
 - Active portfolio: `AAA EAs/BM Trading Robust Sets 2026-08-04`
 - Canonical installer: `_Auto Deploy/Install-BMTradingPortfolio.ps1` inside that folder
 - Shared governor: `_Shared/CalyxAdaptivePortfolio.mqh`

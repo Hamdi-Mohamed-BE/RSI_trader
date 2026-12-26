@@ -27,6 +27,7 @@ LABELS = {   # MT5 comment limit 31 characters
     'nasdaq-efficiency-breakout': 'Nasdaq Efficiency Breakout',
     'relative-strength': 'Nasdaq Relative Strength',
     'donchian-scalper': 'Gold Donchian Scalper',
+    'range-breakout-gold': 'Gold Range Breakout',
     'noise-band-nasdaq': 'Nasdaq Noise Band',
     'uk100-monday-dip': 'UK100 Monday Dip',
     'asia-breakout': 'Gold Asia Breakout',

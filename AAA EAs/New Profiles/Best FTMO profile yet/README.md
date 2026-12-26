@@ -11,7 +11,7 @@ This folder only holds the two launchers; the tested EAs, guard and installers s
 | `Install-Guarded.ps1` | Phase rules table used by the guard BAT. |
 
 ## The 12 EAs
-Nasdaq 5M Momentum (DI ON), USDJPY London Momentum, Gold EMA3 Trend, Nasdaq ORB Selective, Gold RSI VWAP, Gold ORB Volume,
+Nasdaq 5M Momentum (DI ON), USDJPY London Momentum, Gold Range Breakout (replaced Gold EMA3 Trend on 2026-12-26), Nasdaq ORB Selective, Gold RSI VWAP, Gold ORB Volume,
 Nasdaq Overnight Bias ORB, Gold Channel Breakout (buy + sell stops), Nasdaq Morning Momentum, USDJPY Gotobi Day, Nasdaq Efficiency Breakout, Gold Donchian Scalper.
 
 ## Rules per phase (FTMO's own pages, read 2026-12-21)

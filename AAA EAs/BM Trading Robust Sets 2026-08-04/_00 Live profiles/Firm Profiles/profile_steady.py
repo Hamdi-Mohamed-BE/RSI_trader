@@ -18,10 +18,10 @@ def load(name, path):
 
 AG = load('profile_agg_for_steady', HERE / 'profile_agg.py'); PA = AG.PA; B1 = AG.B1
 read, write, sub1, sha = B1.read, B1.write, B1.sub1, B1.sha
-FROM_B1 = ['usdjpy-london-open-momentum', 'ema3', 'us100-selective-orb-v3', 'xau-rsi-vwap', 'orb-volume-profile-volume-confirmed', 'overnight-bias-orb', 'gold-breakout-ql',
-           'morning-momentum', 'usdjpy-gotobi', 'nasdaq-efficiency-breakout', 'donchian-scalper']
+FROM_B1 = ['usdjpy-london-open-momentum', 'us100-selective-orb-v3', 'xau-rsi-vwap', 'orb-volume-profile-volume-confirmed', 'overnight-bias-orb', 'gold-breakout-ql',
+           'morning-momentum', 'usdjpy-gotobi', 'nasdaq-efficiency-breakout', 'donchian-scalper', 'range-breakout-gold']   # 2026-12-26 owner: Range Breakout Gold replaces EMA3
 ROSTER = FROM_B1 + ['nq-box-b2', 'btc-gold-breakout']
-TAG = 'STF'; VERSION = 'FIRM-STEADY12-20261225'; SCRIPT = 'Install-Steady12-Firms.ps1'; NG = LIVE / 'Packages/Steady12'
+TAG = 'STF'; VERSION = 'FIRM-STEADY12-20261226'; SCRIPT = 'Install-Steady12-Firms.ps1'; NG = LIVE / 'Packages/Steady12'
 BTC_SRC = HERE / 'EA/Gold Breakout QL BTC.mq5'   # = Best 1-Step Gold Breakout source + InpWeekdaysOnly (default false = unchanged)
 BTC_MAGIC = '26122531'; BTC_ALIASES = ['BTCUSD', 'BTCUSDT', 'BTCUSD.', 'BTC/USD', 'BITCOIN', 'BTCUSDm']
 

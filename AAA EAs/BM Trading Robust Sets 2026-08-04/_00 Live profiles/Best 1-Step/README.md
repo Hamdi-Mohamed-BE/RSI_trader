@@ -281,3 +281,14 @@ Input only (same EX5 source): guarded Best 1-Step, Firm Current 12, Firm Aggress
 Packages/Aggressive (rebuilt). Guard rules, weekend / holiday flat, news guard and all other EAs unchanged (sources byte-identical; EX5 bytes differ only because
 MetaEditor output is not deterministic). Evidence: `Nasdaq 5M EMA120 1pct Since 2019 2026-12-26/SKIP.json` (EA alone DI ON PF 1.26 -> 1.30, +147 -> +163R) and
 `Best 1-Step Nasdaq Skip 2026-12-26/` (guarded profile ~equal: pass <=180 d 87.3 -> 88.5%; 2026 path $100k +$785). In-sample. 50 BATs -ValidateOnly PASS.
+
+## 2026-12-26 change (owner: "swap it with EMA3 and build the new profiles and make sure it respects the rules we have") - BEST1STEP-20261226-RANGEBREAK-12EA
+- EMA3 REMOVED; **Gold Range Breakout** added (XAUUSD M5, magic 26122601, order comment "Gold Range Breakout"). Same change in Firm Current 12 and Steady 12 (13 charts).
+- Rules (clean-room rebuild of the BM Trading Range Breakout, version CRB): range = high / low of 03:05-06:05 EET (EET = UTC+3 while US daylight saving, else UTC+2; on FTMO the server clock already
+  is this clock), buy stop at the high + sell stop at the low, first breakout only, stop 1% of the range edge, no target, everything closed 18:55 EET.
+- Source `../../Range Breakout Gold Since 2020 2026-12-26/EA/Range Breakout Gold Live.mq5`, edits in `rangebreak.py`: broker clock, restart-safe (today's entries from the deal history, a range
+  broken while the EA was off is not traded late), guarded = market entry at the break through every guard check (InpVirtualStop), no guard = real stop orders, 0.5% of the current balance,
+  minimum lot when the budget is below it (no guard always trades; guarded: the guard's minimum-lot rule).
+- Native checks: live source = research ledger 1,764 / 1,764 identical trades (PARITY_LIVE.json); no-guard package EX5 1,764 / 1,764 identical paths (PARITY_PACKAGE.json); market entry at the
+  break costs 0.003R / trade on Dukascopy real ticks (FILL_TICKS.json). Guarded wrapper not natively testable (the guard refuses the tester).
+- Every other SET / source byte-identical to the previous build; 57 BATs -ValidateOnly PASS. Evidence and FTMO sims: `../../Best 1-Step Add Range Breakout 2026-12-26/`.

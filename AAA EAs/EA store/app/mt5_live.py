@@ -66,7 +66,7 @@ def load_magic_map() -> dict[int, str]:
 PROFILE_MAGICS: dict[int, str] = {
     862020: "Nasdaq 5M Candle Momentum", 91109001: "Overnight Bias ORB", 26120811: "Nasdaq Efficiency Breakout",
     26120401: "Morning Momentum", 26120402: "Morning Momentum", 26120301: "Gold Breakout QL", 26122531: "Gold Breakout QL (BTCUSD)",
-    26120801: "USDJPY Gotobi", 980908901: "USDJPY London Open Momentum", 26122001: "Gold Donchian Scalper",
+    26120801: "USDJPY Gotobi", 980908901: "USDJPY London Open Momentum", 26122001: "Gold Donchian Scalper", 26122601: "Gold Range Breakout",
     3082026: "EMA3", 926400006: "XAU RSI VWAP", 86080709: "ORB Volume Profile Volume Confirmed",
     86260823: "US100 Selective ORB V3", 26122310: "NQ Box B2", 26122007: "USDJPY Breakout NYC", 26122010: "USDJPY Breakout Daily",
     930930100: "3 Way Gold (momentum)", 930930101: "3 Way Gold (breakout)", 930930102: "3 Way Gold (EMA10)",

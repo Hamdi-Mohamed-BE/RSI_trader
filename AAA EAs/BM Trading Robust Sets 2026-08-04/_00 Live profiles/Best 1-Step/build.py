@@ -50,23 +50,25 @@ OP = load('oco_pair', HERE / 'oco_pair.py')   # 2026-12-24 owner: Gold Breakout 
 FR = load('fit_rules', HERE / 'fit_rules.py')   # 2026-12-24 owner: shrink-to-fit + USTEC symbol cap 2% + best-day stop 4.9% (Guard Fit Instead Of Block 2026-12-24, NEW_US2)
 # 2026-12-24 (later) owner: 'revert guard changes from today' -> active_risk.py unhooked (pending orders count again, per-symbol cap 3x)   # 2026-12-11 CoTrader audit fixes (H1-H12; owner: "do his changes as he says")
 NB = load('noiseband', HERE / 'noiseband.py')   # Nasdaq Noise Band code (2026-12-24 later, owner: NOT in Best 1-Step, only in Profiles A / B; the guarded branch below is used by those rosters)
+RB = load('rangebreak', HERE / 'rangebreak.py')   # 2026-12-26 owner: "swap it with EMA3" - Range Breakout Gold replaces EMA3 (Best 1-Step Add Range Breakout 2026-12-26, SW_EMA3)
 DC = load('donchian', HERE / 'donchian.py')   # 2026-12-21 owner: Gold Donchian Scalper replaces 3 Way Gold (Best 1-Step Add Donchian 2026-12-21, S_3WG)
 CC = load('clear_comments', HERE / 'clear_comments.py')   # 2026-12-20 owner: clear order comments on every EA (presentation only)
 BL = C9.BL; read, write, sub1, sha, compile_ea, set_values = C9.read, C9.write, C9.sub1, C9.sha, CC.hook(C9.compile_ea), C9.set_values
 ANY, F1S, EDGE = C9.ANY, C9.F1S, C9.EDGE; NOGUARD = LIVE / 'Packages/Best1Step'; CORE9_NG = LIVE / 'Packages/Core9'; P4_NG = LIVE / 'Packages/P4'
-VERSION = 'BEST1STEP-20261224-EMA120-OCO-R25-FIT-12EA'; TAG = 'B1O'; SCRIPT = 'Install-Best1Step-1Step.ps1'   # 2026-12-24 owner: guard back to 2.5% (risk_limits.py unhooked; 2.8% lowered the 2026 path)
+VERSION = 'BEST1STEP-20261226-RANGEBREAK-12EA'; TAG = 'B1O'; SCRIPT = 'Install-Best1Step-1Step.ps1'   # 2026-12-24 owner: guard back to 2.5% (risk_limits.py unhooked; 2.8% lowered the 2026 path)   # 2026-12-26: Range Breakout Gold replaces EMA3 (was BEST1STEP-20261224-EMA120-OCO-R25-FIT-12EA)
 RESEARCH = ['overnight-bias-orb']   # 2026-12-08 owner: "remove uk dip from profile" (UK100 Monday dip removed; code kept below, unused while not in SLUGS)
 AAA_NEW = []   # 2026-12-11 C2 (CoTrader audit): Asia Breakout REMOVED - on the documented UTC session (InpTesterServerClockMode=0) 5y -9.8% PF 0.91 (was +46.2% PF 1.33 on the 2-3 h late tester session). Was ['asia-breakout']   # 2026-11-18 owner: Asia Breakout added (Best 1-Step Add Gold 2026-11-18)
-DROPPED = ['xau-squeeze-momentum-standard', 'gold-band-wave', '3-way-gold']   # Noise Band swap reverted 2026-12-24 (owner: keep Selective ORB V3 here)   # 3 Way Gold removed 2026-12-21 (owner: Donchian swap)   # owner 2026-11-17: "keep EMA3 and RSI VWAP, remove Gold Band Wave and XAU Squeeze Momentum"
+DROPPED = ['xau-squeeze-momentum-standard', 'gold-band-wave', '3-way-gold', 'ema3']   # EMA3 removed 2026-12-26 (owner: Range Breakout swap)   # Noise Band swap reverted 2026-12-24 (owner: keep Selective ORB V3 here)   # 3 Way Gold removed 2026-12-21 (owner: Donchian swap)   # owner 2026-11-17: "keep EMA3 and RSI VWAP, remove Gold Band Wave and XAU Squeeze Momentum"
 GB_NEW = ['gold-breakout-ql']   # 2026-12-03 owner: "add A to the best 1-step profile" (Best 1-Step Add Gold Breakout 2026-12-03)
 MOM_NEW = ['morning-momentum']   # 2026-12-04 owner: "add morning mom EA too" (Best 1-Step Add Morning Momentum 2026-12-04)
 GT_NEW = ['usdjpy-gotobi']   # 2026-12-08 owner: "add the best version to profile" + "push the new changes and apply everything" (Best 1-Step Add Gotobi 2026-12-08)
 RS_NEW = []   # 2026-12-15 owner: "remove RS from profile totally" (Relative Strength removed; funded since-2019 sim: 3 y median $61.4k -> $84.7k, lost <=12 m 39.9 -> 31.1%). Was ['relative-strength']   # 2026-12-08 owner: "add relative strength to profile and pdf" (Best 1-Step Final 13 2026-12-08: F14 = F13 + RS)
 NEB_NEW = ['nasdaq-efficiency-breakout']   # 2026-12-08 owner: "add this new nasdaq EA to the profile (give it a real name) ... with 5m nasdaq at the same time" (Best 1-Step Add Viewer Nasdaq 2026-12-08, NX lane)
 DC_NEW = [DC.SLUG]   # 2026-12-21 owner: "yes build the Donchian swap in both versions"
+RB_NEW = [RB.SLUG]   # 2026-12-26 owner: "swap it with EMA3 and build the new profiles"
 NB_NEW = []   # reverted 2026-12-24 (owner: "don't add the noise band here"); was: "remove selective orb completely from the profiles and replace with the new noise band one now"
-SLUGS = [x for x in C9.SLUGS if x not in DROPPED] + RESEARCH + AAA_NEW + GB_NEW + MOM_NEW + GT_NEW + NEB_NEW + RS_NEW + DC_NEW + NB_NEW
-assert len(SLUGS) == 12 and len(set(SLUGS)) == 12 and 'relative-strength' not in SLUGS and 'asia-breakout' not in SLUGS and 'uk100-monday-dip' not in SLUGS and '3-way-gold' not in SLUGS and 'donchian-scalper' in SLUGS and 'us100-selective-orb-v3' in SLUGS and NB.SLUG not in SLUGS   # 2026-11-11: Sell Nasdaq removed, UK100 Monday dip added; 2026-11-17: Gold Band Wave + XAU Squeeze removed (owner)
+SLUGS = [x for x in C9.SLUGS if x not in DROPPED] + RESEARCH + AAA_NEW + GB_NEW + MOM_NEW + GT_NEW + NEB_NEW + RS_NEW + DC_NEW + NB_NEW + RB_NEW
+assert len(SLUGS) == 12 and len(set(SLUGS)) == 12 and 'ema3' not in SLUGS and RB.SLUG in SLUGS and 'relative-strength' not in SLUGS and 'asia-breakout' not in SLUGS and 'uk100-monday-dip' not in SLUGS and '3-way-gold' not in SLUGS and 'donchian-scalper' in SLUGS and 'us100-selective-orb-v3' in SLUGS and NB.SLUG not in SLUGS   # 2026-11-11: Sell Nasdaq removed, UK100 Monday dip added; 2026-11-17: Gold Band Wave + XAU Squeeze removed (owner)
 WORD = 'twelve'
 # 2026-11-18 owner: "update the best profile to respect this and respect all the trading rules" (Best 1-Step Add Gold 2026-11-18/FINAL_PICK.json):
 #   - Asia Breakout (AAA Final engine, XAUUSD H1, market entries), installer effective inputs from the Full EA portfolio (FULL_ITEMS.json);
@@ -601,6 +603,11 @@ def build_guarded(anyb, edge):
             code = ('#property strict\n#include "CalyxFTMOGuard.mqh"\n#define OnInit FTMO_StrategyInit\n#define OnTick FTMO_StrategyTick\n#include "' + include + '"\n#undef OnInit\n#undef OnTick\n'
                     'int OnInit(){ if(FTMOInit()!=INIT_SUCCEEDED)return INIT_FAILED; return FTMO_StrategyInit(); }\nvoid OnTick(){ if(FTMOPulse())FTMO_StrategyTick(); }\n')
             write(pkg / f'{stem}.mq5', code); values = NB.inputs(); source = ('Noise Band QL2 NQ_MAIN (Best 1-Step edits, noiseband.py)', str(NB.SRC), 'raw NQ_MAIN')
+        elif slug == RB.SLUG:
+            label, symbol, timeframe = RB.INFO['label'], RB.INFO['symbol'], RB.INFO['timeframe']; include = 'src_b1_range-breakout-gold.mqh'; write(pkg / include, RB.text(False))
+            code = ('#property strict\n#include "CalyxFTMOGuard.mqh"\n#define OnInit FTMO_StrategyInit\n#define OnTick FTMO_StrategyTick\n#include "' + include + '"\n#undef OnInit\n#undef OnTick\n'
+                    'int OnInit(){ if(FTMOInit()!=INIT_SUCCEEDED)return INIT_FAILED; return FTMO_StrategyInit(); }\nvoid OnTick(){ if(FTMOPulse())FTMO_StrategyTick(); }\n')
+            write(pkg / f'{stem}.mq5', code); values = RB.inputs(False); source = ('Range Breakout Gold CRB (Best 1-Step edits, rangebreak.py; guarded = virtual stop)', str(RB.SRC), 'research CRB + InpClockMode 1 (parity 1,764 / 1,764)')
         elif slug == DC.SLUG:
             label, symbol, timeframe = DC.INFO['label'], DC.INFO['symbol'], DC.INFO['timeframe']; include = 'src_b1_donchian-scalper.mqh'; write(pkg / include, DC.text(False))
             code = ('#property strict\n#include "CalyxFTMOGuard.mqh"\n#define OnInit FTMO_StrategyInit\n#define OnTick FTMO_StrategyTick\n#include "' + include + '"\n#undef OnInit\n#undef OnTick\n'
@@ -885,6 +892,14 @@ def build_noguard():
     BL.write(NOGUARD / 'Sets' / 'donchian-scalper.set', '\n'.join(k + '=' + v for k, v in dcin.items()) + '\n')
     entries.append(dict(key=DC.SLUG, label=DC.INFO['label'], canonical='XAUUSD', period=1, magic=int(dcin['InpMagic']), hourly=False, expert=dexp, settings='Sets/donchian-scalper.set',
                         inputs=dcin, di_input=None, research_source=str(DC.SRC), research_sha256=BL.sha(DC.SRC)))
+    # 2026-12-26 Range Breakout Gold (replaces EMA3): live source, real stop orders, RiskSupport budget + CNO shim
+    folder = NOGUARD / 'Sources' / 'rangebreak'; folder.mkdir(parents=True, exist_ok=True); rbname = 'src_b1_range-breakout-gold.mqh'; write(folder / rbname, cno_text(RB.text(True)))
+    rbexp = compile_wrapper(RB.SLUG, 'rangebreak', flat.format(inc=rbname))
+    rbin = dict(RB.inputs(True), InpPortfolioRiskMode='0', InpPortfolioPercent='0.5', InpPortfolioFixedUSD='50.0', InpPortfolioExpectedLogin='0', InpPortfolioExpectedServer='',
+                InpPortfolioExpectedSymbol='', InpPortfolioInstallNonce='', InpCalyxNoOpposite='false', InpCalyxNewsBlock='false')
+    BL.write(NOGUARD / 'Sets' / 'range-breakout-gold.set', '\n'.join(k + '=' + v for k, v in rbin.items()) + '\n')
+    entries.append(dict(key=RB.SLUG, label=RB.INFO['label'], canonical='XAUUSD', period=5, magic=int(rbin['InpMagic']), hourly=False, expert=rbexp, settings='Sets/range-breakout-gold.set',
+                        inputs=rbin, di_input=None, research_source=str(RB.SRC), research_sha256=BL.sha(RB.SRC)))
     # 2026-12-24 Nasdaq Noise Band (replaces US100 Selective ORB V3): research source with the asserted live edits, RiskSupport budget + CNO shim
     if NB.SLUG in SLUGS: folder = NOGUARD / 'Sources' / 'noiseband'; folder.mkdir(parents=True, exist_ok=True); nname = 'src_b1_noise-band-nasdaq.mqh'; write(folder / nname, cno_text(NB.text(True)))
     if NB.SLUG in SLUGS:
@@ -963,7 +978,7 @@ def build_noguard():
 def main():
     anyb = json.loads(read(ANY / 'PACKAGE.json')); edge = json.loads(read(EDGE / 'Package.json'))
     for name, digest in anyb['files'].items(): assert sha(ANY / 'package' / name) == digest, ('package altered', name)
-    sources = (ANY, F1S, EDGE, BL.CURRENT, CORE9_NG, P4_NG, LIVE / 'Core 9', LIVE / 'P4', P4.VIDEO_SRC.parent, P4.GBW_SRC.parent, FTSE_SRC.parent, GB_SRC.parent, MOM_SRC.parent, GT_SRC.parent, NEB_SRC.parent, RS_SRC.parent, DC.SRC.parent, NB.SRC.parent)
+    sources = (ANY, F1S, EDGE, BL.CURRENT, CORE9_NG, P4_NG, LIVE / 'Core 9', LIVE / 'P4', P4.VIDEO_SRC.parent, P4.GBW_SRC.parent, FTSE_SRC.parent, GB_SRC.parent, MOM_SRC.parent, GT_SRC.parent, NEB_SRC.parent, RS_SRC.parent, DC.SRC.parent, NB.SRC.parent, RB.SRC.parent)
     before = {str(p): sha(p) for src in sources for p in src.rglob('*') if p.is_file()}
     build_noguard(); build_guarded(anyb, edge); write_installers()
     assert {str(p): sha(p) for src in sources for p in src.rglob('*') if p.is_file()} == before, 'source packages must stay unchanged'
