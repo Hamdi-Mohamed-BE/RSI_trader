@@ -1933,6 +1933,21 @@ of what is currently attached to a live terminal.
   12-EA 76.2%). FTMO 1-Step guard: pass <=180 81.9% (Plus 14 92.0%), lost 12.9%, funded lost 12 m 43.8%, 3 y median $91.9k (mean $85.8k); no guard on FTMO: pass 53.8%, lost 46%, every
   funded account lost. 2026 path $100k guard: challenge lost 06-23, pass 09-03, net $25.3k (Plus 14 $75.0k). For FTMO use Best 1-Step / Plus 14 logic; Plus 16 = Exness / own capital.
   Monthly positivity per EA (Top EAs .../monthly.py -> MONTHLY.json): no EA >= 80%; best USDJPY merged 71.4%, Gold Channel Breakout 71.4% (Selective V3 73.8% but 42 months / 55 trades).
+- 2026-12-26: `Four Profiles Since 2020 2026-12-26/` (path.py = Best Profile Search path_wd_2020.py copy, report.py -> SUMMARY.json, NET.png, PATHS_GUARD/NOGUARD.png): one FTMO 1-Step
+  $100k path from 2020-01-01 -> 2026-12-15, new challenge the day after any loss, fee $463, payout every 30 d at 90%. Guard net / challenges / lost: Current 12 $405k / 4 / 3; Steady 12 $415k / 1 / 0;
+  Best Plus 16 $354k / 6 / 5; Aggressive (Nasdaq skip lane) $403k / 8 / 7. No guard: $399k / 8 / 7; $414k / 8 / 7; $450k / 41 / 40; $287k / 69 / 68.
+  BUG FOUND: trade usdjpy-breakout-daily|1451 (2025-06-22, op == cl, 0R) - the engine sorts a close before an open at the same second, so the position stayed open forever in guarded funded
+  phases (no payouts after 2025-06, its risk counted in the caps). Dropped in this folder's streams (first run in bugged-first-run/). The same trade is in Aggressive INPUTS-AGG and
+  Best 1-Step Nasdaq Skip INPUTS-SK_ADD16: earlier guarded funded results spanning 2025-06-22 (ADDON16, Aggressive study) are understated; 2026 paths unaffected. Not re-run.
+- 2026-12-26: `ORB Sweep Reel Raw 2026-12-26/REPORT.md` (Instagram reel Dha86q0OFJG: 09:30-10:00 NY ORB long on the first M5 close above in an uptrend, 1R; + buy a sweep of yesterday's low /
+  sell a sweep of yesterday's high; uptrend = D1 SMA50 and sweep stop at the day extreme ASSUMED) REJECTED: USTEC.exm1 native Model 1 2020 -> 2026-12-19, 1%: MAIN 2,113 trades -136.1R PF 0.85
+  win 47.9% (claim 74%); BASE +15.8R PF 1.06 (val -7.2R); SWEEP -153.2R PF 0.77. Dropped early, no controls.
+- 2026-12-26: `Live vs Sim Exness 2026-12-26/` (live_fetch.py read-only -> LIVE-474786712.json; compare.py -> COMPARE.json / PER_EA.json): live demo (Best 1-Step no guard, older installs) from
+  its first trade 2026-11-10 vs the native package backtests (Best 1-Step Last Week INPUTS-WEEK, to 12-18). Profile EAs: 77 trades matched (same EA / side / 15 min), matched R live +18.3 vs
+  sim +16.5; USDJPY London, RSI VWAP, NEB, Gotobi, MOM, ORB VP VC within 0.1-0.2R; ONB live +0.9R better; Nasdaq 5M 6 live-only + 9/23 different exits (live ran DI OFF / older version
+  before 12-10); EMA3 5 live-only (live closes at the round-number SL then re-enters; no weekend flat live). 19-24 Dec live trades not simulated yet (tester Christmas session table).
+  Website live table names: app/mt5_live.py PROFILE_MAGICS fallback (local only, site not restarted). Nasdaq 5M tester-settings check (`Nasdaq 5M Tester Settings Check 2026-12-26/`): delay has
+  no effect in Model 1; broker-symbol Model 4 runs distorted by the Christmas session table (no Fridays, 8.6M 'market closed' modify retries, 6.8 GB logs) -> random-delay test postponed.
 - Active portfolio: `AAA EAs/BM Trading Robust Sets 2026-08-04`
 - Canonical installer: `_Auto Deploy/Install-BMTradingPortfolio.ps1` inside that folder
 - Shared governor: `_Shared/CalyxAdaptivePortfolio.mqh`

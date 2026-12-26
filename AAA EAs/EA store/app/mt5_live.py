@@ -57,7 +57,22 @@ def load_magic_map() -> dict[int, str]:
         if match:
             suffix = " (Development)" if product.development else ""
             mapping[int(match.group(1))] = f"{product.label}{suffix}"
+    for magic, name in PROFILE_MAGICS.items():   # live-profile EAs without a catalogue SET (2026-12-26); catalogue names win
+        mapping.setdefault(magic, name)
     return mapping
+
+
+# Magic numbers of the Best 1-Step / Steady 12 / Best Plus 16 profile EAs (package SETs in _00 Live profiles/Packages) and of EAs that ran on the live demo earlier.
+PROFILE_MAGICS: dict[int, str] = {
+    862020: "Nasdaq 5M Candle Momentum", 91109001: "Overnight Bias ORB", 26120811: "Nasdaq Efficiency Breakout",
+    26120401: "Morning Momentum", 26120402: "Morning Momentum", 26120301: "Gold Breakout QL", 26122531: "Gold Breakout QL (BTCUSD)",
+    26120801: "USDJPY Gotobi", 980908901: "USDJPY London Open Momentum", 26122001: "Gold Donchian Scalper",
+    3082026: "EMA3", 926400006: "XAU RSI VWAP", 86080709: "ORB Volume Profile Volume Confirmed",
+    86260823: "US100 Selective ORB V3", 26122310: "NQ Box B2", 26122007: "USDJPY Breakout NYC", 26122010: "USDJPY Breakout Daily",
+    930930100: "3 Way Gold (momentum)", 930930101: "3 Way Gold (breakout)", 930930102: "3 Way Gold (EMA10)",
+    290729: "Asia Breakout", 26120510: "Relative Strength", 2710262: "UK100 Monday Dip", 91110001: "Gold Band Wave",
+    981008002: "Sell Nasdaq 15min", 969070101: "XAU Regime Switch",
+}
 
 
 def _ea_name(magic: int, magic_map: dict[int, str]) -> str:
