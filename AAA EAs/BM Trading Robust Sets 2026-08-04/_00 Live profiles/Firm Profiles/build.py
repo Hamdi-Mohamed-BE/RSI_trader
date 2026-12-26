@@ -28,7 +28,7 @@ PROFILES = {'CUR': dict(name='Current 12', folder='Firm Current 12', tag='C12', 
             'PB': dict(name='Profile B', folder='Firm Profile B', tag='PBF', token='ProfileB', script='Install-ProfileB-Firms.ps1', ng=LIVE / 'Packages/ProfileB', word='seven', n=7),
             'AGG': dict(name='Aggressive Top EAs', folder='Firm Aggressive', tag='AGF', token='Aggressive', script='Install-Aggressive-Firms.ps1', ng=LIVE / 'Packages/Aggressive', word='twelve', n=12),
             'STD': dict(name='Steady 12', folder='Firm Steady 12', tag='STF', token='Steady12', script='Install-Steady12-Firms.ps1', ng=LIVE / 'Packages/Steady12', word='thirteen', n=13),
-            'PLS': dict(name='Best Plus 14', folder='Firm Best Plus 14', tag='PLF', token='BestPlus14', script='Install-BestPlus14-Firms.ps1', ng=LIVE / 'Packages/BestPlus14', word='fourteen', n=14)}   # profile_plus14.py (2026-12-26, FTMO + Exness no guard)   # profile_steady.py (2026-12-25, FTMO only)   # profile_agg.py (2026-12-24, FTMO only)   # profile_b.py   # profile_a.py
+            'PLS': dict(name='Best Plus 16', folder='Firm Best Plus 16', tag='P16', token='BestPlus16', script='Install-BestPlus16-Firms.ps1', ng=LIVE / 'Packages/BestPlus16', word='sixteen', n=16)}   # profile_plus16.py (was Best Plus 14 = profile_plus14.py) (2026-12-26, FTMO + Exness no guard)   # profile_steady.py (2026-12-25, FTMO only)   # profile_agg.py (2026-12-24, FTMO only)   # profile_b.py   # profile_a.py
 # firm limits (p values of the simulations) + install defaults per phase
 FIRMS = {
     'FTMO_1S': dict(name='FTMO 1-Step', steps=1, targets=[10.0], ml=10.0, dl=3.0, static=False, eq=False, server=False, mind=0, minp=0, news={'ch': 'OFF', 'fu': '2'}),
@@ -191,7 +191,7 @@ def build(prof, compile_=True):
     elif compile_ and prof == 'STD':
         ST = load('profile_steady', HERE / 'profile_steady.py'); ST.build_noguard(); ST.build_guarded()
     elif compile_ and prof == 'PLS':
-        PL = load('profile_plus14', HERE / 'profile_plus14.py'); PL.build_noguard(); PL.build_guarded()
+        PL = load('profile_plus16', HERE / 'profile_plus16.py'); PL.build_noguard(); PL.build_guarded()
     elif compile_ and prof == 'PB':
         PB = load('profile_b', HERE / 'profile_b.py'); PB.build_noguard(); PB.build_guarded()
     elif compile_:

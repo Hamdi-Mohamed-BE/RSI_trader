@@ -1,0 +1,168 @@
+{
+ "SK_ADD16 guard": {
+  "all starts": {
+   "starts": 1553,
+   "pass_30": 23.2,
+   "pass_60": 53.4,
+   "pass_90": 70.3,
+   "pass_180": 81.9,
+   "lost": 12.9,
+   "days_median": 47,
+   "first_payout_day_median": 45.0,
+   "first_payout_median": 10085.5,
+   "funded_lost_12m_pct": 43.8,
+   "funded_3y_starts": 873,
+   "total_3y_median": 91904.8,
+   "total_3y_mean": 85843,
+   "per_month_alive_median": 5577.2,
+   "alive_days_median": 437.5
+  },
+  "2020-2023 starts": {
+   "starts": 1043,
+   "pass_30": 21.2,
+   "pass_60": 54.1,
+   "pass_90": 69.4,
+   "pass_180": 81.2,
+   "lost": 14.4,
+   "days_median": 48,
+   "first_payout_day_median": 54.0,
+   "first_payout_median": 9785.3,
+   "funded_lost_12m_pct": 44.1,
+   "funded_3y_starts": 873,
+   "total_3y_median": 91904.8,
+   "total_3y_mean": 85843,
+   "per_month_alive_median": 5577.2,
+   "alive_days_median": 437.5
+  },
+  "2024-2025 starts": {
+   "starts": 510,
+   "pass_30": 27.3,
+   "pass_60": 52.0,
+   "pass_90": 72.0,
+   "pass_180": 83.3,
+   "lost": 10.0,
+   "days_median": 47,
+   "first_payout_day_median": 39.0,
+   "first_payout_median": 10085.5,
+   "funded_lost_12m_pct": 43.0
+  }
+ },
+ "SK_ADD16 no guard": {
+  "all starts": {
+   "starts": 1553,
+   "pass_30": 36.7,
+   "pass_60": 51.9,
+   "pass_90": 53.6,
+   "pass_180": 53.8,
+   "lost": 46.0,
+   "days_median": 23,
+   "first_payout_day_median": 33.0,
+   "first_payout_median": 16135.0,
+   "funded_lost_12m_pct": 100.0,
+   "funded_3y_starts": 504,
+   "total_3y_median": 0,
+   "total_3y_mean": 16202,
+   "per_month_alive_median": 0.0,
+   "alive_days_median": 45.8
+  },
+  "2020-2023 starts": {
+   "starts": 1043,
+   "pass_30": 35.8,
+   "pass_60": 49.3,
+   "pass_90": 49.4,
+   "pass_180": 49.4,
+   "lost": 50.6,
+   "days_median": 22,
+   "first_payout_day_median": 33.0,
+   "first_payout_median": 16231.5,
+   "funded_lost_12m_pct": 100.0,
+   "funded_3y_starts": 504,
+   "total_3y_median": 0,
+   "total_3y_mean": 16202,
+   "per_month_alive_median": 0.0,
+   "alive_days_median": 45.8
+  },
+  "2024-2025 starts": {
+   "starts": 510,
+   "pass_30": 38.6,
+   "pass_60": 57.3,
+   "pass_90": 62.4,
+   "pass_180": 62.9,
+   "lost": 36.7,
+   "days_median": 26,
+   "first_payout_day_median": 34.0,
+   "first_payout_median": 16135.0,
+   "funded_lost_12m_pct": 100.0
+  }
+ },
+ "SK_ADD16 path2026": {
+  "100k guard": {
+   "events": [
+    "challenge 2026-01-01 -> breach 2026-06-23",
+    "challenge 2026-06-24 -> PASSED 2026-09-03",
+    "  payout 2026-10-07 $11,417",
+    "  payout 2026-11-07 $5,085",
+    "  payout 2026-12-07 $9,768",
+    "  funded 2026-09-06 -> alive at data end"
+   ],
+   "challenges": 2,
+   "paid": 26270,
+   "net": 25344
+  },
+  "100k no guard": {
+   "events": [
+    "challenge 2026-01-01 -> PASSED 2026-02-27",
+    "  funded 2026-03-02 -> LOST 2026-03-17",
+    "challenge 2026-03-18 -> PASSED 2026-04-01",
+    "  funded 2026-04-04 -> LOST 2026-04-23",
+    "challenge 2026-04-24 -> PASSED 2026-05-08",
+    "  funded 2026-05-11 -> LOST 2026-05-29",
+    "challenge 2026-05-30 -> breach 2026-07-17",
+    "challenge 2026-07-18 -> PASSED 2026-08-07",
+    "  payout 2026-09-09 $21,562",
+    "  payout 2026-10-17 $25,973",
+    "  payout 2026-11-16 $20,092",
+    "  funded 2026-08-10 -> LOST 2026-11-25",
+    "challenge 2026-11-26 -> open"
+   ],
+   "challenges": 6,
+   "paid": 67627,
+   "net": 64849
+  },
+  "25k guard": {
+   "events": [
+    "challenge 2026-01-01 -> breach 2026-06-23",
+    "challenge 2026-06-24 -> PASSED 2026-09-02",
+    "  payout 2026-10-05 $2,560",
+    "  payout 2026-11-04 $1,346",
+    "  payout 2026-12-04 $2,693",
+    "  funded 2026-09-05 -> alive at data end"
+   ],
+   "challenges": 2,
+   "paid": 6599,
+   "net": 6139
+  },
+  "25k no guard": {
+   "events": [
+    "challenge 2026-01-01 -> PASSED 2026-02-27",
+    "  funded 2026-03-02 -> LOST 2026-03-17",
+    "challenge 2026-03-18 -> breach 2026-03-26",
+    "challenge 2026-03-27 -> PASSED 2026-04-17",
+    "  funded 2026-04-20 -> LOST 2026-04-23",
+    "challenge 2026-04-24 -> PASSED 2026-05-08",
+    "  funded 2026-05-11 -> LOST 2026-05-29",
+    "challenge 2026-05-30 -> breach 2026-06-12",
+    "challenge 2026-06-13 -> breach 2026-07-17",
+    "challenge 2026-07-18 -> PASSED 2026-08-07",
+    "  payout 2026-09-09 $5,414",
+    "  payout 2026-10-17 $6,580",
+    "  payout 2026-11-16 $5,161",
+    "  funded 2026-08-10 -> LOST 2026-11-25",
+    "challenge 2026-11-26 -> open"
+   ],
+   "challenges": 8,
+   "paid": 17156,
+   "net": 15316
+  }
+ }
+}

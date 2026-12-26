@@ -1926,6 +1926,13 @@ of what is currently attached to a live terminal.
   `Packages/BestPlus14` (12 exact Best 1-Step no-guard EX5/SET copies + the Steady 12 NQ B2 / BTC sources, byte-identical to the parity-tested Steady 12 wrappers). Launchers:
   `Exness (no guard)/` (-WeekendFlat ON -NewsGuard OFF -NoOpposite OFF, as simulated), FTMO 1-Step / 2-Step guard + no guard. 51 New Profiles BATs -ValidateOnly PASS.
   Evidence ADDON.json SK_ADD (in-sample). No-guard on FTMO rules is WORSE than the 12-EA profile; on a normal account drawdown ~41R (~20% at 0.5%). Not installed; not pushed.
+- 2026-12-26 Best Plus 14 -> BEST PLUS 16 (owner: "also to this profile add the usdjpy breakout EA mixed version with both NYC and daily"): + USDJPY Range Merged EA as 2 charts
+  (NYC slot magic 26122007 / Daily slot 26122009->26122010, full risk each, = Aggressive Top EAs files/inputs). `Firm Profiles/profile_plus16.py` (from profile_plus14.py, backup
+  build.before-plus16.py), guarded key P16 `Firm Best Plus 16/1-Step`, no guard `Packages/BestPlus16`, `New Profiles/Best Plus 16/` (Exness no guard + FTMO 1/2-Step); Best Plus 14 folders
+  git-removed. 51 BATs -ValidateOnly PASS. Sim addon16.py -> ADDON16.json: stream 11,450 trades (137/month) +1,671R PF 1.38 DD 41.0R worst day -8.1R, positive months 85.7% (Plus 14 79.8%,
+  12-EA 76.2%). FTMO 1-Step guard: pass <=180 81.9% (Plus 14 92.0%), lost 12.9%, funded lost 12 m 43.8%, 3 y median $91.9k (mean $85.8k); no guard on FTMO: pass 53.8%, lost 46%, every
+  funded account lost. 2026 path $100k guard: challenge lost 06-23, pass 09-03, net $25.3k (Plus 14 $75.0k). For FTMO use Best 1-Step / Plus 14 logic; Plus 16 = Exness / own capital.
+  Monthly positivity per EA (Top EAs .../monthly.py -> MONTHLY.json): no EA >= 80%; best USDJPY merged 71.4%, Gold Channel Breakout 71.4% (Selective V3 73.8% but 42 months / 55 trades).
 - Active portfolio: `AAA EAs/BM Trading Robust Sets 2026-08-04`
 - Canonical installer: `_Auto Deploy/Install-BMTradingPortfolio.ps1` inside that folder
 - Shared governor: `_Shared/CalyxAdaptivePortfolio.mqh`
