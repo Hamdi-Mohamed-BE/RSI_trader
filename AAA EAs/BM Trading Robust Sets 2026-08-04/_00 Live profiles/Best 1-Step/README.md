@@ -274,3 +274,10 @@ Code: `audit_fixes.py` (asserted, idempotent patches loaded by build.py), backup
   New Profiles BATs -ValidateOnly PASS. NOT natively tested: the guarded wrapper (the guard refuses the tester).
 - Live charts keep 3 Way Gold until the BAT is re-run. An open 3 Way Gold trade then keeps its server-side SL / TP but loses its trailing / partial management. Backups: before-donchian/.
 - Good Health was not rebuilt (parked); its build.py reads this builder.
+
+## 2026-12-26: Nasdaq 5M skip while holding (InpCarryMode 0)
+Owner: "apply skip everywhere". Nasdaq 5M now takes NO new trade while its previous trade is still open (was: close it and take the new signal = REPLACE, mode 2).
+Input only (same EX5 source): guarded Best 1-Step, Firm Current 12, Firm Aggressive (rebuilt), no-guard Packages/Best1Step (SET + Package.json + Checksums.json in place),
+Packages/Aggressive (rebuilt). Guard rules, weekend / holiday flat, news guard and all other EAs unchanged (sources byte-identical; EX5 bytes differ only because
+MetaEditor output is not deterministic). Evidence: `Nasdaq 5M EMA120 1pct Since 2019 2026-12-26/SKIP.json` (EA alone DI ON PF 1.26 -> 1.30, +147 -> +163R) and
+`Best 1-Step Nasdaq Skip 2026-12-26/` (guarded profile ~equal: pass <=180 d 87.3 -> 88.5%; 2026 path $100k +$785). In-sample. 50 BATs -ValidateOnly PASS.

@@ -23,7 +23,9 @@ HERE = Path(__file__).resolve().parent; LIVE = HERE.parent; ROOT = LIVE.parent
 
 # 2026-12-24 owner: "update all nasdaq 5m with EMA120 +0.5R, DI ON version". Input-only: ATR trail off, stop follows the closed-bar EMA120 on M5 once open profit >= 0.5R
 # (never loosened). Tested natively: Nasdaq 5M QuantLab Video 2026-12-24 (EMA120_S0.5, installed no-guard EX5). DI ON stays the installers' default question.
-NAS_TRAIL = dict(InpUseATRTrailing='false', InpUseMATrailing='true', InpTrailMAPeriod='120', InpTrailMAMethod='1', InpTrailMAStartR='0.5')
+NAS_TRAIL = dict(InpUseATRTrailing='false', InpUseMATrailing='true', InpTrailMAPeriod='120', InpTrailMAMethod='1', InpTrailMAStartR='0.5', InpCarryMode='0')
+# 2026-12-26 owner "apply skip everywhere": InpCarryMode 0 = no new trade while the previous one is still open (SKIP; was 2 REPLACE). Input only, same EX5.
+# Evidence: Nasdaq 5M EMA120 1pct Since 2019 2026-12-26/SKIP.json (EA alone DI ON PF 1.26 -> 1.30), Best 1-Step Nasdaq Skip 2026-12-26/RESULTS.json + PATH2026.json (profile ~equal).
 
 
 def set_override(text, over):

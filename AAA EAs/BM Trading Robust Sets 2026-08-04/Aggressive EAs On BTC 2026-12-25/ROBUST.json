@@ -1,0 +1,416 @@
+{
+ "btc-gold-breakout-ql": {
+  "trades": 1217,
+  "R": 48.8,
+  "mc_full": {
+   "rule": "Stage 6 three-way Monte Carlo on per-trade results in time order (R or money): RESHUFFLE = same trades, random order (total fixed; tests order luck: where the real drawdown ranks among shuffled ones); RESAMPLE = draw trades with replacement (tests trade luck: share of runs that end <= 0); RANDOMIZE = drop each trade with probability drop_fraction and charge every kept trade an extra cost drawn uniformly from [0, 2 x extra_cost] (tests the broker; drop-only and cost-only runs are reported separately so the two causes are not mixed).",
+   "trades": 1217,
+   "horizon_trades": 1217,
+   "runs": 1000,
+   "seed": 20261104,
+   "real": {
+    "total": 48.7642,
+    "max_drawdown": 9.0168,
+    "losing_streak": 13
+   },
+   "reshuffle": {
+    "max_drawdown": {
+     "p05": 6.7089,
+     "p50": 9.6163,
+     "p95": 14.7573,
+     "p99": 18.8439
+    },
+    "losing_streak": {
+     "p05": 10,
+     "p50": 13,
+     "p95": 18,
+     "p99": 21
+    },
+    "real_drawdown_worse_than_pct": 39.1,
+    "real_streak_longer_than_pct": 48.7
+   },
+   "resample": {
+    "red_pct": 0.5,
+    "total": {
+     "p05": 19.1494,
+     "p50": 48.8505,
+     "p95": 81.7894,
+     "p99": 93.0032
+    },
+    "max_drawdown": {
+     "p05": 6.2226,
+     "p50": 9.6822,
+     "p95": 16.8403,
+     "p99": 20.5323
+    }
+   },
+   "randomize": {
+    "drop_fraction": 0.1,
+    "extra_cost": 0.05,
+    "both": {
+     "red_pct": 97.2,
+     "total": {
+      "p05": -20.4798,
+      "p50": -11.1574,
+      "p95": -1.533,
+      "p99": 2.4444
+     },
+     "max_drawdown": {
+      "p05": 19.0146,
+      "p50": 26.2831,
+      "p95": 34.4638,
+      "p99": 37.8274
+     }
+    },
+    "drop_only": {
+     "red_pct": 0.0,
+     "total": {
+      "p05": 34.0942,
+      "p50": 43.9475,
+      "p95": 52.3244,
+      "p99": 55.6417
+     },
+     "max_drawdown": {
+      "p05": 6.4605,
+      "p50": 8.5093,
+      "p95": 11.5444,
+      "p99": 12.8989
+     }
+    },
+    "cost_only": {
+     "red_pct": 100.0,
+     "total": {
+      "p05": -13.6528,
+      "p50": -12.12,
+      "p95": -10.4839,
+      "p99": -9.7158
+     },
+     "max_drawdown": {
+      "p05": 27.1696,
+      "p50": 28.5558,
+      "p95": 29.914,
+      "p99": 30.3234
+     }
+    }
+   }
+  },
+  "mc_1y": {
+   "rule": "Stage 6 three-way Monte Carlo on per-trade results in time order (R or money): RESHUFFLE = same trades, random order (total fixed; tests order luck: where the real drawdown ranks among shuffled ones); RESAMPLE = draw trades with replacement (tests trade luck: share of runs that end <= 0); RANDOMIZE = drop each trade with probability drop_fraction and charge every kept trade an extra cost drawn uniformly from [0, 2 x extra_cost] (tests the broker; drop-only and cost-only runs are reported separately so the two causes are not mixed).",
+   "trades": 1217,
+   "horizon_trades": 175,
+   "runs": 1000,
+   "seed": 20261104,
+   "real": null,
+   "reshuffle": null,
+   "resample": {
+    "red_pct": 16.4,
+    "total": {
+     "p05": -4.6506,
+     "p50": 7.1133,
+     "p95": 19.0629,
+     "p99": 24.575
+    },
+    "max_drawdown": {
+     "p05": 2.7138,
+     "p50": 4.9223,
+     "p95": 9.7809,
+     "p99": 12.343
+    }
+   },
+   "randomize": {
+    "drop_fraction": 0.1,
+    "extra_cost": 0.05,
+    "both": {
+     "red_pct": 60.2,
+     "total": {
+      "p05": -12.1717,
+      "p50": -1.6977,
+      "p95": 9.6996,
+      "p99": 15.0696
+     },
+     "max_drawdown": {
+      "p05": 3.8297,
+      "p50": 7.6692,
+      "p95": 15.2899,
+      "p99": 18.7593
+     }
+    },
+    "drop_only": {
+     "red_pct": 16.5,
+     "total": {
+      "p05": -4.7057,
+      "p50": 6.3165,
+      "p95": 18.1221,
+      "p99": 25.3297
+     },
+     "max_drawdown": {
+      "p05": 2.6162,
+      "p50": 4.7434,
+      "p95": 9.3086,
+      "p99": 11.8178
+     }
+    },
+    "cost_only": {
+     "red_pct": 61.2,
+     "total": {
+      "p05": -12.9993,
+      "p50": -1.8661,
+      "p95": 11.0571,
+      "p99": 16.9136
+     },
+     "max_drawdown": {
+      "p05": 4.0516,
+      "p50": 8.3293,
+      "p95": 15.7162,
+      "p99": 20.231
+     }
+    }
+   }
+  },
+  "cost": {
+   "rule": "Recorded per-trade costs (spread + commission + swap, same unit as the results) are multiplied: net_k = net - (k - 1) * cost. Gate: the total must stay > 0 at 2x costs; 3x and the break-even multiple are diagnostics.",
+   "trades": 1217,
+   "costs_paid": 7.3757,
+   "multiples": {
+    "1x": {
+     "total": 48.7642,
+     "mean": 0.04007,
+     "pf": 1.237
+    },
+    "2x": {
+     "total": 41.3885,
+     "mean": 0.03401,
+     "pf": 1.197
+    },
+    "3x": {
+     "total": 34.0128,
+     "mean": 0.02795,
+     "pf": 1.159
+    }
+   },
+   "breakeven_multiple": 7.611,
+   "verdict": "PASS"
+  },
+  "random_entry": {
+   "rule": "Each copy keeps every real trade's direction, clock time of day, stop distance, target distance and holding time, but enters on a random trading day of the same price history (bars, entry at the bar open). Stop is assumed first when stop and target fall in the same bar. p = (copies with mean R >= real mean R + 1) / (copies + 1). Raw-gate screen: p <= 0.10 (lenient on purpose: it removes market drift, it does not prove an edge).",
+   "trades": 1217,
+   "copies": 200,
+   "seed": 20261111,
+   "real_mean_r": 0.04007,
+   "random_mean_r": {
+    "p05": -0.03303,
+    "p50": -0.00758,
+    "p95": 0.02085
+   },
+   "p_value": 0.005,
+   "verdict": "PASS"
+  }
+ },
+ "btc-noise-band": {
+  "trades": 431,
+  "R": 60.0,
+  "mc_full": {
+   "rule": "Stage 6 three-way Monte Carlo on per-trade results in time order (R or money): RESHUFFLE = same trades, random order (total fixed; tests order luck: where the real drawdown ranks among shuffled ones); RESAMPLE = draw trades with replacement (tests trade luck: share of runs that end <= 0); RANDOMIZE = drop each trade with probability drop_fraction and charge every kept trade an extra cost drawn uniformly from [0, 2 x extra_cost] (tests the broker; drop-only and cost-only runs are reported separately so the two causes are not mixed).",
+   "trades": 431,
+   "horizon_trades": 431,
+   "runs": 1000,
+   "seed": 20261104,
+   "real": {
+    "total": 59.9668,
+    "max_drawdown": 8.5547,
+    "losing_streak": 8
+   },
+   "reshuffle": {
+    "max_drawdown": {
+     "p05": 7.2176,
+     "p50": 10.4394,
+     "p95": 16.8891,
+     "p99": 20.7971
+    },
+    "losing_streak": {
+     "p05": 6,
+     "p50": 8,
+     "p95": 11,
+     "p99": 13
+    },
+    "real_drawdown_worse_than_pct": 20.6,
+    "real_streak_longer_than_pct": 42.8
+   },
+   "resample": {
+    "red_pct": 0.2,
+    "total": {
+     "p05": 26.8234,
+     "p50": 60.0713,
+     "p95": 95.2949,
+     "p99": 111.7616
+    },
+    "max_drawdown": {
+     "p05": 6.5953,
+     "p50": 10.6146,
+     "p95": 18.1502,
+     "p99": 22.7414
+    }
+   },
+   "randomize": {
+    "drop_fraction": 0.1,
+    "extra_cost": 0.05,
+    "both": {
+     "red_pct": 0.0,
+     "total": {
+      "p05": 24.5706,
+      "p50": 34.9124,
+      "p95": 45.2576,
+      "p99": 49.7293
+     },
+     "max_drawdown": {
+      "p05": 8.6069,
+      "p50": 10.8254,
+      "p95": 14.1602,
+      "p99": 15.7088
+     }
+    },
+    "drop_only": {
+     "red_pct": 0.0,
+     "total": {
+      "p05": 43.3077,
+      "p50": 54.1169,
+      "p95": 63.8328,
+      "p99": 67.6053
+     },
+     "max_drawdown": {
+      "p05": 7.1704,
+      "p50": 8.6946,
+      "p95": 11.368,
+      "p99": 12.6323
+     }
+    },
+    "cost_only": {
+     "red_pct": 0.0,
+     "total": {
+      "p05": 37.4654,
+      "p50": 38.418,
+      "p95": 39.3508,
+      "p99": 39.7299
+     },
+     "max_drawdown": {
+      "p05": 10.2107,
+      "p50": 10.5052,
+      "p95": 10.8073,
+      "p99": 10.9242
+     }
+    }
+   }
+  },
+  "mc_1y": {
+   "rule": "Stage 6 three-way Monte Carlo on per-trade results in time order (R or money): RESHUFFLE = same trades, random order (total fixed; tests order luck: where the real drawdown ranks among shuffled ones); RESAMPLE = draw trades with replacement (tests trade luck: share of runs that end <= 0); RANDOMIZE = drop each trade with probability drop_fraction and charge every kept trade an extra cost drawn uniformly from [0, 2 x extra_cost] (tests the broker; drop-only and cost-only runs are reported separately so the two causes are not mixed).",
+   "trades": 431,
+   "horizon_trades": 62,
+   "runs": 1000,
+   "seed": 20261104,
+   "real": null,
+   "reshuffle": null,
+   "resample": {
+    "red_pct": 16.0,
+    "total": {
+     "p05": -4.7095,
+     "p50": 7.8843,
+     "p95": 21.6998,
+     "p99": 27.3462
+    },
+    "max_drawdown": {
+     "p05": 2.7068,
+     "p50": 5.1939,
+     "p95": 10.8005,
+     "p99": 13.0957
+    }
+   },
+   "randomize": {
+    "drop_fraction": 0.1,
+    "extra_cost": 0.05,
+    "both": {
+     "red_pct": 26.6,
+     "total": {
+      "p05": -8.1041,
+      "p50": 4.8412,
+      "p95": 17.6099,
+      "p99": 23.6812
+     },
+     "max_drawdown": {
+      "p05": 2.926,
+      "p50": 5.7922,
+      "p95": 12.4518,
+      "p99": 16.1286
+     }
+    },
+    "drop_only": {
+     "red_pct": 14.0,
+     "total": {
+      "p05": -4.3755,
+      "p50": 7.4283,
+      "p95": 19.5418,
+      "p99": 25.0291
+     },
+     "max_drawdown": {
+      "p05": 2.6302,
+      "p50": 5.1884,
+      "p95": 10.4082,
+      "p99": 12.6627
+     }
+    },
+    "cost_only": {
+     "red_pct": 24.7,
+     "total": {
+      "p05": -7.4921,
+      "p50": 5.1297,
+      "p95": 19.0215,
+      "p99": 23.7781
+     },
+     "max_drawdown": {
+      "p05": 3.1871,
+      "p50": 6.1459,
+      "p95": 12.5143,
+      "p99": 17.6181
+     }
+    }
+   }
+  },
+  "cost": {
+   "rule": "Recorded per-trade costs (spread + commission + swap, same unit as the results) are multiplied: net_k = net - (k - 1) * cost. Gate: the total must stay > 0 at 2x costs; 3x and the break-even multiple are diagnostics.",
+   "trades": 431,
+   "costs_paid": 4.3222,
+   "multiples": {
+    "1x": {
+     "total": 59.9668,
+     "mean": 0.13913,
+     "pf": 1.404
+    },
+    "2x": {
+     "total": 55.6446,
+     "mean": 0.12911,
+     "pf": 1.37
+    },
+    "3x": {
+     "total": 51.3223,
+     "mean": 0.11908,
+     "pf": 1.336
+    }
+   },
+   "breakeven_multiple": 14.874,
+   "verdict": "PASS"
+  },
+  "random_entry": {
+   "rule": "Each copy keeps every real trade's direction, clock time of day, stop distance, target distance and holding time, but enters on a random trading day of the same price history (bars, entry at the bar open). Stop is assumed first when stop and target fall in the same bar. p = (copies with mean R >= real mean R + 1) / (copies + 1). Raw-gate screen: p <= 0.10 (lenient on purpose: it removes market drift, it does not prove an edge).",
+   "trades": 431,
+   "copies": 200,
+   "seed": 20261111,
+   "real_mean_r": 0.13913,
+   "random_mean_r": {
+    "p05": -0.07781,
+    "p50": -0.00493,
+    "p95": 0.05432
+   },
+   "p_value": 0.005,
+   "verdict": "PASS"
+  }
+ }
+}

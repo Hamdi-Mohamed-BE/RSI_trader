@@ -26,7 +26,9 @@ FR = load('firm_rules', HERE / 'firm_rules.py')
 PROFILES = {'CUR': dict(name='Current 12', folder='Firm Current 12', tag='C12', token='Current12', script='Install-Current12-Firms.ps1', ng=LIVE / 'Packages/Best1Step', word='twelve', n=12),
             'PA': dict(name='Profile A', folder='Firm Profile A', tag='PAF', token='ProfileA', script='Install-ProfileA-Firms.ps1', ng=LIVE / 'Packages/ProfileA', word='eleven', n=11),
             'PB': dict(name='Profile B', folder='Firm Profile B', tag='PBF', token='ProfileB', script='Install-ProfileB-Firms.ps1', ng=LIVE / 'Packages/ProfileB', word='seven', n=7),
-            'AGG': dict(name='Aggressive Top EAs', folder='Firm Aggressive', tag='AGF', token='Aggressive', script='Install-Aggressive-Firms.ps1', ng=LIVE / 'Packages/Aggressive', word='twelve', n=12)}   # profile_agg.py (2026-12-24, FTMO only)   # profile_b.py   # profile_a.py
+            'AGG': dict(name='Aggressive Top EAs', folder='Firm Aggressive', tag='AGF', token='Aggressive', script='Install-Aggressive-Firms.ps1', ng=LIVE / 'Packages/Aggressive', word='twelve', n=12),
+            'STD': dict(name='Steady 12', folder='Firm Steady 12', tag='STF', token='Steady12', script='Install-Steady12-Firms.ps1', ng=LIVE / 'Packages/Steady12', word='thirteen', n=13),
+            'PLS': dict(name='Best Plus 14', folder='Firm Best Plus 14', tag='PLF', token='BestPlus14', script='Install-BestPlus14-Firms.ps1', ng=LIVE / 'Packages/BestPlus14', word='fourteen', n=14)}   # profile_plus14.py (2026-12-26, FTMO + Exness no guard)   # profile_steady.py (2026-12-25, FTMO only)   # profile_agg.py (2026-12-24, FTMO only)   # profile_b.py   # profile_a.py
 # firm limits (p values of the simulations) + install defaults per phase
 FIRMS = {
     'FTMO_1S': dict(name='FTMO 1-Step', steps=1, targets=[10.0], ml=10.0, dl=3.0, static=False, eq=False, server=False, mind=0, minp=0, news={'ch': 'OFF', 'fu': '2'}),
@@ -62,9 +64,9 @@ def rules_inputs(p, firm, phase):
 
 
 def presets(prof):
-    S = json.loads((STUDY / 'firm_guards' / f"SEARCH-{'CUR' if prof == 'AGG' else prof}.json").read_text(encoding='utf-8')); out = {}   # AGG: no firm search of its own -> Current 12 picks (disclosed)
+    S = json.loads((STUDY / 'firm_guards' / f"SEARCH-{'CUR' if prof in ('AGG', 'STD', 'PLS') else prof}.json").read_text(encoding='utf-8')); out = {}   # AGG: no firm search of its own -> Current 12 picks (disclosed)
     for firm, f in FIRMS.items():
-        if prof == 'AGG' and not firm.startswith('FTMO'): continue   # owner: FTMO 1-Step / 2-Step only for now
+        if prof in ('AGG', 'STD', 'PLS') and not firm.startswith('FTMO'): continue   # owner: FTMO 1-Step / 2-Step only for now
         if firm == 'FTMO_1S':   # the installed FTMO 1-Step guard settings (guarded.py / the Best 1-Step simulations)
             phase = lambda n: dict(target=10.0, inputs={}, news=f['news'][n], rules='installed FTMO 1-Step guard (2.5% open risk, 2.5% daily reserve, best-day cap 4.9%, symbol cap 1.5% (USTEC 2%), shrink-to-fit, 7 entries / 3 losses a day)')  # noqa: E731
             out[firm] = dict(name=f['name'], steps=1, note=NOTES[firm], phase1=phase('ch'), funded=phase('fu')); continue
@@ -74,7 +76,7 @@ def presets(prof):
             e[f'phase{i + 1}'] = dict(target=t, inputs=inp, news=f['news']['ch'], rules=describe(ch['p']), sim=dict(pass_180=ch['pass_180'], lost=ch['lost'], median_days=ch['median_days']))
         inp = rules_inputs(fu['p'], firm, 'fu'); inp['FTMO1TargetPercent'] = '10.0'
         e['funded'] = dict(target=None, inputs=inp, news=f['news']['fu'], rules=describe(fu['p']), sim=dict(median_3y=fu['median_3y'], lost_36m=fu['lost_36m']))
-        if prof in ('CUR', 'AGG') and firm == 'FTMO_2S':   # 2026-12-24 bug survey fix: funded = the dedicated FTMO 2-Step study pick (Best 1-Step FTMO 2-Step 2026-12-23 FINAL.json 'FU guard 0.4 (3y pick)')
+        if prof in ('CUR', 'AGG', 'STD', 'PLS') and firm == 'FTMO_2S':   # 2026-12-24 bug survey fix: funded = the dedicated FTMO 2-Step study pick (Best 1-Step FTMO 2-Step 2026-12-23 FINAL.json 'FU guard 0.4 (3y pick)')
             p4 = [0.004, 0.0, 0.03, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]; inp = rules_inputs(p4, firm, 'fu'); inp['FTMO1TargetPercent'] = '10.0'
             e['funded'] = dict(target=None, inputs=inp, news=f['news']['fu'], risk=0.4, rules=describe(p4) + ' (FTMO 2-Step study pick; risk 0.4% default)', sim=dict(median_3y=126800, lost_36m=44.8, source='Best 1-Step FTMO 2-Step 2026-12-23 FINAL.json'))
         out[firm] = e
@@ -186,6 +188,10 @@ def build(prof, compile_=True):
         PA = load('profile_a', HERE / 'profile_a.py'); PA.build_noguard(); PA.build_guarded()
     elif compile_ and prof == 'AGG':
         AG = load('profile_agg', HERE / 'profile_agg.py'); AG.build_noguard(); AG.build_guarded()
+    elif compile_ and prof == 'STD':
+        ST = load('profile_steady', HERE / 'profile_steady.py'); ST.build_noguard(); ST.build_guarded()
+    elif compile_ and prof == 'PLS':
+        PL = load('profile_plus14', HERE / 'profile_plus14.py'); PL.build_noguard(); PL.build_guarded()
     elif compile_ and prof == 'PB':
         PB = load('profile_b', HERE / 'profile_b.py'); PB.build_noguard(); PB.build_guarded()
     elif compile_:

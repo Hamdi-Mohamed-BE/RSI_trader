@@ -1823,6 +1823,109 @@ of what is currently attached to a live terminal.
   Tester proof `Best 1-Step/parity/fit-check/` (FitHarness.mq5 drives the real package guard): 7/7 PASS (shrink OFF refuses, ON fits $300 room, 1.5% symbol full, 2% override admits, total-cap
   shrink, refusals) + BLOCKED_LOG_SAMPLE.csv. 46 BATs -ValidateOnly OK. Sims (in-sample): history all starts pass <=60 d 55.2 -> 57.1%, lost 10.7 -> 10.5%, 3 y mean $51.4k -> $54.0k;
   2026 path $74.6k -> $76.7k; 17 Dec $10k +$437 -> +$635 (Morning Momentum admitted), $100k identical (2.5% total full). Not installed; VPS needs pull + reinstall while flat (CONTINUE).
+- 2026-12-25: `Aggressive EAs On BTC 2026-12-25/REPORT.md` (owner: Aggressive Top EAs on BTCUSD). 12 package EX5s + inputs UNCHANGED on Exness BTCUSD, native Model 1, $100k 0.5%,
+  2020 -> 2026-12-24 (BTCUSD.exm1 import script never started -> broker symbol). Raw screen PASS (PF >= 1.15, dev + val > 0, positive without best 5 days): Noise Band +60.2R PF 1.41
+  432 trades DD 8.6R (6 of 7 years positive); Overnight Bias ORB +56.5R PF 1.20 777 DD 17.6R; Gold Breakout QL +48.8R PF 1.24 1,220 DD 9.0R; Nasdaq Efficiency Breakout +179.6R PF 1.28
+  968 DD 51.3R (R almost all 2022-mid 2023, OOS PF 1.08). Fail: Nasdaq 5M, NQ Box A1 / B2, USDJPY London / NYC / Daily. INVALID on BTC: Morning Momentum (fixed $75 stop; +129R from
+  a few days), Gotobi. GBQL 13,650 rejections all on 2020-03-13 (negative sell-stop target). Controls / MC / cost / FTMO not run. Nothing installed or pushed.
+- 2026-12-25: BTC follow-ups (`Aggressive EAs On BTC 2026-12-25/`): detail tables DETAIL-*.json (Efficiency Breakout BTC = longs +177R, 2022-23; Gold Breakout BTC steady, DD 9R);
+  CORR.json (daily corr with the 12-EA profile: GBQL BTC 0.00 and lowers profile DD 42.9 -> 40.5R; Noise Band BTC 0.08, DD 47.7R; NEB BTC raises DD to 60.8R -> not added);
+  ROBUST.json (raw lanes: Noise Band BTC passes MC / 2x cost / random entry p 0.005; GBQL BTC fails MC randomize 97% red, +0.04R / trade). Donchian on BTC NOT run (tester agent port 3000
+  was held by a node app). `BTC Optimization 2026-12-25/REPORT.md` (owner "optimize these EAs for btc"; PLAN frozen, 71 + 67 native runs): both REJECTED_AT_VALIDATION + walk-forward FAIL
+  (GBQL pick no daily flat + 24 h + trend mode dev R/DD 8.66 vs 2.50, val 2.34 vs 3.23; Noise Band pick M30 + checks 11-13 + 1R dev 14.16 vs 3.55, val 2.86 vs 3.03) -> keep raw.
+  Guarded FTMO profile sim of the raw BTC lanes (btc_add.py sims) stopped unfinished. Nothing installed or pushed.
+- 2026-12-25: BTC lanes FTMO sim (`Aggressive EAs On BTC 2026-12-25/btc_add.py sims`, SIMS-*.json; guarded 1-Step $100k 0.5% NEW_US2, every weekday start 2020-25): pass <=180 d / lost / 3 y funded median /
+  per month alive: CUR 87.3% / 10.5% / $26.5k / $3,729; + Gold Breakout BTC 86.9 / 11.5 / $22.2k / $3,280; + Noise Band BTC 87.5 / 12.0 / $28.4k / $3,944 (both FAIL the rule alone);
+  + both 89.3 / 8.7 / $42.0k / $5,168 (passes, but each alone is worse -> likely guard path effect; recheck before building). 2026 path (path2026.py, PATH2026.json, $463 fee, 0 accounts lost):
+  $25k net CUR +$18.7k / +GB +$21.2k / +NB +$20.6k / +both +$20.9k; $100k +$76.7k / +$89.1k / +$85.3k / +$88.0k. Not built. Disk freed: October Common\Files study scratch (~3.6 GB).
+- 2026-12-25: `USDJPY Bollinger 80 Raw 2026-12-25/REPORT.md` (YouTube short mln4IsL_rZU: M30 close beyond BB(80,2) -> enter, exit on close inside BB(80,1), flat 16:55 NY, no stop): native Model 1
+  USDJPY.exm1 2020 -> 2026-12-19, 1 lot: 1,586 trades (19/month) +25.8R PF 1.14 DD 6.2R, dev/val/OOS +16.4/+3.6/+5.9R, 2026 flat -> FAILS raw gate narrowly; long only +32.1R PF 1.39, short -6.2R
+  (edge = 2020-24 USDJPY uptrend). Random-side control not clean (exits next candle). Nothing installed.
+- 2026-12-25: `BTC Pair Recheck 2026-12-25/README.md` (owner: recheck "+ both BTC" with the guard fully modelled): guard model corrected for ALL streams (Gold Breakout pending pair reserves 0.5% of
+  the 2.5% cap / symbol cap / daily reserve while armed 01:00-20:45 UTC; GB fills skip guard checks). A: current pass <=180 d 87.8% lost 10.2% 3 y median $31.7k; + both 89.8% / 6.2% / $151.7k,
+  BUT shifting the BTC trades +-7 / +14 days drops the median to $23.9k / $31.2k / $25.5k (<= current) -> frozen rule FAILS, pair NOT added (timing coincidence). Stable effect: fewer
+  challenges lost, slower pass (median 55 vs 47 d). 2026 corrected path $100k: current +$78.9k, + both +$80.9k, + Noise Band BTC alone +$89.0k (history weakest). Earlier BTC sims
+  (no pending reservation) superseded. Alpha Unpacked shorts rules: `Alpha Unpacked Shorts 2026-12-25/IDEAS.md` (12 shorts; untested leads: USDJPY London lunch box, gold H4 session-candle breakout).
+- 2026-12-25: `USDJPY London Lunch Box Raw 2026-12-25/REPORT.md` (Alpha Unpacked AjC2XuN2Tw0: 11:00-13:00 London M1 box, stops both sides OCO, SL other side, out 17:00 London; copy of the
+  G7 research EA + London clock / range shift / OCO switch): native Model 1 USDJPY.exm1 2020 -> 2026-12-19, 1%: 1,733 trades (20.7/month) +205.2R PF 1.24 DD 39.6R, dev/val/OOS
+  +184.8/+37.6/-17.2R, 2025 -3.7R, 2026 -16.8R -> FAILS raw gate (edge gone since 2025); random hours +17.5 / -71.6R; no-OCO +218.9R PF 1.18 (2026 -42.5R). Not added. Tagged YELLOW (owner 2026-12-25).
+- 2026-12-25: `Real Edge Profile 2026-12-25/README.md` (owner: profile of the "real edges" vs current, FTMO): EDGE8 (USDJPY London, ONB, MOM, Gotobi, NEB, Relative Strength, Noise Band QL2, G7)
+  and EDGE9 (+ Gold Breakout), corrected guard model (+ G7 pending reservation). All starts: CUR pass <=180 d 87.8% lost 10.2% 3 y median $31.7k; EDGE8 79.8 / 19.7 / $25.9k; EDGE9 88.5 / 11.0 /
+  $104.5k (timing shifts $61-109k) BUT 2024-25 starts EDGE9 lost 17.5% vs 2.5%, funded lost 12 m 85% vs 0%, 2026 path $100k +$51.0k (lost 05-29) vs +$78.9k -> keep current profile. Nothing built.
+- 2026-12-25: `Best Profile Search 2026-12-25/README.md` (owner: beat the current profile on all metrics, same guard/risk): greedy search on 2020-23 starts -> current 12 + NQ Box B2 - Nasdaq 5M
+  + BTC Gold Breakout. All starts pass <=180 96.5 vs 88.5%, lost 0.1 vs 9.3%, funded lost 12 m 0 vs 43%, 3 y median $196k vs $27k; slower (median 55 vs 47 d; 2024-25 pass <=60 55.9 vs 70.4%).
+  Path 2020 $100k: new never lost +$417k vs current 3 losses +$412k. Not built (B2 / BTC GB wrappers, BTC weekend holding vs FTMO funded rule). Clipper session briefed for a pipeline explainer video.
+- 2026-12-25 BUILT Steady 12 (owner: "add this profile ... do not replace current"): `AAA EAs/New Profiles/Steady 12/` (FTMO 1-Step + 2-Step, guard + no guard BATs) =
+  Best Profile Search P3_PICK: Best 1-Step minus Nasdaq 5M + NQ Box B2 + Gold Breakout QL on BTCUSD (magic 26122531; same EX5 as the gold chart). `Firm Profiles/profile_steady.py`
+  (build.py STD, backup build.before-steady.py), guarded key STF `_00 Live profiles/Firm Steady 12/1-Step`, no guard `Packages/Steady12`; guard adds FTMOOcoPairMagic2 (BTC pair once).
+  14 wrappers compiled, 4 BATs -ValidateOnly PASS. Current Best 1-Step untouched. Not installed, not pushed.
+  Same day (owner "do this now"): BTC weekend question - FTMO funded must close before breaks > 2 h and FTMO BTCUSD has Saturday breaks of 2-16 h -> BTC chart source
+  `Firm Profiles/EA/Gold Breakout QL BTC.mq5` (+ InpWeekdaysOnly, default false; Steady sets true, both phases), own no-guard wrapper. Native parity PARITY_STEADY.json: NQ B2 466/466,
+  BTC false 1,220/1,220 vs the BTC study run, true 1,042/1,042 (= run minus 178 weekend trades). Sim P3_WD: pass <=180 96.5%, lost 0.1%, 3 y median $196k; 2026 $100k +$48.2k.
+- 2026-12-25: `Best Profile Search 2026-12-25/two_accounts.py` -> TWO_ACCOUNTS_2026.json: two FTMO 1-Step $25k in 2026, A = current, B = Steady 12. A passed 02-27, 5 payouts $17.9k;
+  B passed 02-12, 5 payouts $15.6k; neither lost. Cross-account opposite positions (opened trades after the guard): 37 pairs on 30 days; 18 pairs / 17 days from the different EAs
+  (A Nasdaq 5M vs B ONB / NEB / NQ B2), 19 pairs / 16 days on XAUUSD from SHARED EAs (XAU RSI VWAP long + EMA3 short open together INSIDE each account). FTMO asked by email the same day.
+- 2026-12-25 FIRM EMAILS: FTMO (FSC-KGGHF-106) 1-Step max loss does NOT lock; it trails the highest 00:00 CE(S)T closed balance forever, same in Challenge and
+  FTMO Account; a reward request closes the cycle and issues NEW credentials with the limit back at 90% of the start (= our sims' reset; guard needs a NEW install on the new login).
+  FundedNext (Fredy 12-24): several own EAs per account OK below $50k with the paid non-refundable EA add-on (price only at checkout), $300k max per EA strategy, two accounts OK
+  with different EA sets + no identical trades + no opposite positions across FundedNext accounts; cross-firm = "multi-platform hedging" forbidden, ask tradingethics@fundednext.com.
+  Sent 12-25: FTMO (opposite positions across own 2 FTMO accounts?) and FundedNext (FundedNext vs FTMO opposite positions? forward to Trading Ethics). FundingPips: nothing new
+  since 12-24 (no VPS). The5ers: no reply to the 12-24 follow-up.
+- 2026-12-25: `Best Profile Search 2026-12-25/fromnow.py` -> FROMNOW.json: live FTMO 1-Step $10k at $9,800 (EOD high $10k assumed), from Mon 12-28, sim.py engine, every
+  weekday start 2020-25. CUR: pass 87.1% (lost 12.9%), median 58 d (~02-23), first payout 83.8% of starts, median day 117 (~04-23) $948; Steady 12 (P3_WD): pass 99.7% (0.3%),
+  median 65 d (~03-02), payout 99.7%, day 132 (~05-08) $1,079; 2024-25 starts CUR 96.1% / Steady 99.2%. Steady was searched on 2020-23 starts (in-sample there).
+  ENGINE NOTE: every FTMO 1-Step engine capped the trailing floor at the start balance (min(hwm-10%, C)); FTMO says it never locks. fromnow.py tested both: identical results
+  (challenge stops at +10%, funded cycles reset at each 30-day payout), so earlier 1-Step results with payouts stand; no-withdrawal runs must use the trailing floor.
+- 2026-12-26: `Nasdaq 5M RR Topstep 2026-12-26/` (owner: Nasdaq 5M with fixed 0.5 / 0.75 / 1 / 1.5R targets + Topstep; then "all Nasdaq EAs, best for Topstep").
+  run.py: 9 native Model 1 runs USTEC.exm1 2020-01-01 -> 2026-12-19 (installed EX5, only target / trail / 15:55 flat inputs). analyze.py -> STATS.json: installed (EMA120 trail)
+  1,381 trades 16.5/month win 46.1% PF 1.26 +141.6R; TP 0.5R win 66.3% PF 0.98 -8.4R; 0.75R 58.0% PF 1.03 +18.2R; 1R 52.0% PF 1.06 +39.7R; 1.5R 45.0% PF 1.09 +66.4R (flat 1.13 +82.6R).
+  topstep_all.py -> TOPSTEP_ALL.json / RANK.json: each Nasdaq EA alone on Topstep 50K (frozen Topstep Futures Best 1-Step engine; rules re-read 2026-12-26, unchanged; MNQ, $1.50 RT,
+  flat 15:10 CT forced). Best by pass x XFA (keep $2k cushion) payout - fees: NQ Box A1 $300 pass 65.2% / fail 32.5% / median 49.5 trading days, NQ Box B2 $300 60.3 / 21.6 / 62
+  (2024-26 starts 23.8 / 46.9), Overnight Bias ORB $500 58.6 / 36.9 / 52 (2024-26 68.3 / 23.4), Nasdaq 5M $500 51.0 / 47.8 / 41; fixed-RR Nasdaq 5M worse (0.5R 16% pass).
+  XFA breaches 37-94% within 250 trading days even keeping a $2k cushion. Topstep = futures platforms, not MT5 (only Nasdaq 5M has a Quantower port, untested). In-sample; nothing built.
+  1 MNQ fixed (one_mnq_long.py -> ONE_MNQ_LONG.json, Topstep 50K, 250-trading-day horizon, starts 2020-01 -> 2025-11): Nasdaq 5M 0.75R target (flat 15:55) win 57.1%,
+  +$8 per trade: pass 29.9% (<=60 / 120 d 2.1 / 15.4%), fail 65.7%, median 118 trading days; funded (keep $2k cushion) payout 41%, breach 83%. Installed (flat) +$29 per trade:
+  pass 46.2%, fail 52.1%, median 81 d; 2024-25 starts 78.2% pass, funded keep payout 80% / mean $5.3k. 0.75R not worth it.
+  topstep_search.py (frozen greedy rule, score = payouts - fees per Combine, dev starts 2020-23) -> search.log; search_final.py -> SEARCH.json. Pick = Gold Breakout QL A (MGC)
+  + NQ Box B2 + Morning Momentum (MNQ) + USDJPY Gotobi + USDJPY London (6J), $300, Standard payout keeping $2k: dev pass 88% / fail 12% / median 35 d / $10.5k per Combine,
+  VALIDATION 2024-25H1 starts FAILS: pass 74% / fail 26%, $388, XFA breach 100%. Same EAs at $200 (post hoc): dev 100% / 0%, val 100% / 0% (95% <= 120 d), median 58 d,
+  $6.7k all-starts score, XFA breach 11% (val 41%). Current Best 1-Step roster (no UK100) $200: pass 60% / fail 40%, median 27 d. Nothing built (futures ports needed).
+- 2026-12-26: `Nasdaq 5M EMA120 1pct Since 2019 2026-12-26/` (installed EMA120 version, 1% of balance compounding, native Model 1 USTEC.exm1, data from 2019-07-16 -> 2026-12-19,
+  $100k): DI ON 1,473 trades (16.5/month) +147R +291% PF 1.29 win 46.5% closed DD 21.5% CAGR 20.2% (2019 -4%, 2023 -5%); DI OFF 1,912 (21.5/month) +139R +252% PF 1.20 DD 27.0%.
+  BALANCE_PCT.png. QuantLab video (transcript read 2026-12-26: 2019 -> Dec 2026, trail $10k -> $65k, 56% win, PF 1.25, DD 27%; close $84k DD 19%; ADAPTIVE risk 0.5-2x on every
+  result, base not stated; 1,260 trades). quantlab_gap.py -> QUANTLAB_GAP.json: our DI ON reaches +550% at 1.42% fixed (DD 29%) or adaptive base 1.5% +810% (DD 34%) -> the gap
+  is mainly risk size + adaptive sizing; their exact rules on our CFD data are weaker (VT 2020-26 +94R PF 1.15, needs 2.6% fixed for +550%, DD 66%).
+  FOUND (find_ql.py -> FIND_QL.json; run.py QL_* native runs, $10k, carry mode 0): the video takes NO new trade while one is open (their 2025-03-07 long held to the full
+  stop: ours -490 pts vs video -480; their 2025-01-24 short +785.5 = video +785; their 2024-05-23 candle/EMA/ATR = our Exness data). Their numbers = skip mode + NO spread
+  (CFD spread costs 0.023R / trade) + adaptive risk base ~1.3-1.4%: trail $10k -> $65k at base 1.41%, DD 29.9% (video 27%), win 55.0% (56%), PF 1.22 (1.25); close -> $84k at 1.29%,
+  DD 22.6% (19%). With our spread their rules need 2.16% base (DD 50%). Unexplained: their 1,260 trades (ours 1,676 trail / 1,912 close from 2019-07). Look-ahead test
+  (09:30 open entry) gives $600k+ -> not what they did.
+  SKIP vs REPLACE on the installed EMA120 version (skip.py -> SKIP.json / SKIP.png; native DION_SKIP / DIOFF_SKIP, InpCarryMode 0, 1% compounding): DI ON SKIP 1,404 trades
+  +162.7R PF 1.30 +357% closed DD 21.5% (R/DD 6.86) vs installed REPLACE 1,473 +147.0R PF 1.26 +291% (6.20); windows dev / val 2024 / 2025-26 SKIP +75.8 / +14.2 / +72.7R vs
+  +62.7 / +15.8 / +68.5R; 2023 +0.4R vs -4.6R. DI OFF SKIP +150.7R PF 1.22 DD 23.5% vs +138.6R (val 2024 +4.4 vs +12.9R). Reverses the 2026-11-09 Carry Fix choice (old ATR trail).
+  Selected after viewing 2019-26 (no untouched OOS). Not changed in any EA / BAT.
+- 2026-12-26: `Best 1-Step Nasdaq Skip 2026-12-26/` (study.py, RESULTS.json, LANES.json; owner: profile sim SKIP vs REPLACE): installed 12-EA stream, Nasdaq lane swapped (weekend flat
+  applied; control NREP = installed lane exactly 1,377 trades +135.7R; NSKIP 1,311 +147.7R PF 1.30), engine full3y.py NEW_US2, FTMO 1-Step $100k, weekday starts 2020-25.
+  Guard: pass <=60/180 d 57.1/87.3 -> 57.2/88.5%, lost 10.5 -> 10.4%, median 45 d both; funded 3 y median $26.5k -> $26.4k, mean $54.0k -> $54.4k, $3,729 -> $3,677/month alive.
+  No guard: pass <=180 d 77.4 -> 80.2%, lost 22.4 -> 18.7%. Guarded profile effect ~zero (Nasdaq risk capped by the guard); not changed in any BAT.
+- 2026-12-26 NASDAQ 5M SKIP DEPLOYED (owner: "apply skip everywhere where we have the EA ... respect all other guard rules weekend flat"): InpCarryMode 0 (no new trade while
+  the previous one is open) in every profile running the EMA120 Nasdaq 5M: Best 1-Step guarded (build.py NAS_TRAIL, backup build.before-skip.py, `python build.py guarded`),
+  no-guard Packages/Best1Step (SET / Package.json / Checksums.json in place, backup Best 1-Step/before-skip-noguard-Best1Step), Firm Current 12 + Firm Aggressive + Packages/Aggressive
+  (Firm Profiles/build.py CUR / AGG; backups Firm Profiles/before-skip-*). Steady 12 / Profile A / B have no Nasdaq 5M. Older profiles (Current14, Core 9, P4, Edge 10, Prop Ready,
+  canonical Full EA) NOT changed: they run the old ATR trail where REPLACE tested better (Carry Fix 2026-11-09). Audit: all sources byte-identical, only the Nasdaq SET (+ manifests)
+  changed; EX5 bytes differ because MetaEditor output is non-deterministic (same file compiled twice -> different hashes). 50 BATs -ValidateOnly PASS
+  (`Best 1-Step Nasdaq Skip 2026-12-26/validate_bats.log`). Profile 2026 path / RESULTS: `Best 1-Step Nasdaq Skip 2026-12-26/`. Not installed; not pushed; VPS needs pull + reinstall.
+- 2026-12-26: `Best 1-Step Nasdaq Skip 2026-12-26/addon.py` -> ADDON.json (owner: new skip profile + NQ Box B2 + Gold Breakout QL BTCUSD weekdays; Best Profile Search sim.py engine,
+  corrected pending reservations, FTMO 1-Step $100k 0.5%, starts 2020-25). Streams 2020-26: SK_CUR 6,660 trades +1,045R PF 1.43 DD 44.6R worst day -6.2R; SK_ADD 8,163 +1,255R PF 1.43
+  DD 41.2R worst day -7.2R. Guard: pass <=60/180 d 56.0/89.2 -> 56.8/92.0%, lost 10.2 -> 6.7%, median 47 -> 51 d, funded lost 12 m 42.4 -> 27.3%, 3 y median $31.2k -> $54.2k
+  (mean $50.0k -> $76.2k), $4,298 -> $4,906/month alive. No guard WORSE: pass <=180 80.2 -> 75.8%, lost 18.7 -> 24.2%, funded lost 12 m 63 -> 94%, 3 y mean $47.1k -> $23.2k.
+  2026 path $100k guard $79.7k -> $75.0k net (pass 03-10 vs 02-06); no guard $82.8k vs $77.1k (1 account lost). Not built into Best 1-Step.
+- 2026-12-26 BUILT Best Plus 14 (owner: "add this profile you name it (i will use with no guard on exness demo account)"): `AAA EAs/New Profiles/Best Plus 14/` = current Best 1-Step 12
+  (Nasdaq 5M EMA120 + SKIP, DI ON) + NQ Box B2 + Gold Breakout QL on BTCUSD weekdays only (magic 26122531) = 14 charts. `Firm Profiles/profile_plus14.py` (generated from
+  profile_steady.py by asserted substitutions) + build.py PROFILES['PLS'] (backup build.before-plus14.py); guarded key PLF `_00 Live profiles/Firm Best Plus 14/1-Step`, no guard
+  `Packages/BestPlus14` (12 exact Best 1-Step no-guard EX5/SET copies + the Steady 12 NQ B2 / BTC sources, byte-identical to the parity-tested Steady 12 wrappers). Launchers:
+  `Exness (no guard)/` (-WeekendFlat ON -NewsGuard OFF -NoOpposite OFF, as simulated), FTMO 1-Step / 2-Step guard + no guard. 51 New Profiles BATs -ValidateOnly PASS.
+  Evidence ADDON.json SK_ADD (in-sample). No-guard on FTMO rules is WORSE than the 12-EA profile; on a normal account drawdown ~41R (~20% at 0.5%). Not installed; not pushed.
 - Active portfolio: `AAA EAs/BM Trading Robust Sets 2026-08-04`
 - Canonical installer: `_Auto Deploy/Install-BMTradingPortfolio.ps1` inside that folder
 - Shared governor: `_Shared/CalyxAdaptivePortfolio.mqh`
