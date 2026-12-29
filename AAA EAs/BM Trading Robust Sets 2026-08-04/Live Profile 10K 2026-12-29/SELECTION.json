@@ -1,0 +1,482 @@
+{
+ "chosen": [
+  "nq-box-b2",
+  "nasdaq-efficiency-breakout",
+  "usdjpy-gotobi",
+  "overnight-bias-orb",
+  "nq-box-a1",
+  "gold-breakout-ql",
+  "usdjpy-london-open-momentum",
+  "donchian-scalper",
+  "usdjpy-breakout-nyc",
+  "dax-5am-box",
+  "relative-strength",
+  "ema3"
+ ],
+ "tier": {
+  "nq-box-b2": 0.03,
+  "nasdaq-efficiency-breakout": 0.03,
+  "usdjpy-gotobi": 0.03,
+  "overnight-bias-orb": 0.03,
+  "nq-box-a1": 0.02,
+  "gold-breakout-ql": 0.02,
+  "usdjpy-london-open-momentum": 0.02,
+  "donchian-scalper": 0.02,
+  "usdjpy-breakout-nyc": 0.01,
+  "dax-5am-box": 0.01,
+  "relative-strength": 0.01,
+  "ema3": 0.01
+ },
+ "table": [
+  {
+   "ea": "btc-gold-breakout",
+   "gate": "FAIL dev gate",
+   "decision": "FAIL dev gate",
+   "dev": {
+    "trades": 583,
+    "per_month": 12.15,
+    "per_day": 0.559,
+    "R": 19.2,
+    "win": 0.388,
+    "PF": 1.192,
+    "avg_R": 0.033,
+    "maxDD_R": 9.7,
+    "R_per_DD": 1.99,
+    "avg_win": 0.528,
+    "avg_loss": -0.28
+   }
+  },
+  {
+   "ea": "dax-5am-box",
+   "gate": "PASS",
+   "decision": "CHOSEN",
+   "dev": {
+    "trades": 123,
+    "per_month": 2.56,
+    "per_day": 0.118,
+    "R": 8.1,
+    "win": 0.537,
+    "PF": 1.441,
+    "avg_R": 0.066,
+    "maxDD_R": 2.6,
+    "R_per_DD": 3.14,
+    "avg_win": 0.401,
+    "avg_loss": -0.322
+   }
+  },
+  {
+   "ea": "donchian-scalper",
+   "gate": "PASS",
+   "decision": "CHOSEN",
+   "dev": {
+    "trades": 131,
+    "per_month": 2.73,
+    "per_day": 0.126,
+    "R": 26.8,
+    "win": 0.611,
+    "PF": 1.536,
+    "avg_R": 0.205,
+    "maxDD_R": 5.2,
+    "R_per_DD": 5.12,
+    "avg_win": 0.96,
+    "avg_loss": -0.98
+   }
+  },
+  {
+   "ea": "ema3",
+   "gate": "PASS",
+   "decision": "CHOSEN",
+   "dev": {
+    "trades": 141,
+    "per_month": 2.94,
+    "per_day": 0.135,
+    "R": 11.1,
+    "win": 0.546,
+    "PF": 1.258,
+    "avg_R": 0.078,
+    "maxDD_R": 8.1,
+    "R_per_DD": 1.36,
+    "avg_win": 0.702,
+    "avg_loss": -0.671
+   }
+  },
+  {
+   "ea": "eth-30d-trend",
+   "gate": "FAIL dev gate",
+   "decision": "FAIL dev gate",
+   "dev": {
+    "trades": 51,
+    "per_month": 1.06,
+    "per_day": 0.049,
+    "R": 40.4,
+    "win": 0.353,
+    "PF": 4.79,
+    "avg_R": 0.792,
+    "maxDD_R": 3.7,
+    "R_per_DD": 10.87,
+    "avg_win": 2.835,
+    "avg_loss": -0.323
+   }
+  },
+  {
+   "ea": "fomc-gold",
+   "gate": "FAIL dev gate",
+   "decision": "FAIL dev gate",
+   "dev": {
+    "trades": 28,
+    "per_month": 0.58,
+    "per_day": 0.027,
+    "R": 5.4,
+    "win": 0.607,
+    "PF": 1.797,
+    "avg_R": 0.194,
+    "maxDD_R": 2.0,
+    "R_per_DD": 2.7,
+    "avg_win": 0.721,
+    "avg_loss": -0.62
+   }
+  },
+  {
+   "ea": "gold-breakout-ql",
+   "gate": "PASS",
+   "decision": "CHOSEN",
+   "dev": {
+    "trades": 608,
+    "per_month": 12.67,
+    "per_day": 0.583,
+    "R": 51.6,
+    "win": 0.444,
+    "PF": 1.456,
+    "avg_R": 0.085,
+    "maxDD_R": 8.2,
+    "R_per_DD": 6.3,
+    "avg_win": 0.611,
+    "avg_loss": -0.335
+   }
+  },
+  {
+   "ea": "gold-nightfollow-b",
+   "gate": "FAIL dev gate",
+   "decision": "FAIL dev gate",
+   "dev": {
+    "trades": 1007,
+    "per_month": 20.98,
+    "per_day": 0.965,
+    "R": 48.4,
+    "win": 0.493,
+    "PF": 1.278,
+    "avg_R": 0.048,
+    "maxDD_R": 6.0,
+    "R_per_DD": 8.13,
+    "avg_win": 0.448,
+    "avg_loss": -0.341
+   }
+  },
+  {
+   "ea": "morning-momentum",
+   "gate": "PASS",
+   "decision": "SKIP corr 0.57 with nasdaq-efficiency-breakout",
+   "dev": {
+    "trades": 146,
+    "per_month": 3.04,
+    "per_day": 0.14,
+    "R": 56.4,
+    "win": 0.493,
+    "PF": 1.896,
+    "avg_R": 0.386,
+    "maxDD_R": 9.5,
+    "R_per_DD": 5.95,
+    "avg_win": 1.659,
+    "avg_loss": -0.851
+   }
+  },
+  {
+   "ea": "nasdaq-5m-candle-momentum",
+   "gate": "FAIL dev gate",
+   "decision": "FAIL dev gate",
+   "dev": {
+    "trades": 762,
+    "per_month": 15.88,
+    "per_day": 0.73,
+    "R": 56.6,
+    "win": 0.471,
+    "PF": 1.197,
+    "avg_R": 0.074,
+    "maxDD_R": 23.5,
+    "R_per_DD": 2.41,
+    "avg_win": 0.96,
+    "avg_loss": -0.715
+   }
+  },
+  {
+   "ea": "nasdaq-efficiency-breakout",
+   "gate": "PASS",
+   "decision": "CHOSEN",
+   "dev": {
+    "trades": 637,
+    "per_month": 13.27,
+    "per_day": 0.61,
+    "R": 137.4,
+    "win": 0.38,
+    "PF": 1.35,
+    "avg_R": 0.216,
+    "maxDD_R": 14.7,
+    "R_per_DD": 9.32,
+    "avg_win": 2.19,
+    "avg_loss": -0.994
+   }
+  },
+  {
+   "ea": "noise-band-nasdaq",
+   "gate": "PASS",
+   "decision": "SKIP corr 0.56 with nasdaq-efficiency-breakout",
+   "dev": {
+    "trades": 460,
+    "per_month": 9.58,
+    "per_day": 0.441,
+    "R": 56.0,
+    "win": 0.472,
+    "PF": 1.266,
+    "avg_R": 0.122,
+    "maxDD_R": 11.9,
+    "R_per_DD": 4.7,
+    "avg_win": 1.229,
+    "avg_loss": -0.867
+   }
+  },
+  {
+   "ea": "nq-box-a1",
+   "gate": "PASS",
+   "decision": "CHOSEN",
+   "dev": {
+    "trades": 520,
+    "per_month": 10.83,
+    "per_day": 0.498,
+    "R": 103.3,
+    "win": 0.212,
+    "PF": 1.385,
+    "avg_R": 0.199,
+    "maxDD_R": 16.3,
+    "R_per_DD": 6.35,
+    "avg_win": 3.38,
+    "avg_loss": -0.655
+   }
+  },
+  {
+   "ea": "nq-box-b2",
+   "gate": "PASS",
+   "decision": "CHOSEN",
+   "dev": {
+    "trades": 269,
+    "per_month": 5.6,
+    "per_day": 0.258,
+    "R": 112.0,
+    "win": 0.349,
+    "PF": 1.633,
+    "avg_R": 0.416,
+    "maxDD_R": 11.2,
+    "R_per_DD": 9.97,
+    "avg_win": 3.075,
+    "avg_loss": -1.011
+   }
+  },
+  {
+   "ea": "orb-volume-profile-volume-confirmed",
+   "gate": "FAIL dev gate",
+   "decision": "FAIL dev gate",
+   "dev": {
+    "trades": 108,
+    "per_month": 2.25,
+    "per_day": 0.103,
+    "R": -3.6,
+    "win": 0.352,
+    "PF": 0.932,
+    "avg_R": -0.033,
+    "maxDD_R": 13.2,
+    "R_per_DD": -0.27,
+    "avg_win": 1.311,
+    "avg_loss": -0.763
+   }
+  },
+  {
+   "ea": "overnight-bias-orb",
+   "gate": "PASS",
+   "decision": "CHOSEN",
+   "dev": {
+    "trades": 432,
+    "per_month": 9.0,
+    "per_day": 0.414,
+    "R": 58.2,
+    "win": 0.486,
+    "PF": 1.301,
+    "avg_R": 0.135,
+    "maxDD_R": 9.0,
+    "R_per_DD": 6.49,
+    "avg_win": 1.197,
+    "avg_loss": -0.87
+   }
+  },
+  {
+   "ea": "range-breakout-gold",
+   "gate": "FAIL dev gate",
+   "decision": "FAIL dev gate",
+   "dev": {
+    "trades": 1008,
+    "per_month": 21.0,
+    "per_day": 0.966,
+    "R": 48.5,
+    "win": 0.493,
+    "PF": 1.19,
+    "avg_R": 0.048,
+    "maxDD_R": 24.1,
+    "R_per_DD": 2.02,
+    "avg_win": 0.613,
+    "avg_loss": -0.501
+   }
+  },
+  {
+   "ea": "relative-strength",
+   "gate": "PASS",
+   "decision": "CHOSEN",
+   "dev": {
+    "trades": 544,
+    "per_month": 11.33,
+    "per_day": 0.521,
+    "R": 39.2,
+    "win": 0.537,
+    "PF": 1.214,
+    "avg_R": 0.072,
+    "maxDD_R": 12.8,
+    "R_per_DD": 3.05,
+    "avg_win": 0.76,
+    "avg_loss": -0.726
+   }
+  },
+  {
+   "ea": "us100-orb-new-york-m30",
+   "gate": "FAIL dev gate",
+   "decision": "FAIL dev gate",
+   "dev": {
+    "trades": 38,
+    "per_month": 0.79,
+    "per_day": 0.036,
+    "R": 4.3,
+    "win": 0.737,
+    "PF": 1.464,
+    "avg_R": 0.114,
+    "maxDD_R": 2.6,
+    "R_per_DD": 1.69,
+    "avg_win": 0.489,
+    "avg_loss": -0.935
+   }
+  },
+  {
+   "ea": "us100-selective-orb-v3",
+   "gate": "FAIL dev gate",
+   "decision": "FAIL dev gate",
+   "dev": {
+    "trades": 39,
+    "per_month": 0.81,
+    "per_day": 0.037,
+    "R": 2.4,
+    "win": 0.718,
+    "PF": 1.23,
+    "avg_R": 0.063,
+    "maxDD_R": 4.0,
+    "R_per_DD": 0.61,
+    "avg_win": 0.466,
+    "avg_loss": -0.964
+   }
+  },
+  {
+   "ea": "usdjpy-breakout-daily",
+   "gate": "PASS",
+   "decision": "SKIP corr 0.69 with usdjpy-breakout-nyc",
+   "dev": {
+    "trades": 902,
+    "per_month": 18.79,
+    "per_day": 0.864,
+    "R": 118.1,
+    "win": 0.47,
+    "PF": 1.316,
+    "avg_R": 0.131,
+    "maxDD_R": 28.6,
+    "R_per_DD": 4.13,
+    "avg_win": 1.16,
+    "avg_loss": -0.782
+   }
+  },
+  {
+   "ea": "usdjpy-breakout-nyc",
+   "gate": "PASS",
+   "decision": "CHOSEN",
+   "dev": {
+    "trades": 995,
+    "per_month": 20.73,
+    "per_day": 0.954,
+    "R": 133.5,
+    "win": 0.442,
+    "PF": 1.276,
+    "avg_R": 0.134,
+    "maxDD_R": 28.2,
+    "R_per_DD": 4.74,
+    "avg_win": 1.402,
+    "avg_loss": -0.871
+   }
+  },
+  {
+   "ea": "usdjpy-gotobi",
+   "gate": "PASS",
+   "decision": "CHOSEN",
+   "dev": {
+    "trades": 279,
+    "per_month": 5.81,
+    "per_day": 0.267,
+    "R": 54.2,
+    "win": 0.599,
+    "PF": 1.807,
+    "avg_R": 0.194,
+    "maxDD_R": 5.9,
+    "R_per_DD": 9.16,
+    "avg_win": 0.727,
+    "avg_loss": -0.6
+   }
+  },
+  {
+   "ea": "usdjpy-london-open-momentum",
+   "gate": "PASS",
+   "decision": "CHOSEN",
+   "dev": {
+    "trades": 379,
+    "per_month": 7.9,
+    "per_day": 0.363,
+    "R": 52.8,
+    "win": 0.485,
+    "PF": 1.46,
+    "avg_R": 0.139,
+    "maxDD_R": 9.9,
+    "R_per_DD": 5.33,
+    "avg_win": 0.91,
+    "avg_loss": -0.588
+   }
+  },
+  {
+   "ea": "xau-rsi-vwap",
+   "gate": "FAIL dev gate",
+   "decision": "FAIL dev gate",
+   "dev": {
+    "trades": 223,
+    "per_month": 4.65,
+    "per_day": 0.214,
+    "R": -5.0,
+    "win": 0.641,
+    "PF": 0.932,
+    "avg_R": -0.023,
+    "maxDD_R": 15.3,
+    "R_per_DD": -0.33,
+    "avg_win": 0.48,
+    "avg_loss": -0.921
+   }
+  }
+ ]
+}

@@ -2104,6 +2104,26 @@ of what is currently attached to a live terminal.
   no 7/3 95.0% / 0% / $182.4k; + close-all at -2.5% identical (never fires: the 2.5% pre-entry daily reserve already caps it); close-all at -2.7% 96.0% / 1.5% / funded lost 20.7% /
   $138.1k; close-all without the reserve 94.8% / 3.9% / 45-59% / $35k (max-loss breaches). Live-start payout dates in that file are wrong (days counted from funded start); pass figures OK.
   53 BATs -ValidateOnly PASS; read-only preflight PASS.
+- 2026-12-29: `Live Profile 10K 2026-12-29/REPORT.md` (owner: $10k REAL Exness account, 1-3% risk, "use exness"; PLAN.md + Addenda 1-2 frozen first). 26 package EAs native Model 1 on
+  Exness 2020-01-01 -> 2026-12-19 (UK100 not testable: broker holiday table closes Mondays). Rule on 2020-23 picked 12 EAs (NEB, USDJPY NYC, NQ A1/B2, ONB, USDJPY London, Gotobi, GBQL,
+  RS, Donchian, EMA3, DAX box): 8,876 trades 106/month +1,378R PF 1.38 max DD 37.2R (Jan-Feb 2024 Nasdaq cluster). $10k from 2024 (compounding, $2,500 max risk/trade): 0.5% $152.9k DD 17.6%
+  low $8,609; 1% $808k DD 33%; DDL 3%->1% $1.05M DD 40%; 3% $1.26M DD 61.5%. MC 3 y STRESS: only 0.5% passes the gate (p95 DD 32.6%, worst end $9,405); 1% p95 DD 56%, 3% 89%.
+  Recommended 0.5%, not 1-3%. In-sample; not built (no installer for this roster / open-risk cap / daily stop). Helper gap-block v1.10 parked in Calyx Weekend Flat/gap-wip-v110 (v1.00 restored).
+  OWNER then chose: + Nasdaq 5M (13 EAs, +1,528R PF 1.37 DD 49.2R) and dynamic 1-3% (DDL, against the gate): from 2024 $1.24M DD 45.3% low $6,406; MC STRESS p95 DD 64.6%, worst $6,375.
+  Per-year / best-worst in PER_YEAR_DDL.json, EXTREMES_R.json, graphs_nas_ddl/. Still not built.
+- 2026-12-29 BUILT Live Profile (owner: "build the live profile bat for exness make it ask for risk max and min" + "should not be same as ftmo eas ... should not effect
+  each other"): `AAA EAs/New Profiles/Live Profile/Exness (no guard)/Live Profile - Exness - no guard.bat` -> `_00 Live profiles/Packages/Live13` (LIVE13-20261229-NOGUARD),
+  builder + README `_00 Live profiles/Live Profile/` (build.py, mql/, parity.py, harness/). 13 EAs of the Live Profile 10K study, each compiled from the tested source
+  (hash-checked); own EX5 names `Calyx Live13 - <key>`, own profile folder, OWN magics 72913010..72913130 (build refuses any magic used by another package SET).
+  Volatility-based 1-3% sizing was simulated first (vol.py -> VOL.json, owner idea) and was worse than DDL (deeper drops) -> owner kept DDL.
+  Installer asks Risk MIN % [1] / MAX % [3]: risk = MAX at the closed-balance high since install -> MIN at 15% below (deposits / withdrawals move the high; re-runs keep the
+  high start, -ResetPeak resets), max 2,500 per trade, lots rounded down (min lot only <= 1.5x budget), total open risk of ALL positions <= 9% (cut to fit if >= 0.5%),
+  no new entries after a 6% closed day (server day; own pendings deleted); weekend flat ON, news OFF, no-opposite OFF. New code only in RiskSupport.mqh (InpLiveRisk*) and
+  CalyxNoOpposite.mqh (order gate); InpLiveRisk=false = old path. Native parity (Exness Model 1 2026-06-01 -> 12-19): OLD tested EX5 vs NEW rules off 13/13 IDENTICAL;
+  rules ON ($10k) every signal traded, risk 1.0-3.0% (PARITY.json). Tester harness 14/14 PASS (HARNESS.json). BAT -ValidateOnly PASS. Pending orders are checked when placed,
+  not again at fill (sim checked at fill). Not installed; not pushed.
+- ACTIVE PROFILE (owner 2026-12-29: "from now on our active profile is the steady one with current version"): Steady 12 FIRM-STEADY12-20261229-NAS14 (14 charts) via the
+  one-click FTMO BATs in `AAA EAs/New Profiles/Steady 12/FTMO 1-Step/`. "The profile" = Steady 12; change other profiles only when asked.
 - Active portfolio: `AAA EAs/BM Trading Robust Sets 2026-08-04`
 - Canonical installer: `_Auto Deploy/Install-BMTradingPortfolio.ps1` inside that folder
 - Shared governor: `_Shared/CalyxAdaptivePortfolio.mqh`
