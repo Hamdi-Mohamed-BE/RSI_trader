@@ -490,8 +490,8 @@ function Read-CalyxFirmState([string]$Mode, [double]$Size, [double]$HighWater, [
     return [pscustomobject]@{Mode='CONTINUE';Size=$Size;HighWater=$HighWater;BestDay=$BestDay}
 }
 # <<< Calyx firm account state <<<
-$firm=Read-CalyxFirmState $AccountState $FirmAccountSize $FirmHighWater $FirmBestDay ([double]$probe.account.balance) ([bool]($ValidateOnly -or -not $Interactive)) $probe.history   # 2026-12-08 (A5); 2026-12-11 H2 history
-if($firm.Mode -eq 'NEW'){Write-Host 'Account state NEW: the guard measures the FTMO limits from the current balance. If this account has ALREADY traded, re-run and answer CONTINUE.' -ForegroundColor Yellow}
+$firmState=Read-CalyxFirmState $AccountState $FirmAccountSize $FirmHighWater $FirmBestDay ([double]$probe.account.balance) ([bool]($ValidateOnly -or -not $Interactive)) $probe.history   # 2026-12-08 (A5); 2026-12-11 H2 history
+if($firmState.Mode -eq 'NEW'){Write-Host 'Account state NEW: the guard measures the FTMO limits from the current balance. If this account has ALREADY traded, re-run and answer CONTINUE.' -ForegroundColor Yellow}
 $phaseNumber=@{Challenge=1;Funded=3}[$Phase]
 $aliasMap=@{XAUUSD=@('XAUUSD','GOLD');USTEC=@('USTEC','US100','NAS100','NDX100','UT100','NASDAQ100','NASUSD','USTECH','USNDX');USDJPY=@('USDJPY');UK100=@('UK100','UK100CASH','FTSE100','FTSE','UKX','UK100CFD','GBR100')}
 $resolved=@{}
@@ -520,7 +520,7 @@ foreach($entry in $selectedEntries){
     $inputs['FTMO1BestDayCapPercent']='4.9'   # 2026-12-24 owner: best-day stop 4.9% (was 4.5%)
     $inputs['FTMOShrinkToFit']='true';$inputs['FTMOShrinkMinPercent']='0.1';$inputs['FTMOSymbolRiskPercent']=if([string]$entry.symbol -eq 'USTEC'){'2.0'}else{'0.0'}   # 2026-12-24 owner: shrink-to-fit + USTEC 2%
     foreach($fpi in (Get-FirmPhasePreset).inputs.PSObject.Properties){$inputs[$fpi.Name]=[string]$fpi.Value}   # firm limits + simulated guard rules for this phase
-    $inv=[Globalization.CultureInfo]::InvariantCulture;$inputs['FTMOInitialBalance']=([double]$firm.Size).ToString('G17',$inv);$inputs['FTMO1HighWaterSeed']=([double]$firm.HighWater).ToString('G17',$inv);$inputs['FTMO1BestDaySeed']=([double]$firm.BestDay).ToString('G17',$inv)   # 2026-12-08 (A5)
+    $inv=[Globalization.CultureInfo]::InvariantCulture;$inputs['FTMOInitialBalance']=([double]$firmState.Size).ToString('G17',$inv);$inputs['FTMO1HighWaterSeed']=([double]$firmState.HighWater).ToString('G17',$inv);$inputs['FTMO1BestDaySeed']=([double]$firmState.BestDay).ToString('G17',$inv)   # 2026-12-08 (A5)
     # 2026-11-03 fix: the guard never sends more than the strategy's own volume, so the strategy must ask for MORE than the chosen risk
     # (1.5x, max 5%, as funded_v1); the guard then cuts every entry to exactly the chosen risk. Nasdaq 5M keeps its own 1% code cap.
     $eaRisk=[Math]::Min(5.0,[Math]::Round(1.5*$capPercent,6)).ToString('G17',[Globalization.CultureInfo]::InvariantCulture)
@@ -534,8 +534,17 @@ foreach($entry in $selectedEntries){
 Write-Host "Broker: $($probe.account.company) / login $login / $server / balance $($probe.account.balance) $currency"
 Write-Host "Saved risk reference: $initial $currency; phase $Phase."
 Write-Host "Requested risk: $RiskValue $RiskMode = $capPercent% of the saved starting balance; per-entry maximum: $([math]::Round($initial*$capPercent/100,2)) $currency."
-if($Firm -eq 'FTMO_1S'){Write-Host "FTMO 1-Step rules: target $($initial*1.10) (+10%); daily loss $($initial*0.03) (3%) from each midnight balance; max loss 10% below the highest end-of-day balance (floor starts at $($initial*0.90) and only rises); best day <= 50% of total profit."
-Write-Host "Guard: total open risk <= 2.5% of the current balance if every stop loss is hit ($([math]::Round([double]$probe.account.balance*0.025,2)) now); per symbol $(Get-CalyxCapText $SymbolRiskCap ($initial*$capPercent/100)); new entries stop $($initial*0.02) above the trailing floor (starts at $($initial*0.92)) and at a $($initial*0.025) daily loss (2.5%); no new entries after a $($initial*0.045) (4.5%) day; Challenge stops at +10% once the best-day rule holds."}else{Write-Host ($fp0.name+': '+$fp0.note);Write-Host ('Guard rules for this phase: '+(Get-FirmPhasePreset).rules)}
+if($Firm -eq 'FTMO_1S'){$fs=[double]$firmState.Size;if($fs -le 0){$fs=$initial};$fh=[Math]::Max([double]$firmState.HighWater,$fs);$bal=[double]$probe.account.balance;$fl=$fh-0.10*$fs
+Write-Host ''
+Write-Host ("FTMO 1-STEP RULES - {0} (account size {1:N2}; highest end-of-day balance {2:N2}; balance now {3:N2})" -f $Phase.ToUpperInvariant(),$fs,$fh,$bal) -ForegroundColor Cyan
+Write-Host ("  daily loss limit {0:N2} (3% of the size) from each 00:00 Prague balance | max loss: floor {1:N2} (10% below the highest end-of-day balance; it only rises) | best day <= 50% of total profit" -f ($fs*0.03),$fl)
+if($Phase -eq 'Challenge'){Write-Host ("  target {0:N2} (+10%) | weekend holding and news trading ALLOWED by FTMO in the challenge" -f ($fs*1.10))}else{Write-Host '  funded: no target | positions must be closed before breaks > 2 h | no trades 2 min before / after high-impact news'}
+Write-Host ("GUARD RULES - {0} (agreed 2026-12-24; risk amounts follow the CURRENT balance)" -f $Phase.ToUpperInvariant()) -ForegroundColor Cyan
+Write-Host ("  risk per trade {0}% of the balance (now {1:N2}) | total open risk <= 2.5% if every stop is hit (now {2:N2}), pending stops included, Gold Breakout buy + sell pair counted once" -f $capPercent,($bal*$capPercent/100),($bal*0.025))
+if($SymbolRiskCap -eq 'NONE'){Write-Host '  per symbol: no cap (total cap only)'}else{Write-Host ("  per symbol: US100 2% (now {0:N2}) | gold, USDJPY, BTC 1.5% each (now {1:N2}) | an entry that does not fit opens SMALLER (shrink-to-fit; skipped below the minimum lot or 0.1%)" -f ($bal*0.02),($bal*0.015))}
+Write-Host ("  new entries stop: at a {0:N2} loss today (2.5% of the size; FTMO limit 3%) | {1} | after a +{2:N2} day (4.9%, best-day rule) | max 7 entries / 3 losing trades a day" -f ($fs*0.025),$(if($FloorStop -eq 'OFF'){'floor buffer OFF: entries continue down to the FTMO floor (agreed 2026-12-04, as simulated)'}else{'below {0:N2} (2% above the FTMO floor)' -f ($fl+0.02*$fs)}),($fs*0.049))
+if($Phase -eq 'Challenge'){Write-Host '  challenge: new entries stop at the +10% target once the best-day rule holds | news guard OFF | weekend / holiday flat ON (holding passed less in the tests)'}else{Write-Host '  funded: no target stop | reward withdrawals re-base the floor (same login) | news guard: no entries 2 min before / after high-impact news | weekend / holiday flat ON'}
+Write-Host '  the guard only blocks / shrinks NEW entries; it never closes trades (weekend flat and news helpers close their own way). A gap can still break FTMO limits.' -ForegroundColor Yellow}else{Write-Host ($fp0.name+': '+$fp0.note);Write-Host ('Guard rules for this phase: '+(Get-FirmPhasePreset).rules)}
 Write-Host 'Admission guard only: it never closes trades. A gap or a run of open losers can still breach FTMO limits.' -ForegroundColor Yellow
 Write-Host 'Seven entries / three losing positions maximum per Prague day; 80% protected-equity margin cap.'
 Write-Host "Nasdaq DI: $NasdaqDIFilter / USDJPY DI: $UsdJpyDIFilter (ADX20 kept). News and hourly EAs are not included."
@@ -589,7 +598,7 @@ Set-IniValue $commonIni 'Experts' 'Enabled' '0'
 Set-IniValue $commonIni 'Experts' 'Account' '1'
 Set-IniValue $commonIni 'Charts' 'ProfileLast' $ProfileName
 [IO.File]::WriteAllText((Join-Path $profile 'DEPLOYMENT.txt'),
-    "Portfolio: Best 1-Step (twelve EAs, FTMO 1-Step guard)`r`nAccount: $login / $server / $currency`r`nFirm: $Firm; phase: $Phase $Step; guard rules: $((Get-FirmPhasePreset).rules)`r`nReference: $initial; start UTC: $($reference.start_utc)`r`nRequested allocation: $RiskMode $RiskValue (per-entry cap $capPercent% of reference); open-risk caps total 2.5% of balance (all stops hit) / symbol $SymbolRiskCap R`r`nNasdaq DI: $NasdaqDIFilter; USDJPY DI: $UsdJpyDIFilter`r`nNo-opposite rule: $NoOpposite`r`nNews guard: $NewsGuard; Nasdaq 5M risk factor: $NasdaqRiskFactor`r`nMinimum-lot fallback: $MinLot`r`nFloor buffer: $FloorStop; reward withdrawals accepted (trailing floor re-based)`r`nAccount state: $($firm.Mode); firm size $($firm.Size); highest EOD balance $($firm.HighWater); best day $($firm.BestDay)`r`nNews: OFF; five ORBs: 0.5R; Algo Trading: OFF`r`n",[Text.UTF8Encoding]::new($false))
+    "Portfolio: Best 1-Step (twelve EAs, FTMO 1-Step guard)`r`nAccount: $login / $server / $currency`r`nFirm: $Firm; phase: $Phase $Step; guard rules: $((Get-FirmPhasePreset).rules)`r`nReference: $initial; start UTC: $($reference.start_utc)`r`nRequested allocation: $RiskMode $RiskValue (per-entry cap $capPercent% of reference); open-risk caps total 2.5% of balance (all stops hit) / symbol $SymbolRiskCap R`r`nNasdaq DI: $NasdaqDIFilter; USDJPY DI: $UsdJpyDIFilter`r`nNo-opposite rule: $NoOpposite`r`nNews guard: $NewsGuard; Nasdaq 5M risk factor: $NasdaqRiskFactor`r`nMinimum-lot fallback: $MinLot`r`nFloor buffer: $FloorStop; reward withdrawals accepted (trailing floor re-based)`r`nAccount state: $($firmState.Mode); firm size $($firmState.Size); highest EOD balance $($firmState.HighWater); best day $($firmState.BestDay)`r`nNews: OFF; five ORBs: 0.5R; Algo Trading: OFF`r`n",[Text.UTF8Encoding]::new($false))
 Start-Process -FilePath $terminalPath -ArgumentList ('/profile:"'+$ProfileName+'"') -WindowStyle Hidden
 Write-Host "Installed $ProfileName. Review all twelve charts and inputs; Algo Trading remains OFF."
 Write-Host 'Turn Algo Trading ON yourself when satisfied. No orders were placed by this installer.'

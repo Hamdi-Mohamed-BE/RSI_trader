@@ -151,6 +151,9 @@ def firm_installer(s, prof):
         assert a in s, a; s = s.replace(a, b)
     s = FR.sub1(s, 'Phase: $Phase`r`n', 'Firm: $Firm; phase: $Phase $Step; guard rules: $((Get-FirmPhasePreset).rules)`r`n')
     s = FR.sub1(s, f"PASS: {P['n']} integrity-checked guarded EAs (FTMO 1-Step rules;", f"PASS: {P['n']} integrity-checked guarded EAs ({P['name']}, firm presets for $Firm in FIRM_PRESETS.json;")
+    # 2026-12-29 fix: PowerShell variable names ignore case, so '$firm=' overwrote the typed [string]$Firm parameter ('.Mode' not found on a real run)
+    RT = load('rules_text', HERE / 'rules_text.py'); s = RT.apply(s.replace('\n', '\r\n')).replace('\r\n', '\n')   # 2026-12-29 per-phase FTMO rule / guard lines
+    s, n1 = re.subn(r'\$firm=Read-CalyxFirmState', '$firmState=Read-CalyxFirmState', s); s, n2 = re.subn(r'\$firm\.(Mode|Size|HighWater|BestDay)\b', r'$firmState.\1', s); assert n1 == 1 and n2 >= 4, (n1, n2)
     return s.replace('\n', '\r\n')
 
 

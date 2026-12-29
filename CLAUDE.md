@@ -2088,6 +2088,16 @@ of what is currently attached to a live terminal.
   BUILT (owner "update steady to be like this: Steady 12 OLD + Nasdaq 5M" + "push"): Steady 12 FIRM-STEADY12-20261229-NAS14 = 14 charts (old 13 + Nasdaq 5M EMA120 skip, DI asked),
   NightFollow B out of Steady again; RSI VWAP / Selective no-guard files copied from the previous Steady package. Backup profile_steady.nightfollow.py. 4 Steady BATs -ValidateOnly PASS.
   Current 12 variants (curbest.py -> STEPS.json, guard, 2022-25 starts): funded 0.3% = 0% funded lost for OLD / NEW / CUT, 3 y $128.5k / $124.5k / $125.5k.
+- 2026-12-29: `Nasdaq 5M Carry Modes 2026-12-29/` (owner: skip vs replace vs replace-only-on-flip from 2020): installed EX5 + inputs (EMA120 trail), only InpCarryMode, US100.h20 native Model 1,
+  0.5%, 2020-01-01 -> 2026-12-19. DI ON: SKIP 1,321 trades +164.7R PF 1.33 DD 21.3R; REPLACE 1,384 +159.2R PF 1.30; FLIP 1,349 +152.0R PF 1.29. DI OFF: SKIP 1,694 +169.7R PF 1.27; REPLACE 1,796
+  +163.7R PF 1.24 DD 20.7R; FLIP 1,747 +153.9R PF 1.23. Same DD (~21R) for all; SKIP best overall but weakest in 2024 (DI ON +7.3 vs REPLACE +16.4R). Keep SKIP (installed). RESULTS.json, CARRY.png.
+- 2026-12-29: Steady 12 ONE-CLICK FTMO BATs (owner: "steady guard asks so many questions"): `New Profiles/Steady 12/FTMO 1-Step/Steady 12 - FTMO CHALLENGE (one click).bat` / `... FUNDED (one click).bat`
+  -> `_00 Live profiles/Firm Steady 12/Ready-Steady-FTMO.ps1` (asks only risk %; FloorStop OFF, MinLot 1.5, weekend flat ON, news OFF / +-2 min, DI ON, US100 2%, shrink, best day 4.9%).
+  BUG FIXED in ALL firm installers (Current 12, Steady 12, Best Plus 16, A, B, Aggressive; generator Firm Profiles/build.py): `$firm=Read-CalyxFirmState` overwrote the typed [string]$Firm
+  parameter (PowerShell names ignore case) -> every real run failed with "property 'Mode' cannot be found" (-ValidateOnly exits earlier, so it was never caught). Now $firmState.
+  Screen text (Firm Profiles/rules_text.py): FTMO limits from the account size / highest EOD (not today's balance), per phase, US100 2%, 4.9%, floor setting. Read-only preflight on the
+  live FTMO account (both phases) PASS. Sim of the exact rules final.py -> FINAL.json: $100k pass <=180 94.2% lost 0% funded lost 0% 3 y $175.8k; live $10k (9,856.12) pass 99.6%,
+  median 2027-02-24, first payout 2027-04-16 ~$847. 53 New Profiles BATs -ValidateOnly PASS.
 - Active portfolio: `AAA EAs/BM Trading Robust Sets 2026-08-04`
 - Canonical installer: `_Auto Deploy/Install-BMTradingPortfolio.ps1` inside that folder
 - Shared governor: `_Shared/CalyxAdaptivePortfolio.mqh`
