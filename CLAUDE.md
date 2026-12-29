@@ -2098,6 +2098,12 @@ of what is currently attached to a live terminal.
   Screen text (Firm Profiles/rules_text.py): FTMO limits from the account size / highest EOD (not today's balance), per phase, US100 2%, 4.9%, floor setting. Read-only preflight on the
   live FTMO account (both phases) PASS. Sim of the exact rules final.py -> FINAL.json: $100k pass <=180 94.2% lost 0% funded lost 0% 3 y $175.8k; live $10k (9,856.12) pass 99.6%,
   median 2027-02-24, first payout 2027-04-16 ~$847. 53 New Profiles BATs -ValidateOnly PASS.
+- 2026-12-29: 7 entries / 3 losers a day limit REMOVED from the Steady 12 one-click FTMO BATs (owner "do it and push"). Firm installers got -DailyLimits ON|OFF ('' = ON = old;
+  OFF = guard inputs FirmMaxEntriesPerDay / FirmMaxLossesPerDay 0; Firm Profiles/daily_limits.py hooked in build.py); Ready-Steady-FTMO.ps1 passes OFF; other profiles unchanged.
+  Evidence `Profiles Swap NightFollow 2026-12-29/hardstop.py` -> HARDSTOP.json / HARDSTOP.png (Steady 12 $100k 0.5%, 2022-25 starts): installed pass <=180 94.2% lost 0% 3 y $175.8k;
+  no 7/3 95.0% / 0% / $182.4k; + close-all at -2.5% identical (never fires: the 2.5% pre-entry daily reserve already caps it); close-all at -2.7% 96.0% / 1.5% / funded lost 20.7% /
+  $138.1k; close-all without the reserve 94.8% / 3.9% / 45-59% / $35k (max-loss breaches). Live-start payout dates in that file are wrong (days counted from funded start); pass figures OK.
+  53 BATs -ValidateOnly PASS; read-only preflight PASS.
 - Active portfolio: `AAA EAs/BM Trading Robust Sets 2026-08-04`
 - Canonical installer: `_Auto Deploy/Install-BMTradingPortfolio.ps1` inside that folder
 - Shared governor: `_Shared/CalyxAdaptivePortfolio.mqh`

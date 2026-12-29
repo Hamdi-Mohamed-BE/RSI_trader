@@ -39,7 +39,7 @@ Write-Host '  both phases: no opposite trades ACROSS accounts, no copy trading, 
 Write-Host ''
 Write-Host 'GUARD SETTINGS APPLIED (fixed, as simulated):' -ForegroundColor Cyan
 Write-Host '  all 14 Steady charts | open risk <= 2.5% of the balance if every stop hits | per symbol 1.5% (Nasdaq 2%) | entries shrink to fit the room left'
-Write-Host '  stops new entries at a 2.5% daily loss and on a +4.9% day (best-day rule) | floor buffer OFF (as agreed / simulated) | max 7 entries / 3 losers a day'
+Write-Host '  stops new entries at a 2.5% daily loss and on a +4.9% day (best-day rule) | floor buffer OFF (as agreed / simulated) | no daily entry / loser count limit (removed 2026-12-29: passed more in the tests)'
 Write-Host '  minimum lot only if it risks <= 1.5x your risk, else skipped | Gold Breakout always places its stop orders'
 Write-Host ("  weekend / holiday flat ON | news guard {0} | Nasdaq 5M and USDJPY DI filters ON | no-opposite OFF" -f $(if ($newsMode -eq 'OFF') { 'OFF (allowed in the challenge)' } else { '+-2 min' }))
 
@@ -67,7 +67,7 @@ if ($Phase -eq 'Funded' -and -not $ValidateOnly) {
 
 Write-Host ''; Write-Host 'Reading the account and installing (the next screen shows the balance, the account state and the approx risk of every EA)' -ForegroundColor Cyan
 $a2 = @('-Firm', 'FTMO_1S', '-Phase', $Phase, '-RiskMode', 'PERCENT', '-RiskValue', $riskText, '-NasdaqDIFilter', 'ON', '-UsdJpyDIFilter', 'ON', '-NasdaqStopVersion', 'NEW',
-        '-NasdaqRiskFactor', '1', '-TotalRiskCap', '4.5', '-SymbolRiskCap', '3', '-WeekendFlat', 'ON', '-NoOpposite', 'OFF', '-NewsGuard', $newsMode, '-MinLot', '1.5', '-FloorStop', 'OFF')
+        '-NasdaqRiskFactor', '1', '-TotalRiskCap', '4.5', '-SymbolRiskCap', '3', '-WeekendFlat', 'ON', '-NoOpposite', 'OFF', '-NewsGuard', $newsMode, '-MinLot', '1.5', '-FloorStop', 'OFF', '-DailyLimits', 'OFF')
 # no -Interactive and no -AccountState: the installer picks NEW (no trades yet) or CONTINUE (rebuilt from the deal history) by itself and asks no per-EA questions
 if ($ValidateOnly) { $a2 += '-ValidateOnly' }
 & powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -File $installer @a2
