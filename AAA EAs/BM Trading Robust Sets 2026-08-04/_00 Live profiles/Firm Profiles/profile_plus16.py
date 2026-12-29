@@ -15,11 +15,12 @@ def load(name, path):
 
 AG = load('profile_agg_for_plus16', HERE / 'profile_agg.py'); PA = AG.PA; B1 = AG.B1
 read, write, sub1, sha = B1.read, B1.write, B1.sub1, B1.sha
-FROM_B1 = ['nasdaq-5m-candle-momentum', 'usdjpy-london-open-momentum', 'ema3', 'us100-selective-orb-v3', 'xau-rsi-vwap', 'orb-volume-profile-volume-confirmed', 'overnight-bias-orb', 'gold-breakout-ql',
-           'morning-momentum', 'usdjpy-gotobi', 'nasdaq-efficiency-breakout', 'donchian-scalper']
+FROM_B1 = ['nasdaq-5m-candle-momentum', 'usdjpy-london-open-momentum', 'ema3', 'orb-volume-profile-volume-confirmed', 'overnight-bias-orb', 'gold-breakout-ql',
+           'morning-momentum', 'usdjpy-gotobi', 'nasdaq-efficiency-breakout', 'donchian-scalper', 'gold-nightfollow-b']   # 2026-12-29 owner: XAU RSI VWAP + US100 Selective ORB V3 removed, Gold NightFollow B added (15 charts; name kept)
+OLD_NG = LIVE / 'Firm Profiles/before-nightfollow-Packages-BestPlus16'   # EMA3 is no longer in Packages/Best1Step (Range Breakout swap 2026-12-26): its exact tested files come from the previous Best Plus 16 package
 UJ = ['usdjpy-breakout-nyc', 'usdjpy-breakout-daily']
 ROSTER = FROM_B1 + ['nq-box-b2', 'btc-gold-breakout'] + UJ
-TAG = 'P16'; VERSION = 'FIRM-BESTPLUS16-20261226'; SCRIPT = 'Install-BestPlus16-Firms.ps1'; NG = LIVE / 'Packages/BestPlus16'
+TAG = 'P16'; VERSION = 'FIRM-BESTPLUS16-20261229'; SCRIPT = 'Install-BestPlus16-Firms.ps1'; NG = LIVE / 'Packages/BestPlus16'
 BTC_SRC = HERE / 'EA/Gold Breakout QL BTC.mq5'   # = Best 1-Step Gold Breakout source + InpWeekdaysOnly (default false = unchanged)
 BTC_MAGIC = '26122531'; BTC_ALIASES = ['BTCUSD', 'BTCUSDT', 'BTCUSD.', 'BTC/USD', 'BITCOIN', 'BTCUSDm']
 
@@ -51,7 +52,7 @@ def configure():
 
 
 def build_guarded(folder='Firm Best Plus 16'):
-    configure(); PA.setup_b1(LIVE / folder); B1.WORD = 'sixteen'
+    configure(); PA.setup_b1(LIVE / folder); B1.WORD = 'fifteen'
     inc = B1.P4.flat_include
 
     def flat_include(slug, target, shim, noguard):
@@ -79,6 +80,11 @@ def build_noguard():
         if e['key'] not in FROM_B1: continue
         shutil.copy2(b1ng / e['expert'], NG / e['expert']); shutil.copy2(b1ng / e['settings'], NG / e['settings'])
         entries.append(dict(e, copied_from='Packages/Best1Step', copied_sha256=sha(b1ng / e['expert'])))
+    old = json.loads(read(OLD_NG / 'Package.json'))
+    for e in old['entries']:   # EMA3: the exact files of the previous Best Plus 16 package (= the old Best 1-Step EMA3 build)
+        if e['key'] in FROM_B1 and e['key'] not in {x['key'] for x in entries}:
+            shutil.copy2(OLD_NG / e['expert'], NG / e['expert']); shutil.copy2(OLD_NG / e['settings'], NG / e['settings'])
+            entries.append(dict(e, copied_from='previous Packages/BestPlus16 (' + old['version'] + ')', copied_sha256=sha(OLD_NG / e['expert'])))
     assert sorted(e['key'] for e in entries) == sorted(FROM_B1), [e['key'] for e in entries]
     # NQ Box B2: research wrapper exactly as the Aggressive no-guard build (profile_agg.build_noguard research())
     flat = ('#property strict\n#include "../RiskSupport.mqh"\n#define OnInit UR_StrategyInit\n#define OnTick UR_StrategyTick\n#include "{inc}"\n#undef OnInit\n#undef OnTick\n'
@@ -118,7 +124,7 @@ def build_noguard():
     for name_ in ('Installer-Helpers.ps1', 'Probe-MT5.py', 'Calyx Weekend Flat.ex5'): shutil.copy2(b1ng / name_, NG / name_)
     B1.ng_risksupport()
     text = B1.BL.read(b1ng / 'Install-Portfolio.ps1')
-    for old, new, count in [('.Count -ne 12', '.Count -ne 16', 3), ('CALYX - BEST 1-STEP PORTFOLIO (NO GUARD)', 'CALYX - BEST PLUS 16 PORTFOLIO (NO GUARD)', None),
+    for old, new, count in [('.Count -ne 11', '.Count -ne 15', 3), ('CALYX - BEST 1-STEP PORTFOLIO (NO GUARD)', 'CALYX - BEST PLUS 16 PORTFOLIO (NO GUARD)', None),
                             ("UK100 = @('UK100'", "BTCUSD = @(" + ', '.join("'" + x + "'" for x in BTC_ALIASES) + "); UK100 = @('UK100'", 1),
                             ("@('USDJPY', 'USTEC', 'XAUUSD', 'UK100')", "@('USDJPY', 'USTEC', 'XAUUSD', 'UK100', 'BTCUSD')", 1),
                             ('CalyxBest1StepSetup', 'CalyxBestPlus16Setup', None)]:
@@ -126,7 +132,7 @@ def build_noguard():
     B1.BL.write(NG / 'Install-Portfolio.ps1', text)
     B1.BL.save(NG / 'Package.json', dict(version=f'{VERSION}-NOGUARD', profile='Calyx BESTPLUS16 NOGUARD', entries=entries, orb_keys=[e for e in b1.get('orb_keys', []) if e in ROSTER],
                                          default_percent=0.5, required_margin_mode=2, news=False, ftmo_guard=False, shared_daily_stop=False, adaptive_governor=False,
-                                         selection='Best 1-Step Nasdaq Skip 2026-12-26 addon.py SK_ADD (in-sample): Best 1-Step 12 (Nasdaq 5M skip) + NQ Box B2 + BTC Gold Breakout weekdays + USDJPY Range Merged NYC + Daily (owner addition).',
+                                         selection='Best 1-Step Nasdaq Skip 2026-12-26 addon.py SK_ADD (in-sample): Best 1-Step 12 (Nasdaq 5M skip) + NQ Box B2 + BTC Gold Breakout weekdays + USDJPY Range Merged NYC + Daily (owner addition). Owner 2026-12-29: XAU RSI VWAP + US100 Selective ORB V3 removed, Gold NightFollow B added (Profiles Swap NightFollow 2026-12-29).',
                                          compatibility='MT5 demo/live hedging accounts with BTCUSD; percentage of the current balance.', no_live_installation=True, sources=dict(best1step=b1['version'])))
     paths = [NG / n for n in ('Package.json', 'Install-Portfolio.ps1', 'Installer-Helpers.ps1', 'Probe-MT5.py', 'Calyx Weekend Flat.ex5')] + sorted((NG / 'Experts').glob('*.ex5')) + sorted((NG / 'Sets').glob('*.set'))
     B1.BL.save(NG / 'Checksums.json', {str(p.relative_to(NG)).replace(chr(92), '/'): sha(p) for p in paths}); print('Built no guard Best Plus 16,', len(entries), 'charts', flush=True)

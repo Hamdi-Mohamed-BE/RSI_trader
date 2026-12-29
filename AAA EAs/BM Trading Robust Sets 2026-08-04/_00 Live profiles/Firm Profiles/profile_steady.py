@@ -18,10 +18,10 @@ def load(name, path):
 
 AG = load('profile_agg_for_steady', HERE / 'profile_agg.py'); PA = AG.PA; B1 = AG.B1
 read, write, sub1, sha = B1.read, B1.write, B1.sub1, B1.sha
-FROM_B1 = ['usdjpy-london-open-momentum', 'us100-selective-orb-v3', 'xau-rsi-vwap', 'orb-volume-profile-volume-confirmed', 'overnight-bias-orb', 'gold-breakout-ql',
-           'morning-momentum', 'usdjpy-gotobi', 'nasdaq-efficiency-breakout', 'donchian-scalper', 'range-breakout-gold']   # 2026-12-26 owner: Range Breakout Gold replaces EMA3
+FROM_B1 = ['usdjpy-london-open-momentum', 'orb-volume-profile-volume-confirmed', 'overnight-bias-orb', 'gold-breakout-ql',
+           'morning-momentum', 'usdjpy-gotobi', 'nasdaq-efficiency-breakout', 'donchian-scalper', 'range-breakout-gold', 'gold-nightfollow-b']   # 2026-12-29 owner: XAU RSI VWAP + US100 Selective ORB V3 removed, Gold NightFollow B added   # 2026-12-26 owner: Range Breakout Gold replaces EMA3
 ROSTER = FROM_B1 + ['nq-box-b2', 'btc-gold-breakout']
-TAG = 'STF'; VERSION = 'FIRM-STEADY12-20261226'; SCRIPT = 'Install-Steady12-Firms.ps1'; NG = LIVE / 'Packages/Steady12'
+TAG = 'STF'; VERSION = 'FIRM-STEADY12-20261229'; SCRIPT = 'Install-Steady12-Firms.ps1'; NG = LIVE / 'Packages/Steady12'
 BTC_SRC = HERE / 'EA/Gold Breakout QL BTC.mq5'   # = Best 1-Step Gold Breakout source + InpWeekdaysOnly (default false = unchanged)
 BTC_MAGIC = '26122531'; BTC_ALIASES = ['BTCUSD', 'BTCUSDT', 'BTCUSD.', 'BTC/USD', 'BITCOIN', 'BTCUSDm']
 
@@ -51,7 +51,7 @@ def configure():
 
 
 def build_guarded(folder='Firm Steady 12'):
-    configure(); PA.setup_b1(LIVE / folder); B1.WORD = 'thirteen'
+    configure(); PA.setup_b1(LIVE / folder); B1.WORD = 'twelve'
     inc = B1.P4.flat_include
 
     def flat_include(slug, target, shim, noguard):
@@ -113,7 +113,7 @@ def build_noguard():
     for name_ in ('Installer-Helpers.ps1', 'Probe-MT5.py', 'Calyx Weekend Flat.ex5'): shutil.copy2(b1ng / name_, NG / name_)
     B1.ng_risksupport()
     text = B1.BL.read(b1ng / 'Install-Portfolio.ps1')
-    for old, new, count in [('.Count -ne 12', '.Count -ne 13', 3), ('CALYX - BEST 1-STEP PORTFOLIO (NO GUARD)', 'CALYX - STEADY 12 PORTFOLIO (NO GUARD)', None),
+    for old, new, count in [('.Count -ne 11', '.Count -ne 12', 3), ('CALYX - BEST 1-STEP PORTFOLIO (NO GUARD)', 'CALYX - STEADY 12 PORTFOLIO (NO GUARD)', None),
                             ("UK100 = @('UK100'", "BTCUSD = @(" + ', '.join("'" + x + "'" for x in BTC_ALIASES) + "); UK100 = @('UK100'", 1),
                             ("@('USDJPY', 'USTEC', 'XAUUSD', 'UK100')", "@('USDJPY', 'USTEC', 'XAUUSD', 'UK100', 'BTCUSD')", 1),
                             ('CalyxBest1StepSetup', 'CalyxSteady12Setup', None)]:

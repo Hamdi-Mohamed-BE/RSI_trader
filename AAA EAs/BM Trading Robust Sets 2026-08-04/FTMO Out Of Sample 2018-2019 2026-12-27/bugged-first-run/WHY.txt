@@ -1,0 +1,1 @@
+First sim run INVALID: fullpath.py load() makes daily reset events only from SIM_START = 2020-01-01 (full3y.py), so in 2018-2019 the guard's 7-entries / 3-losses counters and the FTMO daily-loss anchor never reset. Fixed in sim_oos.py engine(): FP.SIM_START = 2017-12-31, FP.END = 2020-01-01.

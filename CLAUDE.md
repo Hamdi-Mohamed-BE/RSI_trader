@@ -33,6 +33,8 @@ of what is currently attached to a live terminal.
   Amended 2026-11-11 (user, "add point 4 to the pipeline"): random-entry control (200 same-time/stop/target copies on random days, p <= 0.10; stage 4/6),
   cost stress (total > 0 at 2x recorded costs; stage 4/6), rolling walk-forward (3y train / 1y test, plateau pick, 2,000 blind runs, p <= 0.10; stage 5,
   pre-OOS only). `Calyx Research Pipeline/robustness.py` + pipeline-policy.json; PIPELINE.md stages 4-6.
+  Amended 2026-12-28 (user, "always test these options when I say run pipeline"): every optimisation includes the mandatory exit + timing grid (PIPELINE.md 5.2a: % / ATR stops,
+  targets 0.5-6R, break-even, R / daily-ATR / chandelier / EMA trails, trail start entry / +0.5R / +1R, entry / exit times, weekdays, direction) in two passes (pass A structure, pass B exits).
 - Native MT5, Python replay, ledger overlay and Monte Carlo are different evidence types.
 - Backtest return is not forecast return. Fitted parameters are not untouched validation.
 - Do not place/modify/close trades, attach EAs, replace SETs, restart MT5 or alter AutoTrading
@@ -1871,6 +1873,16 @@ of what is currently attached to a live terminal.
   with different EA sets + no identical trades + no opposite positions across FundedNext accounts; cross-firm = "multi-platform hedging" forbidden, ask tradingethics@fundednext.com.
   Sent 12-25: FTMO (opposite positions across own 2 FTMO accounts?) and FundedNext (FundedNext vs FTMO opposite positions? forward to Trading Ethics). FundingPips: nothing new
   since 12-24 (no VPS). The5ers: no reply to the 12-24 follow-up.
+- 2026-12-28: owner standing rules: raw tests = ONE run 2020-01-01 -> latest data (no 6m / 1y / 3y / 5y windows) and MAIN results only (no random / MC / sensitivity /
+  buy-hold runs unless asked). FTMO US100 starts 2021-09 -> stitched symbol US100.h20 (`Nasdaq Two Down Days Raw 2026-12-28/stitch_us100.py`, ImportH20.mq5): Dukascopy
+  until 2021-09-20 (+16.89 pts to FTMO level), FTMO after, FTMO swaps. `Nasdaq Two Down Days Raw 2026-12-28/` (reel scuta_net: buy after 2 lower closes at 15:55 NY, sell 3 trading
+  days later, no stop, $100k notional, R = 1% move): 203 trades (2.4/month) +66.8R PF 1.38 win 60.1% closed DD 30.4R eqDD 28.1%; 2020 +15.6, 2021 -2.7, 2022 -11.6, 2023 +20.8,
+  2024 +15.6, 2025 +12.1, 2026 +16.9R; swap -$41.9k. Controls started then stopped by the owner (not evaluated).
+- 2026-12-28 FIRM ANSWERS (opposite positions): FTMO (FSC-KGGHF-106, 12-28): hedging inside ONE account allowed (1-Step / Instant: not to split profit across days to beat
+  Consistency); hedging ACROSS accounts strictly prohibited, incl. opposite positions across different accounts "regardless of the entity or company (prop firms/brokers)".
+  -> Current 12 + Steady 12 on two FTMO accounts, or FTMO + another firm, must never hold opposite positions on the same symbol at the same time (2026 sim: 37 pairs / 30 days;
+  shared-EA XAUUSD pairs came from RSI VWAP vs EMA3 inside one account - EMA3 since replaced). FundedNext Trading Ethics (12-28): cannot pre-approve EA setups or scenarios;
+  refers to its EA and prohibited-strategy articles (multi-platform hedging stays forbidden per support 12-24). Mail-check cron deleted. No reply sent.
 - 2026-12-25: `Best Profile Search 2026-12-25/fromnow.py` -> FROMNOW.json: live FTMO 1-Step $10k at $9,800 (EOD high $10k assumed), from Mon 12-28, sim.py engine, every
   weekday start 2020-25. CUR: pass 87.1% (lost 12.9%), median 58 d (~02-23), first payout 83.8% of starts, median day 117 (~04-23) $948; Steady 12 (P3_WD): pass 99.7% (0.3%),
   median 65 d (~03-02), payout 99.7%, day 132 (~05-08) $1,079; 2024-25 starts CUR 96.1% / Steady 99.2%. Steady was searched on 2020-23 starts (in-sample there).
@@ -1960,6 +1972,115 @@ of what is currently attached to a live terminal.
   before-rangebreak-*. 57 BATs -ValidateOnly PASS. Best Plus 16 / Aggressive / Profiles A-B NOT changed (Plus 16 still has EMA3). Paths (`Best 1-Step Add Range Breakout 2026-12-26/PATHS.json`, guarded
   1-Step $100k): 2026 Current old/new net $79.7k/$93.5k (6 payouts, pass 02-27), Steady $49.4k/$76.7k; 2024 path Current $227.2k/$251.3k, Steady $175.0k/$203.0k; 2026 weekday starts pass
   Current 93.7/93.7%, Steady 87.4/93.7%, 0 failed. Guarded wrapper not natively tested; VPS needs pull + reinstall while flat.
+- 2026-12-26: `Profile Stress MC 2026-12-26/mc.py` -> MC.json (owner: hard stress MC on 2025-26, guarded FTMO 1-Step $100k 0.5%, new Current 12 / Steady 12; whole-week bootstrap of the
+  101 weeks 2025-01-06 -> 2026-12-14, 6 paths x ~518 starts per level, challenge <= 365 d then 12 m funded, payout every 30 d). Pass / lost / funded lost 12 m, Current vs Steady:
+  L0 99.4/0.6/2.4 vs 97.7/2.3/10.3; F1 (+0.01R = FTMO live slippage) 96.6/3.4/20.4 vs 96.3/3.7/20.2; F2 (FTMO measured: US100 / gold +0.04R, USDJPY +0.07R, BTC +0.05R assumed)
+  92.5/7.5/40.0 vs 84.6/15.2/56.6; L1 +0.05R 90.4/9.5/44.8 vs 89.2/10.8/37.4; L2 +0.10R losses x1.15 54/46/94 vs 34/66/94; L3 / L4 ~0-12% pass, all funded lost. Worst day never
+  below -2.9% (failures = slow bleed to the trailing 10%). 2025-26 = best regime (L0 optimistic). FTMO account connected read-only 2026-12-26 (`FTMO Live Costs 2026-12-26/fetch.py`,
+  LIVE-FTMO.json local only, do not commit): $10k from 12-20, 10 trades, slippage ~0.008R / trade, commission gold $3 / USDJPY $2.5 per lot per side (= streams); still the OLD
+  profile (EMA3 traded 12-22). `Best 1-Step Add Range Breakout 2026-12-26/fromnow_sizes.py` -> FROMNOW_SIZES.json: fresh 25k / 50k / 100k accounts (pass Current ~90% / Steady 100%).
+- 2026-12-26: `FTMO vs Exness All EAs 2026-12-26/` (owner: all profile EAs on FTMO prices, one by one). READ-ONLY FTMO-Server2 M1 export (export.py; XAU / USDJPY / BTC from 2019,
+  US100 effectively from 2021-09-15) -> clock check per week: the server used EU DST dates until early 2021 (fix_clock.py shifts those weeks; clean after) -> gold spread x10 fix
+  (FTMO 2 digits vs 3-digit clone; first gold runs in native-INVALID-goldspread/) -> custom *.ftm2 symbols (ImportFTMO2.mq5, 24 h). run.py = 14 package EAs (Best1Step 12 + Steady
+  NQ B2 + BTC), Model 1, 0.5%, both feeds, FTMO commission on both; compare.py -> COMPARE.json + graphs/. Total +1,191R Exness vs +1,181R FTMO. FTMO worse: USDJPY London -0.02R/trade
+  (DD 10 -> 19R), Gold Channel Breakout -29R (all in 2021 = suspect FTMO gold data before ~Sep 2021; 2022-26 equal), ORB VP VC -11R (tick-volume filter -> different trades),
+  BTC -15R, XAU RSI VWAP -4R. FTMO better: NQ Box B2 +48R (median trade equal; ~10 Exness stop-outs FTMO did not hit), NEB +19R, ONB +8R. Equal: Nasdaq 5M, MOM, Donchian,
+  Range Breakout, Gotobi. Weekend flat not applied; FTMO swap / BTC commission not modelled (clone of Exness specs).
+- 2026-12-27: same study, rest of New Profiles (Aggressive / Profile A / B / Best Plus 16): run2.py (11 EAs; UK100 / DE30 / US500 / ETHUSD FTMO export2.py + ImportFTMO3.mq5, spread
+  rescaled to the clone point; FTMO DE30 from 2022-01, ETH from 2023-06) -> COMPARE2.json, graphs 15-25. FTMO worse: USDJPY Breakout NYC -34R (DD 37 -> 56R) / Daily -26R, US100 ORB NY M30
+  (PF 1.21 -> 1.04), EMA3 -3R, RS -5R. Better: UK100 Monday Dip +14R, NQ Box A1 +9R, DAX box +3R. Equal: Noise Band, ETH, FOMC. FTMO sims with the per-EA adjustment + 0.008R slippage
+  (ftmo_sim.py, ADJ.json, SIM-FT_*.json; MEAS / CONS = gains ignored): Current pass <=180 89.4 -> 86.7 / 85.5%, lost 10.4 -> 12.4 / 13.3%, 3 y median $29.6k -> $24.9k / $24.0k,
+  2026 $100k $93.5k -> $90.8k / $89.6k; Steady 99.5 -> 98.8 / 95.8%, lost 0%, $180.6k -> $174.3k / $159.8k, 2026 $76.7k -> $74.8k / $69.1k. BUG FIXED: Packages/ProfileA Package.json
+  pointed UK100 to a missing 'Calyx Best1Step - uk100-monday-dip.ex5' (installer would fail at copy; -ValidateOnly did not catch it) -> now 'Calyx ProfileA - ...', checksum updated,
+  Best 1-Step build.py build_uk_noguard uses the compile_wrapper return (backups *.before-ukpath.*); 12 Profile A BATs -ValidateOnly PASS. Disk cleanup 2026-12-27: Tester logs + 7,972 old
+  Common\Files root scratch files (owner then freed more; 53 GB free). Not pushed.
+- 2026-12-27: `FTMO vs Exness All EAs 2026-12-26/paths_ftmo.py` -> PATHS_FTMO.json (FTMO 1-Step $100k guarded, FTMO-adjusted streams, fee $463, payout every 30 d, restart after loss).
+  From 2020: Current FTMO 5 challenges (0 failed), 4 funded lost, 37 payouts $394k, net $392k (Exness $429k); Steady FTMO 1 challenge, 0 lost, 44 payouts $400k, net $399k (Exness $412k;
+  conservative $368k). From 2024: Current 2 challenges (1 failed), 21 payouts $240k; Steady 1 challenge (103 d), 21 payouts $199k. Suggested next tests (not run): Current funded risk 0.3-0.4%,
+  leave-one-out of the FTMO-weak EAs (Selective V3, ORB VP VC, XAU RSI VWAP) on the FTMO streams.
+- 2026-12-27 OWNER: FTMO prices are the ONLY source of truth for tests / sims (forget Exness for now; FTMO studies start 2022-01-03, FTMO US100 history from 2021-09).
+  `FTMO vs Exness All EAs 2026-12-26/` native_streams.py -> INPUTS-NAT_FT_{CUR,STD}[_no3].json (profile streams from the FTMO-price native runs, weekend flat), steps.py (STEPS.json:
+  S1/S2 = Exness-adjusted, superseded; S3/S4 = FTMO native), fromnow_ftmo.py, graph_profiles.py (graphs/PROFILES_FTMO.png), FINAL_RECOMMENDATION.md. FTMO 1-Step $100k guarded 0.5%,
+  starts 2022-25: Steady 12 pass <=180 d 100%, lost 0%, median 50 d, funded lost 12 m 0%, 3 y median $187.9k; Current 12 92.2% / 7.8% / 44 d / 68.9% / $22.1k (funded 0.3%: 0% lost,
+  $129.0k). Raw streams equal (+968R vs +965R, PF 1.49); Steady smoother (86.7% vs 78.3% green months). Lower Steady risk and removing Selective / ORB VP VC / RSI VWAP did not
+  beat the build (Steady without Selective +2%, not rebuilt). RECOMMENDED: Steady 12 at 0.5% both phases on every FTMO account. Live $9,800 account from 12-28: pass median
+  2027-02-24, first payout median 2027-04-14 ~$890. FTMO history (read-only): XAU / USDJPY / BTC from 2017-01, US100.cash from 2021-01 -> 2018-21 full-profile run impossible
+  on FTMO prices (owner asked; options A gold/JPY/BTC only, B Dukascopy Nasdaq download - not chosen yet). Not pushed.
+- 2026-12-27 checks A + B (owner "are we sure these results are real on FTMO data?"), `FTMO vs Exness All EAs 2026-12-26/`: FTMO swaps read-only (FTMO_SWAPS.json: US100 -710 / +26 pts,
+  gold -75 / -42 pts, USDJPY +0.34 / -18.99, BTC -30% / yr mode 5) set on *.ftm2 by `_Backtests/.../Scripts/CalyxFTMO/SetupFTMO4.mq5` (Exness copies had gold -$21 / $0, BTC ~-$11 per lot-night).
+  FTMO real ticks exported read-only (export_ticks.py: US100 33.0M, XAU 18.5M, USDJPY 6.6M from 2026-09-21, BTC 27.2M from 10-29) -> *.ftk. run_ab.py / compare_ab.py -> AB.json, graphs/A_TICKS.png, B_SWAPS.png.
+  A (22 Sep -> 19 Dec 2026, 14 EAs): Model 4 real ticks = Model 1 bars trade for trade (321 / 321 matched, none missing / extra), +100.8R vs +105.0R (bars ~4% optimistic). 4 runs first failed with a
+  tester agent authorization error (kept in native-tick-INVALID-agentauth/), rerun OK. B: profile streams NAT_FS_* (native-swap runs) Current 964.6 -> 960.8R, Steady 968.3 -> 965.0R; sims S5:
+  Current pass 92.3%, lost 7.7%, funded lost 68.3%, 3 y $21.9k, 2026 path 1 challenge 6 payouts net $86.7k; Steady 100% / 0% / 0% / $186.8k, 2026 path 1 challenge (37 d) 5 payouts net $53.8k.
+  Video (Clipper, upload.mp4 in clipper Output cache/instagram-kit/ftmo-current12-2026, on hold) uses pre-check numbers; changes are within ~$120.
+- 2026-12-27: `FTMO vs Exness All EAs 2026-12-26/ea2026.py` -> EA2026.json: 2026 per EA (FTMO bars + real swaps, each alone; + FTMO real ticks Sep 22 -> Dec 19 from AB.json) and the
+  guarded / unguarded $100k 1-Step 2026 paths (NAT_FS_*). Current guard ON 1 challenge, 6 payouts $87.2k, net $86.7k (OFF: lost 04-23, 2 challenges, net $76.4k); Steady guard ON passed 02-06,
+  5 payouts $54.3k, net $53.8k (OFF: lost 04-23 and 07-09, 3 challenges, net $28.8k). Weak in 2026 alone: XAU RSI VWAP -0.3R, Gotobi +3.2R, USDJPY London ticks Sep-Dec -2.0R.
+- 2026-12-27: pass / fail event graphs (owner "show each fail and pass with X and Y"): `FTMO vs Exness All EAs 2026-12-26/graph_events.py` (from 2022-01-03, NAT_FS, guard ON = STEPS S5
+  exactly: Steady 1 challenge 34 payouts $314.2k, Current 4 / 3 funded lost / $336.7k; guard OFF Steady 6 / 4 lost / $351.4k, Current 6 / 4 lost / $393.2k) and graph_events2020.py
+  (HYB_* = Exness INPUTS-*_SW_EMA3 before 2022-01-03 + FTMO NAT_FS after; guard ON Steady 1 challenge 43 payouts $394.7k, Current 5 / 4 lost / $418.8k; OFF $437.0k / $478.8k with 8 / 6 lost).
+  On single paths guard OFF ends with more money (lost accounts had paid a lot); guard ON loses far fewer accounts.
+- 2026-12-27: `FTMO Out Of Sample 2018-2019 2026-12-27/` (owner: "2018-2019 ... ultimate out of sample", "use the python runner ... ftmo costs and slippage"). Dukascopy US100 + XAUUSD ticks
+  2017-10 -> 2019-12 downloaded (owner-approved; shared store CalyxTicks, US100 2.23 GB / 624M ticks, gold 1.55 GB / 507M, 0 failed days). FTMO gold / USDJPY / BTC M1 2017-09 -> 2020-01 exported
+  read-only (export_oos.py); clock_oos.py vs Dukascopy: 7 USDJPY / 8 gold weeks 60 min off (EU DST dates) fixed, all weeks lag 0 after; gold spread x10. Custom symbols *.oos (FTMO swaps cloned
+  from *.ftm2; US100.oos = Dukascopy bars, RTH spread ~1.0 pt vs FTMO 0.6-1.45) + XAUUSD.dko (Dukascopy gold check), ImportOOS.mq5. run_oos.py = run.py copy (same package EX5s / inputs),
+  Model 1 2017-10-02 -> 2020-01-01, 19 runs 0 flags. build_oos.py streams 2018-2019 (FTMO commission, weekend flat, holiday table 2017+). sim_oos.py (Best Profile Search sim.py, guard NEW_US2,
+  $100k 0.5%, fee $463, payout 30 d) with slippage 0 / 0.008R / 0.04R. FIRST SIM RUN INVALID (bugged-first-run/): fullpath.py load() makes daily reset events only from SIM_START (full3y 2020-01-01)
+  -> guard counters / daily-loss anchor never reset before 2020; fixed by FP.SIM_START = 2017-12-31 (any engine use before 2020 must set it).
+  RESULTS (0.008R slippage, raw 0.5% R): Steady 2,307 trades (96/month) +114.0R PF 1.145 (2018 +82R, 2019 +32R, 15/24 green months); Current 2,293 +55.6R PF 1.069 (2018 +80R, 2019 -24.5R).
+  Losers OOS: USDJPY London -16.1R, ONB -8.8R, Range Breakout -6.3R, ORB VP VC -6.1R (Dukascopy gold +4.6R), XAU RSI VWAP -2.3R, Donchian -1.3R; winners NEB +58.8R, NQ Box B2 +37.3R,
+  BTC Gold Breakout +25.3R, Gold Breakout +16.7R, Gotobi +11.1R. Guarded 1-Step weekday starts 2018-01 -> 2019-06: Steady pass <= 180 d 48.7%, lost 10.0%, 41% still running, median 117 d;
+  Current 29.5% / 49.2% / 86 d (2022-25 on FTMO: Steady 100% / 0%, Current 92% / 8%). Paths from 2018-01-01 guard ON: Steady 2 challenges, 1 funded lost (2019-09-16 after $28.2k), net $27.3k;
+  Current 5 challenges, 2 failed, 2 funded lost, net $11.1k. 0.04R stress: Steady pass 3.8%, Current 15.1%. Gold check: Dukascopy gold totals within 3R of FTMO gold.
+  Caveats: 2019 partly seen in development of several EAs (2018 = truly unseen); today's FTMO swaps applied to 2018-19; US100 prices Dukascopy, not FTMO. graphs/OOS_EVENTS.png, SIM_OOS.json.
+  2017-2020 extension (owner "do 2017 start to 2020 end", same folder, *_1720 scripts): FTMO gold / USDJPY M1 from 2016-11, BTC from 2017-01-16 (read-only export_1720.py; clock_1720.py
+  14 USDJPY / 15 gold weeks fixed, all lag 0 after), symbols *.o17 (ImportO17.mq5), runs native1720/ 2017-01-02 -> 2021-01-01, 0 flags except BTC Gold Breakout 9,246 rejected orders all on
+  2020-03-13 (sell-stop TP below zero, known). US100 Jan-Sep 2017 NOT yet downloaded (extra Dukascopy 2016-11 -> 2017-10 asked, ~0.7 GB) -> US100 EAs run from 2017-10-02 and the interim
+  sim starts 2017-10-02 (SIM_1720_2017-10-02.json, graphs/O17_EVENTS_2017-10-02.png). Interim (0.008R slip): Steady 3,789 trades +244.9R PF 1.19 (Q4-2017 +16.5, 2018 +82, 2019 +32, 2020 +114.4),
+  25/39 green months; Current +165.1R PF 1.13 (2019 -24.5R). Guarded weekday starts Oct 2017 -> Jun 2020: Steady pass <= 180 d 66.0%, lost 11.6%, median 76 d; Current 49.5% / 38.9% / 64 d.
+  Paths guard ON: Steady 2 challenges, 1 funded lost (2019-09-16), 8 payouts, net $69.2k; Current 6 challenges, 2 failed, 3 funded lost, net $54.4k. 0.04R: Steady 35.6% / 33.1%.
+  2026-12-28 FULL 2017 (owner approved the extra Dukascopy US100 2016-11 -> 2017-10 download, 636M ticks total store 2.28 GB; old US100 runs from 2017-10 kept in
+  native1720-us100-from-2017-10/): SIM_1720_2017-01-02.json, graphs/O17_EVENTS_2017-01-02.png. 0.008R: Steady 4,409 trades (92/month) +239.3R PF 1.17 (2017 +10.9, 2018 +82,
+  2019 +32, 2020 +114.4), 29/48 green months; Current 4,262 +158.1R PF 1.11 (2017 +0.9, 2019 -24.5). Guard ON weekday starts 2017-01 -> 2020-06: Steady pass <= 180 d 58.7%,
+  lost 9.1%, 32% still running, median 87 d; Current 45.5% / 32.8% / 71 d. Paths guard ON: Steady 2 challenges (first took 368 d), 1 funded lost 2019-09-16, 8 payouts, net $68.0k;
+  Current 7 challenges, 3 failed, 3 funded lost, net $65.3k.
+- 2026-12-28 FTMO GOLD DATA 2021 IS BAD: FTMO XAUUSD M1 Jan-Sep 2021 has 1,376 bars > $3 outside Dukascopy's range (2022: 57, 2017-19: ~1/yr, 2020: 280 mostly Mar);
+  clock and closes match (gold2021_check.py, GOLD2021_CHECK.json in `FTMO vs Exness All EAs 2026-12-26/`). Gold Breakout 2021: FTMO -16.0R vs Dukascopy (XAUUSD.d21, native1720/
+  gold-breakout-ql-D21) and Exness +11.5 / +11.9R. Any FTMO-price gold result spanning 2021 is understated; FTMO studies start 2022 (unaffected).
+  `gbql_report.py` -> GBQL_REPORT.json, graphs/GBQL_SINCE_2020.png: Gold Breakout as installed (v1.30 Together, M30, 150 h channel both stops, 5 ATR stop / 2.5 ATR trail from entry /
+  12.5 ATR target, 01-20 UTC, flat 20:45 UTC, max 3/day), FTMO prices + 2021 Dukascopy, 2020 -> 2026-12-14: 1,051 trades (12.6/month) +90.9R PF 1.49 win 45.0%, avg win +0.59R /
+  loss -0.32R, closed DD 7.3R, every year +10.0 to +15.2R, 58/84 green months; longs +58.2R, shorts +32.6R; FTMO 2022 on +66.1R PF 1.50.
+- 2026-12-28: `Gold Breakout Versions 2026-12-28/README.md` (owner "best version of gold breakout?" then "keep current version, try timing settings"): installed Together vs long-only+D1 /
+  both+D1 / direction-only / raw reel on FTMO gold 2020-26 (2021 Dukascopy), inputs only: Together +90.9R PF 1.49 DD 7.3R; long +61.0R PF 1.68 DD 4.3R; both+D1 +86.6R PF 1.58 DD 8.8R;
+  reel +99.1R PF 1.31 DD 14.3R. Inside FTMO profiles (guard ON, 2022-25 starts) all versions within noise (Steady 100% pass, 3 y $185-191k). Timing (PLAN_TIMING.md frozen):
+  first hour 0/3/6/8, last 12/16/18, max/day 1/2/unlimited, flat 16:45/18:45 UTC -> NO change passes (dev R + R/DD up and validation not down); keep 01-20 UTC, 3/day, flat 20:45.
+- 2026-12-28: optimisations (owner "do optimization and full pipeline on both"), both NO_IMPROVEMENT_AT_VALIDATION -> keep raw; both tagged YELLOW (owner).
+  `GBPJPY Monday Raw 2026-12-28/` (FTMO GBPJPY M1 exported read-only, export_gbpjpy.py / clock_gbpjpy.py: 4 weeks of 2020 fixed; GBPJPY.ftm2 via ImportGJ.mq5, FTMO swaps): buy Monday 04:00 NY,
+  close 16:00 NY, no stop, 1 lot: 361 trades (4.3/month) +23.9R PF 1.58 win 56.5% DD 4.6R, 1 lot +$29.7k after $5 commission (ASSUMED for GBPJPY). `GBPJPY Monday Optimization 2026-12-28/`
+  (8,610 settings, engine parity exact): finalists (00:00 NY entry, 0.5-1% stop, 2-3R target, 0.5 ATR trail) val +2.1R vs raw +5.8R, walk-forward p 0.20. Stops on raw (STOP_DIAG.json): 1% +20.2R,
+  1% + BE +21.2R, 0.5% +18.0R, 0.25% +13.6R vs none +23.8R. FTMO has no GBPJPY bars 16:55-17:00 NY after 2020.
+  `Nasdaq Two Down Days Optimization 2026-12-28/` (96,228 settings incl. decision time / TP / trailing, PLAN Addendum 1; engine 202/203 trades vs native): finalist (exit first up close + close >
+  SMA50 + weekend flat) dev +42.6R DD 2.5R but val R/DD 2.59 < raw 2.75 and OOS -3.6R; walk-forward PASS p 0.01. Post-hoc lead: raw + exit at first up close +83.7R PF 1.75 DD 9.2R.
+- 2026-12-28: `Gold NightFollow Raw 2026-12-28/` (tradebydata_en reel DhgOKBQBbFh: 08:00 NY vs previous 16:00 NY -> follow, 1% stop, out 16:00 NY): FTMO gold (2021 Dukascopy) MT5 Model 1
+  2020 -> 2026-12-24, 0.1 lot: 1,745 trades (20.8/month) +80.8R PF 1.17 win 51.5% DD 12.8R, every year positive, 2026 +32.0R; dev/val/OOS +28.6/+9.3/+42.9R. MAIN only. Tag pending.
+  `Gold NightFollow Optimization 2026-12-28/` (82,944 settings, engine parity 1,742/1,745 trades +4.9% R after the holiday hold-over fix): PICK ref 14:00 NY, entry 02:00 NY, follow, 1.5% stop,
+  1R trailing, exit 14:00 NY passes validation (R/DD 2.65 vs 1.12) and native MT5 confirms (1,776 trades +84.9R PF 1.26 DD 6.4R vs raw +80.8R DD 12.8R, every year positive, OOS +37.2R),
+  but walk-forward FAIL (p 0.41) and MC randomize red 64% (edge ~+0.05R a trade) -> NOT QUALIFIED, keep raw. EA got InpTrailR (default 0 = raw). Graphs OPTIMIZATION.png in each folder.
+  Stage C (full 5.2a exit grid, 277,830 settings, stageC/): all 3 finalists (02:00 entry, 0.5 M15-ATR stop, 2-3R, H1 EMA50 / 1.5R trail) dev PF 1.55 -> val -5 to -8R; walk-forward p 0.66
+  -> NO_IMPROVEMENT, keep raw. Only %-stop exits held up in validation (best daily-ATR trail val R/DD 4.3). stageC/OPTIMIZATION_C.png, BEST_BY_OPTION.json.
+  2026-12-29 profile sim of STAGE B (native lane +88.8R PF 1.27; EA got InpTrailATR / InpTrailStartR, defaults off) `Best 1-Step Add NightFollow 2026-12-28/README_B.md`: Steady 12 worse in every
+  version (swap RSI VWAP 3 y $159k vs $187k, pass 95.4 vs 100%); Current 12 mixed (funded lost 12 m 55-60 vs 68%, 3 y median $31-39k vs $22k, but $/month and all single paths lower). Not added.
+- 2026-12-28: `EMA 12 100 Cross Raw 2026-12-28/` (owner idea: EMA12 / EMA100 cross on H1, stop and reverse, no stop) RED (owner): FTMO prices 2020 -> latest, $100k notional: BTCUSD -14.9R PF 0.99
+  (901 trades, DD 195R, swap -$216k), XAUUSD +3.8R PF 1.01 (682), US100 -51.4R PF 0.89 (633). First run used the wrong EA (tester fell back to the Moving Average example: native-INVALID-wrongexpert/);
+  rerun from a fresh expert folder. M5 run stopped by the owner. Pipeline amended same day: mandatory exit + timing grid (PIPELINE.md 5.2a); profile sims only for GREEN / LIGHT GREEN ideas, ask first.
+- 2026-12-29 PROFILES SWAP (owner: "remove these two [XAU RSI VWAP, US100 Selective ORB V3] ... remove them also from steady and current and add this new one" = Gold NightFollow B):
+  BUILT Best 1-Step BEST1STEP-20261229-NIGHTFOLLOW-11EA (= Firm Current 12, guarded + no guard, 11 EAs), Steady 12 FIRM-STEADY12-20261229 (12 charts), Best Plus 16 FIRM-BESTPLUS16-20261229
+  (15 charts; EMA3 files copied from the previous Packages/BestPlus16). Names kept. NightFollow B = `Gold NightFollow Optimization 2026-12-28/EA/Gold NightFollow B Live.mq5` (XAUUSD M1, magic 26122802,
+  market orders through every guard check) via `_00 Live profiles/Best 1-Step/nightfollow.py`. Parity livepar/PARITY_LIVE.json (live source = stage B research 1,778 / 1,778) and PARITY_PACKAGE.json
+  (no-guard package EX5 = live source 1,778 / 1,778, same volumes). Backups build.before-nightfollow.py, profile_*.before-nightfollow.py, before-nightfollow-*/. 27 BATs -ValidateOnly PASS. Owner choice against
+  the sims (`Profiles Swap NightFollow 2026-12-29/`, SIMS.json, REPORT.json, FTMO_SIMS.png, RUN_2025_2026.png; guarded 1-Step $100k 0.5%): Best Plus 16 pass <=180 83.9 -> 84.7%, 3 y median $91.9k -> $77.7k;
+  Current 12 92.3 -> 90.5%, lost 7.7 -> 9.5%, funded lost 12 m 68 -> 55%, 3 y $21.9k -> $38.8k; Steady 12 100 -> 95.4%, 3 y $186.8k -> $159.9k. 2025-26 stream R +17 to +18R each, DD up.
+  Per-EA graph v2 `Best Plus 16 Per EA Since 2020 2026-12-29/` (v1 kept as *_v1). Guarded NightFollow wrapper not natively testable. Not installed; not pushed; VPS needs pull + reinstall while flat.
 - Active portfolio: `AAA EAs/BM Trading Robust Sets 2026-08-04`
 - Canonical installer: `_Auto Deploy/Install-BMTradingPortfolio.ps1` inside that folder
 - Shared governor: `_Shared/CalyxAdaptivePortfolio.mqh`

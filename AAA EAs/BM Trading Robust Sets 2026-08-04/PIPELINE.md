@@ -1,5 +1,12 @@
 # Calyx EA pipeline — canonical definition
 
+Amended **2026-12-28 (user: "always test these options when I say run pipeline")**: every stage-5 optimisation always includes the
+**mandatory exit-management grid** and **timing grid** (5.2a) and runs in **two passes** (5.3 step 0): pass A = entry / timing / structure
+search with the simple exits, pass B = the full exit grid on the raw structure + the 20 best pass-A structures (dev only). A study that
+cannot apply an item (e.g. no intraday data for an EMA trail) records why. Raw tests stay MAIN only (no grid).
+Profile fit (FTMO profile sim, add / swap into Current 12 and Steady 12) runs ONLY for ideas the owner tagged GREEN or LIGHT GREEN, and
+only after asking the owner each time.
+
 Amended **2026-10-20 (user: "do them all", AI Trading Library review)**, added without changing earlier verdicts:
 - **Best-day falsifier** in stage 4 and stage 6: `Calyx Research Pipeline/robustness.py` `dependence()`.
 - **Bear review** before stage 5 and stage 7 decisions: the `/bear-review` project skill, run in a fresh session or subagent.
@@ -120,7 +127,22 @@ Goal: find the best settings for the strategy, choosing a **stable plateau**, no
 | Symbols | the requested assets + transfer to related ones (e.g. XAU/XAG, USTEC/US500/US30, BTC/ETH) |
 | Risk model | fixed 1%, reduced risk, adaptive portfolio controls (reported separately; risk never "optimizes" the edge) |
 
+### 5.2a Mandatory exit-management and timing grid (2026-12-28, always run)
+| Item | Values always tested |
+|---|---|
+| Initial stop | none (if the raw rule has none), **% of price** 0.25 / 0.5 / 1 / 1.5 / 2, **ATR** 0.5 / 1 / 1.5 / 2 / 3 x (daily ATR and the signal timeframe's ATR), structure / range level when the logic has one |
+| Fixed target | none, **0.5, 0.75, 1, 1.5, 2, 3, 4, 6 R** |
+| Break-even | no, stop to entry at +0.5R / +1R |
+| Trailing type | none; **R-based** 0.5 / 1 / 1.5 stop distances behind the best price; **daily-ATR** 0.25 / 0.5 / 1 x behind the best price; **intraday ATR chandelier** (M15 ATR14 or the signal TF) 1 / 2 / 3 x; **EMA trail** (stop at the EMA when it is on the profit side) M5 20 / 50, M15 20 / 50, H1 20 / 50, EMA120 on the signal TF |
+| Trailing start | from entry, after +0.5R, after +1R |
+| Timing | entry time / session start, exit time / time stop (at least 4 entry and 4 exit times around the raw ones), weekdays (all / no Monday / no Friday), flat at session end vs hold |
+| Direction | both, long only, short only |
+Indicator values always come from the last CLOSED bar (no look-ahead); a bar touching stop and target counts as the stop.
+
 ### 5.3 Search procedure
+0. **Two passes (2026-12-28).** Pass A: timing / entry / direction / filters with simple exits (stop types, a few targets, one trail).
+   Pass B: the full 5.2a exit grid on the raw structure + the 20 best pass-A structures by development R/DD. One selection over pass B
+   (plateau neighbours = one step in any exit item or a neighbouring structure), then validation, walk-forward, OOS once, Monte Carlo, native.
 1. **Staged search** (default, matches `pipeline-policy.json` one-factor-at-a-time): timeframe → entry model → stop
    type → stop management (static vs trailing variants) → RR / exit → session → direction → filters → management.
    Keep the top 3 at each stage; carry them forward.

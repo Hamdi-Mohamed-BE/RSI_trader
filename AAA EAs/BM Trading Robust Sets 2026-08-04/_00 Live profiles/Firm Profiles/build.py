@@ -23,12 +23,12 @@ def load(name, path):
 
 
 FR = load('firm_rules', HERE / 'firm_rules.py')
-PROFILES = {'CUR': dict(name='Current 12', folder='Firm Current 12', tag='C12', token='Current12', script='Install-Current12-Firms.ps1', ng=LIVE / 'Packages/Best1Step', word='twelve', n=12),
+PROFILES = {'CUR': dict(name='Current 12', folder='Firm Current 12', tag='C12', token='Current12', script='Install-Current12-Firms.ps1', ng=LIVE / 'Packages/Best1Step', word='eleven', n=11),   # 2026-12-29: 11 EAs (RSI VWAP + Selective out, NightFollow B in); name kept
             'PA': dict(name='Profile A', folder='Firm Profile A', tag='PAF', token='ProfileA', script='Install-ProfileA-Firms.ps1', ng=LIVE / 'Packages/ProfileA', word='eleven', n=11),
             'PB': dict(name='Profile B', folder='Firm Profile B', tag='PBF', token='ProfileB', script='Install-ProfileB-Firms.ps1', ng=LIVE / 'Packages/ProfileB', word='seven', n=7),
             'AGG': dict(name='Aggressive Top EAs', folder='Firm Aggressive', tag='AGF', token='Aggressive', script='Install-Aggressive-Firms.ps1', ng=LIVE / 'Packages/Aggressive', word='twelve', n=12),
-            'STD': dict(name='Steady 12', folder='Firm Steady 12', tag='STF', token='Steady12', script='Install-Steady12-Firms.ps1', ng=LIVE / 'Packages/Steady12', word='thirteen', n=13),
-            'PLS': dict(name='Best Plus 16', folder='Firm Best Plus 16', tag='P16', token='BestPlus16', script='Install-BestPlus16-Firms.ps1', ng=LIVE / 'Packages/BestPlus16', word='sixteen', n=16)}   # profile_plus16.py (was Best Plus 14 = profile_plus14.py) (2026-12-26, FTMO + Exness no guard)   # profile_steady.py (2026-12-25, FTMO only)   # profile_agg.py (2026-12-24, FTMO only)   # profile_b.py   # profile_a.py
+            'STD': dict(name='Steady 12', folder='Firm Steady 12', tag='STF', token='Steady12', script='Install-Steady12-Firms.ps1', ng=LIVE / 'Packages/Steady12', word='twelve', n=12),
+            'PLS': dict(name='Best Plus 16', folder='Firm Best Plus 16', tag='P16', token='BestPlus16', script='Install-BestPlus16-Firms.ps1', ng=LIVE / 'Packages/BestPlus16', word='fifteen', n=15)}   # profile_plus16.py (was Best Plus 14 = profile_plus14.py) (2026-12-26, FTMO + Exness no guard)   # profile_steady.py (2026-12-25, FTMO only)   # profile_agg.py (2026-12-24, FTMO only)   # profile_b.py   # profile_a.py
 # firm limits (p values of the simulations) + install defaults per phase
 FIRMS = {
     'FTMO_1S': dict(name='FTMO 1-Step', steps=1, targets=[10.0], ml=10.0, dl=3.0, static=False, eq=False, server=False, mind=0, minp=0, news={'ch': 'OFF', 'fu': '2'}),
@@ -196,7 +196,7 @@ def build(prof, compile_=True):
         PB = load('profile_b', HERE / 'profile_b.py'); PB.build_noguard(); PB.build_guarded()
     elif compile_:
         B1 = load('best1step_build', LIVE / 'Best 1-Step/build.py')
-        B1.HERE = LIVE / P['folder']; B1.TAG = P['tag']; B1.VERSION = 'FIRM-' + P['token'].upper() + '-20261226'; B1.SCRIPT = P['script']   # 2026-12-26: Range Breakout Gold replaces EMA3 (Best 1-Step roster)
+        B1.HERE = LIVE / P['folder']; B1.TAG = P['tag']; B1.VERSION = 'FIRM-' + P['token'].upper() + '-20261229'; B1.SCRIPT = P['script']   # 2026-12-26: Range Breakout Gold replaces EMA3 (Best 1-Step roster)
         orig = B1.guard_text; B1.guard_text = lambda: FR.guard(orig())
         anyb = json.loads(B1.read(B1.ANY / 'PACKAGE.json')); edge = json.loads(B1.read(B1.EDGE / 'Package.json'))
         B1.build_guarded(anyb, edge); B1.write_installers()

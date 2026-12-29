@@ -1,0 +1,322 @@
+{
+ "RAW": {
+  "key": "REF=960|ENT=480|EXIT=960|MODE=F|SIDE=B|MOVE=0.0|SL=P1.0|TP=0|TRAIL=0|BE=0|DAYS=ALL",
+  "windows": {
+   "dev": {
+    "trades": 994,
+    "R": 30.704,
+    "PF": 1.119,
+    "DD": 12.695,
+    "RDD": 2.418,
+    "win": 51.7
+   },
+   "val": {
+    "trades": 250,
+    "R": 8.722,
+    "PF": 1.143,
+    "DD": 7.797,
+    "RDD": 1.119,
+    "win": 50.4
+   },
+   "oos": {
+    "trades": 498,
+    "R": 45.355,
+    "PF": 1.308,
+    "DD": 8.474,
+    "RDD": 5.352,
+    "win": 52.2
+   },
+   "all": {
+    "trades": 1742,
+    "R": 84.781,
+    "PF": 1.182,
+    "DD": 12.695,
+    "RDD": 6.678,
+    "win": 51.7
+   }
+  },
+  "years": {
+   "2020": {
+    "trades": 252,
+    "R": 19.09
+   },
+   "2021": {
+    "trades": 252,
+    "R": 0.72
+   },
+   "2022": {
+    "trades": 243,
+    "R": 2.18
+   },
+   "2023": {
+    "trades": 248,
+    "R": 8.81
+   },
+   "2024": {
+    "trades": 251,
+    "R": 8.53
+   },
+   "2025": {
+    "trades": 250,
+    "R": 13.86
+   },
+   "2026": {
+    "trades": 246,
+    "R": 31.59
+   }
+  },
+  "mc": {
+   "rule": "Stage 6 three-way Monte Carlo on per-trade results in time order (R or money): RESHUFFLE = same trades, random order (total fixed; tests order luck: where the real drawdown ranks among shuffled ones); RESAMPLE = draw trades with replacement (tests trade luck: share of runs that end <= 0); RANDOMIZE = drop each trade with probability drop_fraction and charge every kept trade an extra cost drawn uniformly from [0, 2 x extra_cost] (tests the broker; drop-only and cost-only runs are reported separately so the two causes are not mixed).",
+   "trades": 1742,
+   "horizon_trades": 1742,
+   "runs": 1000,
+   "seed": 20261104,
+   "real": {
+    "total": 84.7814,
+    "max_drawdown": 12.6955,
+    "losing_streak": 9
+   },
+   "reshuffle": {
+    "max_drawdown": {
+     "p05": 12.2576,
+     "p50": 17.2611,
+     "p95": 27.1094,
+     "p99": 32.2814
+    },
+    "losing_streak": {
+     "p05": 7,
+     "p50": 9,
+     "p95": 13,
+     "p99": 15
+    },
+    "real_drawdown_worse_than_pct": 7.5,
+    "real_streak_longer_than_pct": 25.8
+   },
+   "resample": {
+    "red_pct": 0.1,
+    "total": {
+     "p05": 33.2755,
+     "p50": 85.3147,
+     "p95": 138.2578,
+     "p99": 161.6588
+    },
+    "max_drawdown": {
+     "p05": 11.3693,
+     "p50": 17.5694,
+     "p95": 29.8493,
+     "p99": 37.5882
+    }
+   },
+   "randomize": {
+    "drop_fraction": 0.1,
+    "extra_cost": 0.05,
+    "both": {
+     "red_pct": 56.4,
+     "total": {
+      "p05": -17.6568,
+      "p50": -1.8044,
+      "p95": 13.4854,
+      "p99": 18.7342
+     },
+     "max_drawdown": {
+      "p05": 28.7919,
+      "p50": 37.556,
+      "p95": 47.5758,
+      "p99": 51.8585
+     }
+    },
+    "drop_only": {
+     "red_pct": 0.0,
+     "total": {
+      "p05": 60.4968,
+      "p50": 75.5482,
+      "p95": 91.5496,
+      "p99": 98.0216
+     },
+     "max_drawdown": {
+      "p05": 10.445,
+      "p50": 12.7162,
+      "p95": 16.465,
+      "p99": 19.4369
+     }
+    },
+    "cost_only": {
+     "red_pct": 97.3,
+     "total": {
+      "p05": -4.3054,
+      "p50": -2.296,
+      "p95": -0.4044,
+      "p99": 0.4536
+     },
+     "max_drawdown": {
+      "p05": 39.465,
+      "p50": 40.7486,
+      "p95": 42.131,
+      "p99": 42.7376
+     }
+    }
+   }
+  },
+  "per_month": 20.8
+ },
+ "PICK": {
+  "key": "REF=840|ENT=120|EXIT=840|MODE=F|SIDE=B|MOVE=0.0|SL=P1.5|TP=0|TRAIL=1|BE=0|DAYS=ALL",
+  "windows": {
+   "dev": {
+    "trades": 1011,
+    "R": 40.32,
+    "PF": 1.221,
+    "DD": 5.6,
+    "RDD": 7.2,
+    "win": 49.7
+   },
+   "val": {
+    "trades": 256,
+    "R": 8.837,
+    "PF": 1.199,
+    "DD": 3.33,
+    "RDD": 2.654,
+    "win": 53.5
+   },
+   "oos": {
+    "trades": 509,
+    "R": 37.38,
+    "PF": 1.354,
+    "DD": 5.892,
+    "RDD": 6.345,
+    "win": 54.4
+   },
+   "all": {
+    "trades": 1776,
+    "R": 86.537,
+    "PF": 1.26,
+    "DD": 6.397,
+    "RDD": 13.528,
+    "win": 51.6
+   }
+  },
+  "years": {
+   "2020": {
+    "trades": 252,
+    "R": 15.38
+   },
+   "2021": {
+    "trades": 251,
+    "R": 12.58
+   },
+   "2022": {
+    "trades": 254,
+    "R": 10.52
+   },
+   "2023": {
+    "trades": 255,
+    "R": 2.08
+   },
+   "2024": {
+    "trades": 257,
+    "R": 8.68
+   },
+   "2025": {
+    "trades": 256,
+    "R": 14.38
+   },
+   "2026": {
+    "trades": 251,
+    "R": 22.92
+   }
+  },
+  "mc": {
+   "rule": "Stage 6 three-way Monte Carlo on per-trade results in time order (R or money): RESHUFFLE = same trades, random order (total fixed; tests order luck: where the real drawdown ranks among shuffled ones); RESAMPLE = draw trades with replacement (tests trade luck: share of runs that end <= 0); RANDOMIZE = drop each trade with probability drop_fraction and charge every kept trade an extra cost drawn uniformly from [0, 2 x extra_cost] (tests the broker; drop-only and cost-only runs are reported separately so the two causes are not mixed).",
+   "trades": 1776,
+   "horizon_trades": 1776,
+   "runs": 1000,
+   "seed": 20261104,
+   "real": {
+    "total": 86.5369,
+    "max_drawdown": 6.3967,
+    "losing_streak": 9
+   },
+   "reshuffle": {
+    "max_drawdown": {
+     "p05": 7.6279,
+     "p50": 10.909,
+     "p95": 16.693,
+     "p99": 20.359
+    },
+    "losing_streak": {
+     "p05": 7,
+     "p50": 9,
+     "p95": 13,
+     "p99": 15
+    },
+    "real_drawdown_worse_than_pct": 0.5,
+    "real_streak_longer_than_pct": 24.7
+   },
+   "resample": {
+    "red_pct": 0.0,
+    "total": {
+     "p05": 51.2325,
+     "p50": 88.0142,
+     "p95": 124.679,
+     "p99": 142.2939
+    },
+    "max_drawdown": {
+     "p05": 7.2278,
+     "p50": 10.7558,
+     "p95": 17.7122,
+     "p99": 23.1903
+    }
+   },
+   "randomize": {
+    "drop_fraction": 0.1,
+    "extra_cost": 0.05,
+    "both": {
+     "red_pct": 64.2,
+     "total": {
+      "p05": -14.4127,
+      "p50": -2.2107,
+      "p95": 10.0991,
+      "p99": 15.3573
+     },
+     "max_drawdown": {
+      "p05": 20.953,
+      "p50": 28.3218,
+      "p95": 35.379,
+      "p99": 38.9483
+     }
+    },
+    "drop_only": {
+     "red_pct": 0.0,
+     "total": {
+      "p05": 66.5127,
+      "p50": 77.7943,
+      "p95": 89.8433,
+      "p99": 93.9788
+     },
+     "max_drawdown": {
+      "p05": 5.7348,
+      "p50": 6.7513,
+      "p95": 8.5375,
+      "p99": 9.6105
+     }
+    },
+    "cost_only": {
+     "red_pct": 97.2,
+     "total": {
+      "p05": -4.2926,
+      "p50": -2.3007,
+      "p95": -0.2603,
+      "p99": 0.4353
+     },
+     "max_drawdown": {
+      "p05": 28.0863,
+      "p50": 29.6498,
+      "p95": 31.3482,
+      "p99": 31.9777
+     }
+    }
+   }
+  },
+  "per_month": 21.2
+ }
+}
