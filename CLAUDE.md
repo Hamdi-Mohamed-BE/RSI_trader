@@ -2080,7 +2080,9 @@ of what is currently attached to a live terminal.
   (no-guard package EX5 = live source 1,778 / 1,778, same volumes). Backups build.before-nightfollow.py, profile_*.before-nightfollow.py, before-nightfollow-*/. 27 BATs -ValidateOnly PASS. Owner choice against
   the sims (`Profiles Swap NightFollow 2026-12-29/`, SIMS.json, REPORT.json, FTMO_SIMS.png, RUN_2025_2026.png; guarded 1-Step $100k 0.5%): Best Plus 16 pass <=180 83.9 -> 84.7%, 3 y median $91.9k -> $77.7k;
   Current 12 92.3 -> 90.5%, lost 7.7 -> 9.5%, funded lost 12 m 68 -> 55%, 3 y $21.9k -> $38.8k; Steady 12 100 -> 95.4%, 3 y $186.8k -> $159.9k. 2025-26 stream R +17 to +18R each, DD up.
-  Per-EA graph v2 `Best Plus 16 Per EA Since 2020 2026-12-29/` (v1 kept as *_v1). Guarded NightFollow wrapper not natively testable. Not installed; not pushed; VPS needs pull + reinstall while flat.
+  Per-EA graph v2 `Best Plus 16 Per EA Since 2020 2026-12-29/` (v1 kept as *_v1). Guarded NightFollow wrapper not natively testable. PUSHED 8179f53db (owner); not installed; VPS needs pull + reinstall while flat.
+  From now (fromnow.py -> FROMNOW.json; live $10k at $9,800, start 2026-12-30, 2022-25 starts): Steady NEW pass 99.9%, median 71 d (2027-03-10, IQR 02-10..04-15), first payout median 2027-04-29 ~$790;
+  Steady OLD median 59 d (2027-02-26), first payout 2027-04-16 ~$880. Details DETAILS.md / DETAILS_MONTHLY.png / DETAILS_EA.png.
 - Active portfolio: `AAA EAs/BM Trading Robust Sets 2026-08-04`
 - Canonical installer: `_Auto Deploy/Install-BMTradingPortfolio.ps1` inside that folder
 - Shared governor: `_Shared/CalyxAdaptivePortfolio.mqh`
