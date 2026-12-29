@@ -2083,6 +2083,11 @@ of what is currently attached to a live terminal.
   Per-EA graph v2 `Best Plus 16 Per EA Since 2020 2026-12-29/` (v1 kept as *_v1). Guarded NightFollow wrapper not natively testable. PUSHED 8179f53db (owner); not installed; VPS needs pull + reinstall while flat.
   From now (fromnow.py -> FROMNOW.json; live $10k at $9,800, start 2026-12-30, 2022-25 starts): Steady NEW pass 99.9%, median 71 d (2027-03-10, IQR 02-10..04-15), first payout median 2027-04-29 ~$790;
   Steady OLD median 59 d (2027-02-26), first payout 2027-04-16 ~$880. Details DETAILS.md / DETAILS_MONTHLY.png / DETAILS_EA.png.
+  + Nasdaq 5M (nas.py -> SIMS_NAS.json, FROMNOW_NAS.json; CUR_NEW Nasdaq lane added, guard, $100k 2022-25 starts): Steady NEW+NAS pass <=180 95.2%, lost 1.7%, funded lost 12 m 16.6%, 3 y $109.1k
+  (NEW $159.9k, OLD $186.8k); Steady OLD+NAS 94.2% / 0% / 0% / $175.8k, 2025 path $124.8k (OLD $103.8k), 2026 $73.1k ($53.8k).
+  BUILT (owner "update steady to be like this: Steady 12 OLD + Nasdaq 5M" + "push"): Steady 12 FIRM-STEADY12-20261229-NAS14 = 14 charts (old 13 + Nasdaq 5M EMA120 skip, DI asked),
+  NightFollow B out of Steady again; RSI VWAP / Selective no-guard files copied from the previous Steady package. Backup profile_steady.nightfollow.py. 4 Steady BATs -ValidateOnly PASS.
+  Current 12 variants (curbest.py -> STEPS.json, guard, 2022-25 starts): funded 0.3% = 0% funded lost for OLD / NEW / CUT, 3 y $128.5k / $124.5k / $125.5k.
 - Active portfolio: `AAA EAs/BM Trading Robust Sets 2026-08-04`
 - Canonical installer: `_Auto Deploy/Install-BMTradingPortfolio.ps1` inside that folder
 - Shared governor: `_Shared/CalyxAdaptivePortfolio.mqh`

@@ -27,7 +27,7 @@ PROFILES = {'CUR': dict(name='Current 12', folder='Firm Current 12', tag='C12', 
             'PA': dict(name='Profile A', folder='Firm Profile A', tag='PAF', token='ProfileA', script='Install-ProfileA-Firms.ps1', ng=LIVE / 'Packages/ProfileA', word='eleven', n=11),
             'PB': dict(name='Profile B', folder='Firm Profile B', tag='PBF', token='ProfileB', script='Install-ProfileB-Firms.ps1', ng=LIVE / 'Packages/ProfileB', word='seven', n=7),
             'AGG': dict(name='Aggressive Top EAs', folder='Firm Aggressive', tag='AGF', token='Aggressive', script='Install-Aggressive-Firms.ps1', ng=LIVE / 'Packages/Aggressive', word='twelve', n=12),
-            'STD': dict(name='Steady 12', folder='Firm Steady 12', tag='STF', token='Steady12', script='Install-Steady12-Firms.ps1', ng=LIVE / 'Packages/Steady12', word='twelve', n=12),
+            'STD': dict(name='Steady 12', folder='Firm Steady 12', tag='STF', token='Steady12', script='Install-Steady12-Firms.ps1', ng=LIVE / 'Packages/Steady12', word='fourteen', n=14),   # 2026-12-29: old Steady + Nasdaq 5M (14 charts); name kept
             'PLS': dict(name='Best Plus 16', folder='Firm Best Plus 16', tag='P16', token='BestPlus16', script='Install-BestPlus16-Firms.ps1', ng=LIVE / 'Packages/BestPlus16', word='fifteen', n=15)}   # profile_plus16.py (was Best Plus 14 = profile_plus14.py) (2026-12-26, FTMO + Exness no guard)   # profile_steady.py (2026-12-25, FTMO only)   # profile_agg.py (2026-12-24, FTMO only)   # profile_b.py   # profile_a.py
 # firm limits (p values of the simulations) + install defaults per phase
 FIRMS = {
