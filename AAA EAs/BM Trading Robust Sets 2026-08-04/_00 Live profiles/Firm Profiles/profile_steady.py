@@ -34,6 +34,8 @@ def btc_inputs():
 
 
 def guard2(g):
+    PRC = load('priority_close', HERE / 'priority_close.py'); g = PRC.guard(g)   # 2026-12-30 owner: P5 priority close inputs (default OFF)
+    PND = load('pending_rule', HERE / 'pending_rule.py'); g = PND.guard(g)   # 2026-12-30 owner: pending orders not counted + resized (default OFF)
     a = "input long   FTMOOcoPairMagic=26120301;"
     g = sub1(g, a, a + "\ninput long   FTMOOcoPairMagic2=" + BTC_MAGIC + ";   // Steady 12 2026-12-25: BTC Gold Breakout pair also counts once; 0 = off")
     g = sub1(g, "      if(FTMOOcoPairMagic>0 && OrderGetInteger(ORDER_MAGIC)==FTMOOcoPairMagic) {",

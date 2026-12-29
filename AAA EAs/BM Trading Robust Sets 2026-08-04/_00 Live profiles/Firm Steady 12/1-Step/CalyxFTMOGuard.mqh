@@ -16,6 +16,11 @@ input double FTMOOpenRiskPercent=2.5;   // 2026-12-09 owner: total loss if EVERY
 input double FTMOTotalRiskMultiple=4.5; // total open stop risk = this x the per-entry cap; 0 = no total cap (installer: 4.5 / 6 / 8 / none, 2026-11-03)
 input double FTMOMinLotMaxMultiple=0.0; // 2026-11-25: if even the broker minimum lot risks more than the budget, trade the minimum lot when it risks at most this x the per-entry cap; 0 = skip (old rule). Every package SET sets 2.0 (owner: "minimum lot up to 2x for all bats")
 input double FTMOSymbolRiskPercent=0.0;   // 2026-12-24 owner: > 0 = this chart's same-symbol cap is this % of the balance (USTEC charts 2.0); needs the symbol cap ON
+input bool   FTMOPriorityClose=false;     // 2026-12-30 owner (P5): close lower-ranked OTHER EA positions at >= FTMOPriorityMinR open profit to make room for this entry
+input string FTMOPriorityRanks="";        // "magic:rank,..." higher = better (installer: 2022-23 average R per trade)
+input double FTMOPriorityMinR=0.5;        // only positions with open profit >= this x their initial stop risk are closed
+input int    FTMOPriorityTriggerMin=-1000000;   // only EAs ranked >= this may close others (installer 100 = Morning Momentum, ONB, NEB only)
+input bool   FTMOPendingNoRisk=false;     // 2026-12-30 owner: pending orders do not count in the risk caps until they fill; market entries come first, breakout stop orders are resized to the room left
 input bool   FTMOShrinkToFit=false;       // 2026-12-24 owner: an entry that does not fit the open-risk / symbol / daily-reserve room is opened smaller to the room left instead of refused
 input double FTMOShrinkMinPercent=0.1;    // 2026-12-24: smallest shrunk entry, % of the balance (below it, or below the minimum lot, the entry is refused)
 input double FTMOSymbolRiskMultiple=3.0; // same-symbol open stop risk = this x the per-entry cap; 0 = no per-symbol cap (installer: 3 / none)
@@ -273,7 +278,7 @@ bool FTMOFreeStop(const MqlTradeRequest &q){return FTMOAllowStopOrders && FTMOSt
 bool FTMOExposure(const string symbol,double &total,double &same,double &reserve) {
    total=0;same=0;reserve=0;
    string pk_s[];double pk_b[],pk_x[];   // 2026-12-24: per symbol buy / sell pending risk of the FTMOOcoPairMagic pair
-   for(int k=0;k<OrdersTotal();k++) {   // 2026-12-09: a STOP order with an SL is counted as open risk; any other pending order fails closed (old rule)
+   for(int k=0;k<(FTMOPendingNoRisk?0:OrdersTotal());k++) {   // 2026-12-09: a STOP order with an SL is counted as open risk; 2026-12-30: FTMOPendingNoRisk = not counted until filled
       ulong o=OrderGetTicket(k);if(o==0)return false;
       if((long)o==ftmo_exclude_order)continue;
       ENUM_ORDER_TYPE ot=(ENUM_ORDER_TYPE)OrderGetInteger(ORDER_TYPE);
@@ -341,6 +346,72 @@ bool FTMOReject(MqlTradeResult &result,const string why) {
    if(!ftmo_dry && FTMOBlockWorthAlert(why))FTMOAlertOnce(StringFormat("B%d_%08X",FTMODay(TimeGMT()),FTMOHash(why)),"entries blocked: "+why);   // H6 2026-12-11
    return false;
 }
+int FTMOPriorityRank(const long magic) {   // 2026-12-30 P5: rank from FTMOPriorityRanks ("magic:rank,..."), -1000000 = not ranked
+   string parts[];int n=StringSplit(FTMOPriorityRanks,',',parts);
+   for(int i=0;i<n;i++){string kv[];if(StringSplit(parts[i],':',kv)==2 && StringToInteger(kv[0])==magic)return (int)StringToInteger(kv[1]);}
+   return -1000000;
+}
+double FTMOPositionInitialRisk() {   // selected position: initial stop risk (money), the same value the exposure check uses
+   long id=PositionGetInteger(POSITION_IDENTIFIER);string key=FTMOKey("R_"+IntegerToString(id));
+   if(GlobalVariableCheck(key) && GlobalVariableGet(key)>0)return GlobalVariableGet(key);
+   double original_sl=HistoryOrderSelect((ulong)id)?HistoryOrderGetDouble((ulong)id,ORDER_SL):0,unit=0;
+   if(!FTMOUnitRisk(PositionGetString(POSITION_SYMBOL),(ENUM_ORDER_TYPE)PositionGetInteger(POSITION_TYPE),PositionGetDouble(POSITION_PRICE_OPEN),original_sl,unit))return 0;
+   return unit*PositionGetDouble(POSITION_VOLUME);
+}
+ulong FTMOPriorityVictim(const int own) {   // lowest-ranked other-EA position below this rank with open profit >= FTMOPriorityMinR x its initial risk
+   ulong best=0;int br=own;
+   for(int i=0;i<PositionsTotal();i++) {
+      ulong t=PositionGetTicket(i);if(t==0)continue;
+      int rk=FTMOPriorityRank(PositionGetInteger(POSITION_MAGIC));if(rk<=-1000000 || rk>=own)continue;
+      double ir=FTMOPositionInitialRisk();if(ir<=0)continue;
+      if(PositionGetDouble(POSITION_PROFIT)+PositionGetDouble(POSITION_SWAP)<FTMOPriorityMinR*ir-1e-7)continue;
+      if(best==0 || rk<br){best=t;br=rk;}
+   }
+   return best;
+}
+bool FTMOPriorityCloseOne(const ulong t,const long by_magic) {
+   if(!PositionSelectByTicket(t))return false;
+   MqlTradeRequest q={};MqlTradeResult res={};q.action=TRADE_ACTION_DEAL;q.position=t;q.symbol=PositionGetString(POSITION_SYMBOL);q.volume=PositionGetDouble(POSITION_VOLUME);
+   q.magic=PositionGetInteger(POSITION_MAGIC);q.deviation=50;q.comment="priority close";MqlTick tk={};if(!SymbolInfoTick(q.symbol,tk))return false;
+   if(PositionGetInteger(POSITION_TYPE)==POSITION_TYPE_BUY){q.type=ORDER_TYPE_SELL;q.price=tk.bid;}else{q.type=ORDER_TYPE_BUY;q.price=tk.ask;}
+   q.type_filling=ORDER_FILLING_IOC;if(!FTMOMarketFilling(q.symbol,q.type_filling))return false;
+   double pr=PositionGetDouble(POSITION_PROFIT)+PositionGetDouble(POSITION_SWAP),ir=FTMOPositionInitialRisk();long vm=(long)q.magic;string vs=q.symbol;
+   bool ok=OrderSend(q,res) && (res.retcode==TRADE_RETCODE_DONE || res.retcode==TRADE_RETCODE_DONE_PARTIAL);
+   string msg=StringFormat("priority close: magic %I64d %s position #%I64u (+%.2f = %.2fR) closed to make room for magic %I64d: %s",vm,vs,t,pr,ir>0?pr/ir:0,by_magic,ok?"done":"FAILED "+IntegerToString(res.retcode));
+   Print("Calyx guard: ",msg);FTMOLogEntry("PRIORITY CLOSE",msg);return ok;
+}
+double FTMOSymCapFor(const string sym){if(FTMOSymbolRiskMultiple<=0)return DBL_MAX;if(sym==FTMOExpectedSymbol)return FTMOSymbolRiskCap();return FTMORiskBase()*FTMORiskCapPercent*(FTMOSymbolRiskMultiple/100.0);}
+bool FTMORoomFor(const string sym,double &room) {   // 2026-12-30 pending rule: room left for one more entry on sym (pending orders not counted)
+   int offset=0,e1=0,l1=0,d1=0;datetime utc=0;double anchor=0;
+   if(!FTMOClock(offset,utc) || !FTMOLedger(anchor,e1,l1,d1,offset,utc))return false;
+   double total=0,same=0,reserve=0;if(!FTMOExposure(sym,total,same,reserve))return false;
+   double b0=MathMin(AccountInfoDouble(ACCOUNT_EQUITY),AccountInfoDouble(ACCOUNT_BALANCE)-reserve);
+   room=MathMin(FTMOTotalRiskCap()-total,MathMin(FTMOSymCapFor(sym)-same,FTMODailyReserve()-(anchor-b0)));
+   if(FTMO1FloorStop)room=MathMin(room,b0-FTMOEquityBuffer());
+   return true;
+}
+bool FTMOPendingManaged(const long magic){return (FTMOOcoPairMagic>0 && magic==FTMOOcoPairMagic) || (FTMOOcoPairMagic2>0 && magic==FTMOOcoPairMagic2);}
+void FTMOResizePendings(const long by_magic) {   // after a market entry: every breakout stop order must fit the room left (minimum lot floor)
+   ulong tk[];int n=0;
+   for(int k=0;k<OrdersTotal();k++){ulong o=OrderGetTicket(k);if(o==0)continue;if(!FTMOPendingManaged(OrderGetInteger(ORDER_MAGIC)))continue;ArrayResize(tk,n+1);tk[n++]=o;}
+   for(int k=0;k<n;k++) {
+      if(!OrderSelect(tk[k]))continue;
+      string s=OrderGetString(ORDER_SYMBOL);ENUM_ORDER_TYPE ot=(ENUM_ORDER_TYPE)OrderGetInteger(ORDER_TYPE);double sl=OrderGetDouble(ORDER_SL),px=OrderGetDouble(ORDER_PRICE_OPEN),vol=OrderGetDouble(ORDER_VOLUME_CURRENT),unit=0;
+      if(sl<=0 || !FTMOUnitRisk(s,FTMOMarketType(ot),px,sl,unit) || unit<=0)continue;
+      double room=0;if(!FTMORoomFor(s,room))continue;
+      double st=SymbolInfoDouble(s,SYMBOL_VOLUME_STEP),mn=SymbolInfoDouble(s,SYMBOL_VOLUME_MIN),v2=FTMOLotsDown(MathMax(room,0)/unit,st);if(v2<mn)v2=mn;
+      if(vol<=v2+1e-9)continue;
+      MqlTradeRequest q={};MqlTradeResult res={};q.action=TRADE_ACTION_PENDING;q.symbol=s;q.type=ot;q.price=px;q.sl=sl;q.tp=OrderGetDouble(ORDER_TP);q.volume=v2;
+      q.magic=(ulong)OrderGetInteger(ORDER_MAGIC);q.comment=OrderGetString(ORDER_COMMENT);q.type_time=(ENUM_ORDER_TYPE_TIME)OrderGetInteger(ORDER_TYPE_TIME);q.expiration=(datetime)OrderGetInteger(ORDER_TIME_EXPIRATION);
+      q.type_filling=(ENUM_ORDER_TYPE_FILLING)OrderGetInteger(ORDER_TYPE_FILLING);
+      MqlTradeRequest d={};MqlTradeResult dr={};d.action=TRADE_ACTION_REMOVE;d.order=tk[k];
+      if(!OrderSend(d,dr) || dr.retcode!=TRADE_RETCODE_DONE){PrintFormat("Calyx guard: pending resize: could not delete #%I64u (%d)",tk[k],dr.retcode);continue;}
+      bool dup=false;for(int j=0;j<OrdersTotal();j++){ulong o=OrderGetTicket(j);if(o>0 && OrderGetInteger(ORDER_MAGIC)==(long)q.magic && OrderGetString(ORDER_SYMBOL)==s && OrderGetInteger(ORDER_TYPE)==ot)dup=true;}
+      bool ok=dup || (OrderSend(q,res) && (res.retcode==TRADE_RETCODE_DONE || res.retcode==TRADE_RETCODE_PLACED));
+      string msg=StringFormat("pending resize: %s magic %I64d %s %.2f -> %.2f lots (risk %.2f -> %.2f, room %.2f) after an entry by magic %I64d: %s",s,(long)q.magic,EnumToString(ot),vol,v2,unit*vol,unit*v2,room,by_magic,ok?"done":"PLACE FAILED "+IntegerToString(res.retcode));
+      Print("Calyx guard: ",msg);FTMOLogEntry("PENDING RESIZED",msg);
+   }
+}
 bool FTMOAdmit(MqlTradeRequest &r,MqlTradeResult &result) {
    bool stop_order=FTMOAllowStopOrders && r.action==TRADE_ACTION_PENDING && r.position==0 && (r.type==ORDER_TYPE_BUY_STOP || r.type==ORDER_TYPE_SELL_STOP);   // 2026-12-09
    if(!stop_order && (r.action!=TRADE_ACTION_DEAL || r.position!=0 ||
@@ -349,7 +420,9 @@ bool FTMOAdmit(MqlTradeRequest &r,MqlTradeResult &result) {
    if(FTMOFreeStop(r)) {   // owner 2026-12-09: no guard checks; size = selected risk (FTMOAllocationBudget), below the broker minimum lot = the minimum lot
       double fu=0;if(!FTMOUnitRisk(r.symbol,mt,r.price,r.sl,fu))return FTMOReject(result,"missing/invalid SL");
       double fst=SymbolInfoDouble(r.symbol,SYMBOL_VOLUME_STEP),fmn=SymbolInfoDouble(r.symbol,SYMBOL_VOLUME_MIN),fmx=SymbolInfoDouble(r.symbol,SYMBOL_VOLUME_MAX);
-      double fv=FTMOLotsDown(MathMin(FTMOAllocationBudget()/fu,fmx),fst);if(fv<fmn-1e-9)fv=fmn;
+      double fv=FTMOLotsDown(MathMin(FTMOAllocationBudget()/fu,fmx),fst);
+      if(FTMOPendingNoRisk){double froom=0;if(FTMORoomFor(r.symbol,froom))fv=MathMin(fv,FTMOLotsDown(MathMax(froom,0)/fu,fst));}   // 2026-12-30: fit the room left
+      if(fv<fmn-1e-9)fv=fmn;
       r.volume=fv;PrintFormat("FTMO 1-Step: stop order without guard checks, %.2f lots, risk %.2f vs selected %.2f",fv,fu*fv,FTMOAllocationBudget());return true;
    }
    if(r.symbol!=FTMOExpectedSymbol || !TerminalInfoInteger(TERMINAL_CONNECTED))return FTMOReject(result,"symbol/connection mismatch");
@@ -392,6 +465,19 @@ bool FTMOAdmit(MqlTradeRequest &r,MqlTradeResult &result) {
    if(FTMO1BestDayCapPercent>0 && equity-anchor>=FTMOInitial()*FTMO1BestDayCapPercent/100.0)return FTMOReject(result,"best-day cap reached today");
    double total=0,same=0,reserve=0;
    if(!FTMOExposure(r.symbol,total,same,reserve))return FTMOReject(result,"unprotected/unknown exposure or pending order");
+   if(FTMOPriorityClose && !ftmo_dry && !stop_order) {   // 2026-12-30 owner (P5): free room by closing lower-ranked winners (>= FTMOPriorityMinR), lowest rank first
+      int own=FTMOPriorityRank((long)r.magic);
+      for(int pass=0;pass<12 && own>-1000000 && own>=FTMOPriorityTriggerMin;pass++) {
+         double pb=MathMin(equity,balance-reserve);
+         double proom=MathMin(FTMOTotalRiskCap()-total,MathMin(FTMOSymbolRiskCap()-same,FTMODailyReserve()-(anchor-pb)));
+         if(FTMO1FloorStop)proom=MathMin(proom,pb-FTMOEquityBuffer());
+         if(risk<=proom+1e-7)break;
+         ulong vt=FTMOPriorityVictim(own);if(vt==0)break;
+         if(!FTMOPriorityCloseOne(vt,(long)r.magic))break;
+         Sleep(300);equity=AccountInfoDouble(ACCOUNT_EQUITY);balance=AccountInfoDouble(ACCOUNT_BALANCE);
+         if(!FTMOExposure(r.symbol,total,same,reserve))return FTMOReject(result,"unprotected/unknown exposure or pending order");
+      }
+   }
    if(FTMOShrinkToFit) {   // 2026-12-24 owner: open smaller to the room left under the caps instead of refusing (stop distance unchanged)
       double base0=MathMin(equity,balance-reserve);
       double room=MathMin(FTMOTotalRiskCap()-total,MathMin(FTMOSymbolRiskCap()-same,FTMODailyReserve()-(anchor-base0)));
@@ -467,6 +553,7 @@ bool FTMOOrderSend(const MqlTradeRequest &request,MqlTradeResult &result) {
       double unit=0;
       if(id>0 && FTMOUnitRisk(r.symbol,FTMOMarketType(r.type),r.action==TRADE_ACTION_PENDING?r.price:(result.price>0?result.price:r.price),r.sl,unit))GlobalVariableSet(FTMOKey("R_"+IntegerToString(id)),unit*result.volume);
       PrintFormat("FTMO 1-Step fill: %s %.3f lots; planned stop-risk cap %.2f %s. Gaps/costs may exceed it.",r.symbol,r.volume,FTMORiskCap(),FTMOExpectedCurrency);
+      if(FTMOPendingNoRisk && r.action==TRADE_ACTION_DEAL){Sleep(200);FTMOResizePendings((long)r.magic);}   // 2026-12-30 owner: the new trade first, pending orders resized to the room left
    }
    if(!entry)GlobalVariableSet(retry,(double)(TimeLocal()+(filled?2:result.retcode==TRADE_RETCODE_MARKET_CLOSED?((closing||removing)?60:900):((closing||removing)?1:5))));   // H4 2026-12-11: was 60 s (900 s market closed) for every failure
    if(entry && !filled) {

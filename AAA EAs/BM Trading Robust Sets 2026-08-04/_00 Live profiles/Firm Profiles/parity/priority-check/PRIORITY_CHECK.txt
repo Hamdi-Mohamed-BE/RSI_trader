@@ -1,0 +1,16 @@
+	2026.11.02 10:00:21   HARNESS DONE
+	2026.11.02 10:00:00   SETUP buy magic 26122601 vol 0.59 sl 20.0 pts -> ok 10009
+	2026.11.02 10:00:00   SETUP sell magic 926400006 vol 0.59 sl 20.0 pts -> ok 10009
+	2026.11.02 10:00:00   open risk 2360.00 (expected 2360)
+	2026.11.02 10:00:20   winner rank 2 (buy) +29.38, loser -34.10
+	2026.11.02 10:00:20   Calyx guard: entry shrunk to fit the risk caps, 0.24 -> 0.06 lots, risk 480.00 -> 120.00
+	2026.11.02 10:00:20   CHECK non-three-closes-nothing PASS | ORB VP VC entry $500, room $140: ADMITTED 0.06 lots (expected shrink 0.06-0.07), winner open, loser open
+	2026.11.02 10:00:20   Calyx guard: priority close: magic 26122601 XAUUSD position #2 (+29.38 = 14.69R) closed to make room for magic 91109001: done
+	2026.11.02 10:00:20   CHECK three-closes-winner PASS | ONB entry $500: ADMITTED 0.24 lots (expected full 0.24-0.25), winner closed, loser open
+	2026.11.02 10:00:20   open risk 1780.00
+	2026.11.02 10:00:20   SETUP buy magic 111 vol 0.15 sl 20.0 pts -> ok 10009
+	2026.11.02 10:00:20   room now 420.00
+	2026.11.02 10:00:20   Calyx guard: entry shrunk to fit the risk caps, 0.25 -> 0.21 lots, risk 500.00 -> 420.00
+	2026.11.02 10:00:21   CHECK loser-and-unranked-never-closed PASS | ONB entry, room 420.00: ADMITTED 0.21 lots (expected shrink), loser open, unranked open
+	2026.11.02 10:00:21   CHECK switch-off PASS | priority OFF: REFUSED FTMO 1-Step: no room left under the risk caps (shrink) 0.00 lots, nothing closed (loser open)
+	2026.11.02 10:00:21   HARNESS DONE

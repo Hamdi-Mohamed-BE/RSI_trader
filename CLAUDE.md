@@ -2122,6 +2122,43 @@ of what is currently attached to a live terminal.
   CalyxNoOpposite.mqh (order gate); InpLiveRisk=false = old path. Native parity (Exness Model 1 2026-06-01 -> 12-19): OLD tested EX5 vs NEW rules off 13/13 IDENTICAL;
   rules ON ($10k) every signal traded, risk 1.0-3.0% (PARITY.json). Tester harness 14/14 PASS (HARNESS.json). BAT -ValidateOnly PASS. Pending orders are checked when placed,
   not again at fill (sim checked at fill). Not installed; not pushed.
+- 2026-12-30: `Steady Full Optimization 2026-12-30/REPORT.md` (owner: full-optimise the Steady EAs; "what already optimized no need to recheck" -> only the 6 never
+  optimised: NEB, Gotobi, Donchian, XAU RSI VWAP, Selective V3, ORB VP VC). FTMO prices 2020 -> 2026-12-19 (US100.h20, gold 2021 Dukascopy), native entries + exit replay
+  (opt.py, parity PASS all 6), 8-10 structure filters + 14,520 exit settings each. ALL 6 KEEP INSTALLED: none beat the installed version in 2024 except Selective (5 trades),
+  walk-forward FAIL for all. Nothing changed. Same day: Live Profile vs Best Plus 16 with no guard (`Live Profile Since 2017 2026-12-30/VS_PLUS16_NOGUARD.json`,
+  Exness 2020-26): Live +1,528R DD 49.2R, 1% compounding DD 41.6%; Best Plus 16 +1,733R DD 41.4R, DD 36.1%. Live + USDJPY Breakout Daily (DAILY.json): +1,811R since 2017 vs +1,605R.
+- 2026-12-30: Best Plus 16's 3 never-optimised EAs (EMA3, USDJPY Breakout NYC / Daily) optimised the same way (Steady Full Optimization Addendum B,
+  OPTIMIZATION_B16.png): all KEEP INSTALLED (EMA3 pick barely beat 2024, walk-forward FAIL p 0.97, OOS -0.2R vs +3.8R). Entry-bar replay now follows the MT5 OHLC path
+  (parity PASS all 9). `Per EA Accounts 2026-12-30/README.md`: one FTMO 1-Step $100k account per Steady EA (risk chosen on 2022-23), 2025-26 path: 14 accounts,
+  49 challenges, 36 lost, net $375.9k vs Steady one account net $126.4k (never lost); per account Steady 4.7x better; cross-account opposite positions 810 times (FTMO forbids).
+- 2026-12-30: `Event Stack Raw 2026-12-30/` (Conti reel Dhikxh8gs9Y "Event Stack": pre-FOMC night, options-expiry Friday, day after expiry, Monday, rebound after a weak
+  close; claim PF 1.7, win 68%, 7/7 years, +$39k/yr per NQ contract; his rules are paid / not public -> RULES.md = our reading + matched papers: Lucca-Moench 2015,
+  Stivers-Sun 2013, Garcia-Ares-Muravyev 2025, French 1980 / Abraham-Ikenberry 1994, Lehmann 1990). All legs long US100, $100k notional, no stop, Python M1 replay
+  (US100.h20 bars, FTMO swap). STACK 748 trades (9/month) +72.0R PF 1.22 win 55.7% DD 34.4R, 4/7 years positive (2021 -9.4R, 2022 -13.4R, 2024 -0.1R);
+  ~ $43.6k per NQ contract per year on points (no swap / carry). Legs: pre-FOMC +15.8R PF 2.25, OpEx day -25.2R PF 0.56, day after expiry +15.1R PF 1.60,
+  Monday +61.0R PF 1.51 (2020 = +31.6R), weak-close rebound +5.3R PF 1.05. Claim not reproduced. Tagged YELLOW (owner 2026-12-30).
+- 2026-12-30: `Event Stack Optimization 2026-12-30/REPORT.md` (owner: merge the 5 legs, try all combinations / settings): 16,806 leg combinations + 336 exit settings.
+  Pick = pre-FOMC long + expiry-day SHORT 09:30-15:55 + day-after-expiry long: 222 trades (2.7/month) +52.8R PF 1.78 win 57.7% DD 7.6R, val +7.5R, 2025-26 +4.1R;
+  MC / 2x cost pass, walk-forward FAIL p 0.55 -> NOT QUALIFIED, merged EA not built. Raw stack (all 5 long) +72.0R PF 1.22.
+  Addendum A (owner "keep trying to meet his stats", fit.py): 1,513 of 7,775 combinations hit ALL his claims on 2020-26 (best: 538 trades +91.9R PF 1.89 win 75.5%
+  7/7 years $48.9k/contract); the same fit on never-searched 2017-19 Dukascopy US100: 187 trades -0.9R PF 0.98 win 63.1%, 1/3 years (pre-FOMC leg +2.6R PF 2.66 only survivor).
+  Addendum B (overfit.py): FTMO-only 2021-26 +61.4R PF 1.78 win 73.3%; chosen on 2020-23 then traded 2024-26 +13.6R PF 1.17 win 63.3%; random event dates hit all 4 claims
+  in 9/30 seeds; deflated Sharpe 0.91 -> OVERFIT (frozen rule). Not built.
+- 2026-12-30 FTMO USDJPY 2021 SPREAD IS BAD (not prices): FTMO export Jan-Sep 2021 has a flat 50-point (5.0 pip) spread on every bar (other months 1-6 points, Dukascopy ~0.3 pip);
+  prices / clock match Dukascopy (`FTMO vs Exness All EAs 2026-12-26/usdjpy2021_check.py`, USDJPY2021_CHECK.json). Repaired with FTMO's own weekday-hour median spread from
+  Oct 2021-2022 (fix_usdjpy_spread.py -> CalyxFTMO2/USDJPY_m1.spfix.bin, SPREADFIX.json) -> custom symbol USDJPY.ftm5 (clone of USDJPY.ftm2 incl. FTMO swaps, ImportFTMO5.mq5).
+  Native re-runs (run_spfix.py, native-spfix/, SPREADFIX_COMPARE.json, graphs/USDJPY_SPREADFIX.png), 2021 R old -> fixed: London -8.1 -> +5.4 (all +94.0 -> +107.6R, DD 19.0 -> 9.0R),
+  Gotobi -15.2 -> +5.5 (+77.3 -> +98.0R, PF 1.70, DD 9.8R), NYC -32.1 -> +35.1 (+175.1 -> +242.3R, DD 34.5R), Daily -15.1 -> +41.1 (+146.3 -> +202.5R); other years identical.
+  Mixed NYC+Daily fixed +444.8R PF 1.30 DD 58.5R (SPREADFIX_MIXED.json). FTMO profile sims starting 2022 are unaffected; any FTMO USDJPY result spanning 2021 used the bad spread.
+  FTMO US100 export Jan-Sep 2021 has spread 0 (US100.h20 uses Dukascopy until 2021-09-20, so unused).
+- 2026-12-30: Steady 12 P5 PRIORITY one-click BATs (owner, against the checks): `New Profiles/Steady 12/FTMO 1-Step/Steady 12 - FTMO CHALLENGE|FUNDED P5 priority (one click).bat`
+  -> Ready-Steady-FTMO.ps1 -Priority -> installer -PriorityClose ON -> guard FTMOPriorityClose (Firm Profiles/priority_close.py; inputs default OFF, normal BATs unchanged): an entry with no room
+  closes lower-ranked OTHER EA positions at >= +0.5R open profit (2022-23 average-R ranking) until it fits. Evidence `Current vs Steady 2026-12-30/` (P5_DETAIL / P5_CHECKS): 2022-25
+  3 y mean $211.9k vs $181.7k, 0% lost; untouched 2017-20 WORSE (challenges lost 8.7 -> 15.7%, funded lost 79 -> 100%), PF ranking funded lost 68%, random rankings $180-204k.
+  Tester harness 4/4 PASS (Firm Profiles/parity/priority-check). Steady guarded rebuilt (only the guard inputs differ; backups before-priority-*). Not installed, not pushed.
+  UPDATED same day (owner): P5 BATs = 3 EAs only - Morning Momentum, ONB, NEB may close others (rank 100, FTMOPriorityTriggerMin 100; backup priority_close.before-three.py).
+  P5_THREE.json (since 2020 stream S20_STDNAS: 2020 FTMO/Dukascopy, 2021 Exness, 2022- FTMO): 2022-25 starts 3 y $211.0k vs $181.7k, 2026 $77.9k vs $77.7k, 2020-21 starts funded lost
+  90.8% vs 36.6%. Harness 4/4 PASS again. Pending-order rule built too (FTMOPendingNoRisk, -PendingRule, default OFF, no BAT uses it): PN.json funded lost 84.5% -> not used.
 - ACTIVE PROFILE (owner 2026-12-29: "from now on our active profile is the steady one with current version"): Steady 12 FIRM-STEADY12-20261229-NAS14 (14 charts) via the
   one-click FTMO BATs in `AAA EAs/New Profiles/Steady 12/FTMO 1-Step/`. "The profile" = Steady 12; change other profiles only when asked.
 - Active portfolio: `AAA EAs/BM Trading Robust Sets 2026-08-04`

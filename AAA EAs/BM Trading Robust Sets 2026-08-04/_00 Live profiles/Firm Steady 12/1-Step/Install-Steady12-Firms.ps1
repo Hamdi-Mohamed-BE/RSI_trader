@@ -13,6 +13,8 @@ param(
     [ValidateSet('','OFF','1.5','2','3')][string]$MinLot='',
     [ValidateSet('','ON','OFF')][string]$FloorStop='',
     [ValidateSet('','ON','OFF')][string]$DailyLimits='',
+    [ValidateSet('','ON','OFF')][string]$PendingRule='',
+    [ValidateSet('','ON','OFF')][string]$PriorityClose='',
     [ValidateSet('','NEW','CONTINUE')][string]$AccountState='',
     [double]$FirmAccountSize=0,
     [double]$FirmHighWater=0,
@@ -523,6 +525,8 @@ foreach($entry in $selectedEntries){
     $inputs['FTMOShrinkToFit']='true';$inputs['FTMOShrinkMinPercent']='0.1';$inputs['FTMOSymbolRiskPercent']=if([string]$entry.symbol -eq 'USTEC'){'2.0'}else{'0.0'}   # 2026-12-24 owner: shrink-to-fit + USTEC 2%
     foreach($fpi in (Get-FirmPhasePreset).inputs.PSObject.Properties){$inputs[$fpi.Name]=[string]$fpi.Value}
     if($DailyLimits -eq 'OFF'){$inputs['FirmMaxEntriesPerDay']='0';$inputs['FirmMaxLossesPerDay']='0'}   # 2026-12-29 owner: no 7 entries / 3 losers a day limit   # firm limits + simulated guard rules for this phase
+    if($PendingRule -eq 'ON'){$inputs['FTMOPendingNoRisk']='true'}   # 2026-12-30 owner: pending orders not counted until filled; breakout stops resized to the room left
+    if($PriorityClose -eq 'ON'){$prk=@{'nq-box-b2'=14;'morning-momentum'=100;'nasdaq-efficiency-breakout'=100;'usdjpy-gotobi'=11;'overnight-bias-orb'=100;'orb-volume-profile-volume-confirmed'=9;'usdjpy-london-open-momentum'=8;'donchian-scalper'=7;'nasdaq-5m-candle-momentum'=6;'gold-breakout-ql'=5;'xau-rsi-vwap'=4;'btc-gold-breakout'=3;'range-breakout-gold'=2;'us100-selective-orb-v3'=1};$inputs['FTMOPriorityClose']='true';$inputs['FTMOPriorityMinR']='0.5';$inputs['FTMOPriorityTriggerMin']='100';$inputs['FTMOPriorityRanks']=(@($manifest.entries | Where-Object { $prk.ContainsKey([string]$_.slug) } | ForEach-Object { [string]$_.magic+':'+[string]$prk[[string]$_.slug] }) -join ',')}   # 2026-12-30 owner: P5 priority close
     $inv=[Globalization.CultureInfo]::InvariantCulture;$inputs['FTMOInitialBalance']=([double]$firmState.Size).ToString('G17',$inv);$inputs['FTMO1HighWaterSeed']=([double]$firmState.HighWater).ToString('G17',$inv);$inputs['FTMO1BestDaySeed']=([double]$firmState.BestDay).ToString('G17',$inv)   # 2026-12-08 (A5)
     # 2026-11-03 fix: the guard never sends more than the strategy's own volume, so the strategy must ask for MORE than the chosen risk
     # (1.5x, max 5%, as funded_v1); the guard then cuts every entry to exactly the chosen risk. Nasdaq 5M keeps its own 1% code cap.

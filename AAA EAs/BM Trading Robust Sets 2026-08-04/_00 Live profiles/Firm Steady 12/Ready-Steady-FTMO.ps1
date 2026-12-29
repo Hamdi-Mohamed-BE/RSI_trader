@@ -13,7 +13,9 @@
 # highest end-of-day balance and best day rebuilt from the history). Risk per trade = the chosen % of the CURRENT balance (the guard re-reads the balance on every entry).
 # The installer still asks you to TYPE one confirmation line (login / currency / phase) before it closes and restarts MT5: that is the wrong-account safety check.
 [CmdletBinding()]
-param([Parameter(Mandatory = $true)][ValidateSet('Challenge', 'Funded')][string]$Phase, [double]$Risk = 0, [switch]$ValidateOnly)
+param([Parameter(Mandatory = $true)][ValidateSet('Challenge', 'Funded')][string]$Phase, [double]$Risk = 0, [switch]$Priority, [switch]$ValidateOnly)
+# 2026-12-30 owner: -Priority = P5 priority close (the 'P5 priority' one-click BATs): when an entry has no room, close lower-ranked OTHER EA positions at >= +0.5R open profit
+# (lowest rank first) until it fits. Ranking = 2022-23 average R per trade. Later 2026-12-30: only Morning Momentum, ONB and NEB may trigger it (P5_THREE.json). Owner decision against the checks (2017-2020 worse, ranking-sensitive): Current vs Steady 2026-12-30/P5_CHECKS.json
 Set-StrictMode -Version 2.0
 $ErrorActionPreference = 'Stop'
 $here = $PSScriptRoot
@@ -25,7 +27,7 @@ $inv = [Globalization.CultureInfo]::InvariantCulture
 $newsMode = if ($Phase -eq 'Funded') { '2' } else { 'OFF' }
 
 Write-Host ''
-Write-Host ("STEADY 12 - FTMO 1-STEP {0} - 14 EAs, best guard for the {0} rules" -f $Phase.ToUpperInvariant()) -ForegroundColor Green
+Write-Host ("STEADY 12 - FTMO 1-STEP {0} - 14 EAs, best guard for the {0} rules{1}" -f $Phase.ToUpperInvariant(), $(if ($Priority) { ' + P5 PRIORITY CLOSE' } else { '' })) -ForegroundColor Green
 Write-Host 'Before you start: MT5 open and logged in on the FTMO account, Algo Trading OFF, no other copy of these EAs running on it.' -ForegroundColor Yellow
 Write-Host ''
 Write-Host 'FTMO RULES FOR THIS PHASE (ftmo.com, checked 2026-12-21 / 12-24):' -ForegroundColor Cyan
@@ -41,6 +43,12 @@ Write-Host 'GUARD SETTINGS APPLIED (fixed, as simulated):' -ForegroundColor Cyan
 Write-Host '  all 14 Steady charts | open risk <= 2.5% of the balance if every stop hits | per symbol 1.5% (Nasdaq 2%) | entries shrink to fit the room left'
 Write-Host '  stops new entries at a 2.5% daily loss and on a +4.9% day (best-day rule) | floor buffer OFF (as agreed / simulated) | no daily entry / loser count limit (removed 2026-12-29: passed more in the tests)'
 Write-Host '  minimum lot only if it risks <= 1.5x your risk, else skipped | Gold Breakout always places its stop orders'
+if ($Priority) {
+    Write-Host '  P5 PRIORITY CLOSE ON (3 EAs only): when a Morning Momentum, Overnight Bias ORB or NEB signal has no room, the guard CLOSES other EAs'' open trades' -ForegroundColor Yellow
+    Write-Host '  at >= +0.5R profit (lowest rank first) until it fits. The other 11 EAs never close anything; the three never close each other.' -ForegroundColor Yellow
+    Write-Host '    Rank (best first): NQ Box B2, Morning Momentum, NEB, Gotobi, ONB, ORB VP VC, USDJPY London, Donchian, Nasdaq 5M, Gold Breakout, RSI VWAP, BTC Breakout, Range Breakout, Selective V3' -ForegroundColor Yellow
+    Write-Host '    Tests: 2022-25 more money and faster passes, but WORSE on untouched 2017-2020 (challenges lost 8.7 -> 15.7%) and sensitive to the ranking. Manual trades are never closed.' -ForegroundColor Yellow
+}
 Write-Host ("  weekend / holiday flat ON | news guard {0} | Nasdaq 5M and USDJPY DI filters ON | no-opposite OFF" -f $(if ($newsMode -eq 'OFF') { 'OFF (allowed in the challenge)' } else { '+-2 min' }))
 
 if ($Risk -le 0) {
@@ -67,7 +75,7 @@ if ($Phase -eq 'Funded' -and -not $ValidateOnly) {
 
 Write-Host ''; Write-Host 'Reading the account and installing (the next screen shows the balance, the account state and the approx risk of every EA)' -ForegroundColor Cyan
 $a2 = @('-Firm', 'FTMO_1S', '-Phase', $Phase, '-RiskMode', 'PERCENT', '-RiskValue', $riskText, '-NasdaqDIFilter', 'ON', '-UsdJpyDIFilter', 'ON', '-NasdaqStopVersion', 'NEW',
-        '-NasdaqRiskFactor', '1', '-TotalRiskCap', '4.5', '-SymbolRiskCap', '3', '-WeekendFlat', 'ON', '-NoOpposite', 'OFF', '-NewsGuard', $newsMode, '-MinLot', '1.5', '-FloorStop', 'OFF', '-DailyLimits', 'OFF')
+        '-NasdaqRiskFactor', '1', '-TotalRiskCap', '4.5', '-SymbolRiskCap', '3', '-WeekendFlat', 'ON', '-NoOpposite', 'OFF', '-NewsGuard', $newsMode, '-MinLot', '1.5', '-FloorStop', 'OFF', '-DailyLimits', 'OFF', '-PriorityClose', $(if ($Priority) { 'ON' } else { 'OFF' }))
 # no -Interactive and no -AccountState: the installer picks NEW (no trades yet) or CONTINUE (rebuilt from the deal history) by itself and asks no per-EA questions
 if ($ValidateOnly) { $a2 += '-ValidateOnly' }
 & powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -File $installer @a2

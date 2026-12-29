@@ -155,6 +155,9 @@ def firm_installer(s, prof):
     DLM = load('daily_limits', HERE / 'daily_limits.py')   # 2026-12-29 -DailyLimits ON|OFF
     RT = load('rules_text', HERE / 'rules_text.py'); s = RT.apply(s.replace('\n', '\r\n')).replace('\r\n', '\n')   # 2026-12-29 per-phase FTMO rule / guard lines
     s = DLM.apply(s.replace('\n', '\r\n')).replace('\r\n', '\n')
+    if prof == 'STD':   # 2026-12-30 owner: P5 priority close (-PriorityClose ON|OFF, '' = OFF); Steady ranking
+        PRC = load('priority_close', HERE / 'priority_close.py'); s = PRC.installer(s.replace('\n', '\r\n'), PRC.STEADY_RANK).replace('\r\n', '\n')
+        PND = load('pending_rule', HERE / 'pending_rule.py'); s = PND.installer(s.replace('\n', '\r\n')).replace('\r\n', '\n')   # 2026-12-30 -PendingRule ON|OFF
     s, n1 = re.subn(r'\$firm=Read-CalyxFirmState', '$firmState=Read-CalyxFirmState', s); s, n2 = re.subn(r'\$firm\.(Mode|Size|HighWater|BestDay)\b', r'$firmState.\1', s); assert n1 == 1 and n2 >= 4, (n1, n2)
     return s.replace('\n', '\r\n')
 

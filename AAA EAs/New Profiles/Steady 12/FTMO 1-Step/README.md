@@ -9,12 +9,6 @@ FTMO 1-Step: 10% target, 3% daily, 10% max loss trailing the highest end-of-day 
 
 Simulation numbers are in-sample (development starts 2020-23); final MC results: `BM Trading Robust Sets 2026-08-04/Three Profiles 2026-12-24/firm_guards/FINAL-STD.json`.
 Not installed on any terminal. Guard live paths are not testable in the MT5 tester (the guard refuses it).
-
-## One-click BATs (2026-12-29)
-- `Steady 12 - FTMO CHALLENGE (one click).bat` and `Steady 12 - FTMO FUNDED (one click).bat`: the only question is the risk % (Enter = 0.5% of the CURRENT balance).
-  Balance, NEW vs CONTINUE (from the deal history) and the risk per EA are read from MT5 and shown before the one typed confirmation (wrong-account check).
-- Guard (both phases, as agreed 2026-12-04 / 12-24 and simulated): FTMO 1-Step limits from the account size; total open risk 2.5% if every stop hits; US100 2%, gold / USDJPY / BTC 1.5%;
-  shrink-to-fit; new entries stop at a 2.5% loss day and after a +4.9% day; 7 entries / 3 losers a day; floor buffer OFF; minimum lot only up to 1.5x the risk; weekend / holiday flat ON.
-- Challenge: news guard OFF (FTMO allows news in the evaluation); stops new entries at +10% once the best-day rule holds.
-- Funded: news guard +-2 min (+ calendar download and daily task); no target; reward withdrawals re-base the floor.
-- Sim of exactly this (`Profiles Swap NightFollow 2026-12-29/final.py`, FINAL.json / FINAL.png): pass <= 180 d 94.2%, lost 0%, median 50 d, funded lost 12 m 0%, $4,886 / month, 3 y median $175.8k.
+- UPDATED 2026-12-30 (owner: "only priority the 3 EAs i agreed on"): only Morning Momentum, Overnight Bias ORB and NEB may close other EAs' trades (rank 100 each, they never close
+  each other; guard input FTMOPriorityTriggerMin = 100); the other 11 EAs never close anything. Sim (`Current vs Steady 2026-12-30/P5_THREE.json`): 2022-25 starts pass <= 60 d 72.0% vs 61.5%,
+  3 y mean $211.0k vs $181.7k, 2026 path $77.9k vs $77.7k; 2020-21 starts funded lost 90.8% vs 36.6% installed. Tester harness 4/4 PASS (priority-check/PRIORITY_CHECK.txt).
