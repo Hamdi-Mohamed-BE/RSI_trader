@@ -1,0 +1,262 @@
+{
+ "STD | guard": {
+  "rules": {
+   "stream": "STD",
+   "usdjpy_risk_factor": 1.0,
+   "guard": true,
+   "limit_7_3": false,
+   "reserve": 0.025,
+   "latch": 0.025
+  },
+  "history": {
+   "starts": 1030,
+   "pass_30": 28.3,
+   "pass_60": 61.5,
+   "pass_90": 79.8,
+   "pass_180": 95.0,
+   "lost": 0.0,
+   "days_median": 48,
+   "first_payout_day_median": 32.0,
+   "first_payout_median": 8823.9,
+   "funded_lost_12m_pct": 0.0,
+   "funded_3y_starts": 485,
+   "total_3y_median": 182385.7,
+   "total_3y_mean": 181722,
+   "per_month_alive_median": 5070.2,
+   "alive_days_median": 1095.0
+  },
+  "paths": {
+   "from2022": {
+    "challenges": 1,
+    "failed": 0,
+    "funded_lost": 0,
+    "payouts": 33,
+    "net": 322356,
+    "hard_closes": 0
+   },
+   "from2025": {
+    "challenges": 1,
+    "failed": 0,
+    "funded_lost": 0,
+    "payouts": 13,
+    "net": 126351,
+    "hard_closes": 0
+   },
+   "from2026": {
+    "challenges": 1,
+    "failed": 0,
+    "funded_lost": 0,
+    "payouts": 6,
+    "net": 77736,
+    "hard_closes": 0
+   }
+  },
+  "challenge_breach_kinds": {
+   "daily": 0,
+   "max loss": 0
+  },
+  "live_10k": {
+   "pass_pct": 99.2,
+   "lost_pct": 0.8,
+   "pass_median": "2027-02-24",
+   "payout_pct": 99.2,
+   "payout_median": "2029-04-19",
+   "first_payout_usd_median": 863.68
+  }
+ },
+ "STD | no guard": {
+  "rules": {
+   "stream": "STD",
+   "usdjpy_risk_factor": 1.0,
+   "guard": false,
+   "limit_7_3": false,
+   "reserve": 0.025,
+   "latch": 0.025
+  },
+  "history": {
+   "starts": 1030,
+   "pass_30": 41.2,
+   "pass_60": 74.7,
+   "pass_90": 86.1,
+   "pass_180": 88.6,
+   "lost": 11.4,
+   "days_median": 33,
+   "first_payout_day_median": 32.0,
+   "first_payout_median": 13097.9,
+   "funded_lost_12m_pct": 81.6,
+   "funded_3y_starts": 439,
+   "total_3y_median": 34815.3,
+   "total_3y_mean": 45556,
+   "per_month_alive_median": 5897.5,
+   "alive_days_median": 155.7
+  },
+  "paths": {
+   "from2022": {
+    "challenges": 9,
+    "failed": 1,
+    "funded_lost": 7,
+    "payouts": 29,
+    "net": 403386,
+    "hard_closes": 0
+   },
+   "from2025": {
+    "challenges": 4,
+    "failed": 0,
+    "funded_lost": 3,
+    "payouts": 9,
+    "net": 130716,
+    "hard_closes": 0
+   },
+   "from2026": {
+    "challenges": 3,
+    "failed": 0,
+    "funded_lost": 2,
+    "payouts": 4,
+    "net": 66602,
+    "hard_closes": 0
+   }
+  },
+  "challenge_breach_kinds": {
+   "daily": 62,
+   "max loss": 55
+  },
+  "live_10k": {
+   "pass_pct": 75.8,
+   "lost_pct": 24.2,
+   "pass_median": "2027-02-01",
+   "payout_pct": 52.6,
+   "payout_median": "2028-11-03",
+   "first_payout_usd_median": 1232.04
+  }
+ },
+ "STD + USDJPY breakouts half risk | guard": {
+  "rules": {
+   "stream": "STD_UJHALF",
+   "usdjpy_risk_factor": 0.5,
+   "guard": true,
+   "limit_7_3": false,
+   "reserve": 0.025,
+   "latch": 0.025
+  },
+  "history": {
+   "starts": 1030,
+   "pass_30": 17.9,
+   "pass_60": 50.2,
+   "pass_90": 75.4,
+   "pass_180": 92.4,
+   "lost": 0.0,
+   "days_median": 60,
+   "first_payout_day_median": 30.0,
+   "first_payout_median": 7776.7,
+   "funded_lost_12m_pct": 0.0,
+   "funded_3y_starts": 487,
+   "total_3y_median": 153386.4,
+   "total_3y_mean": 151546,
+   "per_month_alive_median": 4264.0,
+   "alive_days_median": 1095.0
+  },
+  "paths": {
+   "from2022": {
+    "challenges": 1,
+    "failed": 0,
+    "funded_lost": 0,
+    "payouts": 32,
+    "net": 252520,
+    "hard_closes": 0
+   },
+   "from2025": {
+    "challenges": 1,
+    "failed": 0,
+    "funded_lost": 0,
+    "payouts": 11,
+    "net": 89226,
+    "hard_closes": 0
+   },
+   "from2026": {
+    "challenges": 1,
+    "failed": 0,
+    "funded_lost": 0,
+    "payouts": 5,
+    "net": 39292,
+    "hard_closes": 0
+   }
+  },
+  "challenge_breach_kinds": {
+   "daily": 0,
+   "max loss": 0
+  },
+  "live_10k": {
+   "pass_pct": 100.0,
+   "lost_pct": 0.0,
+   "pass_median": "2027-03-03",
+   "payout_pct": 100.0,
+   "payout_median": "2029-05-10",
+   "first_payout_usd_median": 892.48
+  }
+ },
+ "STD + USDJPY breakouts half risk | no guard": {
+  "rules": {
+   "stream": "STD_UJHALF",
+   "usdjpy_risk_factor": 0.5,
+   "guard": false,
+   "limit_7_3": false,
+   "reserve": 0.025,
+   "latch": 0.025
+  },
+  "history": {
+   "starts": 1030,
+   "pass_30": 47.1,
+   "pass_60": 70.2,
+   "pass_90": 78.4,
+   "pass_180": 79.0,
+   "lost": 21.0,
+   "days_median": 27,
+   "first_payout_day_median": 31.0,
+   "first_payout_median": 14531.7,
+   "funded_lost_12m_pct": 90.3,
+   "funded_3y_starts": 375,
+   "total_3y_median": 35592.9,
+   "total_3y_mean": 49048,
+   "per_month_alive_median": 7052.7,
+   "alive_days_median": 134.7
+  },
+  "paths": {
+   "from2022": {
+    "challenges": 10,
+    "failed": 1,
+    "funded_lost": 8,
+    "payouts": 29,
+    "net": 425994,
+    "hard_closes": 0
+   },
+   "from2025": {
+    "challenges": 5,
+    "failed": 0,
+    "funded_lost": 4,
+    "payouts": 9,
+    "net": 137682,
+    "hard_closes": 0
+   },
+   "from2026": {
+    "challenges": 4,
+    "failed": 0,
+    "funded_lost": 3,
+    "payouts": 3,
+    "net": 59993,
+    "hard_closes": 0
+   }
+  },
+  "challenge_breach_kinds": {
+   "daily": 140,
+   "max loss": 76
+  },
+  "live_10k": {
+   "pass_pct": 68.9,
+   "lost_pct": 31.1,
+   "pass_median": "2027-01-27",
+   "payout_pct": 44.0,
+   "payout_median": "2028-11-30",
+   "first_payout_usd_median": 1427.03
+  }
+ }
+}

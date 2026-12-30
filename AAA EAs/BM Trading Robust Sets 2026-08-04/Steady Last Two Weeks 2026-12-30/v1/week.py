@@ -1,0 +1,86 @@
+"""Owner 2026-12-30: "sim steady profile results for the last week and this week". Fresh FTMO 1-Step account from Mon 2026-12-21 00:00 Prague to the end of the tester data
+(last week = Mon 12-21 -> Fri 12-25, Christmas flat from Thu 12-24 12:00 NY; this week = Mon 12-28 -> today). Trades = INPUTS-WEEKS.json (native Exness Model 4 runs of the
+installed Steady 12 no-guard package, Nasdaq DI ON, weekend / holiday flat applied, 5-minute marks). Method = Best 1-Step Last Week 2026-12-20/week.py with the Steady one-click
+FTMO rules (Ready-Steady-FTMO.ps1): risk 0.5% of the balance, guard lots rounded DOWN, broker minimum if it risks <= 1.5x; entries SHRINK to the room left (refused below the
+minimum lot or 0.1% of the balance) for total open risk 2.5%, same-symbol cap 1.5% (USTEC 2.0%) and the 2.5% projected daily reserve; day latch at -2.5% equity; best day 4.9%;
+NO 7 entries / 3 losses limit (DailyLimits OFF); the 3 s spacing is a wait-and-retry in the live guard (audit H5), not a refusal, so it is not a block here. Gold Breakout (XAU + BTC) stop orders skip all guard checks (FTMOStopOrdersNoChecks) and their pending-order
+reservation is NOT modelled. Priority close (P5 BATs) not modelled. No guard: 0.5% rounded UP, minimum lot if below. FTMO checks at every mark: 3% daily from the midnight balance,
+10% below the highest end-of-day balance. python week.py -> WEEKS.json"""
+import json, math
+from collections import defaultdict
+from datetime import datetime, timezone
+from pathlib import Path
+from zoneinfo import ZoneInfo
+H = Path(__file__).resolve().parent; PR = ZoneInfo('Europe/Prague')
+SPEC = {'USTEC': (0.05, 0.01), 'USDJPY': (0.01, 0.01), 'XAUUSD': (0.01, 0.01), 'BTCUSD': (0.01, 0.01)}
+NOCHECK = {'gold-breakout-ql-a', 'btc-gold-breakout'}
+A = datetime(2026, 12, 21, tzinfo=PR).timestamp(); MID = datetime(2026, 12, 28, tzinfo=PR).timestamp(); Z = datetime(2026, 12, 31, tzinfo=PR).timestamp()
+pday = lambda e: datetime.fromtimestamp(e, PR).date()
+import sys
+PROF = sys.argv[1] if len(sys.argv) > 1 else 'STD'   # 2026-12-30: 'CUR' = Current 12 (Best 1-Step Ready for FTMO: same guard rules + 7 entries / 3 losing trades a day ON)
+SFX = '' if PROF == 'STD' else '-CUR'; DAILY_LIMITS = PROF == 'CUR'
+
+
+def run(C, guard):
+    cands = [c for c in json.loads((H / f'INPUTS-WEEKS{SFX}.json').read_text())['candidates'] if A <= c['op'] < Z]
+    ev = []
+    for c in cands:
+        ev.append((c['op'], 2, 'open', c)); ev.append((c['cl'] if c['cl'] else Z, 0, 'close', c))
+        for mt, mv in c.get('marks', []): ev.append((mt, 1, 'mark', (c, mv)))
+    t = A
+    while t < Z: ev.append((t, -1, 'midnight', None)); t += 86400
+    ev.sort(key=lambda x: (x[0], x[1]))
+    bal = float(C); hwm = bal; anchor = bal; live = {}; trades = []; rej = []; shr = []; failed = None; latch = False; ent = 0; losses = 0; last = -1e9; mineq = (bal, A); daylow = {}
+    eq = lambda: bal + sum(p['lots'] * p['mark'] for p in live.values())
+    for t, _, kind, x in ev:
+        if failed: break
+        if kind == 'midnight': hwm = max(hwm, bal); anchor = bal; latch = False; ent = 0; losses = 0; continue
+        if kind == 'mark':
+            c, mv = x
+            if c['id'] in live: live[c['id']]['mark'] = mv
+        elif kind == 'close':
+            p = live.pop(x['id'], None)
+            if not p: continue
+            net = p['lots'] * (x['unit_gross'] + x['unit_commission'] + x['unit_swap']); bal += net; losses += net < 0
+            trades.append(dict(ea=x['ea'], symbol=x['symbol'], side=x['side'], op=x['op'], cl=x['cl'], lots=p['lots'], risk=round(p['risk'], 2), net=round(net, 2), R=round(net / p['risk'], 2),
+                               flat_cut=bool(x.get('weekend_flat_cut')), open_at_end=bool(x.get('end_censored')), shrunk=p['shrunk']))
+        else:
+            c = x; mn, st = SPEC[c['symbol']]; cap = 0.005 * bal; raw = cap / c['unit_risk']; why = None; shrunk = False
+            if not guard: lot = max(math.ceil(raw / st - 1e-9) * st, mn)
+            else:
+                lot = math.floor(raw / st + 1e-9) * st
+                if lot < mn - 1e-9: lot = mn if mn * c['unit_risk'] <= 1.5 * cap + 1e-9 else 0.0
+                if lot <= 0: why = 'minimum_lot_over_1.5x'
+                elif c['ea'] not in NOCHECK:
+                    e = eq(); opn = sum(p['risk'] for p in live.values()); sym = sum(p['risk'] for p in live.values() if p['symbol'] == c['symbol'])
+                    if latch: why = 'daily_latch_2.5'
+                    elif DAILY_LIMITS and ent >= 7: why = 'daily_7_entry_limit'
+                    elif DAILY_LIMITS and losses >= 3: why = 'daily_3_losing_trades'
+                    elif e - anchor >= 0.049 * C - 1e-8: why = 'best_day_cap_4.9'
+                    else:
+                        room = min(0.025 * bal - opn, (0.02 if c['symbol'] == 'USTEC' else 0.015) * bal - sym, (min(e, bal - opn) - (anchor - 0.025 * C)))
+                        if lot * c['unit_risk'] > room + 1e-7:
+                            nl = math.floor(max(room, 0) / c['unit_risk'] / st + 1e-9) * st
+                            if nl < mn - 1e-9 or nl * c['unit_risk'] < 0.001 * bal: why = 'no_room_' + ('open_2.5' if 0.025 * bal - opn <= room + 1e-9 else 'symbol_cap' if (0.02 if c['symbol'] == 'USTEC' else 0.015) * bal - sym <= room + 1e-9 else 'daily_reserve_2.5')
+                            else: lot = nl; shrunk = True
+            if why: rej.append(dict(ea=c['ea'], t=c['op'], why=why)); continue
+            lot = round(lot, 2); risk = lot * c['unit_risk']; live[c['id']] = dict(lots=lot, risk=risk, mark=0.0, symbol=c['symbol'], shrunk=shrunk); last = t; ent += 1
+            if shrunk: shr.append(dict(ea=c['ea'], t=c['op'], risk=round(risk, 2), full=round(cap, 2)))
+        e = eq(); mineq = min(mineq, (e, t)); dk = pday(t).isoformat(); daylow[dk] = min(daylow.get(dk, e), e)
+        if guard and e <= anchor - 0.025 * C + 1e-8: latch = True
+        if e <= anchor - 0.03 * C + 1e-8: failed = dict(kind='daily 3%', t=datetime.fromtimestamp(t, timezone.utc).isoformat(), equity=round(e, 2))
+        elif e <= hwm - 0.10 * C + 1e-8: failed = dict(kind='trailing 10%', t=datetime.fromtimestamp(t, timezone.utc).isoformat(), equity=round(e, 2))
+    return dict(size=C, guard=guard, trades=trades, blocked=rej, shrunk=shr, end_balance=round(bal, 2), still_open=len(live), failed=failed, lowest_equity=round(mineq[0], 2),
+                lowest_equity_time=datetime.fromtimestamp(mineq[1], timezone.utc).isoformat(), day_low_equity={k: round(v, 2) for k, v in daylow.items()})
+
+
+if __name__ == '__main__':
+    res = {f"{C // 1000}k_{'guard' if g else 'noguard'}": run(C, g) for C in (10000, 100000) for g in (True, False)}
+    (H / f'WEEKS{SFX}.json').write_text(json.dumps(res, indent=1, default=str))
+    for n, r in res.items():
+        print(n, 'end', r['end_balance'], 'open', r['still_open'], 'failed', r['failed'], 'blocked', len(r['blocked']), 'shrunk', len(r['shrunk']), 'low', r['lowest_equity'])
+        for w, (a, b) in (('last week', (A, MID)), ('this week', (MID, Z))):
+            x = [t for t in r['trades'] if a <= t['cl'] < b]; print(f"   {w}: {len(x)} trades, {sum(t['R'] for t in x):+.2f}R, ${sum(t['net'] for t in x):+,.0f}, win {sum(t['net'] > 0 for t in x)}/{len(x)}")
+        days = defaultdict(lambda: [0, 0.0, 0.0])
+        for t in r['trades']: d = days[pday(t['cl']).isoformat()]; d[0] += 1; d[1] += t['R']; d[2] += t['net']
+        print('   days', {k: (v[0], round(v[1], 2), round(v[2])) for k, v in sorted(days.items())})
