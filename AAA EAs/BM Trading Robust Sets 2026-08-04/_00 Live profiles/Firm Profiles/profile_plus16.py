@@ -39,6 +39,18 @@ def guard2(g):
     g = sub1(g, a, a + "\ninput long   FTMOOcoPairMagic2=" + BTC_MAGIC + ";   // Best Plus 16 2026-12-26: BTC Gold Breakout pair also counts once; 0 = off")
     g = sub1(g, "      if(FTMOOcoPairMagic>0 && OrderGetInteger(ORDER_MAGIC)==FTMOOcoPairMagic) {",
              "      if((FTMOOcoPairMagic>0 && OrderGetInteger(ORDER_MAGIC)==FTMOOcoPairMagic) || (FTMOOcoPairMagic2>0 && OrderGetInteger(ORDER_MAGIC)==FTMOOcoPairMagic2)) {")
+    # 2026-12-30 owner: "make sure pending orders are counted as 1 risk too": EVERY EA's buy + sell pending pair on a symbol counts once (larger side), keyed by symbol + magic
+    # (adds the USDJPY Breakout NYC / Daily pairs; the two Gold Breakout pairs were already counted once). FTMOPendingPairOnce=false = the old rule.
+    a = "input long   FTMOOcoPairMagic2=" + BTC_MAGIC + ";"
+    g = sub1(g, a, "input bool   FTMOPendingPairOnce=true;   // 2026-12-30 owner: every EA's buy + sell pending pair on one symbol counts ONCE (larger side) in the open-risk caps\n" + a)
+    g = sub1(g, "   string pk_s[];double pk_b[],pk_x[];", "   string pk_s[],pk_y[];double pk_b[],pk_x[];")
+    g = sub1(g, "      if((FTMOOcoPairMagic>0 && OrderGetInteger(ORDER_MAGIC)==FTMOOcoPairMagic) || (FTMOOcoPairMagic2>0 && OrderGetInteger(ORDER_MAGIC)==FTMOOcoPairMagic2)) {",
+             "      if(FTMOPendingPairOnce || (FTMOOcoPairMagic>0 && OrderGetInteger(ORDER_MAGIC)==FTMOOcoPairMagic) || (FTMOOcoPairMagic2>0 && OrderGetInteger(ORDER_MAGIC)==FTMOOcoPairMagic2)) {\n"
+             "         string pkey=os+\"|\"+IntegerToString(OrderGetInteger(ORDER_MAGIC));")
+    g = sub1(g, "         int j=-1;for(int q=0;q<ArraySize(pk_s);q++)if(pk_s[q]==os){j=q;break;}\n         if(j<0){j=ArraySize(pk_s);ArrayResize(pk_s,j+1);ArrayResize(pk_b,j+1);ArrayResize(pk_x,j+1);pk_s[j]=os;pk_b[j]=0;pk_x[j]=0;}",
+             "         int j=-1;for(int q=0;q<ArraySize(pk_s);q++)if(pk_s[q]==pkey){j=q;break;}\n         if(j<0){j=ArraySize(pk_s);ArrayResize(pk_s,j+1);ArrayResize(pk_y,j+1);ArrayResize(pk_b,j+1);ArrayResize(pk_x,j+1);pk_s[j]=pkey;pk_y[j]=os;pk_b[j]=0;pk_x[j]=0;}")
+    g = sub1(g, "   for(int q=0;q<ArraySize(pk_s);q++){double ol=MathMax(pk_b[q],pk_x[q]);total+=ol;if(pk_s[q]==symbol)same+=ol;reserve+=ol;}",
+             "   for(int q=0;q<ArraySize(pk_s);q++){double ol=MathMax(pk_b[q],pk_x[q]);total+=ol;if(pk_y[q]==symbol)same+=ol;reserve+=ol;}")
     return g
 
 
@@ -68,7 +80,9 @@ def build_guarded(folder='Firm Best Plus 16'):
     anyb = json.loads(read(B1.ANY / 'PACKAGE.json')); edge = json.loads(read(B1.EDGE / 'Package.json'))
     B1.build_guarded(anyb, edge); B1.write_installers()
     p = LIVE / folder / '1-Step' / SCRIPT; s = p.read_bytes().decode('utf-8')
-    a = "UK100=@('UK100'"; assert s.count(a) == 1; s = s.replace(a, "BTCUSD=@(" + ','.join("'" + x + "'" for x in BTC_ALIASES) + ");" + a); p.write_bytes(s.encode('utf-8'))
+    a = "UK100=@('UK100'"; assert s.count(a) == 1; s = s.replace(a, "BTCUSD=@(" + ','.join("'" + x + "'" for x in BTC_ALIASES) + ");" + a)
+    a = "$inputs['FTMOSymbolRiskPercent']=if([string]$entry.symbol -eq 'USTEC'){'2.0'}else{'0.0'}"   # 2026-12-30 owner: symbol cap US100 2%, every other symbol 1.25% (was 3x the trade risk)
+    assert s.count(a) == 1; s = s.replace(a, "$inputs['FTMOSymbolRiskPercent']=if([string]$entry.symbol -eq 'USTEC'){'2.0'}else{'1.25'}"); p.write_bytes(s.encode('utf-8'))
     pk = json.loads(read(LIVE / folder / '1-Step/PACKAGE.json')); assert [e['slug'] for e in pk['entries']] == ROSTER, [e['slug'] for e in pk['entries']]
     gb = {e['slug']: e for e in pk['entries']}
     g_ = read(LIVE / folder / '1-Step/CalyxFTMOGuard.mqh'); assert 'FTMOOcoPairMagic2=' + BTC_MAGIC in g_

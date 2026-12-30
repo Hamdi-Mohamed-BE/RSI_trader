@@ -48,6 +48,7 @@ RP = load('risk_preview', HERE / 'risk_preview.py')   # 2026-12-09 owner: risk q
 AF = load('audit_fixes', HERE / 'audit_fixes.py')
 OP = load('oco_pair', HERE / 'oco_pair.py')   # 2026-12-24 owner: Gold Breakout buy + sell stop pair counts once in the open-risk caps
 FR = load('fit_rules', HERE / 'fit_rules.py')   # 2026-12-24 owner: shrink-to-fit + USTEC symbol cap 2% + best-day stop 4.9% (Guard Fit Instead Of Block 2026-12-24, NEW_US2)
+GAPB = load('gap_block', HERE / 'gap_block.py')   # 2026-12-30 owner: FTMO gap-trading block (guard FTMOGapBlock + installer -GapBlock, helper v1.10 marks)
 # 2026-12-24 (later) owner: 'revert guard changes from today' -> active_risk.py unhooked (pending orders count again, per-symbol cap 3x)   # 2026-12-11 CoTrader audit fixes (H1-H12; owner: "do his changes as he says")
 NB = load('noiseband', HERE / 'noiseband.py')   # Nasdaq Noise Band code (2026-12-24 later, owner: NOT in Best 1-Step, only in Profiles A / B; the guarded branch below is used by those rosters)
 NF = load('nightfollow', HERE / 'nightfollow.py')   # 2026-12-29 owner: Gold NightFollow B replaces XAU RSI VWAP + US100 Selective ORB V3 (Profiles Swap NightFollow 2026-12-29)
@@ -755,7 +756,7 @@ def cap_text(s):
 
 def write_installers():
     root = HERE / '1-Step'; root.mkdir(exist_ok=True)
-    (root / SCRIPT).write_bytes(cap_text(FR.installer(AF.installer(RP.guarded(installer())))).encode('utf-8'))
+    (root / SCRIPT).write_bytes(cap_text(GAPB.installer(FR.installer(AF.installer(RP.guarded(installer()))))).encode('utf-8'))
     h = sub1(read(F1S / 'Account-Helpers.ps1'), "throw 'FTMO 1-Step requires a hedging MT5 account", "throw 'Best 1-Step requires a hedging MT5 account")
     # 2026-11-25 owner: "make it apply no matter what is open or not". Open positions / pending orders are allowed: nothing is closed, they keep
     # their server-side SL/TP, the reinstalled EAs (same magics) manage them again, and the guard counts their original stop risk.
@@ -1001,6 +1002,13 @@ def main():
     build_noguard(); build_guarded(anyb, edge); write_installers()
     assert {str(p): sha(p) for src in sources for p in src.rglob('*') if p.is_file()} == before, 'source packages must stay unchanged'
     print('DONE', VERSION, 'no MT5 terminal touched', flush=True)
+
+
+_guard_text0 = guard_text
+
+
+def guard_text():   # 2026-12-30: gap_block.py on top of every other guard patch (firm profiles wrap this again with their own patches)
+    return GAPB.guard(_guard_text0())
 
 
 if __name__ == '__main__':

@@ -2191,6 +2191,16 @@ of what is currently attached to a live terminal.
   Mon-Tue -$80; MT5 tester never tests the current (incomplete) day: runs end at today 00:00.
 - 2026-12-30: Steady WITHOUT the BTCUSD chart (`Steady Add USDJPY Breakouts 2026-12-30/run3.py` -> RESULTS3.json, same rules/engine as RESULTS2): stream 2022-26 +810R PF 1.46 DD 26.2R vs +833R DD 22.6R.
   Guard: pass <=180 95.3 vs 95.0%, challenges lost 4.7 vs 0%, funded lost 12 m 49.5 vs 0%, 3 y median $56.7k vs $182.4k; 2026 path $91.2k vs $77.7k. Keep BTC. (run3 live payout dates fixed.)
+- 2026-12-30 FTMO GAP-TRADING BLOCK (owner "finish the gap block and test it and once approved update the profiles"): helper `_00 Live profiles/Calyx Weekend Flat/` v1.10
+  (InpGapBlockMinutes, default 0 = v1.00; weekend-flat audit identical 60/60 trades, TEST_RESULTS_V110.json; v1.00 in v100-backup/, WEEKEND_FLAT.json updated) marks CGB_<symbol>
+  from 2 h before a >= 2 h close (Fridays 14:55-15:00 NY, holiday early closes 10:30 NY) until the reopen (GAP_TEST_RESULTS.json; BTC never marked). Guard input FTMOGapBlock
+  (`Best 1-Step/gap_block.py`, hooked in build.py as GAPB) refuses new entries incl. Gold Breakout no-checks stops; closes / SL / TP never blocked; tester harness 9/9 PASS
+  (`Best 1-Step/parity/gap-check/GAP_CHECK.json`). Installers ask nothing new: -GapBlock ON by default when weekend flat is ON (forced OFF with it), helper chart gets 120.
+  Rebuilt guarded Best 1-Step + Firm Current 12 / Steady 12 / Best Plus 16 / A / B / Aggressive (`Firm Profiles/gap_rebuild.py`, no-guard packages untouched; backups before-gap-*).
+  62 BATs -ValidateOnly PASS. Not natively tested together with real EAs; not installed; not pushed.
+- 2026-12-30: `ICT Killzone Sweep Raw 2026-12-30/` (owner: ICT killzones on FTMO Nasdaq + gold; RULES.md frozen = Asian range 20-24 NY swept in London 02-05 / NY 07-10 NY killzone,
+  M5 close back inside -> reverse, stop sweep extreme, 2R, out 15:55 NY, $1,000 fixed): REJECTED. US100 2,305 trades (27/month) -282R PF 0.82 win 30.7% (London -236R, NY -46R);
+  gold 2,268 trades -311R PF 0.80 (London -202R, NY -109R); only US100 2026 +8.8R positive. $100k runs wiped (native-INVALID-100k-wiped/), rerun on $10M.
 - ACTIVE PROFILE (owner 2026-12-29: "from now on our active profile is the steady one with current version"): Steady 12 FIRM-STEADY12-20261229-NAS14 (14 charts) via the
   one-click FTMO BATs in `AAA EAs/New Profiles/Steady 12/FTMO 1-Step/`. "The profile" = Steady 12; change other profiles only when asked.
 - Active portfolio: `AAA EAs/BM Trading Robust Sets 2026-08-04`

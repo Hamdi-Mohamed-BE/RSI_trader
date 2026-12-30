@@ -167,7 +167,7 @@ function Get-CalyxWeekendFlatExpert([string]$Root) {
 function Test-CalyxWeekendFlatChart([string]$Path) {
     try { return ([string](Get-Content -LiteralPath $Path -Raw)).Contains('path=Experts\Calyx Weekend Flat\') } catch { return $false }
 }
-function Add-CalyxWeekendFlatChart([string]$Mode, [string]$ChartDir, [string]$DataRoot, [string]$Symbol, [string]$ExpertRoot) {
+function Add-CalyxWeekendFlatChart([string]$Mode, [string]$ChartDir, [string]$DataRoot, [string]$Symbol, [string]$ExpertRoot, [int]$GapBlockMinutes = 0) {   # 2026-12-30: > 0 = gap-trading marks (helper v1.10)
     if ($Mode -ne 'ON') { Write-Host 'Weekend/holiday flat: OFF - EAs may hold trades over weekends and holidays.' -ForegroundColor Yellow; return }
     $source = Get-CalyxWeekendFlatExpert $ExpertRoot
     $target = Join-Path $DataRoot 'MQL5\Experts\Calyx Weekend Flat'
@@ -255,7 +255,7 @@ InpIncludeManual=false
 InpDeletePending=true
 InpTimerSeconds=5
 InpServerUtcOffsetHours=0
-InpTestOpen=false
+InpTestOpen=false$(if($GapBlockMinutes -gt 0){"`r`nInpGapBlockMinutes=$GapBlockMinutes"})
 </inputs>
 </expert>
 

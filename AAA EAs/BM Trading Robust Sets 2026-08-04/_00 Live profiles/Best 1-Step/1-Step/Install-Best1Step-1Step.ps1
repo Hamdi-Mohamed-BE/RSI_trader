@@ -7,6 +7,7 @@ param(
     [ValidateSet('ON','OFF')][string]$NasdaqDIFilter='ON',
     [string[]]$SkipEAs=@(),
     [ValidateSet('','ON','OFF')][string]$WeekendFlat='',
+    [ValidateSet('','ON','OFF')][string]$GapBlock='',   # 2026-12-30: FTMO gap-trading block ('' = ON)
     [ValidateSet('','ON','OFF')][string]$NoOpposite='',
     [ValidateSet('','OFF','2','5')][string]$NewsGuard='',
     [double]$NasdaqRiskFactor=0,
@@ -361,6 +362,9 @@ function Read-CalyxFloorStop([string]$Current, [bool]$NoPrompt) {
 # <<< Calyx floor stop <<<
 $NasdaqStopVersion=Read-CalyxNasdaqVersion $NasdaqStopVersion ([bool]$ValidateOnly)
 $WeekendFlat=Read-CalyxWeekendFlat $WeekendFlat ([bool]$ValidateOnly)   # Calyx Weekend Flat (2026-11-11)
+if(-not $GapBlock){$GapBlock='ON'}   # 2026-12-30 gap_block.py: FTMO 'gap trading' (both phases)
+if($GapBlock -eq 'ON' -and $WeekendFlat -ne 'ON'){Write-Host 'Gap-trading block needs the weekend / holiday flat helper (weekend flat is OFF): gap block OFF.' -ForegroundColor Yellow;$GapBlock='OFF'}
+if($GapBlock -eq 'ON'){Write-Host 'Gap-trading block: ON - no new trades or stop orders from 2 h before any market close of 2 h or more (weekends, holidays). Open trades are kept until the flat time.' -ForegroundColor Cyan}else{Write-Host 'Gap-trading block: OFF - EAs may open trades in the last 2 h before a weekend / holiday close (FTMO forbidden practice).' -ForegroundColor Yellow}
 $NoOpposite=Read-CalyxNoOpposite $NoOpposite ([bool]$ValidateOnly)   # Calyx No Opposite (2026-11-17)
 $NewsGuard=Read-CalyxNewsGuard $NewsGuard ([bool]$ValidateOnly) $(if($Phase -eq 'Funded'){'2'}else{'OFF'})   # Calyx News Guard (2026-11-18): FTMO funded Standard = 2 min; challenges exempt
 $NasdaqRiskFactor=Read-CalyxNasdaqFactor $NasdaqRiskFactor ([bool]$ValidateOnly)   # asked; Enter = 0.75 (2026-11-19)
@@ -489,7 +493,7 @@ foreach($entry in $selectedEntries){
     $inputs['FTMOReferenceBalance']=$initial.ToString('G17',[Globalization.CultureInfo]::InvariantCulture)
     $inputs['FTMOStartUtcTime']=[string]$reference.start_utc;$inputs['FTMOPhase']=[string]$phaseNumber
     $inputs['FTMORiskCapPercent']=$capText
-    $inputs['FTMOTotalRiskMultiple']=Get-CalyxCapMultiple $TotalRiskCap;$inputs['FTMOSymbolRiskMultiple']=Get-CalyxCapMultiple $SymbolRiskCap;$inputs['InpCalyxNoOpposite']=if($NoOpposite -eq 'ON'){'true'}else{'false'};$inputs['InpCalyxNewsBlock']=if($NewsGuard -ne 'OFF'){'true'}else{'false'};$inputs['FTMOEntryRiskFactor']=if([string]$entry.slug -eq 'nasdaq-5m-candle-momentum'){$NasdaqRiskFactor.ToString('G17',[Globalization.CultureInfo]::InvariantCulture)}else{'1.0'};$inputs['FTMOMinLotMaxMultiple']=if($MinLot -eq 'OFF'){'0.0'}else{$MinLot};$inputs['FTMO1FloorStop']=if($FloorStop -eq 'OFF'){'false'}else{'true'}
+    $inputs['FTMOTotalRiskMultiple']=Get-CalyxCapMultiple $TotalRiskCap;$inputs['FTMOSymbolRiskMultiple']=Get-CalyxCapMultiple $SymbolRiskCap;$inputs['InpCalyxNoOpposite']=if($NoOpposite -eq 'ON'){'true'}else{'false'};$inputs['InpCalyxNewsBlock']=if($NewsGuard -ne 'OFF'){'true'}else{'false'};$inputs['FTMOGapBlock']=if($GapBlock -eq 'ON'){'true'}else{'false'};$inputs['FTMOEntryRiskFactor']=if([string]$entry.slug -eq 'nasdaq-5m-candle-momentum'){$NasdaqRiskFactor.ToString('G17',[Globalization.CultureInfo]::InvariantCulture)}else{'1.0'};$inputs['FTMOMinLotMaxMultiple']=if($MinLot -eq 'OFF'){'0.0'}else{$MinLot};$inputs['FTMO1FloorStop']=if($FloorStop -eq 'OFF'){'false'}else{'true'}
     $inputs['FTMO1TargetPercent']='10.0'
     $inputs['FTMO1MaxLossPercent']='10.0'
     $inputs['FTMO1DailyLossPercent']='3.0'
@@ -553,7 +557,7 @@ for($i=0;$i -lt $portfolio.Count;$i++){
 $order=((1..$portfolio.Count | ForEach-Object {'chart{0:D2}.chr' -f $_}) -join "`r`n")+"`r`n"
 [IO.File]::WriteAllText((Join-Path $profile 'order.wnd'),$order,$unicode)
 Test-ManagedProfile $profile $portfolio 'Best 1-Step 1-Step installed profile'
-Add-CalyxWeekendFlatChart $WeekendFlat $profile $dataRoot ([string]$portfolio[0].BrokerSymbol) ''   # Calyx Weekend Flat (2026-11-11)
+Add-CalyxWeekendFlatChart $WeekendFlat $profile $dataRoot ([string]$portfolio[0].BrokerSymbol) '' $(if($GapBlock -eq 'ON'){120}else{0})   # Calyx Weekend Flat (2026-11-11)
 Add-CalyxNewsGuardChart $NewsGuard $profile $dataRoot ([string]$portfolio[0].BrokerSymbol) ''   # Calyx News Guard (2026-11-18)
 if($chosen.write){                                       # first install or rerun: always a fresh baseline (owner 2026-11-03)
     [void](New-Item -ItemType Directory -Path (Split-Path -Parent $statePath) -Force)

@@ -13,13 +13,13 @@ WIN = {'winter': ('2025.11.17', '2026.01.10'), 'summer': ('2026.05.18', '2026.07
 
 def harness():
     spec = importlib.util.spec_from_file_location('baseline', PACKAGE / 'No Wick Candle Raw 2026-09-25/run_nw.py'); b = importlib.util.module_from_spec(spec); spec.loader.exec_module(b)
-    b.ROOT = H; b.OUT = H / 'tester'; b.STATUS = b.OUT / 'status.json'; b.OUT.mkdir(exist_ok=True); return b
+    b.ROOT = H; b.OUT = H / os.environ.get('CWF_OUT', 'tester'); b.STATUS = b.OUT / 'status.json'; b.OUT.mkdir(exist_ok=True); return b
 
 
 def run():
     b = harness(); assert not b.isolated_running(), 'Tester is occupied'
     import shutil
-    dest = b.TESTER / 'MQL5/Experts/CalyxWeekendFlatTest'; dest.mkdir(parents=True, exist_ok=True); shutil.copy2(H / 'Calyx Weekend Flat.ex5', dest / 'cwf.ex5')
+    dest = b.TESTER / 'MQL5/Experts/CalyxWeekendFlatTest'; dest.mkdir(parents=True, exist_ok=True); shutil.copy2(Path(os.environ['CWF_EX5']) if os.environ.get('CWF_EX5') else H / 'Calyx Weekend Flat.ex5', dest / 'cwf.ex5')   # 2026-12-30: CWF_EX5 / CWF_OUT = v1.10 regression run
     b.CONFIG.update(deposit=10000, currency='USD', model=4, execution_delay_ms=150, profile='Calyx Research Empty', timeout_seconds=3600, period='M1',
                     expert_dir='CalyxWeekendFlatTest', expert_file='cwf.ex5', controls={}, variants={'CWF': {'label': 'CWF', 'inputs': {}}},
                     common_inputs=dict(InpEnabled='true', InpLeadMinutes='30', InpMinBreakMinutes='120', InpHolidayRules='true', InpHolidayFlatHourNY='12', InpHolidayFile='',
@@ -38,7 +38,7 @@ def ny(utc):
 def report():
     out = {}
     for sym, w in CASES:
-        d = H / 'tester' / f'nw-{sym}-CWF-{w}'
+        d = H / os.environ.get('CWF_OUT', 'tester') / f'nw-{sym}-CWF-{w}'
         T = json.loads(gzip.open(d / 'trades.json.gz').read()); j = gzip.open(d / 'journal.txt.gz').read().decode('utf-8', 'replace')
         closes = [l for l in j.splitlines() if 'CWF_CLOSE ' in l and 'Core' in l]
         rows = []
@@ -59,7 +59,7 @@ def report():
         cnt = {}
         for r in rows: k = r['close_ny'][:3] + ' ' + r['close_ny'][-5:]; cnt[k] = cnt.get(k, 0) + 1
         out[f'{sym}-{w}']['close_times'] = dict(sorted(cnt.items(), key=lambda kv: -kv[1])[:12])
-    (H / 'TEST_RESULTS.json').write_text(json.dumps(out, indent=1), encoding='utf-8')
+    (H / ('TEST_RESULTS_V110.json' if os.environ.get('CWF_OUT') else 'TEST_RESULTS.json')).write_text(json.dumps(out, indent=1), encoding='utf-8')
     for k, v in out.items(): print(k, 'trades', v['trades'], 'helper closes', v['helper_closes'], 'held>72h', len(v['held_over_72h']), v['close_times'], v['summary'][-60:])
 
 
