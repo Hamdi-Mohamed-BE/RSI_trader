@@ -2211,6 +2211,12 @@ of what is currently attached to a live terminal.
   Stage 5 (PLAN.md frozen; optimize.py -> OPT.json, oos.py -> OOS.json, OPT.png; 480 structures + 960 exits per universe): picks US100 top 5 monthly mcap + 4 ATR stop + own SMA200 filter,
   SP500 top 3 monthly 63-day momentum + 6 ATR chandelier + SMA200 filter: both beat raw in dev and validation, but walk-forward FAIL (p 0.66 / 0.75) and OOS 2025-26 worse
   (US100 CAGR 3.6% vs raw 5.0%; SP500 -10.8% DD 41.5% vs +5.0%; QQQ +15.1%) -> NOT QUALIFIED, keep raw. 2000 data download (prices2000/) started; SEC shares start ~2009.
+- 2026-12-30: Top Stocks from 2000 (`Top Stocks System 2026-12-30/run2000.py` -> RESULTS2000.json, RAW2000.png, FREQ2000.png; env TS_PRICES=prices2000 TS_BACKFILL=1
+  TS_FROM=1999-01-04): share counts 1999-2010 parsed from SEC 10-K / 10-Q cover pages (sec_cover.py; 'N million' wording, Google classes summed, predecessor CIKs for XOM / DIS /
+  DD / APA / MDT / BLK / AVGO / CI; raw.py fixes: XBRL typo filter first (AEP x1M), cover rows by filed date). Yearly top lists match the known leaders (2000 MSFT GE CSCO WMT INTC).
+  2000-01-03 -> 2026-12-30, $300: Top 3 monthly +968% CAGR 9.2% DD 68.6%; Top 5 +708% 8.1%; Top 1 +287% 5.1% DD 78.5%; Top 3 W / Q / Y 7.2 / 9.0 / 7.6%; US100 Top 3 7.7%;
+  SPY +703% 8.0% DD 55.2%, QQQ +737% 8.2% DD 83%. Edge since 2015 (21% CAGR) mostly vanishes from 2000; ~465 delisted small tickers lack prices (survivorship).
+  Same day `Best Plus 16 Out Of Sample 2026-12-30/dl4.py` -> DL4.json: 2-Step 4% daily limit (reserve / latch / close-all) = identical results (never reached at 0.25%); not built.
 - 2026-12-30: owner bought an FTMO 2-Step $25k by mistake (refund asked by email, order 25247543; do not trade it until FTMO answers). Best Plus 16 2-Step search
   (`Best Plus 16 Out Of Sample 2026-12-30/ftmo2step.py` -> FTMO2S_25.json, firm engine, picked on 2022-23 starts): challenge 0.25% + close all at target, funded 0.25% firm limits only.
   $25k IN all 2022-25: pass <= 60 / 180 d 53.4 / 95.0%, lost 0%, median 57 d, 12 m paid median $16,971, funded lost 12 m 5.3% (2024-25 starts 11.1%); OOS 2020-21 100% / 0%, $16,011.

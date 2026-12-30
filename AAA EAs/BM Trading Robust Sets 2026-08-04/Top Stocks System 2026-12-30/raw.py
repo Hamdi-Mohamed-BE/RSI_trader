@@ -43,8 +43,11 @@ def shares_series(t, P):
             if key not in best or pri < best[key][0] or (pri == best[key][0] and r['filed'] < best[key][1]['filed']): best[key] = (pri, r)
     rows = [r for _, r in best.values() if r['val'] > 0]
     sp = P[t]['Stock Splits'] if t in P else None
+    if BACKFILL and rows:   # 2026-12-30 fix (AEP 2010-11 x1,000,000 typos in two filings in a row slipped past the local filter): XBRL rows get the global median filter first
+        _a = lambda r: r['val'] * (split_after(sp, pd.Timestamp(r['end'])) if sp is not None else 1.0)  # noqa: E731
+        _m = float(np.median([_a(r) for r in rows])); rows = [r for r in rows if _m / 5 <= _a(r) <= _m * 5]
     if BACKFILL:   # 2000 mode: SEC cover-page counts (sec_cover.py) before the first XBRL date; as of the filing date; local outlier filter instead of the global median
-        cf = RAW / 'sec_cover' / f'{t}.json'; first = min((r['end'] for r in rows), default='9999')
+        cf = RAW / 'sec_cover' / f'{t}.json'; first = min((r['filed'] for r in rows), default='9999')   # 2026-12-30 fix: by FILED date (XBRL comparatives end in 2008 but were filed in 2009 -> MSFT / WMT / JNJ had a 2008-09 -> 2009-10 gap)
         if cf.exists():
             rows += [dict(filed=c['filed'], end=c['filed'], val=c['val'], accn=c['acc']) for c in json.loads(cf.read_text()) if c['val'] and c['filed'] < first]
         rows = sorted((r for r in rows if r['val'] > 0), key=lambda r: r['end'])
