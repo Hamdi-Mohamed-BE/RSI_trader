@@ -726,12 +726,12 @@ function Main {
         return
     }
     if (-not $RiskMode) { $script:RiskMode='PERCENT' }   # owner 2026-12-08: always a percentage of the current balance
-    if ($RiskValue -eq 0) {   # owner 2026-12-09: the user chooses the risk (Enter = 0.5%, the tested value)
+    if ($RiskValue -eq 0) {   # owner 2026-12-30: Enter = 0.25% (same as the FTMO one-click challenge; Best Plus 16 Out Of Sample 2026-12-30)
         Write-Host ''
         Write-Host 'RISK PER TRADE - % of the CURRENT balance, the same for every EA (the lots follow the balance on every new trade):' -ForegroundColor Cyan
-        Write-Host '  0.25 = low    0.5 = recommended (tested)    1 = high    any value above 0 and up to 10'
-        $a=(Read-Host 'Risk % per trade [0.5]').Trim().Replace(',','.')
-        $v=0.0; if (-not $a) { $v=0.5 } elseif (-not [double]::TryParse($a,[Globalization.NumberStyles]::Float,[Globalization.CultureInfo]::InvariantCulture,[ref]$v)) { throw 'Type a number, e.g. 0.5' }
+        Write-Host '  0.25 = recommended (default, same as the FTMO one-click)    0.5 = previous default    1 = high    any value above 0 and up to 10'
+        $a=(Read-Host 'Risk % per trade [0.25]').Trim().Replace(',','.')
+        $v=0.0; if (-not $a) { $v=0.25 } elseif (-not [double]::TryParse($a,[Globalization.NumberStyles]::Float,[Globalization.CultureInfo]::InvariantCulture,[ref]$v)) { throw 'Type a number, e.g. 0.5' }
         $script:RiskValue=$v
     }
     Write-Host ('CALYX - BEST PLUS 16 PORTFOLIO (NO GUARD): risk {0} {1} of the CURRENT BALANCE per trade on every EA (Nasdaq 5M factor {2})' -f $RiskValue, $(if ($RiskMode -eq 'PERCENT') {'%'} else {'USD'}), $NasdaqRiskFactor) -ForegroundColor Green

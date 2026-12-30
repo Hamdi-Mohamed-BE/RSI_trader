@@ -163,7 +163,7 @@ def firm_installer(s, prof):
 
 
 def bat(title, lines, call):
-    t = '@echo off\nsetlocal\ntitle ' + title + '\necho.\n' + ''.join('echo  ' + x.replace('%', '%%') + '\n' for x in lines) + 'echo.\n' + call + '\nset "CALYX_EXIT=%ERRORLEVEL%"\nif /I not "%~1"=="-ValidateOnly" pause\nexit /b %CALYX_EXIT%\n'
+    t = '@echo off\nsetlocal\ntitle ' + title + '\necho.\n' + ''.join('echo  ' + re.sub(r'([<>|&^])', r'^\1', x.replace('%', '%%')) + '\n' for x in lines) + 'echo.\n' + call + '\nset "CALYX_EXIT=%ERRORLEVEL%"\nif /I not "%~1"=="-ValidateOnly" pause\nexit /b %CALYX_EXIT%\n'
     return t.replace('\n', '\r\n').encode('ascii', 'replace')
 
 

@@ -129,10 +129,11 @@ def build_noguard():
     for name_ in ('Installer-Helpers.ps1', 'Probe-MT5.py', 'Calyx Weekend Flat.ex5'): shutil.copy2(b1ng / name_, NG / name_)
     B1.ng_risksupport()
     text = B1.BL.read(b1ng / 'Install-Portfolio.ps1')
+    RISK025 = [('# owner 2026-12-09: the user chooses the risk (Enter = 0.5%, the tested value)', '# owner 2026-12-30: Enter = 0.25% (same as the FTMO one-click challenge; Best Plus 16 Out Of Sample 2026-12-30)', 1), ("Write-Host '  0.25 = low    0.5 = recommended (tested)    1 = high    any value above 0 and up to 10'", "Write-Host '  0.25 = recommended (default, same as the FTMO one-click)    0.5 = previous default    1 = high    any value above 0 and up to 10'", 1), ("Read-Host 'Risk % per trade [0.5]'", "Read-Host 'Risk % per trade [0.25]'", 1), ('if (-not $a) { $v=0.5 } elseif', 'if (-not $a) { $v=0.25 } elseif', 1)]
     for old, new, count in [('.Count -ne 11', '.Count -ne ' + str(len(ROSTER)), 3), ('CALYX - BEST 1-STEP PORTFOLIO (NO GUARD)', 'CALYX - BEST PLUS 16 PORTFOLIO (NO GUARD)', None),
                             ("UK100 = @('UK100'", "BTCUSD = @(" + ', '.join("'" + x + "'" for x in BTC_ALIASES) + "); UK100 = @('UK100'", 1),
                             ("@('USDJPY', 'USTEC', 'XAUUSD', 'UK100')", "@('USDJPY', 'USTEC', 'XAUUSD', 'UK100', 'BTCUSD')", 1),
-                            ('CalyxBest1StepSetup', 'CalyxBestPlus16Setup', None)]:
+                            ('CalyxBest1StepSetup', 'CalyxBestPlus16Setup', None)] + [(o, n, c) for o, n, c in RISK025]:   # owner 2026-12-30: no-guard Enter = 0.25%
         found = text.count(old); assert found and (count is None or found == count), (old, found); text = text.replace(old, new)
     B1.BL.write(NG / 'Install-Portfolio.ps1', text)
     B1.BL.save(NG / 'Package.json', dict(version=f'{VERSION}-NOGUARD', profile='Calyx BESTPLUS16 NOGUARD', entries=entries, orb_keys=[e for e in b1.get('orb_keys', []) if e in ROSTER],
