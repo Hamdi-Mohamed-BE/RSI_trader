@@ -2,10 +2,11 @@
 setlocal
 title Calyx - Best Plus 16 - Exness (no guard)
 echo.
-echo  BEST PLUS 16 - NO GUARD (for a normal broker account, e.g. Exness demo). 16 charts, every EA risks the %% you type of the CURRENT balance (Enter = 0.5%%).
-echo  EAs: Nasdaq 5M (EMA120 trail, skip while holding, DI asked), USDJPY London, Gold EMA3, US100 Selective ORB V3, Gold RSI VWAP, Gold ORB Volume Profile,
+echo  BEST PLUS 16 - NO GUARD (for a normal broker account, e.g. Exness demo). 18 charts, every EA risks the %% you type of the CURRENT balance (Enter = 0.5%%).
+echo  Only EAs with 30R+ on FTMO prices 2022-26 (2026-12-30): Nasdaq 5M (EMA120 trail, skip while holding, DI asked), USDJPY London, Gold EMA3,
 echo  Nasdaq Overnight Bias ORB, Gold Channel Breakout, Nasdaq Morning Momentum, USDJPY Gotobi, Nasdaq Efficiency Breakout, Gold Donchian Scalper,
-echo  NQ Premarket Box B2, BTC Channel Breakout (weekdays only), USDJPY Breakout NYC + USDJPY Breakout Daily (merged range EA, 2 charts).
+echo  Gold NightFollow B, Gold Range Breakout, NQ Premarket Box A1 + B2, Nasdaq Noise Band, Nasdaq Relative Strength (needs US500 in Market Watch),
+echo  BTC Channel Breakout (weekdays only), USDJPY Breakout NYC + USDJPY Breakout Daily (merged range EA, 2 charts).
 echo  Same settings as the simulation: weekend / holiday flat ON, news guard OFF, no-opposite OFF. No prop limits, no daily stop: every EA always trades.
 echo  Before you continue: MT5 open and logged in on the Exness account (hedging), Algo Trading OFF. MT5 restarts into a new profile with Algo Trading OFF.
 echo.

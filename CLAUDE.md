@@ -2159,6 +2159,38 @@ of what is currently attached to a live terminal.
   UPDATED same day (owner): P5 BATs = 3 EAs only - Morning Momentum, ONB, NEB may close others (rank 100, FTMOPriorityTriggerMin 100; backup priority_close.before-three.py).
   P5_THREE.json (since 2020 stream S20_STDNAS: 2020 FTMO/Dukascopy, 2021 Exness, 2022- FTMO): 2022-25 starts 3 y $211.0k vs $181.7k, 2026 $77.9k vs $77.7k, 2020-21 starts funded lost
   90.8% vs 36.6%. Harness 4/4 PASS again. Pending-order rule built too (FTMOPendingNoRisk, -PendingRule, default OFF, no BAT uses it): PN.json funded lost 84.5% -> not used.
+- 2026-12-30: `Prop Firm Combos 2026-12-30/` (owner: profile combos for "pipfunding" = FundingPips (assumed, not confirmed) and other firms; PLAN.md frozen, research only).
+  OVERLAP.json: every pair of DIFFERENT profiles holds opposite same-symbol positions across accounts (84-505 days 2022-26) -> forbidden at FTMO / FundingPips / FundedNext; allowed
+  combos = COPY (same profile, no-opposite ON on every account) or SPLIT (Steady US100 EAs vs gold / USDJPY / BTC EAs). Firm engine + guard grid = Three Profiles firm_guards (search on
+  2020-23 starts = in-sample), FTMO 1-Step = installed Steady guard; FundingPips = Swing (+10% fee, $10/lot XAU/JPY assumed RT) + no in-account opposite. Singles 3 y median net (2020-23 starts):
+  Steady FTMO 2-Step $208k, FP Std $198k, The5ers $196k, FP Pro $158k, FTMO 1-Step $154k (no-opp $149k), FN $25k $51k; unseen 2024-25 starts 12 m: $70k / $65k / $66k / $55k / $54k.
+  Best combos: COPY Steady FTMO 2-Step + FP Std + The5ers $601k / 3 y ($3.1k fees); + FTMO 1-Step $743k; SPLIT 2 x FTMO 1-Step $221k (< one Steady account x2). SINGLES.png, COMBOS.png.
+  Copies are fully correlated; FundingPips forbids VPS (home PC); FN EA add-on fee not modelled; The5ers copy-trading clause unclear. Nothing built.
+  $25k accounts (*25.py, *_25.json; same picks, fees from third-party listings: FTMO 2-Step EUR 250, 1-Step EUR 199, FP Std $156 / Pro $109 + 10%, The5ers $195): Steady 3 y median
+  FTMO 2-Step $51.9k, FN $50.8k, FP Std $49.6k, The5ers $48.6k, FP Pro $39.7k, FTMO 1-Step $38.4k; COPY FTMO 2-Step + FP Std + The5ers $149.7k, + FN $201.4k (fees $1.6k).
+  stats25.py -> STATS_25.json (first attempt, 12 m funded): COPY FTMO 1-Step + FP Std + The5ers $134.1k ($537k at $100k). FINDING (f1check.py): FTMO 1-Step with the no-opposite filter
+  (needed for copies) is much worse on 2024-25 starts: pass 93.3% / funded lost 12 m 45.9% vs the normal Steady stream 100% / 0% (same at $100k) - dropping the later opposite trade removes hedges.
+- 2026-12-30: `All EAs Ranked 2026-12-30/` (rank.py -> RANK.json / RANK.png): all 26 EAs of the current profiles ranked by R on FTMO prices 2022-01 -> 2026-12 (each alone, 0.5% = 1R,
+  COMPARE / COMPARE2 + NightFollow B stage-B native): NEB +228R, USDJPY NYC +160R, NQ A1 +139R, USDJPY Daily +123R, ONB +120R, Nasdaq 5M +118R, NQ B2 +114R, MOM +102R ... XAU RSI VWAP +17R,
+  Selective V3 +8R, US100 ORB NY M30 +1R. BEST PLUS 16 = 30R+ ONLY (owner "update 16 profile to have all eas that made 30R+ only"): FIRM-BESTPLUS16-20261230-30R18, 18 charts (name kept):
+  - ORB VP VC; + Gold Range Breakout, NQ Box A1, Noise Band, Relative Strength (exact Packages/Best1Step / Aggressive / ProfileB no-guard files; guarded via profile_plus16.py, backups
+  profile_plus16.before-30r.py, build.before-30r.py). UK100 Monday dip +29.7R excluded. 5 New Profiles/Best Plus 16 BATs -ValidateOnly PASS. Roster NOT profile-simulated. Not installed, not pushed.
+- 2026-12-30: `Steady Last Two Weeks 2026-12-30/` (owner: Steady last week + this week; FTMO terminal not running -> Exness isolated tester Model 4, data to 12-30 13:36 UTC; week.py = fresh FTMO
+  1-Step from Mon 12-21, one-click guard rules): $10k guard last week 19 trades -2.46R (-$86), this week 8 trades -0.71R (-$49), end $9,865, no limit touched; no guard same trades.
+  $100k guard -1.92R / -0.98R (2 refusals). Losers NEB -1.55R, BTC -1.35R, Range Breakout this week -1.17R; winners Donchian +1.31R, NQ B2 last week +1.10R.
+- 2026-12-30: `Best Plus 16 18 FTMO Sim 2026-12-30/` (owner: FTMO sim of the 18-chart Best Plus 16): FTMO-price streams 2022-26, P18 +1,687R PF 1.39 DD 50.4R (P15 +1,360R DD 35.9R).
+  FTMO 1-Step $100k 0.5% guard: P18 pass <=180 85.0% lost 15.0% funded lost 12 m 80.6% 3 y median $43.4k (P15 87.7 / 12.3 / 86.6 / $41.0k); no guard P18 36.2% pass. Steady 12 = 94.2 / 0 / 0 / $175.8k.
+  Current 12 last two weeks also run (`Steady Last Two Weeks 2026-12-30/` WEEKS-CUR.json): $10k guard -0.70R / -0.38R. Live FTMO $10k (LIVE-FTMO.json to 12-26) ran the OLD roster
+  (EMA3 -$41.65, RSI VWAP -$38.13) = -$143.37 by 12-24 vs sims Steady -$86 / Current -$39.
+- 2026-12-30: `Steady Add USDJPY Breakouts 2026-12-30/` (run2.py -> RESULTS2.json; owner: Steady + USDJPY NYC + Daily at half risk each, guard / no guard; one-click Steady rules, FTMO 1-Step
+  $100k 0.5%, trailing floor, 2022-25 weekday starts, FTMO prices; UJ lanes unit_risk x2). Stream 2022-26 +833R PF 1.45 DD 22.6R 118/month -> +971R PF 1.43 DD 24.3R 157/month.
+  Guard: pass <=60/180 d 61.5/95.0 -> 50.2/92.4%, lost 0/0%, median 48 -> 60 d, funded lost 12 m 0/0%, 3 y median $182.4k -> $153.4k, 2026 path $77.7k -> $39.3k. No guard: pass <=180 88.6 -> 79.0%,
+  lost 11.4 -> 21.0%, funded lost 12 m 81.6 -> 90.3%, 3 y median $34.8k -> $35.6k. Worse with the guard -> not added. live_10k payout_median in RESULTS2.json is WRONG (date offset bug); pass dates OK.
+  `FTMO Live Check 2026-12-30/README.md`: live FTMO $10k -$283.52 closed vs sims -$88 explained (old roster last week, week.py ignores the BTC pending pair in the daily reserve -> fix needed, 12-30 not in sim).
+- 2026-12-30: `Steady Last Two Weeks 2026-12-30/` v2 (README): week.py reserves Gold Breakout XAU/BTC pending pairs like the live guard; Steady $10k guard this week -$62 (v1 -$49) vs live
+  Mon-Tue -$80; MT5 tester never tests the current (incomplete) day: runs end at today 00:00.
+- 2026-12-30: Steady WITHOUT the BTCUSD chart (`Steady Add USDJPY Breakouts 2026-12-30/run3.py` -> RESULTS3.json, same rules/engine as RESULTS2): stream 2022-26 +810R PF 1.46 DD 26.2R vs +833R DD 22.6R.
+  Guard: pass <=180 95.3 vs 95.0%, challenges lost 4.7 vs 0%, funded lost 12 m 49.5 vs 0%, 3 y median $56.7k vs $182.4k; 2026 path $91.2k vs $77.7k. Keep BTC. (run3 live payout dates fixed.)
 - ACTIVE PROFILE (owner 2026-12-29: "from now on our active profile is the steady one with current version"): Steady 12 FIRM-STEADY12-20261229-NAS14 (14 charts) via the
   one-click FTMO BATs in `AAA EAs/New Profiles/Steady 12/FTMO 1-Step/`. "The profile" = Steady 12; change other profiles only when asked.
 - Active portfolio: `AAA EAs/BM Trading Robust Sets 2026-08-04`

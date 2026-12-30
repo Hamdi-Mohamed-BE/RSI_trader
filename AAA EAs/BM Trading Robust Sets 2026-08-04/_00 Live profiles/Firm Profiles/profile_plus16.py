@@ -15,12 +15,15 @@ def load(name, path):
 
 AG = load('profile_agg_for_plus16', HERE / 'profile_agg.py'); PA = AG.PA; B1 = AG.B1
 read, write, sub1, sha = B1.read, B1.write, B1.sub1, B1.sha
-FROM_B1 = ['nasdaq-5m-candle-momentum', 'usdjpy-london-open-momentum', 'ema3', 'orb-volume-profile-volume-confirmed', 'overnight-bias-orb', 'gold-breakout-ql',
-           'morning-momentum', 'usdjpy-gotobi', 'nasdaq-efficiency-breakout', 'donchian-scalper', 'gold-nightfollow-b']   # 2026-12-29 owner: XAU RSI VWAP + US100 Selective ORB V3 removed, Gold NightFollow B added (15 charts; name kept)
+FROM_B1 = ['nasdaq-5m-candle-momentum', 'usdjpy-london-open-momentum', 'ema3', 'overnight-bias-orb', 'gold-breakout-ql',
+           'morning-momentum', 'usdjpy-gotobi', 'nasdaq-efficiency-breakout', 'donchian-scalper', 'gold-nightfollow-b', 'range-breakout-gold']   # 2026-12-29 owner: XAU RSI VWAP + US100 Selective ORB V3 removed, Gold NightFollow B added (15 charts; name kept)
+# 2026-12-30 owner "update 16 profile to have all eas that made 30R+ only" (All EAs Ranked 2026-12-30/RANK.json, FTMO prices 2022-26): ORB VP Volume Confirmed (+26.7R) removed;
+# + Gold Range Breakout (+75.9R), NQ Box A1 (+138.7R), Noise Band Nasdaq (+88.1R), Relative Strength (+68.0R) -> 18 charts (name kept). UK100 Monday dip +29.7R stays out.
 OLD_NG = LIVE / 'Firm Profiles/before-nightfollow-Packages-BestPlus16'   # EMA3 is no longer in Packages/Best1Step (Range Breakout swap 2026-12-26): its exact tested files come from the previous Best Plus 16 package
 UJ = ['usdjpy-breakout-nyc', 'usdjpy-breakout-daily']
-ROSTER = FROM_B1 + ['nq-box-b2', 'btc-gold-breakout'] + UJ
-TAG = 'P16'; VERSION = 'FIRM-BESTPLUS16-20261229'; SCRIPT = 'Install-BestPlus16-Firms.ps1'; NG = LIVE / 'Packages/BestPlus16'
+FROM_AGG = ['nq-box-a1', 'noise-band-nasdaq']; FROM_PB = ['relative-strength']   # no guard: exact Packages/Aggressive and Packages/ProfileB files
+ROSTER = FROM_B1 + ['nq-box-b2', 'btc-gold-breakout'] + FROM_AGG + FROM_PB + UJ
+TAG = 'P16'; VERSION = 'FIRM-BESTPLUS16-20261230-30R18'; SCRIPT = 'Install-BestPlus16-Firms.ps1'; NG = LIVE / 'Packages/BestPlus16'
 BTC_SRC = HERE / 'EA/Gold Breakout QL BTC.mq5'   # = Best 1-Step Gold Breakout source + InpWeekdaysOnly (default false = unchanged)
 BTC_MAGIC = '26122531'; BTC_ALIASES = ['BTCUSD', 'BTCUSDT', 'BTCUSD.', 'BTC/USD', 'BITCOIN', 'BTCUSDm']
 
@@ -45,14 +48,15 @@ def configure():
                 'btc-gold-breakout': dict(label='BTC Gold Breakout', symbol='BTCUSD', timeframe='M30', period=30, source=B1.GB_SRC, preshim=True)}
     PA.TEXT = {'nq-box-b2': AG.NQB_TEXT, 'btc-gold-breakout': lambda noguard: ''}
     PA.INPUTS = {'nq-box-b2': AG.NQB_INPUTS, 'btc-gold-breakout': btc_inputs}
-    for k in UJ: PA.EXTRA[k] = AG.EXTRA[k]; PA.TEXT[k] = AG.TEXT[k]
+    for k in UJ + ['nq-box-a1']: PA.EXTRA[k] = AG.EXTRA[k]; PA.TEXT[k] = AG.TEXT[k]
+    PA.INPUTS['nq-box-a1'] = AG.PB.nqa1_inputs   # noise-band-nasdaq / relative-strength: Best 1-Step native code (as Profiles A / B)
     PA.INPUTS['usdjpy-breakout-nyc'] = lambda: AG.uj_inputs('g7', True); PA.INPUTS['usdjpy-breakout-daily'] = lambda: AG.uj_inputs('g8', True)
     PA.ALIASES = {'BTCUSD': BTC_ALIASES}; PA.GUARD_INPUTS = set()
-    B1.CC.LABELS.update({'nq-box-b2': 'Nasdaq Premarket Box', 'btc-gold-breakout': 'BTC Channel Breakout'})
+    B1.CC.LABELS.update({'nq-box-b2': 'Nasdaq Premarket Box', 'btc-gold-breakout': 'BTC Channel Breakout', 'nq-box-a1': 'Nasdaq Premarket Box A1'})
 
 
 def build_guarded(folder='Firm Best Plus 16'):
-    configure(); PA.setup_b1(LIVE / folder); B1.WORD = 'fifteen'
+    configure(); PA.setup_b1(LIVE / folder); B1.WORD = 'eighteen'
     inc = B1.P4.flat_include
 
     def flat_include(slug, target, shim, noguard):
@@ -114,17 +118,18 @@ def build_noguard():
     st = st.replace('InpMagic=26120301\n', 'InpMagic=' + BTC_MAGIC + '\nInpWeekdaysOnly=true\n'); write(NG / 'Sets/btc-gold-breakout.set', st)
     entries.append(dict(gb, key='btc-gold-breakout', label='BTC Gold Breakout', canonical='BTCUSD', magic=int(BTC_MAGIC), expert='Experts/' + bname + '.ex5', settings='Sets/btc-gold-breakout.set',
                         inputs=dict(gb['inputs'], InpMagic=BTC_MAGIC, InpWeekdaysOnly='true'), research_source=str(BTC_SRC), research_sha256=sha(BTC_SRC)))
-    agng = LIVE / 'Packages/Aggressive'; ag = json.loads(read(agng / 'Package.json'))   # USDJPY Range Merged NYC / Daily: exact Aggressive no-guard files
-    for e in ag['entries']:
-        if e['key'] not in UJ: continue
-        shutil.copy2(agng / e['expert'], NG / e['expert']); shutil.copy2(agng / e['settings'], NG / e['settings'])
-        entries.append(dict(e, copied_from='Packages/Aggressive', copied_sha256=sha(agng / e['expert'])))
+    for pkg, keys in (('Aggressive', UJ + FROM_AGG), ('ProfileB', FROM_PB)):   # USDJPY Range Merged NYC / Daily, NQ Box A1, Noise Band (Aggressive), Relative Strength (Profile B): exact no-guard files
+        src = LIVE / 'Packages' / pkg; pj = json.loads(read(src / 'Package.json'))
+        for e in pj['entries']:
+            if e['key'] not in keys: continue
+            shutil.copy2(src / e['expert'], NG / e['expert']); shutil.copy2(src / e['settings'], NG / e['settings'])
+            entries.append(dict(e, copied_from='Packages/' + pkg, copied_sha256=sha(src / e['expert'])))
     entries.sort(key=lambda e: ROSTER.index(e['key']))
     assert [e['key'] for e in entries] == ROSTER and len({e['magic'] for e in entries}) == len(ROSTER)
     for name_ in ('Installer-Helpers.ps1', 'Probe-MT5.py', 'Calyx Weekend Flat.ex5'): shutil.copy2(b1ng / name_, NG / name_)
     B1.ng_risksupport()
     text = B1.BL.read(b1ng / 'Install-Portfolio.ps1')
-    for old, new, count in [('.Count -ne 11', '.Count -ne 15', 3), ('CALYX - BEST 1-STEP PORTFOLIO (NO GUARD)', 'CALYX - BEST PLUS 16 PORTFOLIO (NO GUARD)', None),
+    for old, new, count in [('.Count -ne 11', '.Count -ne ' + str(len(ROSTER)), 3), ('CALYX - BEST 1-STEP PORTFOLIO (NO GUARD)', 'CALYX - BEST PLUS 16 PORTFOLIO (NO GUARD)', None),
                             ("UK100 = @('UK100'", "BTCUSD = @(" + ', '.join("'" + x + "'" for x in BTC_ALIASES) + "); UK100 = @('UK100'", 1),
                             ("@('USDJPY', 'USTEC', 'XAUUSD', 'UK100')", "@('USDJPY', 'USTEC', 'XAUUSD', 'UK100', 'BTCUSD')", 1),
                             ('CalyxBest1StepSetup', 'CalyxBestPlus16Setup', None)]:
@@ -132,7 +137,7 @@ def build_noguard():
     B1.BL.write(NG / 'Install-Portfolio.ps1', text)
     B1.BL.save(NG / 'Package.json', dict(version=f'{VERSION}-NOGUARD', profile='Calyx BESTPLUS16 NOGUARD', entries=entries, orb_keys=[e for e in b1.get('orb_keys', []) if e in ROSTER],
                                          default_percent=0.5, required_margin_mode=2, news=False, ftmo_guard=False, shared_daily_stop=False, adaptive_governor=False,
-                                         selection='Best 1-Step Nasdaq Skip 2026-12-26 addon.py SK_ADD (in-sample): Best 1-Step 12 (Nasdaq 5M skip) + NQ Box B2 + BTC Gold Breakout weekdays + USDJPY Range Merged NYC + Daily (owner addition). Owner 2026-12-29: XAU RSI VWAP + US100 Selective ORB V3 removed, Gold NightFollow B added (Profiles Swap NightFollow 2026-12-29).',
+                                         selection='Best 1-Step Nasdaq Skip 2026-12-26 addon.py SK_ADD (in-sample): Best 1-Step 12 (Nasdaq 5M skip) + NQ Box B2 + BTC Gold Breakout weekdays + USDJPY Range Merged NYC + Daily (owner addition). Owner 2026-12-29: XAU RSI VWAP + US100 Selective ORB V3 removed, Gold NightFollow B added (Profiles Swap NightFollow 2026-12-29). Owner 2026-12-30: only EAs with >= 30R on FTMO prices 2022-26 (All EAs Ranked 2026-12-30): - ORB VP VC, + Gold Range Breakout, NQ Box A1, Noise Band, Relative Strength (18 charts).',
                                          compatibility='MT5 demo/live hedging accounts with BTCUSD; percentage of the current balance.', no_live_installation=True, sources=dict(best1step=b1['version'])))
     paths = [NG / n for n in ('Package.json', 'Install-Portfolio.ps1', 'Installer-Helpers.ps1', 'Probe-MT5.py', 'Calyx Weekend Flat.ex5')] + sorted((NG / 'Experts').glob('*.ex5')) + sorted((NG / 'Sets').glob('*.set'))
     B1.BL.save(NG / 'Checksums.json', {str(p.relative_to(NG)).replace(chr(92), '/'): sha(p) for p in paths}); print('Built no guard Best Plus 16,', len(entries), 'charts', flush=True)

@@ -10,3 +10,12 @@ FTMO 1-Step guarded: pass <=180 d 92.0%, lost 6.7%, 3-year funded median $54.2k.
 on a normal account there is no breach rule; drawdowns at 0.5% per chart can reach ~20% or more.
 The two USDJPY charts were added on owner request after the simulation above; their effect: `Best 1-Step Nasdaq Skip 2026-12-26/ADDON16.json`.
 NQ Box B2 failed its own 2024 validation year; both additions were picked on 2020-23 data. Not installed on any terminal.
+
+## 2026-12-30 update (owner: "update 16 profile to have all eas that made 30R+ only")
+Roster = every EA of the current profiles with >= 30R on FTMO prices 2022-01 -> 2026-12 (each alone, 0.5% = 1R; `BM Trading Robust Sets 2026-08-04/All EAs Ranked 2026-12-30/RANK.json`).
+Removed: ORB VP Volume Confirmed (+26.7R). Added: Gold Range Breakout (+75.9R), NQ Box A1 (+138.7R), Noise Band Nasdaq (+88.1R), Relative Strength (+68.0R).
+= 18 charts (name kept): Nasdaq 5M, USDJPY London, EMA3, Overnight Bias ORB, Gold Breakout QL, Morning Momentum, Gotobi, Nasdaq Efficiency Breakout, Donchian,
+Gold NightFollow B, Gold Range Breakout, NQ Box B2, BTC Gold Breakout (weekdays), NQ Box A1, Noise Band, Relative Strength, USDJPY Breakout NYC, USDJPY Breakout Daily.
+UK100 Monday dip (+29.7R) stays out. Version FIRM-BESTPLUS16-20261230-30R18. New EX5s / SETs are exact copies of the tested Packages/Aggressive (NQ A1, Noise Band) and
+Packages/ProfileB (Relative Strength) no-guard files and the Best 1-Step no-guard Gold Range Breakout. This 18-chart roster has NOT been profile-simulated yet
+(the per-EA results are standalone; the sims above are for the older rosters).
