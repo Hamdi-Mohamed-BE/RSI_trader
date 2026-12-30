@@ -21,3 +21,10 @@ Not installed on any terminal. Guard live paths are not testable in the MT5 test
   $10k: pass 96.8%, lost 0.7%, but funded lost 12 m 15.2% (0.01-lot minimum = more than 0.20% on many gold trades). Worst fall from a peak 9.05% ($100k) / 9.4% ($10k, account lost 2026-06-05).
   Cost stress +0.04R per trade: pass 82% / 74%, about 1 in 3 funded accounts lost within 12 months.
 - Not installed on any terminal; the guard is not testable in the MT5 tester.
+
+## 2026-12-30 out of sample + $25k (Best Plus 16 Out Of Sample 2026-12-30/OOS.json, COMPARE25.json)
+All 18 package EAs re-run natively on 2017-2021 data (FTMO gold / USDJPY / BTC, Dukascopy US100). 2020-2021 (never used to pick the EAs or the risk):
+4,834 trades (200.6 / month, 9.3 / day) +662R PF 1.39 (2022-26: 28.4R / month, PF 1.39). One-click 0.25 / 0.20 on $25k, 2020-21 starts: pass <= 180 d 100%,
+lost 0%, median 48 d, first payout ~day 108 ~$1,900, funded lost 12 m 0%, paid 12 m median $12.6k. 2017-19 starts: pass 64.8%, lost 35% (plan for extra fees).
+Without BTC (17) or only EAs >= 40R (15): no better (within noise, slightly less paid). Steady 12 on $25k 2020-21: pass 93.1%, $9.8k.
+Exness no guard: same 18 EAs, risk prompt Enter = 0.25% (was 0.5%); no open-risk cap / daily stop on that build.

@@ -2,7 +2,7 @@
 setlocal
 title Calyx - Best Plus 16 - Exness (no guard)
 echo.
-echo  BEST PLUS 16 - NO GUARD (for a normal broker account, e.g. Exness demo). 18 charts, every EA risks the %% you type of the CURRENT balance (Enter = 0.5%%).
+echo  BEST PLUS 16 - NO GUARD (for a normal broker account, e.g. Exness demo). 18 charts, every EA risks the %% you type of the CURRENT balance (Enter = 0.25%%, same as the FTMO one-click challenge).
 echo  Only EAs with 30R+ on FTMO prices 2022-26 (2026-12-30): Nasdaq 5M (EMA120 trail, skip while holding, DI asked), USDJPY London, Gold EMA3,
 echo  Nasdaq Overnight Bias ORB, Gold Channel Breakout, Nasdaq Morning Momentum, USDJPY Gotobi, Nasdaq Efficiency Breakout, Gold Donchian Scalper,
 echo  Gold NightFollow B, Gold Range Breakout, NQ Premarket Box A1 + B2, Nasdaq Noise Band, Nasdaq Relative Strength (needs US500 in Market Watch),
