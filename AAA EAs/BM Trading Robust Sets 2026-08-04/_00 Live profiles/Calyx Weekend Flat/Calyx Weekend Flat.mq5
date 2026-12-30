@@ -1,5 +1,5 @@
 #property strict
-#property version   "1.00"
+#property version   "1.10"
 #property description "Calyx Weekend Flat (owner 2026-11-11): closes EA positions and deletes EA pending orders before every market break of 2 hours or more"
 #property description "(weekends, broker session gaps) and before US / Christmas / New Year holiday closures. FTMO Standard / 1-Step FTMO Account rule. Never opens trades."
 #include <Trade/Trade.mqh>
@@ -14,6 +14,8 @@ input bool   InpIncludeManual=false;       // also close manual trades (magic 0)
 input bool   InpDeletePending=true;        // delete EA pending orders in the same window
 input int    InpTimerSeconds=5;
 input int    InpServerUtcOffsetHours=0;    // tester only; live uses the broker clock
+input int    InpGapBlockMinutes=0;         // 2026-12-29 owner: FTMO "gap trading" - > 0 = mark every Market Watch symbol (global CGB_<symbol>) from this many minutes
+                                           // before a >= 2 h close until it reopens; the Calyx FTMO guard (FTMOGapBlock=true) then refuses new entries. 0 = off (v1.00)
 input bool   InpTestOpen=false;            // TESTER ONLY: opens 0.01 test positions so the closing logic can be audited
 
 CTrade trade;
@@ -93,7 +95,8 @@ bool HolidayWindow(string sym,datetime t,datetime &until){
 
 //---------------------------------------------------------------- session gaps (server time)
 // Returns true when t is inside [break start - lead, next session start) of a break >= InpMinBreakMinutes, or when the market is in such a break now.
-bool SessionWindow(string sym,datetime t,datetime &breakStart){
+bool SessionWindow(string sym,datetime t,datetime &breakStart){return SessionWindowLead(sym,t,breakStart,InpLeadMinutes);}
+bool SessionWindowLead(string sym,datetime t,datetime &breakStart,int lead){
    long iv_from[],iv_to[]; ArrayResize(iv_from,0); ArrayResize(iv_to,0);
    for(int d=0;d<7;d++) for(uint k=0;k<10;k++){
       datetime f,e; if(!SymbolInfoSessionTrade(sym,(ENUM_DAY_OF_WEEK)d,k,f,e)) break;
@@ -109,7 +112,7 @@ bool SessionWindow(string sym,datetime t,datetime &breakStart){
    MqlDateTime dt; TimeToStruct(t,dt); datetime weekStart=t-(dt.day_of_week*86400+dt.hour*3600+dt.min*60+dt.sec); long w=(long)(t-weekStart);
    for(int pass=0;pass<2;pass++) for(int i=0;i<m;i++){
       long a=mf[i]+pass*604800,b=mt[i]+pass*604800,na=(i+1<m?mf[i+1]:mf[0]+604800)+pass*604800; long gap=na-b;
-      if(w>=a&&w<b){ if(gap>=InpMinBreakMinutes*60&&w>=b-InpLeadMinutes*60){breakStart=weekStart+(datetime)b;return true;} return false; }
+      if(w>=a&&w<b){ if(gap>=InpMinBreakMinutes*60&&w>=b-lead*60){breakStart=weekStart+(datetime)b;return true;} return false; }
       if(w>=b&&w<na){ if(gap>=InpMinBreakMinutes*60){breakStart=weekStart+(datetime)b;return true;} return false; }
    }
    return false;
@@ -117,10 +120,11 @@ bool SessionWindow(string sym,datetime t,datetime &breakStart){
 
 // Backstop (tester audit 2026-11-11): broker session tables are fixed in server time and can end Friday an hour after the real summer close.
 // FX / metals / index CFDs close for the weekend at 17:00 New York in both seasons, so every non-crypto symbol is flat from Friday 17:00 NY - lead until Sunday 17:00 NY.
-bool WeeklyNyWindow(string sym,datetime t){
+bool WeeklyNyWindow(string sym,datetime t){return WeeklyNyWindowLead(sym,t,InpLeadMinutes);}
+bool WeeklyNyWindowLead(string sym,datetime t,int lead){
    if(SymClass(sym)==0) return false;
    datetime utc=t-SrvOffSec(); datetime nyt=utc-(NyDst(utc)?4:5)*3600; MqlDateTime n; TimeToStruct(nyt,n); int m=n.hour*60+n.min;
-   if(n.day_of_week==5) return m>=17*60-InpLeadMinutes;
+   if(n.day_of_week==5) return m>=17*60-lead;
    if(n.day_of_week==6) return true;
    if(n.day_of_week==0) return m<17*60;
    return false;
@@ -134,11 +138,27 @@ bool FlatNow(string sym,datetime t,string &why){
    return false;
 }
 
+// 2026-12-29 FTMO "gap trading": no new trades <= 2 h before a market closes for >= 2 h. Same windows as FlatNow, started InpGapBlockMinutes earlier
+// (holidays: the built-in flat start - (InpGapBlockMinutes - InpLeadMinutes)). Marks are refreshed every sweep and expire on their own if this chart stops.
+bool GapNow(string sym,datetime t){
+   datetime x=0; int lead=MathMax(InpGapBlockMinutes,InpLeadMinutes);
+   return WeeklyNyWindowLead(sym,t,lead)||SessionWindowLead(sym,t,x,lead)||HolidayWindow(sym,t+(lead-InpLeadMinutes)*60,x)||HolidayWindow(sym,t,x);
+}
+void MarkGaps(datetime t){
+   if(InpGapBlockMinutes<=0) return;
+   for(int i=SymbolsTotal(true)-1;i>=0;i--){
+      string sym=SymbolName(i,true),k="CGB_"+sym; bool on=GapNow(sym,t),had=GlobalVariableCheck(k)&&GlobalVariableGet(k)>(double)t;
+      if(on){GlobalVariableSet(k,(double)(t+3*InpTimerSeconds+30)); if(!had) PrintFormat("CWF_GAP_ON symbol=%s server=%s",sym,TimeToString(t,TIME_DATE|TIME_MINUTES));}
+      else if(GlobalVariableCheck(k)){GlobalVariableDel(k); if(had) PrintFormat("CWF_GAP_OFF symbol=%s server=%s",sym,TimeToString(t,TIME_DATE|TIME_MINUTES));}
+   }
+}
+
 //---------------------------------------------------------------- actions
 void Sweep(){
    if(!InpEnabled) return;
    datetime t=TimeTradeServer(); if((bool)MQLInfoInteger(MQL_TESTER)||t<=0) t=TimeCurrent();
    MqlDateTime d; TimeToStruct(t,d); if(d.year!=g_hol_year) BuildHolidays(d.year);
+   MarkGaps(t);
    for(int i=PositionsTotal()-1;i>=0;i--){
       ulong tk=PositionGetTicket(i); if(tk==0) continue;
       long mg=PositionGetInteger(POSITION_MAGIC); if(mg==0&&!InpIncludeManual) continue;
@@ -162,10 +182,11 @@ void TestOpen(){                                     // tester audit only: open 
 }
 
 int OnInit(){
-   if(InpLeadMinutes<0||InpMinBreakMinutes<1||InpTimerSeconds<1) return INIT_PARAMETERS_INCORRECT;
+   if(InpLeadMinutes<0||InpMinBreakMinutes<1||InpTimerSeconds<1||InpGapBlockMinutes<0) return INIT_PARAMETERS_INCORRECT;
    trade.SetDeviationInPoints(1000); trade.SetAsyncMode(false);
    MqlDateTime d; TimeToStruct(TimeCurrent(),d); BuildHolidays(d.year);
    EventSetTimer(InpTimerSeconds);
+   PrintFormat("CWF_GAP gap_block_minutes=%d",InpGapBlockMinutes);
    PrintFormat("CWF_SPEC enabled=%d lead=%d min_break=%d holidays=%d windows=%d file=%s manual=%d pending=%d srv_utc_offset_h=%.1f",InpEnabled,InpLeadMinutes,InpMinBreakMinutes,InpHolidayRules,ArraySize(g_hol),InpHolidayFile,InpIncludeManual,InpDeletePending,SrvOffSec()/3600.0);
    Sweep(); return INIT_SUCCEEDED;
 }

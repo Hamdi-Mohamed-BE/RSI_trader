@@ -30,7 +30,7 @@ if ($Phase -eq 'Challenge') {
 Write-Host '  both phases: no opposite trades ACROSS accounts, no copy trading, keep all FTMO accounts on these EAs <= $400,000'
 Write-Host ''
 Write-Host 'GUARD SETTINGS APPLIED (fixed, as simulated):' -ForegroundColor Cyan
-Write-Host '  all 18 Best Plus 16 charts | open risk <= 2.5% of the balance if every stop hits | per symbol 3x the risk per trade (Nasdaq 2%) | entries shrink to fit the room left'
+Write-Host '  all 18 Best Plus 16 charts | open risk <= 2.5% of the balance if every stop hits | per symbol: Nasdaq 2%, every other symbol 1.25% | every buy + sell pending pair counts once | entries shrink to fit the room left'
 Write-Host '  stops new entries at a 2.5% daily loss and on a +4.9% day (best-day rule) | floor buffer OFF (as agreed / simulated) | no daily entry / loser count limit (OFF: part of the tested 0.25 / 0.20 setting)'
 Write-Host '  minimum lot only if it risks <= 1.5x your risk, else skipped | Gold Breakout always places its stop orders'
 Write-Host ("  weekend / holiday flat ON | news guard {0} | Nasdaq 5M and USDJPY DI filters ON | no-opposite OFF" -f $(if ($newsMode -eq 'OFF') { 'OFF (allowed in the challenge)' } else { '+-2 min' }))

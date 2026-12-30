@@ -41,6 +41,7 @@ input bool   FTMOAllowStopOrders=false; // 2026-12-09: true on the Gold Breakout
 input long   FTMOOcoPairMagic=26120301;   // 2026-12-24 owner: this magic's buy + sell stop pair counts ONCE (larger side) in the open-risk caps; 0 = sum (old)
 input long   FTMOStopOrderMagic=0;      // 2026-12-09: that chart deletes its own stop orders (this magic) when latched / at the daily reserve / at the best-day cap
 input bool   FTMOStopOrdersNoChecks=false; // 2026-12-09 owner "always placed no matter what": that chart's stop orders skip EVERY guard check (size = selected risk, else the broker minimum lot) and are never deleted by the guard
+input bool   FTMOGapBlock=false;   // 2026-12-30 owner: FTMO 'gap trading' - true = no new entries / stop orders on a symbol while the Calyx Weekend Flat helper marks it (CGB_<symbol>, from 2 h before a >= 2 h close); false = old behaviour
 input bool   FTMOAcceptWithdrawals=true;  // 2026-12-04: a balance WITHDRAWAL after deployment (FTMO reward) re-bases the trailing high-water mark instead of failing closed; deposits still fail closed
 
 double FTMORiskBase(){double b=AccountInfoDouble(ACCOUNT_BALANCE);return MathIsValidNumber(b)&&b>0?b:FTMOReferenceBalance;}   // owner 2026-12-14: risk = % of the CURRENT balance
@@ -251,6 +252,11 @@ bool FTMOMarketFilling(const string symbol,ENUM_ORDER_TYPE_FILLING &filling) {
 long ftmo_exclude_order=0;   // 2026-12-09: dry-run re-check of an existing stop order leaves its own risk out
 bool ftmo_dry=false;
 ENUM_ORDER_TYPE FTMOMarketType(const ENUM_ORDER_TYPE t){if(t==ORDER_TYPE_BUY_STOP || t==ORDER_TYPE_BUY_LIMIT || t==ORDER_TYPE_BUY_STOP_LIMIT)return ORDER_TYPE_BUY;if(t==ORDER_TYPE_SELL_STOP || t==ORDER_TYPE_SELL_LIMIT || t==ORDER_TYPE_SELL_STOP_LIMIT)return ORDER_TYPE_SELL;return t;}
+bool FTMOGapBlocked(const string symbol){   // 2026-12-30 (gap_block.py)
+   if(!FTMOGapBlock)return false;
+   string k="CGB_"+symbol;
+   return GlobalVariableCheck(k) && GlobalVariableGet(k)>(double)TimeCurrent();
+}
 bool FTMOFreeStop(const MqlTradeRequest &q){return FTMOAllowStopOrders && FTMOStopOrdersNoChecks && q.action==TRADE_ACTION_PENDING && q.position==0 && (q.type==ORDER_TYPE_BUY_STOP || q.type==ORDER_TYPE_SELL_STOP);}
 bool FTMOExposure(const string symbol,double &total,double &same,double &reserve) {
    total=0;same=0;reserve=0;
@@ -426,6 +432,7 @@ bool FTMOOrderSend(const MqlTradeRequest &request,MqlTradeResult &result) {
       bool buy=PositionGetInteger(POSITION_TYPE)==POSITION_TYPE_BUY;
       if(old>0 && ((buy && r.sl<old) || (!buy && r.sl>old))){FTMOUnlock(lock);return FTMOReject(result,"cannot widen SL");}
    }
+   if(entry && FTMOGapBlocked(r.symbol)){FTMOUnlock(lock);return FTMOReject(result,"gap-trading window on "+r.symbol+" (<= 2 h before a market close of >= 2 h)");}   // 2026-12-30 gap_block.py
    if(entry && !FTMOFreeStop(r) && InpCalyxNewsBlock && CNO_NewsBlocked(r.symbol)){FTMOUnlock(lock);return FTMOReject(result,"news window on "+r.symbol);}
    if(entry && !FTMOFreeStop(r) && InpCalyxNoOpposite && CNO_OppositeOpen(r.symbol,CNO_Dir(r.type))){FTMOUnlock(lock);return FTMOReject(result,"no-opposite rule: opposite position open on "+r.symbol);}
    if(entry && !FTMOAdmit(r,result)){FTMOUnlock(lock);return false;}
@@ -461,6 +468,7 @@ bool FTMOOrderSend(const MqlTradeRequest &request,MqlTradeResult &result) {
 }
 // 2026-12-09: dry run of every entry check on an existing own stop order (its own risk excluded); false = delete it
 bool FTMOStopStillAdmitted(const ulong ticket) {
+   if(FTMOGapBlock && OrderSelect(ticket) && FTMOGapBlocked(OrderGetString(ORDER_SYMBOL)))return false;   // 2026-12-30 gap_block.py: before the no-checks shortcut
    if(FTMOAllowStopOrders && FTMOStopOrdersNoChecks)return true;   // owner 2026-12-09: never deleted by the guard
    if(!FTMOAllowStopOrders || !FTMOAccountOK() || !OrderSelect(ticket))return false;
    MqlTradeRequest q={};MqlTradeResult res={};

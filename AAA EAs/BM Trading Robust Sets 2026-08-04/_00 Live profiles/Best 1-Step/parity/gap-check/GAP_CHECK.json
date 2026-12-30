@@ -1,0 +1,12 @@
+[
+ "CHECK off-ignores-mark PASS | FTMOGapBlock=false, XAUUSD marked: market buy ADMITTED (Request executed)",
+ "CHECK on-refuses-market PASS | FTMOGapBlock=true, marked: market buy REFUSED (FTMO 1-Step: gap-trading window on XAUUSD (<= 2 h before a market close of >= 2 h))",
+ "CHECK close-allowed-in-window PASS | closing an open position while marked: CLOSED (Request executed)",
+ "CHECK other-symbol-mark-ignored PASS | only USDJPY marked: XAUUSD market buy ADMITTED (Request executed)",
+ "CHECK expired-mark-ignored PASS | mark expired 1 s ago (helper stopped): market buy ADMITTED (Request executed)",
+ "CHECK no-checks-stop-refused PASS | Gold Breakout no-checks BUY STOP while marked: REFUSED (FTMO 1-Step: gap-trading window on XAUUSD (<= 2 h before a market close of >= 2 h))",
+ "CHECK no-checks-stop-ok-unmarked PASS | same BUY STOP, no mark: PLACED (Request executed)",
+ "CHECK kept-stop-dropped-when-marked PASS | kept no-checks stop #6: unmarked keep=true, marked keep=false (expected true / false)",
+ "CHECK off-keeps-stop PASS | FTMOGapBlock=false, marked: keep=true (expected true = old behaviour)",
+ "HARNESS DONE"
+]

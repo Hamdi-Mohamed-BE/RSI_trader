@@ -1,0 +1,12 @@
+[
+ "SETUP magic 777 type 4 vol 0.25 price 3927.95 sl 3907.95 -> ok 10009\r",
+ "SETUP magic 777 type 5 vol 0.15 price 3867.91 sl 3887.91 -> ok 10009\r",
+ "CHECK pair-counts-once PASS | total 500.00 same 500.00 reserve 500.00 (want 500 = larger side)\r",
+ "CHECK old-rule-sums PASS | total 800.00 (want 800 = both sides)\r",
+ "SETUP magic 888 type 4 vol 0.10 price 3937.95 sl 3917.95 -> ok 10009\r",
+ "CHECK other-ea-separate PASS | total 700.00 (want 500 + 200)\r",
+ "SETUP magic 777 type 4 vol 0.05 price 3947.95 sl 3927.95 -> ok 10009\r",
+ "CHECK same-side-adds PASS | total 800.00 (want 600 + 200)\r",
+ "CHECK symbol-cap-1.25 PASS | cap 1250.00, balance 100000.00 (want 1.25% = 1250.00)\r",
+ "HARNESS DONE\r"
+]
