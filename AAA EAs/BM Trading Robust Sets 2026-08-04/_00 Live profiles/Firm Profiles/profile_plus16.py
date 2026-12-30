@@ -51,6 +51,20 @@ def guard2(g):
              "         int j=-1;for(int q=0;q<ArraySize(pk_s);q++)if(pk_s[q]==pkey){j=q;break;}\n         if(j<0){j=ArraySize(pk_s);ArrayResize(pk_s,j+1);ArrayResize(pk_y,j+1);ArrayResize(pk_b,j+1);ArrayResize(pk_x,j+1);pk_s[j]=pkey;pk_y[j]=os;pk_b[j]=0;pk_x[j]=0;}")
     g = sub1(g, "   for(int q=0;q<ArraySize(pk_s);q++){double ol=MathMax(pk_b[q],pk_x[q]);total+=ol;if(pk_s[q]==symbol)same+=ol;reserve+=ol;}",
              "   for(int q=0;q<ArraySize(pk_s);q++){double ol=MathMax(pk_b[q],pk_x[q]);total+=ol;if(pk_y[q]==symbol)same+=ol;reserve+=ol;}")
+    # 2026-12-30 owner "apply all 3 fixes" (FTMO 2-Step rules review; ftmo.com Trading Objectives / FAQ / Forbidden Trading Practices read 2026-12-30):
+    # 1) Gold Breakout "no checks" stop orders now obey the news block (funded: no order execution +-2 min around restricted news, incl. pending orders)
+    g = sub1(g, "   if(entry && !FTMOFreeStop(r) && InpCalyxNewsBlock && CNO_NewsBlocked(r.symbol)){FTMOUnlock(lock);return FTMOReject(result,\"news window on \"+r.symbol);}",
+             "   if(entry && InpCalyxNewsBlock && CNO_NewsBlocked(r.symbol)){FTMOUnlock(lock);return FTMOReject(result,\"news window on \"+r.symbol);}   // 2026-12-30 fix 1: also the no-check stop orders")
+    # 2) ... and no new stop order once the account is breached or the phase target is reached (closed) / met
+    a2 = "   if(FTMOFreeStop(r)) {   // owner 2026-12-09: no guard checks; size = selected risk (FTMOAllocationBudget), below the broker minimum lot = the minimum lot\n"
+    g = sub1(g, a2, a2 + "      if(GlobalVariableCheck(FTMOKey(\"BREACHED_\"+IntegerToString(FTMOStartUtcTime))) || GlobalVariableCheck(FTMOKey(\"TARGET_\"+IntegerToString(FTMOStartUtcTime))))return FTMOReject(result,\"stop order refused: account breached or phase target reached\");   // 2026-12-30 fix 2\n"
+             "      {double fb=AccountInfoDouble(ACCOUNT_BALANCE);if(FTMOPhase==1 && fb>=FTMOInitial()*(1.0+FTMO1TargetPercent/100.0) && (!FirmBestDayRule || ftmo1_best_day<=0.5*(fb-FTMOInitial())+0.005) && FirmDaysMet())return FTMOReject(result,\"stop order refused: phase target met\");}\n")
+    # 3) close-at-target: trigger 0.1% above the target (closing costs) and resume if the closed balance still ended below the target
+    a3 = "input bool   FirmCloseAtTarget=false;"
+    g = sub1(g, a3, "input double FirmTargetMarginPercent=0.1;  // 2026-12-30 fix 3: close-at-target triggers at target + this % of the initial capital; resumes if the balance ends below the target\n" + a3)
+    g = sub1(g, "   if(FirmCloseAtTarget && FTMOPhase==1 && equity>=FTMOInitial()*(1.0+FTMO1TargetPercent/100.0) && FirmDaysMet()){",
+             "   {string tk=FTMOKey(\"TARGET_\"+IntegerToString(FTMOStartUtcTime));if(FirmCloseAtTarget && FTMOPhase==1 && GlobalVariableCheck(tk) && PositionsTotal()==0 && balance<FTMOInitial()*(1.0+FTMO1TargetPercent/100.0)-0.005){GlobalVariableDel(tk);PrintFormat(\"Firm guard: closed at the target but the balance %.2f ended below it -> trading resumes\",balance);}}   // 2026-12-30 fix 3\n"
+             "   if(FirmCloseAtTarget && FTMOPhase==1 && equity>=FTMOInitial()*(1.0+(FTMO1TargetPercent+FirmTargetMarginPercent)/100.0) && FirmDaysMet()){")
     return g
 
 

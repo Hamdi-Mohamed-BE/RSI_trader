@@ -8,9 +8,14 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import date, timedelta
 from pathlib import Path
 import numpy as np, pandas as pd
-H = Path(__file__).resolve().parent; NODE = H.parent.parent / 'BM Trading Robust Sets 2026-08-04/USDJPY Gotobi PLB Raw 2026-12-08/tools/node_modules/dukascopy-node/dist/cli/index.js'
+H = Path(__file__).resolve().parent
+_BM = H.parent.parent / 'BM Trading Robust Sets 2026-08-04'   # 2026-12-30: study folders may sit in studies/ after the clean-up move
+NODE = next(b / 'USDJPY Gotobi PLB Raw 2026-12-08/tools/node_modules/dukascopy-node/dist/cli/index.js' for b in (_BM / 'studies', _BM) if (b / 'USDJPY Gotobi PLB Raw 2026-12-08').exists())
 ROOT = Path(os.environ['APPDATA']) / 'MetaQuotes/Terminal/Common/Files/CalyxTicks'; TMP = H / 'tmp'
-DUKA = {'XAUUSD': 'xauusd', 'USTEC': 'usatechidxusd', 'USDJPY': 'usdjpy', 'DE30': 'deuidxeur'}
+DUKA = {'XAUUSD': 'xauusd', 'USTEC': 'usatechidxusd', 'USDJPY': 'usdjpy', 'DE30': 'deuidxeur',
+        'BTCUSD': 'btcusd', 'ETHUSD': 'ethusd', 'XAGUSD': 'xagusd', 'EURUSD': 'eurusd', 'UK100': 'gbridxgbp'}   # 2026-12-30 (owner): + BTC ETH silver EURUSD UK100
+SCALE = {'EURUSD': 100000, 'XAGUSD': 100000}   # prices x SCALE as integers (default 1000); the file stores 'scale' when it is not 1000
+CRYPTO = {'BTCUSD', 'ETHUSD'}                  # trade every day incl. Saturday
 
 
 def fetch(sym, d):
@@ -31,9 +36,11 @@ def fetch(sym, d):
     k = np.ones(len(t), bool); k[1:] = (b[1:] != b[:-1]) | (a[1:] != a[:-1]); k &= (b > 0) & (a >= b); t, b, a = t[k], b[k], a[k]
     shutil.rmtree(w, ignore_errors=True)
     if not len(t): return d, 0
-    bi = np.round(b * 1000).astype(np.int64); ai = np.round(a * 1000).astype(np.int64)
-    assert np.allclose(bi / 1000, b, atol=1e-7) and np.allclose(ai / 1000, a, atol=1e-7), 'price precision > 0.001'
-    np.savez_compressed(out, t0=t[:1], dt=np.diff(t).astype(np.int32), b0=bi[:1], db=np.diff(bi).astype(np.int32), s=(ai - bi).astype(np.int32))
+    sc = SCALE.get(sym, 1000); bi = np.round(b * sc).astype(np.int64); ai = np.round(a * sc).astype(np.int64)
+    assert np.allclose(bi / sc, b, atol=1e-7) and np.allclose(ai / sc, a, atol=1e-7), f'price precision > 1/{sc}'
+    db = np.diff(bi); assert not len(db) or np.abs(db).max() < 2**31, 'delta overflow'
+    extra = {} if sc == 1000 else {'scale': np.array([sc])}
+    np.savez_compressed(out, t0=t[:1], dt=np.diff(t).astype(np.int32), b0=bi[:1], db=db.astype(np.int32), s=(ai - bi).astype(np.int32), **extra)
     return d, int(len(t))
 
 
@@ -41,7 +48,7 @@ def main():
     sym = sys.argv[1]; a = date.fromisoformat(sys.argv[2]) if len(sys.argv) > 2 else date(2020, 1, 1)
     b = date.fromisoformat(sys.argv[3]) if len(sys.argv) > 3 else date.today() - timedelta(days=1); nw = int(sys.argv[4]) if len(sys.argv) > 4 else 6
     (ROOT / sym).mkdir(parents=True, exist_ok=True); days = [a + timedelta(days=i) for i in range((b - a).days + 1)]
-    days = [d for d in days if d.weekday() != 5]                                           # Saturday: markets closed
+    days = [d for d in days if d.weekday() != 5 or sym in CRYPTO]                          # Saturday: markets closed (not crypto)
     if os.environ.get('WEEKDAYS'): days = [d for d in days if str(d.weekday()) in os.environ['WEEKDAYS'].split(',')]   # e.g. WEEKDAYS=0,1 (Mon, Tue)
     with ThreadPoolExecutor(nw) as ex:
         for i, (d, n) in enumerate(ex.map(lambda d: fetch(sym, d), days)): print(sym, i + 1, len(days), d, n, flush=True)

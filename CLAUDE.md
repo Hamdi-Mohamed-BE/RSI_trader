@@ -2201,6 +2201,27 @@ of what is currently attached to a live terminal.
 - 2026-12-30: `ICT Killzone Sweep Raw 2026-12-30/` (owner: ICT killzones on FTMO Nasdaq + gold; RULES.md frozen = Asian range 20-24 NY swept in London 02-05 / NY 07-10 NY killzone,
   M5 close back inside -> reverse, stop sweep extreme, 2R, out 15:55 NY, $1,000 fixed): REJECTED. US100 2,305 trades (27/month) -282R PF 0.82 win 30.7% (London -236R, NY -46R);
   gold 2,268 trades -311R PF 0.80 (London -202R, NY -109R); only US100 2026 +8.8R positive. $100k runs wiped (native-INVALID-100k-wiped/), rerun on $10M.
+- 2026-12-30: `Top Stocks System 2026-12-30/` (owner: buy the top 1-5 US100 / S&P 500 companies, $100 each, monthly/weekly/yearly update, research only, start 2015).
+  Data (owner-approved, data/raw, 239 MB): fja05680 S&P 500 point-in-time membership, Yahoo daily prices (645 of 817 members since 2014; 172 delisted small/mid caps missing),
+  SEC EDGAR share counts (619). RAW MAIN (RULES.md + Addendum 1; first run had a split bug -> bugged-first-run/): top 3 by point-in-time market cap, monthly, buy and hold,
+  0.05% cost, dividends reinvested, 2015-01-02 -> 2026-12-30: S&P 500 version +849% CAGR 20.6% max DD 34.4% Sharpe 0.88, 31 trades; US100 version +911% CAGR 21.3% DD 34.6%;
+  SPY +332% (13.0%), QQQ +608% (17.7%). Holdings were AAPL / MSFT / GOOGL most years (look-back hindsight on which companies became mega caps is NOT in the method: ranks are
+  point-in-time). Berkshire shares ASSUMED. Stage 5 grid (top 1-5, update speed, momentum, stops) awaits owner.
+  Update speed (FREQ.json/png, engine.py parity with raw exact): weekly / monthly / quarterly / yearly within ~1 CAGR point (US100 21.7 / 21.3 / 20.9 / 20.9%, DD ~34%); top 1 only +645% CAGR 18.2%.
+  Stage 5 (PLAN.md frozen; optimize.py -> OPT.json, oos.py -> OOS.json, OPT.png; 480 structures + 960 exits per universe): picks US100 top 5 monthly mcap + 4 ATR stop + own SMA200 filter,
+  SP500 top 3 monthly 63-day momentum + 6 ATR chandelier + SMA200 filter: both beat raw in dev and validation, but walk-forward FAIL (p 0.66 / 0.75) and OOS 2025-26 worse
+  (US100 CAGR 3.6% vs raw 5.0%; SP500 -10.8% DD 41.5% vs +5.0%; QQQ +15.1%) -> NOT QUALIFIED, keep raw. 2000 data download (prices2000/) started; SEC shares start ~2009.
+- 2026-12-30: owner bought an FTMO 2-Step $25k by mistake (refund asked by email, order 25247543; do not trade it until FTMO answers). Best Plus 16 2-Step search
+  (`Best Plus 16 Out Of Sample 2026-12-30/ftmo2step.py` -> FTMO2S_25.json, firm engine, picked on 2022-23 starts): challenge 0.25% + close all at target, funded 0.25% firm limits only.
+  $25k IN all 2022-25: pass <= 60 / 180 d 53.4 / 95.0%, lost 0%, median 57 d, 12 m paid median $16,971, funded lost 12 m 5.3% (2024-25 starts 11.1%); OOS 2020-21 100% / 0%, $16,011.
+  1-Step one-click (compare.py): 63.0 / 97.0%, lost 0.8%, median 45 d, $13,762, funded lost 0%. One-click 2-Step BATs PHASE 1 / PHASE 2 / FUNDED built
+  (Ready-BestPlus16-FTMO2S.ps1, FIRM_PRESETS FTMO_2S for PLS, symbol cap 3x); all 10 Best Plus 16 BATs -ValidateOnly PASS. Not installed, not pushed.
+- 2026-12-30 FTMO RULES REVIEW + 3 GUARD FIXES (Best Plus 16 guarded package, used by its 1-Step AND 2-Step BATs; ftmo.com Trading Objectives / FAQ / Forbidden Trading
+  Practices read 2026-12-30): (1) Gold Breakout no-check stop orders (XAU + BTC) now obey the news block (funded: no order execution +-2 min incl. pending / SL / TP);
+  (2) they are refused once the account is breached or the phase target is reached / met; (3) close-at-target triggers at target + 0.1% (FirmTargetMarginPercent) and
+  resumes if the closed balance ended below the target. profile_plus16.py guard2 (backup profile_plus16.before-ftmofix.py), rebuilt via gap_rebuild.py PLS (18 wrappers 0/0;
+  old package in Firm Profiles/before-ftmofix-Firm_Best_Plus_16). Tester harness `Firm Best Plus 16/parity/ftmofix-check` 9/9 PASS (FIX_CHECK.json). 10 BATs -ValidateOnly PASS.
+  Challenge news guard stays OFF (FTMO FAQ: challenge / verification may trade news). Sims unchanged (engines never modelled these paths). Not installed, not pushed.
 - ACTIVE PROFILE (owner 2026-12-29: "from now on our active profile is the steady one with current version"): Steady 12 FIRM-STEADY12-20261229-NAS14 (14 charts) via the
   one-click FTMO BATs in `AAA EAs/New Profiles/Steady 12/FTMO 1-Step/`. "The profile" = Steady 12; change other profiles only when asked.
 - Active portfolio: `AAA EAs/BM Trading Robust Sets 2026-08-04`

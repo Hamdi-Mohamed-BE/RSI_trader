@@ -39,6 +39,7 @@ input bool   FirmBestDayRule=true;         // false = no FTMO 1-Step best-day co
 input int    FirmMinTradingDays=0;         // target stop only after this many trading days
 input int    FirmMinProfitableDays=0;      // ... and this many profitable days (The5ers)
 input double FirmProfitableDayPercent=0.5; // profitable day = closed day net >= this % of the account size
+input double FirmTargetMarginPercent=0.1;  // 2026-12-30 fix 3: close-at-target triggers at target + this % of the initial capital; resumes if the balance ends below the target
 input bool   FirmCloseAtTarget=false;      // challenge: close all positions / delete all orders once the target and day rules are met
 input double FirmDayLatchPercent=0.0;      // no new entries today once equity <= day anchor - this % (0 = off)
 input double FirmHardDayClosePercent=0.0;  // close all + stop today once equity <= day anchor - this % (0 = off)
@@ -355,6 +356,8 @@ bool FTMOAdmit(MqlTradeRequest &r,MqlTradeResult &result) {
       (r.type!=ORDER_TYPE_BUY && r.type!=ORDER_TYPE_SELL)))return FTMOReject(result,"unsupported entry type");
    ENUM_ORDER_TYPE mt=FTMOMarketType(r.type);
    if(FTMOFreeStop(r)) {   // owner 2026-12-09: no guard checks; size = selected risk (FTMOAllocationBudget), below the broker minimum lot = the minimum lot
+      if(GlobalVariableCheck(FTMOKey("BREACHED_"+IntegerToString(FTMOStartUtcTime))) || GlobalVariableCheck(FTMOKey("TARGET_"+IntegerToString(FTMOStartUtcTime))))return FTMOReject(result,"stop order refused: account breached or phase target reached");   // 2026-12-30 fix 2
+      {double fb=AccountInfoDouble(ACCOUNT_BALANCE);if(FTMOPhase==1 && fb>=FTMOInitial()*(1.0+FTMO1TargetPercent/100.0) && (!FirmBestDayRule || ftmo1_best_day<=0.5*(fb-FTMOInitial())+0.005) && FirmDaysMet())return FTMOReject(result,"stop order refused: phase target met");}
       double fu=0;if(!FTMOUnitRisk(r.symbol,mt,r.price,r.sl,fu))return FTMOReject(result,"missing/invalid SL");
       double fst=SymbolInfoDouble(r.symbol,SYMBOL_VOLUME_STEP),fmn=SymbolInfoDouble(r.symbol,SYMBOL_VOLUME_MIN),fmx=SymbolInfoDouble(r.symbol,SYMBOL_VOLUME_MAX);
       double fv=FTMOLotsDown(MathMin(FTMOAllocationBudget()/fu,fmx),fst);if(fv<fmn-1e-9)fv=fmn;
@@ -455,7 +458,7 @@ bool FTMOOrderSend(const MqlTradeRequest &request,MqlTradeResult &result) {
       if(old>0 && ((buy && r.sl<old) || (!buy && r.sl>old))){FTMOUnlock(lock);return FTMOReject(result,"cannot widen SL");}
    }
    if(entry && FTMOGapBlocked(r.symbol)){FTMOUnlock(lock);return FTMOReject(result,"gap-trading window on "+r.symbol+" (<= 2 h before a market close of >= 2 h)");}   // 2026-12-30 gap_block.py
-   if(entry && !FTMOFreeStop(r) && InpCalyxNewsBlock && CNO_NewsBlocked(r.symbol)){FTMOUnlock(lock);return FTMOReject(result,"news window on "+r.symbol);}
+   if(entry && InpCalyxNewsBlock && CNO_NewsBlocked(r.symbol)){FTMOUnlock(lock);return FTMOReject(result,"news window on "+r.symbol);}   // 2026-12-30 fix 1: also the no-check stop orders
    if(entry && !FTMOFreeStop(r) && InpCalyxNoOpposite && CNO_OppositeOpen(r.symbol,CNO_Dir(r.type))){FTMOUnlock(lock);return FTMOReject(result,"no-opposite rule: opposite position open on "+r.symbol);}
    if(entry && !FTMOAdmit(r,result)){FTMOUnlock(lock);return false;}
    GlobalVariableSet(counter,requests+1);
@@ -576,7 +579,8 @@ bool FTMOPulse() {
    if(FirmDailyEquityBasis){string ek=FTMOKey("EQMID_"+IntegerToString(day));if(!GlobalVariableCheck(ek)){GlobalVariableSet(ek,equity);if(equity>anchor){anchor=equity;GlobalVariableSet(anchorKey,anchor);}}}   // Firm rules: first pulse of the day
    if(FirmDayLatchPercent>0 && equity<=anchor-FTMOInitial()*FirmDayLatchPercent/100.0)FTMOLatch(FTMOKey("STOP_"+IntegerToString(day)),"firm day latch reached");
    if(FirmHardDayClosePercent>0 && equity<=anchor-FTMOInitial()*FirmHardDayClosePercent/100.0){FTMOLatch(FTMOKey("STOP_"+IntegerToString(day)),"firm hard day stop");FirmCloseAll("hard day stop");}
-   if(FirmCloseAtTarget && FTMOPhase==1 && equity>=FTMOInitial()*(1.0+FTMO1TargetPercent/100.0) && FirmDaysMet()){FTMOLatch(FTMOKey("TARGET_"+IntegerToString(FTMOStartUtcTime)),"target reached: closing all");FirmCloseAll("target reached");}
+   {string tk=FTMOKey("TARGET_"+IntegerToString(FTMOStartUtcTime));if(FirmCloseAtTarget && FTMOPhase==1 && GlobalVariableCheck(tk) && PositionsTotal()==0 && balance<FTMOInitial()*(1.0+FTMO1TargetPercent/100.0)-0.005){GlobalVariableDel(tk);PrintFormat("Firm guard: closed at the target but the balance %.2f ended below it -> trading resumes",balance);}}   // 2026-12-30 fix 3
+   if(FirmCloseAtTarget && FTMOPhase==1 && equity>=FTMOInitial()*(1.0+(FTMO1TargetPercent+FirmTargetMarginPercent)/100.0) && FirmDaysMet()){FTMOLatch(FTMOKey("TARGET_"+IntegerToString(FTMOStartUtcTime)),"target reached: closing all");FirmCloseAll("target reached");}
    if(equity<=FTMOHardFloor() || equity<=anchor-FTMODailyHardLoss())FTMOLatch(FTMOKey("BREACHED_"+IntegerToString(FTMOStartUtcTime)),"FTMO floor or daily hard loss touched");
    if(equity<=anchor-FTMODailyReserve())FTMOLatch(FTMOKey("STOP_"+IntegerToString(day)),"daily loss reserve reached");
    // H7 2026-12-11: an UNCERTAIN execution is resolved from positions / orders / history after 30 s with the terminal connected.
