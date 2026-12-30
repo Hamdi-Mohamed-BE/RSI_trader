@@ -1,1 +1,0 @@
-"""Model D application services."""

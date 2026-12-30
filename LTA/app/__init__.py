@@ -1,2 +1,0 @@
-"""LTA trading research platform."""
-
