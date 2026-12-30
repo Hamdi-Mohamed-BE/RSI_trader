@@ -79,6 +79,15 @@ def presets(prof):
         if prof in ('CUR', 'AGG', 'STD', 'PLS') and firm == 'FTMO_2S':   # 2026-12-24 bug survey fix: funded = the dedicated FTMO 2-Step study pick (Best 1-Step FTMO 2-Step 2026-12-23 FINAL.json 'FU guard 0.4 (3y pick)')
             p4 = [0.004, 0.0, 0.03, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]; inp = rules_inputs(p4, firm, 'fu'); inp['FTMO1TargetPercent'] = '10.0'
             e['funded'] = dict(target=None, inputs=inp, news=f['news']['fu'], risk=0.4, rules=describe(p4) + ' (FTMO 2-Step study pick; risk 0.4% default)', sim=dict(median_3y=126800, lost_36m=44.8, source='Best 1-Step FTMO 2-Step 2026-12-23 FINAL.json'))
+        if prof == 'PLS' and firm == 'FTMO_2S':   # 2026-12-30 owner: Best Plus 16 on FTMO 2-Step = own search (Best Plus 16 Out Of Sample 2026-12-30/ftmo2step.py, FTMO2S_25.json)
+            pc = [0.0025, 0, 0, 0, 0, 0, 0, 1, 0.0]; pf = [0.0025, 0, 0, 0, 0, 0, 0, 0, 0.0]
+            for i, t in enumerate(f['targets']):
+                inp = rules_inputs(pc, firm, 'ch'); inp['FTMO1TargetPercent'] = str(t); inp['FTMOSymbolRiskMultiple'] = '3.0'
+                e[f'phase{i + 1}'] = dict(target=t, inputs=inp, news=f['news']['ch'], risk=0.25, rules='risk 0.25%, close all at the target, per symbol 3x the risk (US100 2%), firm limits (Best Plus 16 2-Step search pick)',
+                                          sim=dict(pass_180=95.0, lost=0.0, median_days=57, source='FTMO2S_25.json IN all 2022-25, $25k'))
+            inp = rules_inputs(pf, firm, 'fu'); inp['FTMO1TargetPercent'] = '10.0'; inp['FTMOSymbolRiskMultiple'] = '3.0'
+            e['funded'] = dict(target=None, inputs=inp, news=f['news']['fu'], risk=0.25, rules='risk 0.25%, per symbol 3x the risk (US100 2%), firm limits only (Best Plus 16 2-Step search pick)',
+                               sim=dict(paid_12m_median_25k=16971, lost_12m=5.3, source='FTMO2S_25.json IN all 2022-25, $25k'))
         out[firm] = e
     return out
 
@@ -190,6 +199,10 @@ def folders(prof, pre):
                                       "`BM Trading Robust Sets 2026-08-04/Three Profiles 2026-12-24/firm_guards/FINAL-" + prof + ".json`.\nNot installed on any terminal. Guard live paths are not testable in the MT5 tester (the guard refuses it).\n", encoding='utf-8')
 
 
+PLS_OLD = 'Write-Host ("Open-risk caps: total 2.5% of the current balance if every stop loss is hit (Gold Breakout buy + sell stop pair counted once); per symbol "+$(if($SymbolRiskCap -eq \'NONE\'){\'no cap\'}else{"$SymbolRiskCap R"}))'
+PLS_NEW = '$orpi=(Get-FirmPhasePreset).inputs;$orp=if($null -ne $orpi -and $null -ne $orpi.PSObject.Properties[\'FTMOOpenRiskPercent\']){[string]$orpi.FTMOOpenRiskPercent}else{\'\'};Write-Host ("Open-risk caps: total "+$(if($Firm -ne \'FTMO_1S\' -and $orp -and [double]::Parse($orp,[Globalization.CultureInfo]::InvariantCulture) -le 0){\'no total cap (this phase: firm limits only)\'}else{\'2.5% of the current balance\'})+" if every stop loss is hit (every buy + sell pending pair counted once); per symbol "+$(if($SymbolRiskCap -eq \'NONE\'){\'no cap\'}else{"$SymbolRiskCap R"}))   # 2026-12-30 firm-aware text (Best Plus 16 2-Step)'
+
+
 def build(prof, compile_=True):
     P = PROFILES[prof]; pre = presets(prof)
     if compile_ and prof == 'PA':
@@ -211,6 +224,9 @@ def build(prof, compile_=True):
     root = LIVE / P['folder'] / '1-Step'; p = root / P['script']
     s = p.read_bytes().decode('utf-8')
     if 'Firm presets (Firm Profiles' not in s: p.write_bytes(firm_installer(s, prof).encode('utf-8'))
+    if prof == 'PLS':   # 2026-12-30: firm-aware open-risk text (FTMO 2-Step pick has no total cap)
+        s = p.read_bytes().decode('utf-8'); s2 = s.replace(PLS_OLD, PLS_NEW)
+        if s2 != s: p.write_bytes(s2.encode('utf-8'))
     (root / 'FIRM_PRESETS.json').write_text(json.dumps(pre, indent=1), encoding='utf-8')
     folders(prof, pre); print('built', prof, flush=True)
 

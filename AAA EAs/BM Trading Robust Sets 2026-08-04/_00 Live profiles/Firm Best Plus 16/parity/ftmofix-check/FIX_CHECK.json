@@ -1,0 +1,12 @@
+[
+ "CHECK news-blocks-free-stop PASS | free stop during a news block must be refused\r",
+ "CHECK free-stop-ok-without-news PASS | placed 1, orders 1\r",
+ "CHECK target-latch-blocks-free-stop PASS | after close-at-target\r",
+ "CHECK breach-latch-blocks-free-stop PASS | account breached\r",
+ "CHECK target-met-blocks-free-stop PASS | balance >= target (initial set to balance / 1.2)\r",
+ "CHECK no-close-below-margin PASS | equity +10.05%: positions 1 latch 0\r",
+ "CHECK close-above-margin PASS | equity +10.2%: positions 0 latch 1\r",
+ "CHECK resume-if-below-target PASS | closed balance only +5% of initial: latch 0 (want removed)\r",
+ "CHECK keep-latch-above-target PASS | closed balance +12%: latch 1 (want kept)\r",
+ "HARNESS DONE\r"
+]
