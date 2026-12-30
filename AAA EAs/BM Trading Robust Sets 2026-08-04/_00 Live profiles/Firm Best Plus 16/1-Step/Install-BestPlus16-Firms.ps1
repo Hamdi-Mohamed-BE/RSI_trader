@@ -525,7 +525,7 @@ foreach($entry in $selectedEntries){
     $inputs['FTMO1FloorBufferPercent']='2.0'
     $inputs['FTMO1DailyReservePercent']='2.5'
     $inputs['FTMO1BestDayCapPercent']='4.9'   # 2026-12-24 owner: best-day stop 4.9% (was 4.5%)
-    $inputs['FTMOShrinkToFit']='true';$inputs['FTMOShrinkMinPercent']='0.1';$inputs['FTMOSymbolRiskPercent']=if([string]$entry.symbol -eq 'USTEC'){'2.0'}else{'1.25'}   # 2026-12-24 owner: shrink-to-fit + USTEC 2%
+    $inputs['FTMOShrinkToFit']='true';$inputs['FTMOShrinkMinPercent']='0.1';$inputs['FTMOSymbolRiskPercent']=if([string]$entry.symbol -eq 'USTEC'){'2.0'}else{'0.0'}   # 2026-12-24 owner: shrink-to-fit + USTEC 2%
     foreach($fpi in (Get-FirmPhasePreset).inputs.PSObject.Properties){$inputs[$fpi.Name]=[string]$fpi.Value}
     if($DailyLimits -eq 'OFF'){$inputs['FirmMaxEntriesPerDay']='0';$inputs['FirmMaxLossesPerDay']='0'}   # 2026-12-29 owner: no 7 entries / 3 losers a day limit   # firm limits + simulated guard rules for this phase
     $inv=[Globalization.CultureInfo]::InvariantCulture;$inputs['FTMOInitialBalance']=([double]$firmState.Size).ToString('G17',$inv);$inputs['FTMO1HighWaterSeed']=([double]$firmState.HighWater).ToString('G17',$inv);$inputs['FTMO1BestDaySeed']=([double]$firmState.BestDay).ToString('G17',$inv)   # 2026-12-08 (A5)

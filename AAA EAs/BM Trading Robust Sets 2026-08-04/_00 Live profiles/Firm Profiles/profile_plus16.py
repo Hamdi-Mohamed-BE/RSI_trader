@@ -80,9 +80,8 @@ def build_guarded(folder='Firm Best Plus 16'):
     anyb = json.loads(read(B1.ANY / 'PACKAGE.json')); edge = json.loads(read(B1.EDGE / 'Package.json'))
     B1.build_guarded(anyb, edge); B1.write_installers()
     p = LIVE / folder / '1-Step' / SCRIPT; s = p.read_bytes().decode('utf-8')
-    a = "UK100=@('UK100'"; assert s.count(a) == 1; s = s.replace(a, "BTCUSD=@(" + ','.join("'" + x + "'" for x in BTC_ALIASES) + ");" + a)
-    a = "$inputs['FTMOSymbolRiskPercent']=if([string]$entry.symbol -eq 'USTEC'){'2.0'}else{'0.0'}"   # 2026-12-30 owner: symbol cap US100 2%, every other symbol 1.25% (was 3x the trade risk)
-    assert s.count(a) == 1; s = s.replace(a, "$inputs['FTMOSymbolRiskPercent']=if([string]$entry.symbol -eq 'USTEC'){'2.0'}else{'1.25'}"); p.write_bytes(s.encode('utf-8'))
+    a = "UK100=@('UK100'"; assert s.count(a) == 1; s = s.replace(a, "BTCUSD=@(" + ','.join("'" + x + "'" for x in BTC_ALIASES) + ");" + a); p.write_bytes(s.encode('utf-8'))
+    # 2026-12-30: a 1.25% non-US100 symbol cap was built then REVERTED to 3x the trade risk (owner, after ../../Best Plus 16 New Caps 2026-12-30/NEWCAPS.json: 3x pass <= 180 d 97.0% vs 93.3%)
     pk = json.loads(read(LIVE / folder / '1-Step/PACKAGE.json')); assert [e['slug'] for e in pk['entries']] == ROSTER, [e['slug'] for e in pk['entries']]
     gb = {e['slug']: e for e in pk['entries']}
     g_ = read(LIVE / folder / '1-Step/CalyxFTMOGuard.mqh'); assert 'FTMOOcoPairMagic2=' + BTC_MAGIC in g_
