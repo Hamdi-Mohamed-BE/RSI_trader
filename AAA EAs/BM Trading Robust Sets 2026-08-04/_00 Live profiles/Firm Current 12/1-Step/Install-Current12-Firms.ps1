@@ -559,6 +559,7 @@ $perEntry=$initial*$capPercent/100   # 2026-12-09 owner: show the approximate ri
 Write-Host ''
 Write-Host ("RISK PER TRADE (approx. loss if the stop loss is hit) = {0}% of the CURRENT balance (now about {1:N2} {2}; grows / shrinks with the balance)" -f $capPercent,$initial,$currency) -ForegroundColor Cyan
 $portfolio | ForEach-Object { [pscustomobject]@{EA=$_.Label;Symbol=$_.BrokerSymbol;Minutes=$_.Period;'Approx risk / trade'=('{0:N2} {1}' -f ($perEntry*[double]$_.Factor),$currency)} } | Format-Table -AutoSize
+if(-not $ValidateOnly){try{& $python (Join-Path $PSScriptRoot '..\..\Calyx Weekend Flat\clock_check.py') --terminal $terminalPath | Out-Host}catch{Write-Host 'Clock check unavailable.' -ForegroundColor Yellow}}   # 2026-12-31 owner: New York time from the broker after the risk
 $mlText=if($MinLot -eq 'OFF'){'skipped'}else{'traded only if it risks at most {0:N2} {1} ({2} x), else skipped' -f ($perEntry*[double]$MinLot),$currency,$MinLot}
 Write-Host ("Lots round DOWN. If even the broker minimum lot risks more: {0}. Gold Breakout always places its order (selected risk, else the minimum lot). Total open risk if every stop is hit: at most {1:N2} {2} (2.5%)." -f $mlText,($initial*0.025),$currency) -ForegroundColor Yellow
 Write-Host 'To use another risk: do NOT type the confirmation below (close this window) and run the BAT again; it asks the risk first.' -ForegroundColor Yellow
