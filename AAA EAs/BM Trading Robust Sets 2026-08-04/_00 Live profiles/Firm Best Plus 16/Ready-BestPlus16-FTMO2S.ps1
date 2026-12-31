@@ -18,7 +18,7 @@ $newsMode = if ($Phase -eq 'Funded') { '2' } else { 'OFF' }
 $label = @{ Phase1 = 'PHASE 1 (FTMO Challenge, target +10%)'; Phase2 = 'PHASE 2 (Verification, target +5%)'; Funded = 'FUNDED (FTMO Account)' }[$Phase]
 
 Write-Host ''
-Write-Host ("BEST PLUS 16 - FTMO 2-STEP {0} - 18 EAs, risk 0.25% (2-Step search pick)" -f $label) -ForegroundColor Green
+Write-Host ("BEST PLUS 16 - FTMO 2-STEP {0} - 18 EAs, risk {1}" -f $label, $(if ($Risk -gt 0) { "$Risk% (chosen in the faster-version menu)" } else { "0.25% (2-Step search pick)" })) -ForegroundColor Green
 Write-Host 'Before you start: MT5 open and logged in on the FTMO account, Algo Trading OFF, no other copy of these EAs running on it.' -ForegroundColor Yellow
 Write-Host ''
 Write-Host 'FTMO 2-STEP RULES (ftmo.com, checked 2026-12-24):' -ForegroundColor Cyan

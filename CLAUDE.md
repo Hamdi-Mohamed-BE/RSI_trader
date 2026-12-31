@@ -2228,6 +2228,16 @@ of what is currently attached to a live terminal.
   resumes if the closed balance ended below the target. profile_plus16.py guard2 (backup profile_plus16.before-ftmofix.py), rebuilt via gap_rebuild.py PLS (18 wrappers 0/0;
   old package in Firm Profiles/before-ftmofix-Firm_Best_Plus_16). Tester harness `Firm Best Plus 16/parity/ftmofix-check` 9/9 PASS (FIX_CHECK.json). 10 BATs -ValidateOnly PASS.
   Challenge news guard stays OFF (FTMO FAQ: challenge / verification may trade news). Sims unchanged (engines never modelled these paths). Not installed, not pushed.
+- 2026-12-31: `Best Plus 16 Out Of Sample 2026-12-30/best2s.py` + best2s_oos.py -> BEST2S.json / BEST2S_OOS.json (owner: best profile overall on his FTMO 2-Step $25k; firm engine as
+  ftmo2step.py, same risk both phases, close at target, funded firm limits only). 2022-25 starts paid 12 m median / funded lost: Steady 0.25/0.4/0.5% $9.5k/0%, $15.3k/0%, $18.4k/0.6%;
+  Current $9.2k/0%, $14.6k/0%, $18.3k/14%; Best Plus 16 $17.0k/5.3%, $22.9k/60%, $13.1k/90%. UNSEEN 2020-21 starts: Steady 0.4% funded lost 85% ($5.1k), 0.25% 0% ($8.2k);
+  Best Plus 16 0.25% pass 100%, lost 0%, $16.0k. 2026 path net: Steady $9.9k/$18.4k/$23.1k, Current $9.4k/$18.8k/$23.7k, BP16 $12.5k/$21.2k (1 funded lost)/$31.8k (3 challenges).
+  Recommendation: Best Plus 16 at 0.25% on the 2-Step (the one-click 2-Step BATs), the only setting that held up in every period.
+- 2026-12-31 BUILT "Faster version" BATs (owner): `AAA EAs/New Profiles/Best Plus 16/FTMO 2-Step/Faster version/` (PHASE 1 / PHASE 2 FASTER) and `FTMO 1-Step/Faster version/` (CHALLENGE FASTER)
+  -> `_00 Live profiles/Firm Best Plus 16/Faster-Menu.ps1`: shows the tested stats table per risk and asks a number, then calls the normal Ready-BestPlus16-FTMO2S.ps1 / Ready-BestPlus16-FTMO.ps1 with -Risk
+  (only their banner text changed, backups *.before-faster.ps1). 2-Step stats FAST2S.json (fast2s.py; challenge risk varied, funded 0.25%): 0.25% pass 100/100% median 57/63 d; 0.4% 77/95%, 30/34 d;
+  0.5% (default) 75/78%, 24/23 d, ~50% within 30 d, lost 25/22%; 0.6% 66/62%, 18/20 d; 0.75% 50/53%, 14/16 d (2022-25 / unseen 2020-21). 1-Step FAST1S.json: more risk is NOT faster
+  (0.25% 45/48 d, 0.5% 38/63 d, lost 20/3%); a looser open-risk cap changes nothing (FAST1S_OPEN.json), so default 0.25%. All 7 one-click / faster BATs pass -ValidateOnly; menu tested with typed answers. Not installed, not pushed.
 - ACTIVE PROFILE (owner 2026-12-29: "from now on our active profile is the steady one with current version"): Steady 12 FIRM-STEADY12-20261229-NAS14 (14 charts) via the
   one-click FTMO BATs in `AAA EAs/New Profiles/Steady 12/FTMO 1-Step/`. "The profile" = Steady 12; change other profiles only when asked.
 - Active portfolio: `AAA EAs/BM Trading Robust Sets 2026-08-04`
