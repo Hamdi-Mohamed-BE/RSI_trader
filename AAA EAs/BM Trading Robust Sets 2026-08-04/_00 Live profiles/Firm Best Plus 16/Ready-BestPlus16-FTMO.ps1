@@ -17,7 +17,7 @@ $inv = [Globalization.CultureInfo]::InvariantCulture
 $newsMode = if ($Phase -eq 'Funded') { '2' } else { 'OFF' }
 
 Write-Host ''
-Write-Host ("BEST PLUS 16 - FTMO 1-STEP {0} - 18 EAs, risk {1}% (0.25% challenge / 0.20% funded, found by the 2026-12-30 search)" -f $Phase.ToUpperInvariant(), $(if ($Phase -eq 'Funded') { '0.20' } else { '0.25' })) -ForegroundColor Green
+Write-Host ("BEST PLUS 16 - FTMO 1-STEP {0} - 18 EAs, risk {1}% (0.25% challenge / 0.20% funded, found by the 2026-12-30 search)" -f $Phase.ToUpperInvariant(), $(if ($Risk -gt 0) { "$Risk" } elseif ($Phase -eq 'Funded') { '0.20' } else { '0.25' })) -ForegroundColor Green
 Write-Host 'Before you start: MT5 open and logged in on the FTMO account, Algo Trading OFF, no other copy of these EAs running on it.' -ForegroundColor Yellow
 Write-Host ''
 Write-Host 'FTMO RULES FOR THIS PHASE (ftmo.com, checked 2026-12-21 / 12-24):' -ForegroundColor Cyan
