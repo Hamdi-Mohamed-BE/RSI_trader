@@ -771,6 +771,9 @@ function Main {
         Write-Host ("  {0,-40} {1,-10} {2,4} min   approx {3,12:N2} {4}" -f $item.Label,$item.BrokerSymbol,$item.Period,$amt,$probe.account.currency) }
     Write-Host 'Lots round UP to the broker step and the broker minimum lot is always traded, so a trade can risk a little more (native test at 0.5% on 104k: 490-616 USD).' -ForegroundColor Yellow
     Write-Host 'NO GUARD: every open trade adds its own risk; nothing caps the total. Answer N below and run the BAT again to choose another risk.' -ForegroundColor Yellow
+    if (-not $ValidateOnly) { try { $ck=@((Join-Path $PackageRoot 'clock_check.py'),(Join-Path $PackageRoot '..\..\Calyx Weekend Flat\clock_check.py')) | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1   # 2026-12-31 owner: New York time from the broker
+        $exe=Join-Path ([string]$probe.terminal.path) 'terminal64.exe'; $uvc=Get-Command uv.exe -ErrorAction SilentlyContinue; $pyc=Get-Command python.exe -ErrorAction SilentlyContinue
+        if ($ck -and $uvc) { & $uvc.Source run --no-project --python 3.12 --with MetaTrader5 python $ck --terminal $exe | Out-Host } elseif ($ck -and $pyc) { & $pyc.Source $ck --terminal $exe | Out-Host } } catch { Write-Host 'Clock check unavailable.' -ForegroundColor Yellow } }
     Write-Host ("Chosen risk: {0} {1} per trade. Nasdaq DI=$NasdaqDIFilter; USDJPY DI=$UsdJpyDIFilter." -f $RiskValue,$RiskMode)
     Write-Host ("A separate 11-chart profile will replace current chart management, not delete it. {0} open position(s) will NOT be closed. EAs excluded from this profile will stop managing their trades." -f $probe.account.open_positions) -ForegroundColor Yellow
     Write-Host 'MT5 will restart once. Algo Trading preferences stay unchanged; profile-change protection may switch it OFF. Check the toolbar afterwards.' -ForegroundColor Yellow

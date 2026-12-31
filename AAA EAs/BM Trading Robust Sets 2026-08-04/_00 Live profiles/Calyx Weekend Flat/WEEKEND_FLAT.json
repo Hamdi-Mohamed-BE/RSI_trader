@@ -1,7 +1,7 @@
 {
-  "ex5_sha256": "1a338a534d4091df52d49de866f91613e98e31be8d27a9a81ca8ca54d5da9d4a",
-  "source_sha256": "8c48ab2d12f55a1ba0f1cc9d7803a1875ece1b55d801a7f11fb3fda503453d63",
-  "built": "2026-12-30",
-  "version": "1.10",
-  "note": "v1.10 adds InpGapBlockMinutes (default 0 = v1.00 behaviour; weekend-flat audit identical 60/60). >0 marks CGB_<symbol> globals for the guard FTMOGapBlock (FTMO gap trading). v1.00 in v100-backup/. Tests: GAP_TEST_RESULTS.json, TEST_RESULTS_V110.json, Best 1-Step/parity/gap-check/GAP_CHECK.json"
+  "ex5_sha256": "d45b084b52ace2bbef2f87a9c5323676c53c4cb3d269f3c88cf99c575622d11d",
+  "source_sha256": "58db032d95bf571b955c1dfe4d03c9247c1dbeaf9143e08d08cba3bd8eb84884",
+  "built": "2026-12-31",
+  "version": "1.20",
+  "note": "v1.20 (owner 2026-12-31): broker clock read from its own weekend closes (H1 history, DST scheme detected; PC clock only as logged fallback); New Year eve / day before Good Friday flat 30 min before the broker session close that day (was 12:00 NY); Christmas Eve stays 12:00 NY; holiday reopen 18:00 NY. v1.10 in v110-backup/, v1.00 in v100-backup/. clock_check.py prints the same clock in the installers. Clock read from FX / gold charts only (indices can close earlier). Tester check GAP_TEST_RESULTS_V120.json (Dec 31 block 15:00 NY; Christmas Eve / Thanksgiving 10:30 NY; Thursday marks = the tester using this week's holiday session table)."
 }
