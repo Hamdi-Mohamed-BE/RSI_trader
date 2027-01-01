@@ -1,0 +1,67 @@
+{
+ "decision": "NO_IMPROVEMENT_AT_VALIDATION (keep raw)",
+ "walk_forward_passA_diagnostic": {
+  "folds": [
+   {
+    "train": [
+     "2020-01-01",
+     "2022-12-31"
+    ],
+    "test": [
+     "2022-12-31",
+     "2023-12-31"
+    ],
+    "choice": [
+     0,
+     12,
+     12,
+     23,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "test_trades": 89,
+    "test_R": 3.1
+   },
+   {
+    "train": [
+     "2020-12-31",
+     "2023-12-31"
+    ],
+    "test": [
+     "2023-12-31",
+     "2024-12-27"
+    ],
+    "choice": [
+     13,
+     24,
+     12,
+     23,
+     1,
+     1,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "test_trades": 50,
+    "test_R": 5.5
+   }
+  ],
+  "chained_R": 8.6,
+  "chained_t": 0.337,
+  "p_value": 0.4858,
+  "verdict": "FAIL"
+ }
+}

@@ -5,7 +5,7 @@
 # funded lost in 12 m 0%, 3-year median $163.4k (installed 0.5% + 7/3: 85.0% / 15.0% / 80.6% / $43.4k); 2026 path 1 challenge, 5 payouts, net $48.3k.
 # Called by the two one-click BATs in "AAA EAs/New Profiles/Best Plus 16/FTMO 1-Step" with -Phase Challenge or -Phase Funded. The only question is the risk % (Enter = 0.25 / 0.20).
 [CmdletBinding()]
-param([Parameter(Mandatory = $true)][ValidateSet('Challenge', 'Funded')][string]$Phase, [double]$Risk = 0, [switch]$ValidateOnly)
+param([Parameter(Mandatory = $true)][ValidateSet('Challenge', 'Funded')][string]$Phase, [double]$Risk = 0, [ValidateSet('OFF', '1.5', '2', '3')][string]$MinLot = '1.5', [switch]$ValidateOnly)   # 2026-12-31 owner: -MinLot (1-Step challenge BAT passes 3)
 Set-StrictMode -Version 2.0
 $ErrorActionPreference = 'Stop'
 $here = $PSScriptRoot
@@ -18,6 +18,7 @@ $newsMode = if ($Phase -eq 'Funded') { '2' } else { 'OFF' }
 
 Write-Host ''
 Write-Host ("BEST PLUS 16 - FTMO 1-STEP {0} - 18 EAs, risk {1}% (0.25% challenge / 0.20% funded, found by the 2026-12-30 search)" -f $Phase.ToUpperInvariant(), $(if ($Risk -gt 0) { "$Risk" } elseif ($Phase -eq 'Funded') { '0.20' } else { '0.25' })) -ForegroundColor Green
+Write-Host ("Minimum-lot fallback: {0}x (when even 0.01 lot risks more than the risk per trade, trade 0.01 if it risks at most {0}x, else skip)" -f $MinLot)
 Write-Host 'Before you start: MT5 open and logged in on the FTMO account, Algo Trading OFF, no other copy of these EAs running on it.' -ForegroundColor Yellow
 Write-Host ''
 Write-Host 'FTMO RULES FOR THIS PHASE (ftmo.com, checked 2026-12-21 / 12-24):' -ForegroundColor Cyan
@@ -65,7 +66,7 @@ if ($Phase -eq 'Funded' -and -not $ValidateOnly) {
 
 Write-Host ''; Write-Host 'Reading the account and installing (the next screen shows the balance, the account state and the approx risk of every EA)' -ForegroundColor Cyan
 $a2 = @('-Firm', 'FTMO_1S', '-Phase', $Phase, '-RiskMode', 'PERCENT', '-RiskValue', $riskText, '-NasdaqDIFilter', 'ON', '-UsdJpyDIFilter', 'ON', '-NasdaqStopVersion', 'NEW',
-        '-NasdaqRiskFactor', '1', '-TotalRiskCap', '4.5', '-SymbolRiskCap', '3', '-WeekendFlat', 'ON', '-NoOpposite', 'OFF', '-NewsGuard', $newsMode, '-MinLot', '1.5', '-FloorStop', 'OFF', '-DailyLimits', 'OFF')
+        '-NasdaqRiskFactor', '1', '-TotalRiskCap', '4.5', '-SymbolRiskCap', '3', '-WeekendFlat', 'ON', '-NoOpposite', 'OFF', '-NewsGuard', $newsMode, '-MinLot', $MinLot, '-FloorStop', 'OFF', '-DailyLimits', 'OFF')
 # no -Interactive and no -AccountState: the installer picks NEW (no trades yet) or CONTINUE (rebuilt from the deal history) by itself and asks no per-EA questions
 if ($ValidateOnly) { $a2 += '-ValidateOnly' }
 & powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -File $installer @a2

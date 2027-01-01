@@ -1,0 +1,172 @@
+{
+ "trades": 16925,
+ "per_month": 202.5,
+ "per_day": 6.65,
+ "R": 2488.3,
+ "full": {
+  "rule": "Stage 6 three-way Monte Carlo on per-trade results in time order (R or money): RESHUFFLE = same trades, random order (total fixed; tests order luck: where the real drawdown ranks among shuffled ones); RESAMPLE = draw trades with replacement (tests trade luck: share of runs that end <= 0); RANDOMIZE = drop each trade with probability drop_fraction and charge every kept trade an extra cost drawn uniformly from [0, 2 x extra_cost] (tests the broker; drop-only and cost-only runs are reported separately so the two causes are not mixed).",
+  "trades": 16925,
+  "horizon_trades": 16925,
+  "runs": 1000,
+  "seed": 20261104,
+  "real": {
+   "total": 2488.3104,
+   "max_drawdown": 52.4709,
+   "losing_streak": 20
+  },
+  "reshuffle": {
+   "max_drawdown": {
+    "p05": 23.3552,
+    "p50": 30.0333,
+    "p95": 42.2493,
+    "p99": 47.0011
+   },
+   "losing_streak": {
+    "p05": 12,
+    "p50": 14,
+    "p95": 18,
+    "p99": 22
+   },
+   "real_drawdown_worse_than_pct": 99.6,
+   "real_streak_longer_than_pct": 96.9
+  },
+  "resample": {
+   "red_pct": 0.0,
+   "total": {
+    "p05": 2203.0796,
+    "p50": 2483.4045,
+    "p95": 2752.3366,
+    "p99": 2876.1517
+   },
+   "max_drawdown": {
+    "p05": 22.9448,
+    "p50": 30.4999,
+    "p95": 43.9572,
+    "p99": 51.1147
+   }
+  },
+  "randomize": {
+   "drop_fraction": 0.1,
+   "extra_cost": 0.05,
+   "both": {
+    "red_pct": 0.0,
+    "total": {
+     "p05": 1393.1939,
+     "p50": 1478.3795,
+     "p95": 1562.1934,
+     "p99": 1595.088
+    },
+    "max_drawdown": {
+     "p05": 61.3639,
+     "p50": 78.8027,
+     "p95": 100.159,
+     "p99": 111.3527
+    }
+   },
+   "drop_only": {
+    "red_pct": 0.0,
+    "total": {
+     "p05": 2150.6068,
+     "p50": 2238.3717,
+     "p95": 2319.3221,
+     "p99": 2359.8345
+    },
+    "max_drawdown": {
+     "p05": 42.8061,
+     "p50": 48.0934,
+     "p95": 55.5412,
+     "p99": 58.744
+    }
+   },
+   "cost_only": {
+    "red_pct": 0.0,
+    "total": {
+     "p05": 1635.9255,
+     "p50": 1642.1658,
+     "p95": 1648.3959,
+     "p99": 1651.2037
+    },
+    "max_drawdown": {
+     "p05": 84.4705,
+     "p50": 86.2163,
+     "p95": 87.9618,
+     "p99": 88.5455
+    }
+   }
+  }
+ },
+ "one_year": {
+  "rule": "Stage 6 three-way Monte Carlo on per-trade results in time order (R or money): RESHUFFLE = same trades, random order (total fixed; tests order luck: where the real drawdown ranks among shuffled ones); RESAMPLE = draw trades with replacement (tests trade luck: share of runs that end <= 0); RANDOMIZE = drop each trade with probability drop_fraction and charge every kept trade an extra cost drawn uniformly from [0, 2 x extra_cost] (tests the broker; drop-only and cost-only runs are reported separately so the two causes are not mixed).",
+  "trades": 16925,
+  "horizon_trades": 2430,
+  "runs": 1000,
+  "seed": 20261104,
+  "real": null,
+  "reshuffle": null,
+  "resample": {
+   "red_pct": 0.0,
+   "total": {
+    "p05": 255.8981,
+    "p50": 358.646,
+    "p95": 464.1089,
+    "p99": 504.2614
+   },
+   "max_drawdown": {
+    "p05": 14.6042,
+    "p50": 20.7317,
+    "p95": 33.5646,
+    "p99": 42.7625
+   }
+  },
+  "randomize": {
+   "drop_fraction": 0.1,
+   "extra_cost": 0.05,
+   "both": {
+    "red_pct": 0.0,
+    "total": {
+     "p05": 107.6738,
+     "p50": 212.107,
+     "p95": 308.9307,
+     "p99": 348.8314
+    },
+    "max_drawdown": {
+     "p05": 18.2585,
+     "p50": 27.8613,
+     "p95": 46.5381,
+     "p99": 57.4602
+    }
+   },
+   "drop_only": {
+    "red_pct": 0.0,
+    "total": {
+     "p05": 218.4195,
+     "p50": 321.6946,
+     "p95": 428.1095,
+     "p99": 470.0106
+    },
+    "max_drawdown": {
+     "p05": 14.4029,
+     "p50": 20.4424,
+     "p95": 32.3108,
+     "p99": 40.6011
+    }
+   },
+   "cost_only": {
+    "red_pct": 0.0,
+    "total": {
+     "p05": 121.8997,
+     "p50": 233.7136,
+     "p95": 340.5486,
+     "p99": 374.1783
+    },
+    "max_drawdown": {
+     "p05": 18.8297,
+     "p50": 28.4247,
+     "p95": 46.4839,
+     "p99": 56.2267
+    }
+   }
+  }
+ },
+ "one_year_trades": 2430
+}

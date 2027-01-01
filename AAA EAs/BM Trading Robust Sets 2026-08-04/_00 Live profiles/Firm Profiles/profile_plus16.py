@@ -19,12 +19,15 @@ FROM_B1 = ['nasdaq-5m-candle-momentum', 'usdjpy-london-open-momentum', 'ema3', '
            'morning-momentum', 'usdjpy-gotobi', 'nasdaq-efficiency-breakout', 'donchian-scalper', 'gold-nightfollow-b', 'range-breakout-gold']   # 2026-12-29 owner: XAU RSI VWAP + US100 Selective ORB V3 removed, Gold NightFollow B added (15 charts; name kept)
 # 2026-12-30 owner "update 16 profile to have all eas that made 30R+ only" (All EAs Ranked 2026-12-30/RANK.json, FTMO prices 2022-26): ORB VP Volume Confirmed (+26.7R) removed;
 # + Gold Range Breakout (+75.9R), NQ Box A1 (+138.7R), Noise Band Nasdaq (+88.1R), Relative Strength (+68.0R) -> 18 charts (name kept). UK100 Monday dip +29.7R stays out.
-OLD_NG = LIVE / 'Firm Profiles/before-nightfollow-Packages-BestPlus16'   # EMA3 is no longer in Packages/Best1Step (Range Breakout swap 2026-12-26): its exact tested files come from the previous Best Plus 16 package
+OLD_NG = LIVE / 'Firm Profiles/before-pdh-Packages-BestPlus16'   # 2026-12-31: the earlier before-nightfollow copy is gone; same EMA3 files (copied through each rebuild)   # EMA3 is no longer in Packages/Best1Step (Range Breakout swap 2026-12-26): its exact tested files come from the previous Best Plus 16 package
 UJ = ['usdjpy-breakout-nyc', 'usdjpy-breakout-daily']
 FROM_AGG = ['nq-box-a1', 'noise-band-nasdaq']; FROM_PB = ['relative-strength']   # no guard: exact Packages/Aggressive and Packages/ProfileB files
-ROSTER = FROM_B1 + ['nq-box-b2', 'btc-gold-breakout'] + FROM_AGG + FROM_PB + UJ
-TAG = 'P16'; VERSION = 'FIRM-BESTPLUS16-20261230-30R18'; SCRIPT = 'Install-BestPlus16-Firms.ps1'; NG = LIVE / 'Packages/BestPlus16'
+# 2026-12-31 owner "update all Best16 bats build to remove the other btc and keep this one": the BTC chart is the long-only BTC prior-day breakout (EA/BTC Prior Day Breakout.mq5,
+# BTC Day Trade Search 2026-12-31 + Best Plus 16 Add BTC Breakout 2026-12-31 SWAP_LONG) instead of Gold Breakout QL on BTCUSD. 18 charts (name kept).
+ROSTER = FROM_B1 + ['nq-box-b2', 'btc-prior-day-breakout'] + FROM_AGG + FROM_PB + UJ
+TAG = 'P16'; VERSION = 'FIRM-BESTPLUS16-20261231-PDH18'; SCRIPT = 'Install-BestPlus16-Firms.ps1'; NG = LIVE / 'Packages/BestPlus16'
 BTC_SRC = HERE / 'EA/Gold Breakout QL BTC.mq5'   # = Best 1-Step Gold Breakout source + InpWeekdaysOnly (default false = unchanged)
+PDH_SRC = HERE / 'EA/BTC Prior Day Breakout.mq5'; PDH_MAGIC = '26123103'   # 2026-12-31 long-only BTC prior-day breakout (native parity 884 / 884 vs the research LONG run)
 BTC_MAGIC = '26122531'; BTC_ALIASES = ['BTCUSD', 'BTCUSDT', 'BTCUSD.', 'BTC/USD', 'BITCOIN', 'BTCUSDm']
 
 
@@ -32,6 +35,19 @@ def btc_inputs():
     v = B1.gb_inputs(False); assert v['InpMagic'] == '26120301'; v['InpMagic'] = BTC_MAGIC
     v.update(InpWeekdaysOnly='true')   # owner 2026-12-25 weekend question: FTMO BTCUSD has Saturday breaks of 2-16 h -> no BTC trading Sat / Sun (both phases)
     v.update(FTMOAllowStopOrders='true', FTMOStopOrderMagic=BTC_MAGIC, FTMOStopOrdersNoChecks='true'); return v   # as the gold chart: always placed (guard checks skipped)
+
+
+def pdh_text(noguard):
+    t = read(PDH_SRC)
+    if noguard: t = sub1(t, 'money=AccountInfoDouble(ACCOUNT_BALANCE)*InpRiskPercent/100.0', 'money=UR_RiskBudget()')
+    return t
+
+
+def pdh_inputs():
+    v = PA.inputs_of(pdh_text(False)); assert v['InpMagic'] == PDH_MAGIC and v['InpSide'] == '1' and v['InpLastEntryH'] == '20' and v['InpExitH'] == '23'
+    v.update(InpRiskPercent='0.5', InpServerUtcOffsetHours='0', InpAdaptivePortfolioControls='false')
+    v.update(FTMOAllowStopOrders='true', FTMOStopOrderMagic=PDH_MAGIC, FTMOStopOrdersNoChecks='false')   # real buy stop at yesterday's high, checked by the guard at placement and every tick
+    return v
 
 
 def guard2(g):
@@ -71,14 +87,14 @@ def guard2(g):
 def configure():
     PA.ROSTER = list(ROSTER); PA.TAG = TAG; PA.VERSION = VERSION; PA.SCRIPT = SCRIPT
     PA.EXTRA = {'nq-box-b2': PA.EXTRA['nq-box-b2'] if 'nq-box-b2' in PA.EXTRA else AG.EXTRA['nq-box-b2'],
-                'btc-gold-breakout': dict(label='BTC Gold Breakout', symbol='BTCUSD', timeframe='M30', period=30, source=B1.GB_SRC, preshim=True)}
-    PA.TEXT = {'nq-box-b2': AG.NQB_TEXT, 'btc-gold-breakout': lambda noguard: ''}
-    PA.INPUTS = {'nq-box-b2': AG.NQB_INPUTS, 'btc-gold-breakout': btc_inputs}
+                'btc-prior-day-breakout': dict(label='BTC Prior Day Breakout', symbol='BTCUSD', timeframe='M1', period=1, source=PDH_SRC)}
+    PA.TEXT = {'nq-box-b2': AG.NQB_TEXT, 'btc-prior-day-breakout': pdh_text}
+    PA.INPUTS = {'nq-box-b2': AG.NQB_INPUTS, 'btc-prior-day-breakout': pdh_inputs}
     for k in UJ + ['nq-box-a1']: PA.EXTRA[k] = AG.EXTRA[k]; PA.TEXT[k] = AG.TEXT[k]
     PA.INPUTS['nq-box-a1'] = AG.PB.nqa1_inputs   # noise-band-nasdaq / relative-strength: Best 1-Step native code (as Profiles A / B)
     PA.INPUTS['usdjpy-breakout-nyc'] = lambda: AG.uj_inputs('g7', True); PA.INPUTS['usdjpy-breakout-daily'] = lambda: AG.uj_inputs('g8', True)
     PA.ALIASES = {'BTCUSD': BTC_ALIASES}; PA.GUARD_INPUTS = set()
-    B1.CC.LABELS.update({'nq-box-b2': 'Nasdaq Premarket Box', 'btc-gold-breakout': 'BTC Channel Breakout', 'nq-box-a1': 'Nasdaq Premarket Box A1'})
+    B1.CC.LABELS.update({'nq-box-b2': 'Nasdaq Premarket Box', 'btc-gold-breakout': 'BTC Channel Breakout', 'nq-box-a1': 'Nasdaq Premarket Box A1', 'btc-prior-day-breakout': 'BTC Prior Day Breakout'})
 
 
 def build_guarded(folder='Firm Best Plus 16'):
@@ -99,7 +115,7 @@ def build_guarded(folder='Firm Best Plus 16'):
     pk = json.loads(read(LIVE / folder / '1-Step/PACKAGE.json')); assert [e['slug'] for e in pk['entries']] == ROSTER, [e['slug'] for e in pk['entries']]
     gb = {e['slug']: e for e in pk['entries']}
     g_ = read(LIVE / folder / '1-Step/CalyxFTMOGuard.mqh'); assert 'FTMOOcoPairMagic2=' + BTC_MAGIC in g_
-    print('Built guarded Best Plus 16,', len(ROSTER), 'charts; BTC / gold GB EX5', gb['btc-gold-breakout']['expert_sha'][:12], gb['gold-breakout-ql']['expert_sha'][:12], flush=True)
+    print('Built guarded Best Plus 16,', len(ROSTER), 'charts; BTC PDH / gold GB EX5', gb['btc-prior-day-breakout']['expert_sha'][:12], gb['gold-breakout-ql']['expert_sha'][:12], flush=True)
 
 
 def build_noguard():
@@ -132,19 +148,18 @@ def build_noguard():
     B1.BL.write(NG / 'Sets/nq-box-b2.set', '\n'.join(k + '=' + str(x) for k, x in v.items()) + '\n')
     entries.append(dict(key='nq-box-b2', label='NQ Box B2', canonical='USTEC', period=1, magic=int(v['InpMagic']), hourly=False, expert='Experts/' + name + '.ex5', settings='Sets/nq-box-b2.set',
                         inputs=v, di_input=None, research_source=str(PA.NQB_SRC), research_sha256=sha(PA.NQB_SRC)))
-    # BTC chart: the Best 1-Step no-guard Gold Breakout text (gb_text(True)) on the BTC source (+ InpWeekdaysOnly), own wrapper / magic
-    gb = next(e for e in entries if e['key'] == 'gold-breakout-ql'); old = B1.GB_SRC; B1.GB_SRC = BTC_SRC
-    try: btext = B1.gb_text(True)
-    finally: B1.GB_SRC = old
-    folder = NG / 'Sources' / 'btcgb'; folder.mkdir(parents=True)
+    # BTC chart (2026-12-31): long-only BTC prior-day breakout, research wrapper exactly like NQ Box B2 (RiskSupport budget + CNO shim)
+    folder = NG / 'Sources' / 'btcpdh'; folder.mkdir(parents=True)
     for n in ('CalyxNoOpposite.mqh', 'CNO_Trade.mqh'): shutil.copy2(B1.CNO / n, folder / n)
-    write(folder / 'src_std_btc-gold-breakout.mqh', B1.cno_text(btext)); bname = 'Calyx BestPlus16 - btc-gold-breakout'
-    write(folder / (bname + '.mq5'), B1.cno_wrapper(flat.format(inc='src_std_btc-gold-breakout.mqh')))
+    write(folder / 'src_std_btc-prior-day-breakout.mqh', B1.cno_text(pdh_text(True))); bname = 'Calyx BestPlus16 - btc-prior-day-breakout'
+    write(folder / (bname + '.mq5'), B1.cno_wrapper(flat.format(inc='src_std_btc-prior-day-breakout.mqh')))
     B1.AF.sources(folder); B1.CC.hook(B1.BL.compile_ea)(folder / (bname + '.mq5')); shutil.copy2(folder / (bname + '.ex5'), NG / 'Experts' / (bname + '.ex5'))
-    st = read(NG / gb['settings']); assert st.count('InpMagic=26120301\n') == 1
-    st = st.replace('InpMagic=26120301\n', 'InpMagic=' + BTC_MAGIC + '\nInpWeekdaysOnly=true\n'); write(NG / 'Sets/btc-gold-breakout.set', st)
-    entries.append(dict(gb, key='btc-gold-breakout', label='BTC Gold Breakout', canonical='BTCUSD', magic=int(BTC_MAGIC), expert='Experts/' + bname + '.ex5', settings='Sets/btc-gold-breakout.set',
-                        inputs=dict(gb['inputs'], InpMagic=BTC_MAGIC, InpWeekdaysOnly='true'), research_source=str(BTC_SRC), research_sha256=sha(BTC_SRC)))
+    v = {k: x for k, x in pdh_inputs().items() if not k.startswith('FTMO')}
+    v.update(InpPortfolioRiskMode='0', InpPortfolioPercent='0.5', InpPortfolioFixedUSD='50.0', InpPortfolioExpectedLogin='0', InpPortfolioExpectedServer='',
+             InpPortfolioExpectedSymbol='', InpPortfolioInstallNonce='', InpCalyxNoOpposite='false', InpCalyxNewsBlock='false')
+    B1.BL.write(NG / 'Sets/btc-prior-day-breakout.set', '\n'.join(k + '=' + str(x) for k, x in v.items()) + '\n')
+    entries.append(dict(key='btc-prior-day-breakout', label='BTC Prior Day Breakout', canonical='BTCUSD', period=1, magic=int(PDH_MAGIC), hourly=False, expert='Experts/' + bname + '.ex5',
+                        settings='Sets/btc-prior-day-breakout.set', inputs=v, di_input=None, research_source=str(PDH_SRC), research_sha256=sha(PDH_SRC)))
     for pkg, keys in (('Aggressive', UJ + FROM_AGG), ('ProfileB', FROM_PB)):   # USDJPY Range Merged NYC / Daily, NQ Box A1, Noise Band (Aggressive), Relative Strength (Profile B): exact no-guard files
         src = LIVE / 'Packages' / pkg; pj = json.loads(read(src / 'Package.json'))
         for e in pj['entries']:

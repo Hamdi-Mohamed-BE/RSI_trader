@@ -63,7 +63,7 @@ function Assert-BestPropPackage {
     $expected=@('nasdaq-5m-candle-momentum', 'usdjpy-london-open-momentum', 'ema3', 'overnight-bias-orb',
         'gold-breakout-ql', 'morning-momentum', 'usdjpy-gotobi', 'nasdaq-efficiency-breakout',
         'donchian-scalper', 'gold-nightfollow-b', 'range-breakout-gold', 'nq-box-b2',
-        'btc-gold-breakout', 'nq-box-a1', 'noise-band-nasdaq', 'relative-strength',
+        'btc-prior-day-breakout', 'nq-box-a1', 'noise-band-nasdaq', 'relative-strength',
         'usdjpy-breakout-nyc', 'usdjpy-breakout-daily')
     if(@($manifest.entries | Group-Object slug | Where-Object Count -ne 1).Count -or
        @($manifest.entries | Where-Object slug -notin $expected).Count){throw 'Best 1-Step roster changed.'}
