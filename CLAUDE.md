@@ -2238,6 +2238,28 @@ of what is currently attached to a live terminal.
   (only their banner text changed, backups *.before-faster.ps1). 2-Step stats FAST2S.json (fast2s.py; challenge risk varied, funded 0.25%): 0.25% pass 100/100% median 57/63 d; 0.4% 77/95%, 30/34 d;
   0.5% (default) 75/78%, 24/23 d, ~50% within 30 d, lost 25/22%; 0.6% 66/62%, 18/20 d; 0.75% 50/53%, 14/16 d (2022-25 / unseen 2020-21). 1-Step FAST1S.json: more risk is NOT faster
   (0.25% 45/48 d, 0.5% 38/63 d, lost 20/3%); a looser open-risk cap changes nothing (FAST1S_OPEN.json), so default 0.25%. All 7 one-click / faster BATs pass -ValidateOnly; menu tested with typed answers. Not installed, not pushed.
+- 2026-12-31: `FTMO 2-Step Account Check 2026-12-31/` (check.py read-only -> CHECK.json, README): owner's 2-Step $25k (FTMO-Server4) connected, Best Plus 16 running. Same quotes as the
+  1-Step export (99.4-100% same bid per second 12-15..12-24), same spreads by hour (US100 1.45 RTH, gold $0.47, USDJPY 0.3 pip, BTC $1), same specs / swaps. Commission USDJPY $2.5 = streams,
+  gold ~$2-2.5 (< $3 used), US100 0, BTCUSD 0.032%/side NOT modelled (streams used the Exness rate): ~+18.5R too optimistic 2022-26, BTC lane +28.6R -> ~+10R. Not re-simulated.
+- 2026-12-31: `BTC Commission Resim 2026-12-31/` (resim.py, RESULTS.json, README): FTMO BTC commission 0.032%/side re-simulated (BTC lane IN +28.6 -> +10.3R, OOS 2017-21 +31.4 -> +36.1R).
+  Best Plus 16 2-Step 0.25% IN paid 12 m $16,971 -> $16,792 (no BTC $16,475), OOS $16,011 -> $15,933 (no BTC $16,455); 1-Step unchanged. Steady 12 1-Step 0.5% with real commission funded lost
+  12 m 0 -> 8.8%, without BTC 53.6% (OOS 100%). Verdict: keep BTC in both profiles; nothing rebuilt. 2-Step builds have no best-day cap by design (FTMO 2-Step has no best-day rule).
+- 2026-12-31: BTC day-trade search (`BM Trading Robust Sets 2026-08-04/BTC Day Trade Search 2026-12-31/`, FTMO BTC + 0.032%/side commission): only idea C passes = prior-day
+  high / low breakout (stop orders at yesterday's UTC high / low 00-20 UTC, midpoint stop, out 23:00 UTC): 1,498 trades +146.1R PF 1.19, native MT5 1,500 / +146.8R; robustness all PASS
+  (ROBUST_C.json); longs +150.5R, shorts -4.4R. Rejected: Asia / NY ORB, BTC/ETH pair (-47.4R), 3 papers, 4 tradebydata / reel ideas (REELS.json; double sevens +18.6R thin).
+  `BTC Prior Day Breakout Optimization 2026-12-31/` (PLAN frozen, 337k settings, engine parity exact): NO_IMPROVEMENT_AT_VALIDATION, walk-forward FAIL -> keep raw. 2017-19 (never
+  used) VERSIONS_2017.json: both +102.9R, long +91.7R. `Best Plus 16 Add BTC Breakout 2026-12-31/` (2-Step $25k 0.25%): long-only instead of BTC Gold Breakout paid 12 m median
+  $17,432 vs $16,792; 1-Step one-click $13,803 vs $13,699 (first run said WORSE $10,453: sim bug, 4 BTC same-second stop-outs had cl == op -> engine processed
+  close before open -> position stuck open, no 1-Step payouts; fixed cl = op + 1 in addc.lane, old results in bugged-first-run/; 2-Step firm engine unaffected).
+  Removing EMA3 / Donchian (REMOVE.json): noise on both firms -> keep. Paths from 2022 (PATHS.json / PATHS_2022.png): 2-Step $25k net $84.5k (1 challenge, 49 payouts),
+  1-Step $25k $69.4k (1 challenge); $100k 2-Step $337.9k, 1-Step $279.2k (1 funded lost 2026-06-05).
+  Monte Carlo (MC.json, stage-6 three-way, 2020-26 16,925 trades +2,488R): resample / randomize 0% red, but CLUMPED (real DD 52.5R worse than 99.6% of shuffles).
+  MC pass rates (mc_pass.py -> MC_PASS.json; 258-week bootstrap of 2022-26 weeks, 5 seeds x ~344 starts, $25k; 2-Step 0.25% / 1-Step one-click), pass <=180 / challenges lost / funded lost 12 m:
+  M0 resample 91.6/7.2/40.7 vs 90.6/9.4/31.4; M1 drop 10% 95.2/3.1/20.2 vs 94.9/4.2/12.6; M2 cost U[0,0.10R] 82.3/14.0/39.2 vs 80.6/18.4/29.8;
+  M3 drop+cost 80.4/16.7/51.3 vs 82.0/16.7/49.3; M4 half weeks from worst 25% (stream ~0R) 16.0/81.1/99.7 vs 23.9/75.2/100. Real-order history: 95.0/0/5.9 vs 96.9/1.3/0. BUILT (owner "update all Best16 bats ... remove the other btc"): Best Plus 16 FIRM-BESTPLUS16-20261231-PDH18,
+  BTC chart = `_00 Live profiles/Firm Profiles/EA/BTC Prior Day Breakout.mq5` (long only, real buy stop, magic 26123103; guarded = checked stop orders) in guarded (1-Step + 2-Step)
+  and Packages/BestPlus16 (Exness). Native parity: live EA 884/884 +165.6R vs research LONG; no-guard package identical. Guard file byte-identical; 13 BATs -ValidateOnly OK.
+  A market-entry version lost the edge in the tester (~11 bps worse fills; native-INVALID-marketentry). Backups Firm Profiles/before-pdh-*. Not installed, not pushed.
 - ACTIVE PROFILE (owner 2026-12-29: "from now on our active profile is the steady one with current version"): Steady 12 FIRM-STEADY12-20261229-NAS14 (14 charts) via the
   one-click FTMO BATs in `AAA EAs/New Profiles/Steady 12/FTMO 1-Step/`. "The profile" = Steady 12; change other profiles only when asked.
 - Active portfolio: `AAA EAs/BM Trading Robust Sets 2026-08-04`

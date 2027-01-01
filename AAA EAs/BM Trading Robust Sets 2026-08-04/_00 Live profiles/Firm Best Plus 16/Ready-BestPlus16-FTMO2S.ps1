@@ -1,5 +1,6 @@
 # READY BEST PLUS 16 FOR FTMO 2-STEP (owner 2026-12-30: bought a 2-Step by mistake -> "refresh the 2 steps account bats with our final updated changes and still follow the 2 steps rules").
-# Same 18 Best Plus 16 charts and the same final guard code as the 1-Step one-click (gap block, Gold Breakout / BTC / USDJPY pending pair counted once, per symbol 3x the risk with
+# 2026-12-31: the BTC chart is now the long-only BTC Prior Day Breakout (buy stop, checked by the guard) instead of Gold Breakout on BTCUSD.
+# Same 18 Best Plus 16 charts and the same final guard code as the 1-Step one-click (gap block, Gold Breakout / USDJPY pending pair counted once, per symbol 3x the risk with
 # US100 2%, shrink-to-fit, weekend / holiday flat, min lot <= 1.5x, no 7 / 3 daily limit), with the FTMO 2-STEP rules and the 2-Step search pick
 # (Best Plus 16 Out Of Sample 2026-12-30/ftmo2step.py -> FTMO2S_25.json; picked on 2022-23 starts, $25k):
 #   phase 1 / phase 2: risk 0.25%, close everything at the target (+10% / +5%, after 4 trading days); funded: risk 0.25%, firm limits only (no extra open-risk cap / daily reserve).

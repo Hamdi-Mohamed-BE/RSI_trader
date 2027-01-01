@@ -1,5 +1,5 @@
 {
-  "version": "FIRM-BESTPLUS16-20261230-30R18-NOGUARD",
+  "version": "FIRM-BESTPLUS16-20261231-PDH18-NOGUARD",
   "profile": "Calyx BESTPLUS16 NOGUARD",
   "entries": [
     {
@@ -228,7 +228,7 @@
       "wrapper_source": "C:\\Users\\hama101\\Desktop\\geek\\ai trader\\AAA EAs\\BM Trading Robust Sets 2026-08-04\\Current14 Plus ORB05 Portfolio 2026-10-08\\Sources\\Calyx Current14 ORB05 - ema3.mq5",
       "tested_expert": "Experts/Calyx Current14 ORB05 - ema3.ex5",
       "tested_expert_sha256": "71b4a594322e647510d7ee72d0d685ea5ee1e711890a29affb3b30bd396e237d",
-      "copied_from": "previous Packages/BestPlus16 (FIRM-BESTPLUS16-20261226-NOGUARD)",
+      "copied_from": "previous Packages/BestPlus16 (FIRM-BESTPLUS16-20261230-30R18-NOGUARD)",
       "copied_sha256": "1c53971a6ae1a0aba6465732c1c66f49d8a0dfb2eac3859757322dc1b302c32b"
     },
     {
@@ -617,42 +617,22 @@
       "research_sha256": "5f3f5660f853941a6d9ff43c2f6bcf38644c9bcea2c3e6f3e47290a54548f33f"
     },
     {
-      "key": "btc-gold-breakout",
-      "label": "BTC Gold Breakout",
+      "key": "btc-prior-day-breakout",
+      "label": "BTC Prior Day Breakout",
       "canonical": "BTCUSD",
-      "period": 30,
-      "magic": 26122531,
+      "period": 1,
+      "magic": 26123103,
       "hourly": false,
-      "expert": "Experts/Calyx BestPlus16 - btc-gold-breakout.ex5",
-      "settings": "Sets/btc-gold-breakout.set",
+      "expert": "Experts/Calyx BestPlus16 - btc-prior-day-breakout.ex5",
+      "settings": "Sets/btc-prior-day-breakout.set",
       "inputs": {
+        "InpSide": "1",
+        "InpLastEntryH": "20",
+        "InpExitH": "23",
         "InpRiskPercent": "0.5",
-        "InpDirBars": "288",
-        "InpChannelBars": "300",
-        "InpAtrPeriod": "14",
-        "InpStopATR": "5.0",
-        "InpTargetATR": "12.5",
-        "InpTrailATR": "2.5",
-        "InpTrailMode": "1",
-        "InpTrailStartATR": "1.0",
-        "InpDailyFlat": "true",
-        "InpFlatHour": "20",
-        "InpFlatMinute": "45",
-        "InpFirstEntryHour": "1",
-        "InpLastEntryHour": "20",
-        "InpRandomDirection": "false",
-        "InpSeed": "1",
-        "InpMagic": "26122531",
-        "InpSide": "0",
-        "InpD1Trend": "false",
-        "InpD1Period": "20",
-        "InpMaxPerDay": "3",
-        "InpVirtualStop": "false",
-        "InpD1FromBars": "false",
         "InpServerUtcOffsetHours": "0",
-        "InpSameLevel": "2",
-        "InpTogether": "true",
         "InpAdaptivePortfolioControls": "false",
+        "InpMagic": "26123103",
         "InpPortfolioRiskMode": "0",
         "InpPortfolioPercent": "0.5",
         "InpPortfolioFixedUSD": "50.0",
@@ -661,14 +641,11 @@
         "InpPortfolioExpectedSymbol": "",
         "InpPortfolioInstallNonce": "",
         "InpCalyxNoOpposite": "false",
-        "InpCalyxNewsBlock": "false",
-        "InpWeekdaysOnly": "true"
+        "InpCalyxNewsBlock": "false"
       },
       "di_input": null,
-      "research_source": "C:\\Users\\hama101\\Desktop\\geek\\ai trader\\AAA EAs\\BM Trading Robust Sets 2026-08-04\\_00 Live profiles\\Firm Profiles\\EA\\Gold Breakout QL BTC.mq5",
-      "research_sha256": "4877008f1856cfc56d893cdfc7987fa525666833f9a3c44106c2f96ef9c2387d",
-      "copied_from": "Packages/Best1Step",
-      "copied_sha256": "4497b05c13dcfa0ee1ab943b2215bcdd8153c9be611754bfd21f83b60b289a1c"
+      "research_source": "C:\\Users\\hama101\\Desktop\\geek\\ai trader\\AAA EAs\\BM Trading Robust Sets 2026-08-04\\_00 Live profiles\\Firm Profiles\\EA\\BTC Prior Day Breakout.mq5",
+      "research_sha256": "48acf8da79c9dc88ddd92f31ad4a0e49ff7766f046a4ff80c29b5d7b10f4af48"
     },
     {
       "key": "nq-box-a1",
